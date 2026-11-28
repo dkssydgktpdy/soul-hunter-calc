@@ -22321,6 +22321,9 @@
     setT('btrait_stat_total', sim.totalCP.toLocaleString());
     setT('btrait_stat_used', sim.usedCP.toLocaleString());
     setT('btrait_stat_rem', sim.remCP.toLocaleString());
+    const totalAllDmgPct = [...sim.trees.basic.flat(), ...sim.trees.skill.flat(), ...sim.trees.hero.flat()]
+      .filter(n => n.role.endsWith('_all')).reduce((acc, n) => acc + n.cur * n.perLv, 0);
+    if (head) head.innerHTML = `성장 ▸ [${jobKr}] ${tabKr} 추천 트리 <span style="font-size:11.5px; color:#7dd3fc; font-weight:800; margin-left:6px;">(3탭 총 모피증 +${totalAllDmgPct.toLocaleString()}%)</span>`;
     setT('bt_tab_cp_basic', `${sim.tabCP.basic.toLocaleString()} CP`);
     setT('bt_tab_cp_skill', `${sim.tabCP.skill.toLocaleString()} CP`);
     setT('bt_tab_cp_hero',  `${sim.tabCP.hero.toLocaleString()} CP`);
