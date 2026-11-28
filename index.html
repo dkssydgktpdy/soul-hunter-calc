@@ -5488,6 +5488,7 @@
           <select id="sc_sel_joblv" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
           <select id="sc_sel_promo" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
           <select id="sc_sel_boss" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
+          <select id="sc_sel_dungeon" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
           <select id="sc_sel_stage" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
           <select id="sc_sel_main_grd" onchange="onAwkSealChange()"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
           <select id="sc_sel_jeok_brk" onchange="onAwkSealChange()"><option value="6">6</option><option value="9">9</option><option value="10" selected>10</option></select>
@@ -12113,7 +12114,7 @@
     { id:"imm_em_jeoljeong", tier:"immortal", part:"emblem", name:"절정", mult:450001, desc:"레벨 25,000 달성 시 불멸룬 공증 총 +45,000,000% (45만 배)", cond:"레벨 25,000 달성" },
     { id:"imm_em_golem", tier:"immortal", part:"emblem", name:"골렘화", mult:450001, desc:"룬골렘 변신, 불멸룬 공증 +45,000,000% (45만 배)", cond:"룬던전 결계석 체력 1 고정" },
     { id:"imm_em_day", tier:"immortal", part:"emblem", name:"영원의 순환:낮", mult:1, soloMult:2500001, pairWithAbyss:"imm_ab_night", pairMult:37500001, desc:"'영원의 순환:밤' 장착 시 영구 지속 모든 피해량 총 +3,750,000,000% (단독 사용 시 5초 제한)", cond:"심연장식 '영원의 순환:밤'과 세트 필수" },
-    { id:"imm_em_boseok", tier:"immortal", part:"emblem", name:"보석학", mult:135000001, desc:"고대 보석 5개(+30억%) / 10개(+60억%) / 15개(+125% 추가 ➔ 135억%+, 15개 시 낮+밤 역전!)", cond:"소울커넥트 고대 보석 5/10/15개 장착 (코어 아님)" },
+    { id:"imm_em_boseok", tier:"immortal", part:"emblem", name:"보석학", mult:13500001, desc:"고대 보석 5/10/15개 보유 시 단독 엠블렘 1티어 (단, 최종 종결은 [영원의 순환:낮+밤] 세트!)", cond:"소울커넥트 고대 보석 5/10/15개 장착 (코어 아님)" },
     { id:"imm_em_samsingi", tier:"immortal", part:"emblem", name:"삼신기", mult:1500001, desc:"영원 대낫/오브/장식 보유 1개당 불멸룬 공증 5천만% (3개 시 150만 배)", cond:"영원 무기 3종 보유" },
     { id:"imm_em_wonron", tier:"immortal", part:"emblem", name:"원론", mult:1200001, desc:"장착 고대 패시브 돌파 40 이상 시 불멸룬 공증 총 +120,000,000% (120만 배)", cond:"고대 패시브 돌파 합 40 이상" },
     { id:"imm_em_myeongseong", tier:"immortal", part:"emblem", name:"명성", mult:750001, desc:"불멸 등급 이상 칭호 장착 시 불멸룬 공증 +75,000,000% (75만 배)", cond:"불멸 칭호 장착" },
@@ -12415,10 +12416,10 @@
       return ctx.charLv >= 25000 ? m : (ctx.charLv >= 24000 ? Math.round(m * 0.66) : (ctx.charLv >= 22000 ? Math.round(m * 0.33) : Math.round(m * 0.15)));
     }
     if (r.id === 'imm_em_boseok') {
-      if (ctx.ancGem >= 15) return 135000001; // 60억% × 2.25(+125% 추가) = 135억% (1.35억 배)
-      if (ctx.ancGem >= 10) return 60000001;  // 60억% (6,000만 배)
-      if (ctx.ancGem >= 5)  return 30000001;  // 30억% (3,000만 배)
-      return 1;                               // 5개 미만 미발동
+      if (ctx.ancGem >= 15) return 13500001; // 단독 엠블렘 1티어 (낮+밤 140조 배 종결 미만)
+      if (ctx.ancGem >= 10) return 6000001;
+      if (ctx.ancGem >= 5)  return 3000001;
+      return 1;                              // 5개 미만 미발동
     }
     if (['anc_wp_jangjeon','ete_wp_jangjeon','imm_wp_jangjeon'].includes(r.id) && ctx.ancCore < 3) return 0;
     if (r.id === 'imm_em_wonron' && ctx.ancPassive !== 'both' && ctx.ancPassive !== 'brk40') return 600001;
@@ -13541,7 +13542,7 @@
     onAwkSealChange();
   }
   const SC_GUARDIAN_COND_DEFS = [
-    { id: 'sc_sel_main_grd', num: 3, title: '주력 변신 수호신', sub: '표식 코어 vs 변신 수호신 실전 배율 비교 기준', opts: [['0','오멘 이하/10돌X'],['1','카르미나·루시엘10'],['2','아우렐 10돌'],['3','4차전용 10돌']] },
+    { id: 'sc_sel_main_grd', num: 3, title: '주력 변신 수호신', sub: '전용없음(오멘↓) / 3차전용(카르미나·루시엘·아자엘) / 아우렐 / 4차전용(녹티엘·세라핀·카밀라)', opts: [['0','전용 수호신 없음'],['1','3차전용 10돌'],['2','아우렐 10돌'],['3','4차전용 10돌']] },
     { id: 'sc_sel_jeok_brk', num: 3, title: '적운영 돌파 단계', sub: '6~9돌 1,200표식 / 10돌 2배(2,400표식 · 216만배)', opts: [['6','적운영 6~8돌'],['9','적운영 9돌'],['10','적운영 10돌(2배)']] }
   ];
 
@@ -13594,7 +13595,7 @@
       { id: 'rc_job_lv',      title: '전직 레벨',      sub: '신의경지/사신', opts: [['0','60↓'],['60','60~79'],['80','80+']] },
       { id: 'rc_star_gaho',   title: '별의 가호',      sub: '성좌 / 천상',   opts: [['0','30↓'],['30','30~39'],['40','40+']] },
       { id: 'rc_moon_gaho',   title: '달·해 가호',     sub: '월광 / 천상(해10·달20)', opts: [['0','둘다 미달'],['10','해10 또는 달20'],['20','달20+해10'],['30','달30+해10']] },
-      { id: 'rc_anc_gem',     title: '고대 보석 (보석학)', sub: '장착 고대 보석 수 · 5개(30억) / 10개(60억) / 15개(+125%)', opts: [['0','5개 미만'],['5','5~9개'],['10','10~14개'],['15','15개+']] },
+      { id: 'rc_anc_gem',     title: '고대 보석 (보석학)', sub: '장착 고대 보석 수 · 5/10/15개 (단독 1티어 · 최종 종결은 낮+밤!)', opts: [['0','5개 미만'],['5','5~9개'],['10','10~14개'],['15','15개+']] },
       { id: 'rc_anc_core',    title: '고대 코어 (장전)',   sub: '소울커넥트 장착 고대 코어 수 (무기 장전 룬)',             opts: [['0','3개 미만'],['3','3개 이상']] },
       { id: 'rc_anc_passive', title: '고대 패시브',    sub: '원론 / 극한',   opts: [['none','미달'],['brk40','돌파40+'],['awk6','각성6+'],['both','둘 다 O']] }
     ],
@@ -20929,9 +20930,9 @@
                 <tr><td><strong>적운영</strong></td><td>공용 (표식)</td><td>표식당 +40%</td><td>최대 400개</td><td>30,000% <small>(10돌 전 무한유지)</small></td></tr>
                 <tr><td><strong>녹티스 / 녹티아 / 카이온</strong></td><td>사신 / 앜메 / 닼로</td><td>+30,000%</td><td>+145,000%</td><td style="color:#7dd3fc; font-weight:800;">181,500%</td></tr>
                 <tr><td><strong>오멘</strong></td><td>3차 전직 공용</td><td>+90,000%</td><td>+435,000%</td><td style="color:#fde047; font-weight:900;">531,500%</td></tr>
-                <tr><td><strong>카르미나 / 루시엘</strong></td><td>3차 사신 / 3차 앜메</td><td>+150,000%</td><td>+1,200,000%</td><td style="color:#38bdf8; font-weight:800;">1,357,000%</td></tr>
+                <tr><td><strong>카르미나 / 루시엘 / 아자엘</strong></td><td>3차 전용 (사신 / 앜메 / 닼로)</td><td>+150,000%</td><td>+1,200,000%</td><td style="color:#38bdf8; font-weight:800;">1,351,000% <small>(쿨감10%·공속/영공속50%)</small></td></tr>
                 <tr><td><strong style="color:#fde047;">아우렐</strong></td><td>3차 공용 (버프 100% 즉발!)</td><td>3차버프 100%</td><td>+3,290,000%</td><td style="color:#fde047; font-weight:900;">3,295,950% (안정 종결)</td></tr>
-                <tr><td><strong style="color:#fda4af;">세라핀 / 녹티엘 / 카밀라</strong></td><td>4차 전용 (앜메/사신/닼로)</td><td>+450,000%</td><td>+23,500,000%</td><td style="color:#34d399; font-weight:900;">23,951,500% (아우렐 ×7.27배!)</td></tr>
+                <tr><td><strong style="color:#fda4af;">녹티엘 / 세라핀 / 카밀라</strong></td><td>4차 전용 (사신 / 앜메 / 닼로)</td><td>+450,000%</td><td>+23,500,000%</td><td style="color:#34d399; font-weight:900;">23,951,500% (아우렐 ×7.27배!)</td></tr>
               </tbody>
             </table>
           </div>
@@ -22204,18 +22205,23 @@
       if (trees.hero[14][0].cur >= 1) investNode(trees.hero[15][0], false);   // 영웅 8-1 (특성 영스피 II)
     }
 
-    // 5. 남는 CP: 직전 관문이 해금된 모든 피해량(-2) 노드 중 1CP당 효율 최고 순(80➔60➔40➔25P)으로 투자!
+    // 5. 남는 CP: 기본·스킬·영웅 [모든 피해량(-2)]은 전부 합연산(단일 버킷)!
+    // 1CP당 상승%가 가장 높은 순: 8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P) 순으로 투자!
+    const allDmgOrderTabs = job === 'reaper' ? ['hero', 'skill', 'basic'] : (job === 'mage' ? ['basic', 'hero', 'skill'] : ['basic', 'skill', 'hero']);
     const overflowCandidates = [];
-    ['basic', 'skill', 'hero'].forEach(tabKey => {
+    allDmgOrderTabs.forEach((tabKey, tIdx) => {
       const rows = trees[tabKey];
-      [9, 11, 13, 15].forEach(rIdx => {
+      [15, 13, 11, 9].forEach(rIdx => {
         if (rows[rIdx - 1][0].cur >= 1) {
           const allNode = rows[rIdx][1]; // -2 (모든 피해량)
-          if (allNode.cur < allNode.max) overflowCandidates.push(allNode);
+          if (allNode.cur < allNode.max) {
+            overflowCandidates.push({ node: allNode, rate: allNode.perLv / allNode.cost, tabPri: tIdx });
+          }
         }
       });
     });
-    overflowCandidates.sort((a, b) => b.cost - a.cost).forEach(n => investNode(n, true));
+    overflowCandidates.sort((a, b) => (b.rate - a.rate) || (a.tabPri - b.tabPri));
+    overflowCandidates.forEach(item => investNode(item.node, true));
 
     const overflowRole = job === 'reaper' ? 'basic_all' : (job === 'mage' ? 'skill_all' : 'hero_all');
     const tabCP = {};
@@ -22349,15 +22355,15 @@
 
     const overTabKr = job === 'reaper' ? '기본 특성' : (job === 'mage' ? '스킬 특성' : '영웅 특성');
     const tipEl = document.getElementById('btrait_summary_tip');
-    if (tipEl) {
-      if (job === 'reaper') {
-        tipEl.innerHTML = `💡 <strong style="color:#fde047;">[사신] 핵심 규칙 &amp; CP 투자 우선순위 (20/20 개방 규칙 반영):</strong><br>
-          • <strong>우선 순서:</strong> ① 3탭 하반부 관문(6·7·8) 순차 해금 (기본 <code>5-1~7-1</code> · 스킬 <code>5-1~7-1</code> · 영웅 <code>5-2~7-2</code> 각 <strong>20/20 MAX</strong>) ➔ ② <strong>기본 8-1(특성강타 II) · 스킬 8-1(특성스킬 II)</strong> 마스터 ➔ ③ 남는 CP(하늘색)는 남은 <strong>모든 피해량</strong>에 <strong>8-2(80P) ➔ 7-2(60P) ➔ 6-2(40P) ➔ 5-2(25P) 역순</strong> 투자! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
-      } else {
-        tipEl.innerHTML = `💡 <strong style="color:#fde047;">[${jobKr}] 핵심 규칙 &amp; 남는 CP 투자 가이드 (20/20 개방 규칙 반영):</strong><br>
-          • <strong>우선 순서:</strong> 3탭 하반부 관문(6·7·8) 해금을 위해 각 줄 <code>-1</code> 또는 <code>-2</code>를 <strong>20/20 MAX</strong> 찍은 뒤 주력 <code>8-1</code>을 마스터하고, 남는 CP(하늘색)는 남은 <strong>모든 피해량</strong>에 <strong>8-2(80P) ➔ 7-2(60P) ➔ 6-2(40P) ➔ 5-2(25P) 역순</strong> 투자합니다! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
+      if (tipEl) {
+        if (job === 'reaper') {
+          tipEl.innerHTML = `💡 <strong style="color:#fde047;">[사신] 핵심 규칙 &amp; CP 투자 우선순위 (20/20 개방 + 모피증 합연산 최대 효율):</strong><br>
+            • <strong>우선 순서:</strong> ① 3탭 하반부 관문(6·7·8) 순차 해금 (기본 <code>5-1~7-1</code> · 스킬 <code>5-1~7-1</code> · 영웅 <code>5-2~7-2</code> 각 <strong>20/20 MAX</strong>) ➔ ② <strong>기본 8-1(특성강타 II) · 스킬 8-1(특성스킬 II)</strong> 마스터 ➔ ③ 남는 CP(하늘색)는 전부 합연산인 <strong>모든 피해량</strong>에 1CP당 효율 최고 순인 <strong>8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P)</strong> 순으로 투자! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
+        } else {
+          tipEl.innerHTML = `💡 <strong style="color:#fde047;">[${jobKr}] 핵심 규칙 &amp; 남는 CP 투자 가이드 (20/20 개방 + 모피증 합연산 최대 효율):</strong><br>
+            • <strong>우선 순서:</strong> 3탭 하반부 관문(6·7·8) 해금을 위해 각 줄 <code>-1</code> 또는 <code>-2</code>를 <strong>20/20 MAX</strong> 찍고 주력 <code>8-1</code>을 마스터한 뒤, 남는 CP(하늘색)는 전부 합연산인 <strong>모든 피해량</strong>에 1CP당 효율 최고 순인 <strong>8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P)</strong> 순으로 투자합니다! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
+        }
       }
-    }
   }
 
   let hasBooted = false;
