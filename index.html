@@ -3076,7 +3076,16 @@
     }
     .minv-inline-scroll { max-height: 310px; overflow-y: auto; padding-right: 4px; }
     .minv-unit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .minv-mini-card { background: #131d33; border: 1.5px solid #334155; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .minv-mini-card { background: #131d33; border: 1.5px solid #334155; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; }
+    .minv-mini-card button { white-space: nowrap; min-width: 0; }
+    @media (max-width: 820px) {
+      .minv-unit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .minv-unit-row { grid-template-columns: 1fr; }
+      .minv-mini-card { padding: 9px 11px; }
+      .minv-mini-card button { padding: 6px 4px !important; font-size: 11.5px !important; }
+    }
     .minv-mini-card.owned { border-color: #38bdf8; background: linear-gradient(145deg, rgba(56,189,248,0.16) 0%, #0f172a 100%); }
 
     /* ==================== 9.9 조건 요약 바 (CTA 강조형) & 모달 스텝 버튼 ==================== */
@@ -4834,7 +4843,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.9.0.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.9.1.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -8126,7 +8135,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.9.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.9.1.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -12735,10 +12744,106 @@
     union:   { prev: { skill: null, hero: null }, diffs: { skill: {}, hero: {} } }
   };
 
+  const HELPER_BENCHMARK = {
+    rune:    { active: false, baseLog10: 0, snap: null, label: '룬 10칸' },
+    connect: { active: false, baseLog10: 0, snap: null, label: '소울커넥트' },
+    union:   { active: false, baseLog10: 0, snap: null, label: '유니온(스킬×영웅)' },
+    mcard:   { active: false, baseLog10: 0, snap: null, label: '몬스터 카드' }
+  };
+
+  function formatBenchDeltaBadge(curLog10, baseLog10) {
+    const dLog = curLog10 - baseLog10;
+    if (Math.abs(dLog) < 0.00005) {
+      return `<span style="background:#1e293b; border:1px solid #475569; color:#cbd5e1; padding:3px 9px; border-radius:6px; font-weight:900;">변동 없음 (0.0%)</span>`;
+    }
+    const isUp = dLog > 0;
+    const col = isUp ? '#34d399' : '#f87171';
+    const bg  = isUp ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+    const sign = isUp ? '+' : '-';
+    let txt = '';
+    if (Math.abs(dLog) < 2) {
+      const ratio = Math.pow(10, dLog);
+      const pct = Math.abs((ratio - 1) * 100);
+      txt = `${sign}${pct.toFixed(2)}% (×${ratio.toFixed(2)}배)`;
+    } else {
+      txt = `${isUp ? '▲ ' : '▼ '}${formatDeltaMultiplierText(dLog)}`;
+    }
+    return `<span style="background:${bg}; border:1.5px solid ${col}; color:${col}; padding:3px 10px; border-radius:6px; font-weight:900;">${txt}</span>`;
+  }
+
+  function formatLog10ShortMult(l10) {
+    if (!isFinite(l10)) return '1배';
+    if (l10 < 0) return Math.pow(10, l10).toFixed(3) + '배';
+    if (l10 < 4) return Math.pow(10, l10).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '배';
+    if (l10 < 16) return '약 ' + formatKoreanNumber(Math.round(Math.pow(10, l10))) + '배';
+    const exp = Math.floor(l10);
+    return `약 ${Math.pow(10, l10 - exp).toFixed(2)}×10^${exp}배`;
+  }
+
+  function pinHelperBenchmark(kind) {
+    const bm = HELPER_BENCHMARK[kind];
+    if (!bm) return;
+    bm.active = true;
+    bm.baseLog10 = bm._lastCurLog10 || 0;
+    bm.snap = bm._lastCurSnap ? JSON.parse(JSON.stringify(bm._lastCurSnap)) : null;
+    if (kind === 'rune') { HELPER_DIFF_STATE.rune.prev = bm.snap; HELPER_DIFF_STATE.rune.diffs = {}; calculateBestRuneLoadout(); }
+    else if (kind === 'connect') { HELPER_DIFF_STATE.connect.prev = bm.snap; HELPER_DIFF_STATE.connect.diffs = {}; calculateBestConnectLoadout(); }
+    else if (kind === 'union') { HELPER_DIFF_STATE.union.prev = bm.snap; HELPER_DIFF_STATE.union.diffs = { skill: {}, hero: {} }; calculateAndRenderUnionBoard(); }
+    else if (kind === 'mcard') { calculateBestMcardLoadout(); }
+    showGlobalCopyToast(`📌 [${bm.label}] 기존 세팅 기준점 고정 완료!`, '이제 1각·룬·코어·카드를 바꿔보며 기존 대비 +% / ×배 변화를 비교하세요.');
+  }
+
+  function clearHelperBenchmark(kind) {
+    const bm = HELPER_BENCHMARK[kind];
+    if (!bm) return;
+    bm.active = false; bm.snap = null;
+    if (kind === 'rune') { HELPER_DIFF_STATE.rune.diffs = {}; calculateBestRuneLoadout(); }
+    else if (kind === 'connect') { HELPER_DIFF_STATE.connect.diffs = {}; calculateBestConnectLoadout(); }
+    else if (kind === 'union') { HELPER_DIFF_STATE.union.diffs = { skill: {}, hero: {} }; calculateAndRenderUnionBoard(); }
+    else if (kind === 'mcard') { calculateBestMcardLoadout(); }
+  }
+
+  function renderHelperBenchmarkBar(kind, anchorElId, curLog10, curSnap) {
+    const bm = HELPER_BENCHMARK[kind];
+    if (!bm) return;
+    bm._lastCurLog10 = curLog10 || 0;
+    bm._lastCurSnap = curSnap || null;
+
+    const barId = `bench_bar_${kind}`;
+    let bar = document.getElementById(barId);
+    if (!bar) {
+      const anchor = document.getElementById(anchorElId);
+      if (!anchor || !anchor.parentNode) return;
+      bar = document.createElement('div');
+      bar.id = barId;
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+
+    if (!bm.active) {
+      bar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:rgba(15,23,42,0.85); border:1px dashed #475569; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:12px; color:#cbd5e1;';
+      bar.innerHTML = `
+        <span>📊 <strong>기존 세팅 비교 시뮬:</strong> 현재 배율(<strong style="color:#7dd3fc;">${formatLog10ShortMult(curLog10)}</strong>)을 기준점으로 고정하면, 1각·장비 변경 시 <strong>몇 % 더 세지는지</strong> 실시간 비교됩니다!</span>
+        <button type="button" onclick="pinHelperBenchmark('${kind}')" style="background:linear-gradient(135deg,#0284c7,#2563eb); border:1px solid #7dd3fc; color:#fff; font-size:11.5px; font-weight:900; padding:5px 11px; border-radius:7px; cursor:pointer; white-space:nowrap;">📌 현재 세팅을 기존 기준으로 저장</button>`;
+    } else {
+      bar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:linear-gradient(135deg, rgba(16,185,129,0.16) 0%, rgba(15,23,42,0.96) 100%); border:1.5px solid #34d399; border-left:4px solid #fde047; border-radius:10px; padding:9px 13px; margin-bottom:10px; font-size:12px; color:#f8fafc;';
+      bar.innerHTML = `
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:7px;">
+          <span style="color:#fde047; font-weight:900;">📌 기존 기준 비교 ON</span>
+          <span>기존 <strong>${formatLog10ShortMult(bm.baseLog10)}</strong> ➔ 현재 <strong style="color:#7dd3fc;">${formatLog10ShortMult(curLog10)}</strong></span>
+          ${formatBenchDeltaBadge(curLog10, bm.baseLog10)}
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" onclick="pinHelperBenchmark('${kind}')" style="background:#065f46; border:1px solid #34d399; color:#d1fae5; font-size:11px; font-weight:800; padding:4px 9px; border-radius:6px; cursor:pointer;">🔄 현재로 기준 갱신</button>
+          <button type="button" onclick="clearHelperBenchmark('${kind}')" style="background:#1e293b; border:1px solid #64748b; color:#cbd5e1; font-size:11px; font-weight:800; padding:4px 9px; border-radius:6px; cursor:pointer;">✕ 비교 해제</button>
+        </div>`;
+    }
+  }
+
   function resetAllHelperDiffBaselines() {
     HELPER_DIFF_STATE.rune    = { prev: null, diffs: {} };
     HELPER_DIFF_STATE.connect = { prev: null, diffs: {} };
     HELPER_DIFF_STATE.union   = { prev: { skill: null, hero: null }, diffs: { skill: {}, hero: {} } };
+    Object.values(HELPER_BENCHMARK).forEach(b => { b.active = false; b.snap = null; });
     ['rune_diff_summary_bar', 'sc_diff_summary_bar', 'union_diff_summary_bar'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -12850,11 +12955,12 @@
           nextDiffs[sid] = { slotLabel: info.label, oldName: fmtRuneLbl(oldR), newName: fmtRuneLbl(info.r) || '미장착' };
         }
       });
-      if (Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.rune.diffs = nextDiffs;
+      if (HELPER_BENCHMARK.rune.active || Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.rune.diffs = nextDiffs;
     }
     const nextRunePrev = {};
     Object.entries(curRuneSnap).forEach(([sid, info]) => { nextRunePrev[sid] = info.r ? { tier: info.r.tier, name: info.r.name } : null; });
-    HELPER_DIFF_STATE.rune.prev = nextRunePrev;
+    if (!HELPER_BENCHMARK.rune.active) HELPER_DIFF_STATE.rune.prev = nextRunePrev;
+    renderHelperBenchmarkBar('rune', 'rune_diff_summary_bar', combinedLog10, nextRunePrev);
     renderHelperDiffBanner('rune_diff_summary_bar', 'rune', HELPER_DIFF_STATE.rune.diffs);
 
     renderSlotBlock('slot_armor_top', '🧥 방어구 (상의)', finalArmor.slots[0]);
@@ -13838,9 +13944,15 @@
           nextDiffs[s] = { slotLabel: `${s}번 슬롯`, oldName: '', newName: '보석 재배분', gemOnly: true };
         }
       }
-      if (Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.connect.diffs = nextDiffs;
+      if (HELPER_BENCHMARK.connect.active || Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.connect.diffs = nextDiffs;
     }
-    HELPER_DIFF_STATE.connect.prev = curCoreSnap;
+    if (!HELPER_BENCHMARK.connect.active) HELPER_DIFF_STATE.connect.prev = curCoreSnap;
+    const scBenchGemLog = (() => {
+      let a = 0, m = 0;
+      if (gemAssignments) gemAssignments.forEach(l => l.forEach(g => { a += (g.atk || 0); m += (g.amp || 0); }));
+      return (a > 0 || m > 0) ? Math.log10((1 + a / 100) * (1 + m / 100)) : 0;
+    })();
+    renderHelperBenchmarkBar('connect', 'sc_diff_summary_bar', bestEval.totalLog10 + scBenchGemLog, curCoreSnap);
     renderHelperDiffBanner('sc_diff_summary_bar', 'connect', HELPER_DIFF_STATE.connect.diffs);
 
     const unlockReqText = { 1:"기본 오픈(220-1)", 2:"기본 오픈(220-1)", 3:"300-1 해금", 4:"400-1 해금", 5:"500-1 해금", 6:"800-1 해금" };
@@ -14384,7 +14496,9 @@
       for (let r = 0; r < unlockedRows; r++) {
         let sum = 0;
         for (let c = 0; c < 4; c++) if (grid[r][c]) sum += grid[r][c].score;
-        prod *= (1 + getUnionNormalSynergyPct(sum) / 100);
+        const pct = getUnionNormalSynergyPct(sum);
+        // 유니온 전용 공식: 점수 구간 % 그대로 곱연산 (0%는 0.01로 처리해 100점(20%) 이상을 항상 우선)
+        prod *= (pct > 0 ? pct / 100 : 0.01);
         const cut = getAchievedCut(sum), rem = sum - cut;
         tie += (cut * 1e-6) + (rem * rem * 1e-10);
       }
@@ -14458,16 +14572,18 @@
       .sort((a, b) => b.reduce((ac, it) => ac + (it ? it.score : 0), 0) - a.reduce((ac, it) => ac + (it ? it.score : 0), 0));
     for (let r = 0; r < unlockedRows; r++) rowsData[r].normalSlots = sortedGrids[r];
 
-    let totalMult = 1;
+    let totalMult = 1, normalMultTotal = 1, specialMultTotal = 1;
     rowsData.forEach(rowObj => {
       rowObj.normalSum = rowObj.normalSlots.reduce((acc, it) => acc + (it ? it.score : 0), 0);
       rowObj.specialScore = rowObj.specialSlot ? rowObj.specialSlot.score : 0;
       rowObj.normalPct = rowObj.unlocked ? getUnionNormalSynergyPct(rowObj.normalSum) : 0;
       rowObj.specialPct = rowObj.unlocked ? getUnionSpecialSynergyPct(rowObj.rowNum, rowObj.specialScore) : 0;
-      rowObj.rowMult = (1 + rowObj.normalPct / 100) * (1 + rowObj.specialPct / 100);
-      if (rowObj.unlocked) totalMult *= rowObj.rowMult;
+      const nM = rowObj.normalPct > 0 ? (rowObj.normalPct / 100) : 1;
+      const sM = rowObj.specialPct > 0 ? (rowObj.specialPct / 100) : 1;
+      rowObj.rowMult = nM * sM;
+      if (rowObj.unlocked) { normalMultTotal *= nM; specialMultTotal *= sM; totalMult *= rowObj.rowMult; }
     });
-    return { unlockedRows, rowsData, totalMult };
+    return { unlockedRows, rowsData, totalMult, normalMultTotal, specialMultTotal };
   }
 
   function calculateAndRenderUnionBoard() {
@@ -14497,9 +14613,11 @@
           nextDiffs[k] = { slotLabel: sLbl, oldName: o ? o.name : '', newName: n ? n.name : '해제' };
         }
       });
-      if (Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.union.diffs[currentUnionType] = nextDiffs;
+      if (HELPER_BENCHMARK.union.active || Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.union.diffs[currentUnionType] = nextDiffs;
     }
-    HELPER_DIFF_STATE.union.prev[currentUnionType] = curUSnap;
+    if (!HELPER_BENCHMARK.union.active) HELPER_DIFF_STATE.union.prev[currentUnionType] = curUSnap;
+    const unionGrandLog10 = Math.log10(Math.max(1e-9, skillRes.totalMult)) + Math.log10(Math.max(1e-9, heroRes.totalMult));
+    renderHelperBenchmarkBar('union', 'union_diff_summary_bar', unionGrandLog10, { ...HELPER_DIFF_STATE.union.prev, [currentUnionType]: curUSnap });
     const curUDiffs = HELPER_DIFF_STATE.union.diffs[currentUnionType] || {};
     renderHelperDiffBanner('union_diff_summary_bar', 'union', curUDiffs);
     
@@ -14512,21 +14630,22 @@
         </div>`).join('');
     }
 
+    const fmtMult = m => m >= 10000 ? `약 ${formatKoreanNumber(Math.round(m))}배` : (m < 1 ? `${m.toFixed(3)}배` : `${m.toLocaleString(undefined, { maximumFractionDigits: 2 })}배`);
+
     const rightPanel = document.getElementById('union_right_synergy_panel');
     if (rightPanel) {
       rightPanel.innerHTML = `
         <div>
-          <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:5px; text-align:center; background:#172554; padding:4px; border-radius:6px;">⬜ 일반 유니온 시너지 (공격력 %)</div>
-          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}번 일반 공격력</div><div style="font-size:16px; font-weight:900; color:#38bdf8; margin:2px 0;">+${r.normalPct.toLocaleString()}%</div><div style="font-size:10px; color:#94a3b8;">(합산 <strong style="color:#cbd5e1;">${r.normalSum}점</strong>)</div></div>`).join('')}</div>
+          <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:5px; text-align:center; background:#172554; padding:4px; border-radius:6px;">⬜ 일반 유니온 시너지 (총 ${fmtMult(activeRes.normalMultTotal || 1)})</div>
+          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}번 일반 공격력</div><div style="font-size:15px; font-weight:900; color:#38bdf8; margin:2px 0;">${r.normalPct.toLocaleString()}% <span style="font-size:10.5px; color:#bae6fd;">(×${(r.normalPct / 100).toFixed(r.normalPct % 10 === 0 ? 2 : 3)})</span></div><div style="font-size:10px; color:#94a3b8;">(합산 <strong style="color:#cbd5e1;">${r.normalSum}점</strong>)</div></div>`).join('')}</div>
         </div>
         <div style="margin-top:6px;">
-          <div style="font-size:11.5px; font-weight:900; color:#f0abfc; margin-bottom:5px; text-align:center; background:#3b0764; padding:4px; border-radius:6px;">🟪 특수 유니온 시너지 (공격력 %)</div>
-          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box special-syn" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#f0abfc; font-weight:800;">${r.rowNum}번 특수 공격력</div><div style="font-size:16px; font-weight:900; color:#fde047; margin:2px 0;">+${r.specialPct.toLocaleString()}%</div><div style="font-size:10px; color:#cbd5e1;">(단독 <strong style="color:#f8fafc;">${r.specialScore}점</strong>)</div></div>`).join('')}</div>
+          <div style="font-size:11.5px; font-weight:900; color:#f0abfc; margin-bottom:5px; text-align:center; background:#3b0764; padding:4px; border-radius:6px;">🟪 특수 유니온 시너지 (총 ${fmtMult(activeRes.specialMultTotal || 1)})</div>
+          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box special-syn" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#f0abfc; font-weight:800;">${r.rowNum}번 특수 공격력</div><div style="font-size:15px; font-weight:900; color:#fde047; margin:2px 0;">${r.specialPct.toLocaleString()}% <span style="font-size:10.5px; color:#fef08a;">(×${(r.specialPct / 100).toFixed(2)})</span></div><div style="font-size:10px; color:#cbd5e1;">(단독 <strong style="color:#f8fafc;">${r.specialScore}점</strong>)</div></div>`).join('')}</div>
         </div>`;
     }
 
-    const fmtMult = m => m >= 10000 ? `약 ${formatKoreanNumber(Math.round(m))}배` : `${m.toLocaleString(undefined, { maximumFractionDigits: 1 })}배`;
-    document.getElementById('union_current_tab_mult').innerText = fmtMult(activeRes.totalMult);
+    document.getElementById('union_current_tab_mult').innerHTML = `${fmtMult(activeRes.totalMult)} <small style="font-size:11.5px; color:#cbd5e1; font-weight:700;">(일반 ${fmtMult(activeRes.normalMultTotal || 1)} × 특수 ${fmtMult(activeRes.specialMultTotal || 1)})</small>`;
     document.getElementById('u_sum_skill_mult').innerText = fmtMult(skillRes.totalMult);
     document.getElementById('u_sum_hero_mult').innerText = fmtMult(heroRes.totalMult);
     document.getElementById('u_sum_grand_mult').innerText = fmtMult(skillRes.totalMult * heroRes.totalMult);
@@ -20908,7 +21027,7 @@
             소울커넥트 3번 슬롯 종결 코어인 <strong>[고대 코어3: 수호신 도감]</strong>은 도감 100% 달성 수호신이 <strong>3개(16P)</strong>부터 효율이 나오고, <strong>5개(20P)</strong>에서 최대(MAX) 효율이 열립니다! 도감 %는 <strong>돌파</strong>와 <strong>레벨·잠재능력 10단위</strong>마다 오릅니다.
           </div>
           <ul class="ency-list">
-            <li><strong style="color:#fde047;">[1단계] 내 직업 메인 수호신 10돌파 최우선:</strong> 10돌파 시 <strong>전투 시작 즉시 변신 + 영구 지속</strong>이 열립니다. (사신: 카르미나 / 앜메: 루시엘·오멘 / 닼로: 오멘)</li>
+            <li><strong style="color:#fde047;">[1단계] 내 직업 메인 수호신 10돌파 최우선:</strong> 10돌파 시 <strong>전투 시작 즉시 변신 + 영구 지속</strong>이 열립니다. (3차 공용: 아우렐 / 3차 전용: 카르미나·루시엘·아자엘 / 4차 전용: 녹티엘·세라핀·카밀라)</li>
             <li><strong style="color:#7dd3fc;">[2단계] 고대 도감 코어용 5종 도감 100% 완성 (3종 ➔ 5종):</strong> 메인 포함 수호신 5종을 골라 <strong>3돌 ➔ 6돌 ➔ 9돌 ➔ 10돌</strong>로 올리며, <strong>레벨과 ${resIcon('res_guardian_pot.png')}잠재능력을 5종 골고루 10단위씩(10➔20➔30...➔100)</strong> 올려 도감 100%를 <strong>3개(최소 효율) ➔ 5개(맥스)</strong> 순서로 채웁니다.</li>
             <li><strong style="color:#6ee7b7;">[3단계] 나머지 전체 수호신 골고루 3돌 ➔ 6돌 해금:</strong> 도감 5종을 다 맞춘 뒤부터는 남은 모든 수호신을 골고루 <strong>3돌 ➔ 6돌</strong>까지 올려 잠재능력 보유효과를 전부 엽니다.</li>
             <li><strong style="color:#c084fc;">[4단계] 6돌 상태에서 전원 ${resIcon('res_guardian_pot.png')}잠재능력 100 마스터 (10단위 균등!):</strong> 6돌파를 마친 수호신들의 잠재능력을 <strong>10단위씩 골고루 전부 100</strong>까지 맞춥니다.</li>
@@ -21524,6 +21643,7 @@
       log10: Math.log10(finalMult),
       cards: bestCombo.map((inst, idx) => ({ cardId: inst.card.id, syns: bestSyn.picks[idx] || [] }))
     };
+    renderHelperBenchmarkBar('mcard', 'mcard_rec_3slots', Math.log10(finalMult), null);
 
     // 추천 3슬롯 보드 렌더링
     const slotsEl = document.getElementById('mcard_rec_3slots');
