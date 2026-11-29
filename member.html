@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>길드원 예상 투력 분석 (기부랑길보필수 전용)</title>
+  <title>길드원 예상 투력 분석 (기부보스필수 전용)</title>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -25,7 +25,7 @@
       line-height: 1.6;
       padding: 20px 14px 60px;
     }
-    .container { max-width: 1020px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
     .header-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
       background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
@@ -39,6 +39,23 @@
       border: 1px solid #475569; transition: all 0.2s;
     }
     .btn-nav:hover { background: #334155; border-color: var(--accent); color: var(--accent); }
+
+    /* 메인 탭 네비게이션 */
+    .main-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+    }
+    .main-tab-btn {
+      background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-secondary);
+      padding: 13px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .main-tab-btn:hover { border-color: var(--accent); color: #fff; }
+    .main-tab-btn.active {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      border-color: var(--accent); color: #fff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+    }
+
     .card {
       background: var(--bg-card); border: 1.5px solid var(--border);
       border-radius: 14px; padding: 20px; margin-bottom: 16px;
@@ -94,6 +111,11 @@
       padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn-sub:hover { border-color: var(--accent); color: #fff; }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14); border: 1px solid #f43f5e; color: #fda4af;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
 
     .msg-box {
       margin-top: 10px; padding: 9px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none;
@@ -115,6 +137,65 @@
     tr:hover { background: rgba(56, 189, 248, 0.06); }
     .badge-done { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
     .badge-miss { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid #f43f5e; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
+
+    /* 분석 탭 스타일 */
+    .zone-selector-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    @media (max-width: 760px) {
+      .zone-selector-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .zone-pill {
+      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.18s;
+    }
+    .zone-pill:hover { border-color: #64748b; transform: translateY(-1px); }
+    .zone-pill.active {
+      border-width: 2px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    .zone-pill-name { font-size: 14px; font-weight: 900; }
+    .zone-pill-score { font-size: 12px; font-weight: 800; color: #fde047; margin-top: 2px; }
+    .zone-pill-cnt { font-size: 11px; color: #94a3b8; }
+
+    .hit-btn-group { display: inline-flex; gap: 4px; justify-content: center; }
+    .hit-btn {
+      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
+      padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .hit-btn:hover:not(:disabled) { border-color: var(--accent); color: #fff; background: #1e3a8a; }
+    .hit-btn.selected {
+      background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900;
+    }
+    .hit-btn:disabled {
+      opacity: 0.32; cursor: not-allowed;
+    }
+
+    .alloc-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800;
+      margin: 2px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .zone-board-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px;
+    }
+    .zone-board-card {
+      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 14px;
+    }
+    .zone-member-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #1e293b; border: 1px solid #475569; color: #f8fafc;
+      padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; margin: 3px 3px 0 0;
+    }
+    .zone-member-chip:hover { border-color: #f43f5e; background: rgba(244, 63, 94, 0.15); }
+    tr.row-depleted { opacity: 0.48; }
+    .nick-click-btn {
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 7px; border-radius: 6px; transition: background 0.15s;
+    }
+    .nick-click-btn:hover { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -123,8 +204,8 @@
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#1e293b; border:2px solid #10b981; border-radius:18px; max-width:390px; width:100%; padding:28px 24px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
-      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">길보길 길드원 예상 투력 분석</h3>
-      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">길드원 전용 입력 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
+      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">기부보스필수 길드원 예상 투력 분석</h3>
+      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">길드원 전용 입력 및 배분 분석 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
       <input type="password" id="gate_pw_input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyPw()"
         style="width:100%; text-align:center; padding:12px; font-size:15px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
       <button id="gate_submit_btn" onclick="verifyPw()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:12px; border-radius:10px; color:#fff; font-size:14.5px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
@@ -134,9 +215,15 @@
   <div class="container">
     <div class="header-bar">
       <div>
-        <h1 style="font-size:20px; color:#6ee7b7; margin-bottom:2px;">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기부랑길보필수</span>)</h1>
-        <span style="font-size:12.5px; color:#cbd5e1;">1타 점수 입력 시 3타 예상(×3) 자동 계산 · 시트 명단 변경 시 자동 동기화</span>
+        <h1 style="font-size:20px; color:#6ee7b7; margin-bottom:2px;">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기부보스필수</span>)</h1>
+        <span style="font-size:12.5px; color:#cbd5e1;">1타 점수 입력 시 3타 예상(×3) 자동 계산 · 영역별 타수 투자 및 잔여 총점 시뮬레이션</span>
       </div>
+    </div>
+
+    <!-- 상단 탭 메뉴 -->
+    <div class="main-tabs">
+      <button class="main-tab-btn active" id="tab_btn_input" onclick="switchMainTab('input')">✍️ 점수 입력 및 전체 현황</button>
+      <button class="main-tab-btn" id="tab_btn_analysis" onclick="switchMainTab('analysis')">🎯 영역별 타수 배분 분석</button>
     </div>
 
     <!-- 핵심 요약 대시보드 -->
@@ -163,84 +250,171 @@
       </div>
     </div>
 
-    <!-- 길드원 점수 입력 카드 -->
-    <div class="card" style="border-left:4px solid #10b981;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <div>
-          <h2 style="font-size:16.5px; color:#fff;">✍️ 내 1타 점수 입력 / 수정</h2>
-          <span style="font-size:12px; color:#94a3b8;">닉네임을 입력하면 구글 시트에 등록된 길드원이 아래에 뜹니다. 새 점수 입력 시 자동 업데이트됩니다.</span>
+    <!-- [TAB 1] 점수 입력 및 전체 현황 -->
+    <div id="view_tab_input">
+      <!-- 길드원 점수 입력 카드 -->
+      <div class="card" style="border-left:4px solid #10b981;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:16.5px; color:#fff;">✍️ 내 1타 점수 입력 / 수정</h2>
+            <span style="font-size:12px; color:#94a3b8;">닉네임을 입력하면 구글 시트에 등록된 길드원이 아래에 뜹니다. 새 점수 입력 시 자동 업데이트됩니다.</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sub" onclick="loadFromSheet(true)">🔄 시트 동기화</button>
+            <button class="btn-sub" onclick="downloadCsv()">📥 엑셀(CSV) 다운로드</button>
+          </div>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-sub" onclick="loadFromSheet(true)">🔄 시트 동기화</button>
-          <button class="btn-sub" onclick="downloadCsv()">📥 엑셀(CSV) 다운로드</button>
+
+        <div class="input-row">
+          <div class="ac-wrap">
+            <input type="text" id="nick_input" class="ac-input" placeholder="닉네임 검색 (클릭 시 전체 명단 표시)" autocomplete="off"
+              oninput="renderAutocomplete(this.value)" onfocus="renderAutocomplete(this.value)" onkeydown="onAcKeyDown(event)">
+            <div id="ac_dropdown" class="ac-dropdown"></div>
+          </div>
+          <div>
+            <input type="number" id="score_input" class="ac-input" placeholder="1타 점수 입력 (예: 60000)" min="0" step="1000"
+              oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') submitMemberScore()">
+            <div id="live_3x_preview" style="font-size:11.5px; color:#fde047; margin-top:4px; padding-left:4px;">3타 예상(×3): 0점</div>
+          </div>
+          <button class="btn-submit" id="btn_submit_score" onclick="submitMemberScore()">💾 등록 / 업데이트</button>
         </div>
+
+        <div id="form_msg_box" class="msg-box"></div>
       </div>
 
-      <div class="input-row">
-        <div class="ac-wrap">
-          <input type="text" id="nick_input" class="ac-input" placeholder="닉네임 검색 (클릭 시 전체 명단 표시)" autocomplete="off"
-            oninput="renderAutocomplete(this.value)" onfocus="renderAutocomplete(this.value)" onkeydown="onAcKeyDown(event)">
-          <div id="ac_dropdown" class="ac-dropdown"></div>
+      <!-- 미기입 길드원 리스트 -->
+      <div class="card" style="border-left:4px solid #f43f5e;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="font-size:15.5px; color:#fda4af;">🚨 미기입 길드원 리스트 (<span id="missing_cnt_title">0</span>명)</h2>
+          <button class="btn-sub" onclick="copyMissingList()">📋 미기입 명단 복사 (카톡 공지용)</button>
         </div>
-        <div>
-          <input type="number" id="score_input" class="ac-input" placeholder="1타 점수 입력 (예: 60000)" min="0" step="1000"
-            oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') submitMemberScore()">
-          <div id="live_3x_preview" style="font-size:11.5px; color:#fde047; margin-top:4px; padding-left:4px;">3타 예상(×3): 0점</div>
-        </div>
-        <button class="btn-submit" id="btn_submit_score" onclick="submitMemberScore()">💾 등록 / 업데이트</button>
+        <p style="font-size:12px; color:#94a3b8; margin-top:3px;">* 이름을 클릭하면 위 입력창에 바로 자동 입력됩니다.</p>
+        <div id="missing_chips_wrap" class="missing-chips"></div>
       </div>
 
-      <div id="form_msg_box" class="msg-box"></div>
+      <!-- 전체 길드원 현황 테이블 -->
+      <div class="card" style="border-left:4px solid #38bdf8;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h2 style="font-size:16px; color:#fff;">📋 길드원 전체 현황 (<span id="roster_cnt_title">0</span>명 · 3타 예상 점수순 자동 정렬)</h2>
+          <span id="sync_status_badge" style="font-size:12px; color:#94a3b8;">인증 대기 중</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:65px;">순위</th>
+                <th style="text-align:left;">길드원 닉네임</th>
+                <th>1타 점수</th>
+                <th>3타 예상 점수 (×3)</th>
+                <th>상태</th>
+                <th>최근 업데이트</th>
+              </tr>
+            </thead>
+            <tbody id="member_tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
-    <!-- 미기입 길드원 리스트 -->
-    <div class="card" style="border-left:4px solid #f43f5e;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="font-size:15.5px; color:#fda4af;">🚨 미기입 길드원 리스트 (<span id="missing_cnt_title">0</span>명)</h2>
-        <button class="btn-sub" onclick="copyMissingList()">📋 미기입 명단 복사 (카톡 공지용)</button>
-      </div>
-      <p style="font-size:12px; color:#94a3b8; margin-top:3px;">* 이름을 클릭하면 위 입력창에 바로 자동 입력됩니다.</p>
-      <div id="missing_chips_wrap" class="missing-chips"></div>
-    </div>
+    <!-- [TAB 2] 영역별 타수 배분 분석 -->
+    <div id="view_tab_analysis" style="display:none;">
+      <div class="card" style="border-left:4px solid #fbbf24;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:16.5px; color:#fde047;">🎯 영역 선택 후 길드원 1타 / 2타 / 3타 투자</h2>
+            <p style="font-size:12px; color:#94a3b8;">
+              아래 6개 영역 중 하나를 고른 뒤, 표에서 <b>길드원 이름을 클릭(+1타씩 순환)</b>하거나 <b>1타·2타·3타 버튼</b>을 누르면 총점수에서 차감되며 잔여 점수순으로 자동 줄세우기 됩니다.
+            </p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sub" onclick="copyZonePlanText()">📋 영역별 오더 복사</button>
+            <button class="btn-danger" onclick="resetAllAllocations()">🗑️ 전체 타수 초기화</button>
+          </div>
+        </div>
 
-    <!-- 전체 길드원 현황 테이블 -->
-    <div class="card" style="border-left:4px solid #38bdf8;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <h2 style="font-size:16px; color:#fff;">📋 길드원 전체 현황 (<span id="roster_cnt_title">0</span>명 · 3타 예상 점수순 자동 정렬)</h2>
-        <span id="sync_status_badge" style="font-size:12px; color:#94a3b8;">인증 대기 중</span>
+        <!-- 6개 영역 선택 탭 -->
+        <div class="zone-selector-grid" id="zone_selector_grid"></div>
+
+        <!-- 선택 영역 요약 배너 -->
+        <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:11px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div id="active_zone_info" style="font-size:13.5px; font-weight:800; color:#fff;"></div>
+          <button class="btn-sub" onclick="resetCurrentZone()">현재 영역만 비우기</button>
+        </div>
+
+        <!-- 잔여 점수순 길드원 타수 배분 테이블 -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:58px;">순위</th>
+                <th style="text-align:left;">길드원 (클릭 시 +1타)</th>
+                <th>1타 점수</th>
+                <th id="th_current_zone_invest">현재 영역 투자</th>
+                <th>배분 현황 (총 3타)</th>
+                <th>사용 / 잔여</th>
+                <th>남은 총점수</th>
+              </tr>
+            </thead>
+            <tbody id="analysis_tbody"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:65px;">순위</th>
-              <th style="text-align:left;">길드원 닉네임</th>
-              <th>1타 점수</th>
-              <th>3타 예상 점수 (×3)</th>
-              <th>상태</th>
-              <th>최근 업데이트</th>
-            </tr>
-          </thead>
-          <tbody id="member_tbody"></tbody>
-        </table>
+
+      <!-- 6개 영역별 투입 현황 한눈에 보기 -->
+      <div class="card" style="border-left:4px solid #38bdf8;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h2 style="font-size:16px; color:#fff;">🗺️ 영역별 투자 합산 및 투입 명단 요약</h2>
+          <span id="total_allocated_summary" style="font-size:12.5px; font-weight:800; color:#6ee7b7;"></span>
+        </div>
+        <div class="zone-board-grid" id="zone_board_grid"></div>
       </div>
     </div>
   </div>
 
 <script>
-  // ★ 인계받는 분이 배포한 Apps Script 웹앱 URL 1줄만 여기에 붙여넣으면 끝!
-  const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXDtAHoyH-NlqJ1cyTFRgeffRsc3djQ-Kq3ohWV3_5KVA7eZOb_8MC2s8FdcIq4wqMGw/exec";
+  const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbziWnzmRJxgjTrTx_Dj-dQxAtD1IBmLptIEpV9HT6qCSu5cLonFt59EV9FvaHPxpIM8/exec";
   let activePw = sessionStorage.getItem("member_auth_pw") || "";
 
-  // ★ 하드코딩 없음! 구글 시트(A열)에서 길드원 명단을 실시간으로 불러옵니다.
   let dynamicRoster = [];
   let memberData = {};
   let prevWeekClosingTotal = 0;
   let acFocusIdx = -1;
   let currentAcList = [];
 
+  // 6개 영역 정의 및 타수 배분 상태
+  const ZONES = [
+    { key: "절대", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
+    { key: "천상", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)" },
+    { key: "암흑", color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" },
+    { key: "불꽃", color: "#fb923c", bg: "rgba(251, 146, 60, 0.16)" },
+    { key: "빙하", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)" },
+    { key: "초원", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" }
+  ];
+  let selectedZone = "절대";
+  // allocations[nick] = { "절대": 2, "천상": 1, ... }
+  let allocations = {};
+  try {
+    const savedAlloc = localStorage.getItem("gb_zone_allocations_v1");
+    if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
+  } catch (e) { allocations = {}; }
+
+  function saveAllocations() {
+    try {
+      localStorage.setItem("gb_zone_allocations_v1", JSON.stringify(allocations));
+    } catch (e) {}
+  }
+
   function escHtml(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function switchMainTab(tab) {
+    const isInput = tab === "input";
+    document.getElementById("view_tab_input").style.display = isInput ? "block" : "none";
+    document.getElementById("view_tab_analysis").style.display = isInput ? "none" : "block";
+    document.getElementById("tab_btn_input").classList.toggle("active", isInput);
+    document.getElementById("tab_btn_analysis").classList.toggle("active", !isInput);
+    if (!isInput) renderAnalysisTab();
   }
 
   function findRosterMatch(raw) {
@@ -537,12 +711,249 @@
         </tr>
       `;
     }).join("");
+
+    renderAnalysisTab();
+  }
+
+  /* ================= 영역별 타수 배분 분석 로직 ================= */
+
+  function getMemberAllocMap(nick) {
+    if (!allocations[nick] || typeof allocations[nick] !== "object") {
+      allocations[nick] = {};
+    }
+    return allocations[nick];
+  }
+
+  function getUsedHits(nick) {
+    const m = getMemberAllocMap(nick);
+    return ZONES.reduce((sum, z) => sum + (Number(m[z.key]) || 0), 0);
+  }
+
+  function selectZone(zoneKey) {
+    selectedZone = zoneKey;
+    renderAnalysisTab();
+  }
+
+  // 특정 영역에 타수(1, 2, 3) 직접 설정 (이미 선택된 값을 다시 누르면 0으로 해제)
+  function setZoneHits(nick, targetHits) {
+    const m = getMemberAllocMap(nick);
+    const curInZone = Number(m[selectedZone]) || 0;
+    const otherUsed = getUsedHits(nick) - curInZone;
+    const maxAllowed = Math.max(0, 3 - otherUsed);
+
+    if (curInZone === targetHits) {
+      delete m[selectedZone];
+    } else {
+      const nextVal = Math.min(targetHits, maxAllowed);
+      if (nextVal <= 0) delete m[selectedZone];
+      else m[selectedZone] = nextVal;
+    }
+    saveAllocations();
+    renderAnalysisTab();
+  }
+
+  // 길드원 이름 클릭 시 현재 영역에 +1타씩 순환 (0 -> 1 -> 2 -> 3 -> 0)
+  function cycleZoneHits(nick) {
+    const m = getMemberAllocMap(nick);
+    const curInZone = Number(m[selectedZone]) || 0;
+    const otherUsed = getUsedHits(nick) - curInZone;
+    const maxAllowed = Math.max(0, 3 - otherUsed);
+    if (maxAllowed === 0 && curInZone === 0) return;
+
+    const nextVal = curInZone >= maxAllowed ? 0 : curInZone + 1;
+    if (nextVal <= 0) delete m[selectedZone];
+    else m[selectedZone] = nextVal;
+    saveAllocations();
+    renderAnalysisTab();
+  }
+
+  function removeZoneMember(zoneKey, nick) {
+    const m = getMemberAllocMap(nick);
+    delete m[zoneKey];
+    saveAllocations();
+    renderAnalysisTab();
+  }
+
+  function resetCurrentZone() {
+    dynamicRoster.forEach(nick => {
+      if (allocations[nick]) delete allocations[nick][selectedZone];
+    });
+    saveAllocations();
+    renderAnalysisTab();
+  }
+
+  function resetAllAllocations() {
+    if (!confirm("모든 영역의 타수 배분을 초기화할까요?")) return;
+    allocations = {};
+    saveAllocations();
+    renderAnalysisTab();
+  }
+
+  function renderAnalysisTab() {
+    const zoneStats = {};
+    ZONES.forEach(z => {
+      zoneStats[z.key] = { hits: 0, score: 0, members: [] };
+    });
+
+    dynamicRoster.forEach(nick => {
+      const hitScore = memberData[nick]?.hitScore || 0;
+      const m = getMemberAllocMap(nick);
+      ZONES.forEach(z => {
+        const h = Number(m[z.key]) || 0;
+        if (h > 0) {
+          zoneStats[z.key].hits += h;
+          zoneStats[z.key].score += hitScore * h;
+          zoneStats[z.key].members.push({ nick, hits: h, score: hitScore * h });
+        }
+      });
+    });
+
+    // 1. 상단 6개 영역 선택 바 렌더링
+    const selectorGrid = document.getElementById("zone_selector_grid");
+    selectorGrid.innerHTML = ZONES.map(z => {
+      const st = zoneStats[z.key];
+      const isActive = z.key === selectedZone;
+      return `
+        <div class="zone-pill ${isActive ? 'active' : ''}"
+          style="border-color:${isActive ? z.color : '#334155'}; background:${isActive ? z.bg : '#0f172a'};"
+          onclick="selectZone('${z.key}')">
+          <div class="zone-pill-name" style="color:${z.color};">${z.key}</div>
+          <div class="zone-pill-score">${st.score.toLocaleString()}점</div>
+          <div class="zone-pill-cnt">${st.members.length}명 · ${st.hits}타</div>
+        </div>
+      `;
+    }).join("");
+
+    // 2. 선택 영역 배너 업데이트
+    const curZoneObj = ZONES.find(z => z.key === selectedZone) || ZONES[0];
+    const curSt = zoneStats[selectedZone];
+    document.getElementById("active_zone_banner").style.borderColor = curZoneObj.color;
+    document.getElementById("active_zone_info").innerHTML = `
+      현재 선택 영역: <span style="color:${curZoneObj.color}; font-size:15px;">[${curZoneObj.key}]</span>
+      &nbsp;|&nbsp; 투입 인원 <span style="color:#6ee7b7;">${curSt.members.length}명 (${curSt.hits}타)</span>
+      &nbsp;|&nbsp; 영역 예상 합계 <span style="color:#fde047;">${curSt.score.toLocaleString()}점</span>
+    `;
+    document.getElementById("th_current_zone_invest").innerHTML = `<span style="color:${curZoneObj.color};">[${curZoneObj.key}] 투자 타수</span>`;
+
+    // 3. 남은 총점수 기준 자동 줄세우기 (남은 총점수 내림차순 -> 1타 점수 내림차순 -> 이름순)
+    const rowsData = dynamicRoster.map(nick => {
+      const hitScore = memberData[nick]?.hitScore || 0;
+      const total3x = hitScore * 3;
+      const usedHits = getUsedHits(nick);
+      const remHits = Math.max(0, 3 - usedHits);
+      const remScore = hitScore * remHits;
+      const m = getMemberAllocMap(nick);
+      const curZoneHits = Number(m[selectedZone]) || 0;
+      return { nick, hitScore, total3x, usedHits, remHits, remScore, m, curZoneHits };
+    });
+
+    rowsData.sort((a, b) =>
+      (b.remScore - a.remScore) ||
+      (b.remHits - a.remHits) ||
+      (b.hitScore - a.hitScore) ||
+      a.nick.localeCompare(b.nick, "ko")
+    );
+
+    const tbody = document.getElementById("analysis_tbody");
+    tbody.innerHTML = rowsData.map((row, idx) => {
+      const isEntered = row.hitScore > 0;
+      const isDepleted = isEntered && row.remHits === 0;
+      const otherUsed = row.usedHits - row.curZoneHits;
+      const maxForCurZone = 3 - otherUsed;
+
+      // 타수 버튼 (1타, 2타, 3타)
+      const hitBtns = [1, 2, 3].map(h => {
+        const isSelected = row.curZoneHits === h;
+        const disabled = !isEntered || h > maxForCurZone;
+        return `<button class="hit-btn ${isSelected ? 'selected' : ''}" ${disabled ? 'disabled' : ''}
+          onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}타</button>`;
+      }).join("");
+
+      // 배분된 영역 뱃지 목록
+      const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
+        const h = Number(row.m[z.key]);
+        return `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${h}타</span>`;
+      }).join("");
+
+      return `
+        <tr class="${isDepleted ? 'row-depleted' : ''}">
+          <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</td>
+          <td style="text-align:left; font-weight:800;">
+            <span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}" title="클릭 시 [${escHtml(selectedZone)}] +1타">
+              ${escHtml(row.nick)}
+            </span>
+          </td>
+          <td style="color:#38bdf8; font-weight:700;">${isEntered ? row.hitScore.toLocaleString() + "점" : "<span style='color:#64748b;'>미기입</span>"}</td>
+          <td><div class="hit-btn-group">${hitBtns}</div></td>
+          <td>${tags || "<span style='color:#64748b; font-size:12px;'>미배정</span>"}</td>
+          <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits} / 3타 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
+          <td style="font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">
+            ${isEntered ? row.remScore.toLocaleString() + "점" : "-"}
+            ${row.usedHits > 0 && isEntered ? `<div style="font-size:10.5px; color:#fda4af; font-weight:700;">(-${(row.hitScore * row.usedHits).toLocaleString()})</div>` : ""}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    // 4. 하단 6개 영역별 요약 보드 렌더링
+    let grandTotalScore = 0;
+    let grandTotalHits = 0;
+    const boardGrid = document.getElementById("zone_board_grid");
+    boardGrid.innerHTML = ZONES.map(z => {
+      const st = zoneStats[z.key];
+      grandTotalScore += st.score;
+      grandTotalHits += st.hits;
+      st.members.sort((a, b) => b.score - a.score);
+      const chips = st.members.length > 0
+        ? st.members.map(m =>
+            `<span class="zone-member-chip" title="클릭 시 해당 영역 배정 해제" onclick="removeZoneMember('${z.key}', '${escHtml(m.nick)}')">
+              ${escHtml(m.nick)} <span style="color:${z.color}; font-weight:900;">${m.hits}타</span>
+              <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span> ✕
+            </span>`
+          ).join("")
+        : `<span style="color:#64748b; font-size:12px;">배정된 길드원 없음</span>`;
+
+      return `
+        <div class="zone-board-card" style="border-top:3px solid ${z.color};">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:15px; font-weight:900; color:${z.color};">${z.key} 영역</span>
+            <span style="font-size:13.5px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11.5px; color:#94a3b8;">(${st.hits}타)</span></span>
+          </div>
+          <div>${chips}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("total_allocated_summary").innerText =
+      `전체 배정 합계: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타 투자 완료)`;
+  }
+
+  function copyZonePlanText() {
+    const lines = ["[기부보스필수 쟁탈전 영역별 타수 배분표]"];
+    ZONES.forEach(z => {
+      const list = [];
+      let sum = 0;
+      dynamicRoster.forEach(nick => {
+        const h = Number(getMemberAllocMap(nick)[z.key]) || 0;
+        if (h > 0) {
+          const sc = (memberData[nick]?.hitScore || 0) * h;
+          sum += sc;
+          list.push({ nick, h, sc });
+        }
+      });
+      list.sort((a, b) => b.sc - a.sc);
+      const detail = list.length > 0
+        ? list.map(x => `${x.nick}(${x.h}타)`).join(", ")
+        : "미배정";
+      lines.push(`▪ ${z.key} [${sum.toLocaleString()}점]: ${detail}`);
+    });
+    navigator.clipboard.writeText(lines.join("\n")).then(() => alert("영역별 타수 배분표가 복사되었습니다!"));
   }
 
   function copyMissingList() {
     const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0);
     if (missing.length === 0) { alert("미기입 길드원이 없습니다!"); return; }
-    const txt = `[길보길 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
+    const txt = `[기부보스필수 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
     navigator.clipboard.writeText(txt).then(() => alert("미기입 명단이 복사되었습니다!"));
   }
 
@@ -557,7 +968,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "길보길_길드원_예상투력.csv";
+    a.download = "기부보스필수_길드원_예상투력.csv";
     a.click();
   }
 
