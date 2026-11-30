@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>길드원 예상 투력 분석 (기부보스필수 전용)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>길드원 예상 투력 분석 (기보필 전용)</title>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -17,37 +17,36 @@
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { touch-action: manipulation; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
       background-color: var(--bg-main);
       color: var(--text-primary);
-      line-height: 1.6;
-      padding: 20px 14px 60px;
+      line-height: 1.5;
+      padding: 16px 12px 90px;
     }
     .container { max-width: 1080px; margin: 0 auto; }
+
+    /* 헤더 */
     .header-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
-      border: 1.5px solid #34d399; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;
+      border: 1.5px solid #34d399; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;
       box-shadow: 0 4px 20px rgba(16, 185, 129, 0.22);
     }
-    .btn-nav {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #1e293b; color: #f8fafc; text-decoration: none;
-      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 700;
-      border: 1px solid #475569; transition: all 0.2s;
-    }
-    .btn-nav:hover { background: #334155; border-color: var(--accent); color: var(--accent); }
+    .header-title { font-size: 19px; color: #6ee7b7; font-weight: 900; margin-bottom: 2px; }
+    .header-sub { font-size: 12px; color: #cbd5e1; }
 
-    /* 메인 탭 네비게이션 */
+    /* 메인 탭 */
     .main-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
     }
     .main-tab-btn {
       background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-secondary);
-      padding: 13px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
-      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 10px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 46px;
     }
     .main-tab-btn:hover { border-color: var(--accent); color: #fff; }
     .main-tab-btn.active {
@@ -58,31 +57,41 @@
 
     .card {
       background: var(--bg-card); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 16px;
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
+
+    /* 요약 그리드: PC 4칸, 모바일 2x2 컴팩트 */
     .summary-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 760px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-box { padding: 11px 12px !important; }
+      .stat-val { font-size: 17px !important; }
+      .stat-label { font-size: 11px !important; }
+      .stat-sub { font-size: 10.5px !important; }
     }
     .stat-box {
       background: var(--bg-inner); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
+      border-radius: 12px; padding: 13px 15px;
     }
     .stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
-    .stat-val { font-size: 22px; font-weight: 900; margin-top: 4px; color: #fff; }
+    .stat-val { font-size: 21px; font-weight: 900; margin-top: 3px; color: #fff; word-break: keep-all; }
     .stat-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
 
+    /* 입력 폼 (iOS 줌 방지 16px) */
     .input-row {
       display: grid; grid-template-columns: 1.3fr 1.2fr auto; gap: 10px; align-items: start;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .input-row { grid-template-columns: 1fr; }
     }
     .ac-wrap { position: relative; }
     .ac-input {
       width: 100%; background: var(--bg-inner); border: 1.5px solid #475569;
-      color: #fff; padding: 11px 14px; border-radius: 10px; font-size: 14.5px; font-weight: 700; outline: none;
+      color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 16px; font-weight: 700; outline: none;
+      min-height: 46px;
     }
     .ac-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
     .ac-dropdown {
@@ -92,8 +101,8 @@
       display: none;
     }
     .ac-item {
-      padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      font-size: 13.5px; border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05);
     }
     .ac-item:last-child { border-bottom: none; }
     .ac-item:hover, .ac-item.active { background: #1e3a8a; color: #fff; }
@@ -101,24 +110,26 @@
 
     .btn-submit {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border: 1.5px solid #34d399; color: #fff; padding: 11px 20px; border-radius: 10px;
-      font-size: 14.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+      border: 1.5px solid #34d399; color: #fff; padding: 12px 20px; border-radius: 10px;
+      font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; min-height: 46px;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
-    .btn-submit:hover { opacity: 0.92; }
+    .btn-submit:active { transform: scale(0.98); }
     .btn-sub {
       background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      min-height: 36px;
     }
     .btn-sub:hover { border-color: var(--accent); color: #fff; }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14); border: 1px solid #f43f5e; color: #fda4af;
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      min-height: 36px;
     }
     .btn-danger:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
 
     .msg-box {
-      margin-top: 10px; padding: 9px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none;
+      margin-top: 10px; padding: 10px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none;
     }
     .msg-err { background: rgba(244, 63, 94, 0.16); border: 1px solid #f43f5e; color: #fda4af; }
     .msg-ok  { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #6ee7b7; }
@@ -126,10 +137,11 @@
     .missing-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .missing-chip {
       background: #0f172a; border: 1px solid #f43f5e; color: #fecdd3;
-      padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .missing-chip:hover { background: rgba(244, 63, 94, 0.25); }
+    .missing-chip:active { background: rgba(244, 63, 94, 0.3); }
 
+    /* 데스크톱 테이블 */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-inner); }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: center; }
     th { background: #131d33; color: #93c5fd; font-weight: 800; padding: 11px 10px; border-bottom: 2px solid #1e3a8a; white-space: nowrap; }
@@ -138,38 +150,113 @@
     .badge-done { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
     .badge-miss { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid #f43f5e; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
 
-    /* 분석 탭 스타일 */
-    .zone-selector-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px;
+    /* PC / 모바일 반응형 분기 (중복 노출 방지) */
+    .desktop-only { display: block; }
+    .mobile-only { display: none !important; }
+    @media (max-width: 720px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: flex !important; }
+      body { padding: 12px 10px 90px; }
+      .card { padding: 14px 12px; }
+      .header-bar { padding: 12px 14px; }
+      .header-title { font-size: 17px; }
     }
-    @media (max-width: 760px) {
-      .zone-selector-grid { grid-template-columns: repeat(3, 1fr); }
+
+    /* 탭1 모바일 카드 */
+    .m-roster-list { display: flex; flex-direction: column; gap: 8px; }
+    .m-roster-card {
+      background: var(--bg-inner); border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      cursor: pointer;
+    }
+    .m-roster-card:active { border-color: var(--accent); background: #162033; }
+
+    /* 탭2 스티키 상단 영역 바 (모바일에서 스크롤해도 항상 영역 전환 & 총점 확인 가능) */
+    .sticky-zone-dock {
+      position: sticky; top: 0; z-index: 500;
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(8px);
+      padding: 10px 0 8px; margin: -10px 0 12px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+    }
+    .zone-selector-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .zone-selector-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     }
     .zone-pill {
-      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 11px;
-      padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.18s;
+      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 8px 6px; text-align: center; cursor: pointer; transition: all 0.15s;
     }
-    .zone-pill:hover { border-color: #64748b; transform: translateY(-1px); }
     .zone-pill.active {
       border-width: 2px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
     }
-    .zone-pill-name { font-size: 14px; font-weight: 900; }
-    .zone-pill-score { font-size: 12px; font-weight: 800; color: #fde047; margin-top: 2px; }
-    .zone-pill-cnt { font-size: 11px; color: #94a3b8; }
+    .zone-pill-name { font-size: 13.5px; font-weight: 900; }
+    .zone-pill-score { font-size: 11.5px; font-weight: 800; color: #fde047; margin-top: 1px; }
+    .zone-pill-cnt { font-size: 10.5px; color: #94a3b8; }
 
-    .hit-btn-group { display: inline-flex; gap: 4px; justify-content: center; }
+    /* 필터 & 검색 바 (분석 탭) */
+    .filter-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-chip {
+      background: var(--bg-inner); border: 1px solid #475569; color: #cbd5e1;
+      padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .f-chip.active {
+      background: #1e3a8a; border-color: var(--accent); color: #fff;
+    }
+    .mini-search {
+      background: var(--bg-inner); border: 1px solid #475569; color: #fff;
+      padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 700; outline: none;
+      min-width: 160px; flex: 1; max-width: 240px;
+    }
+    .mini-search:focus { border-color: var(--accent); }
+
+    /* 타수 버튼 */
+    .hit-btn-group { display: inline-flex; gap: 5px; justify-content: center; }
     .hit-btn {
-      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
-      padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      background: #1e293b; border: 1.5px solid #475569; color: #cbd5e1;
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
       cursor: pointer; transition: all 0.15s;
     }
     .hit-btn:hover:not(:disabled) { border-color: var(--accent); color: #fff; background: #1e3a8a; }
     .hit-btn.selected {
       background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900;
     }
-    .hit-btn:disabled {
-      opacity: 0.32; cursor: not-allowed;
+    .hit-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+
+    /* 탭2 모바일 전용 길드원 배분 카드 */
+    .m-alloc-list { display: flex; flex-direction: column; gap: 10px; }
+    .m-alloc-card {
+      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .m-alloc-card.depleted { opacity: 0.55; border-style: dashed; }
+    .m-alloc-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .m-alloc-btns {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px;
+    }
+    .m-hit-btn {
+      background: #1e293b; border: 1.5px solid #475569; color: #e2e8f0;
+      padding: 10px 0; border-radius: 9px; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; min-height: 42px; text-align: center;
+    }
+    .m-hit-btn.selected {
+      background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900;
+    }
+    .m-hit-btn.btn-zero.selected {
+      background: #334155; border-color: #94a3b8; color: #fff;
+    }
+    .m-hit-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+    .m-alloc-bottom {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 12px; color: #94a3b8;
     }
 
     .alloc-tag {
@@ -178,16 +265,16 @@
       margin: 2px; border: 1px solid rgba(255,255,255,0.15);
     }
     .zone-board-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px;
     }
     .zone-board-card {
-      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 14px;
+      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 13px;
     }
     .zone-member-chip {
       display: inline-flex; align-items: center; gap: 5px;
       background: #1e293b; border: 1px solid #475569; color: #f8fafc;
-      padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
-      cursor: pointer; margin: 3px 3px 0 0;
+      padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; margin: 4px 4px 0 0;
     }
     .zone-member-chip:hover { border-color: #f43f5e; background: rgba(244, 63, 94, 0.15); }
     tr.row-depleted { opacity: 0.48; }
@@ -196,85 +283,157 @@
       padding: 3px 7px; border-radius: 6px; transition: background 0.15s;
     }
     .nick-click-btn:hover { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+
+    
+    /* 🤖 자동 최적 배분 패널 */
+    .auto-panel-card {
+      background: linear-gradient(145deg, #162238 0%, #0f172a 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.14);
+    }
+    .auto-panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+    }
+    .auto-goal-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .auto-goal-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    }
+    .goal-card {
+      background: #0b1120; border: 1.5px solid #334155; border-radius: 10px; padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .goal-card.mode-fee {
+      border-color: #a855f7; background: rgba(168, 85, 247, 0.1);
+    }
+    .goal-card.mode-target {
+      border-color: #38bdf8; background: rgba(56, 189, 248, 0.07);
+    }
+    .goal-card-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .goal-zone-label { font-size: 13.5px; font-weight: 900; }
+    .btn-fee-toggle {
+      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-fee-toggle.active {
+      background: #9333ea; border-color: #c084fc; color: #fff;
+    }
+    .goal-input {
+      width: 100%; background: #131d33; border: 1px solid #475569; color: #fde047;
+      padding: 7px 9px; border-radius: 8px; font-size: 15px; font-weight: 800; outline: none;
+    }
+    .goal-input:focus { border-color: #38bdf8; }
+    .goal-input:disabled { opacity: 0.4; color: #94a3b8; }
+    .goal-hint { font-size: 11px; color: #94a3b8; min-height: 15px; }
+    .auto-action-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .btn-auto-run {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border: 1.5px solid #38bdf8; color: #fff; padding: 11px 18px; border-radius: 10px;
+      font-size: 14px; font-weight: 900; cursor: pointer; min-height: 44px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); flex: 1; min-width: 180px;
+    }
+    .btn-auto-run:active { transform: scale(0.98); }
+    .goal-status-badge {
+      display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-top: 2px;
+    }
+    .gs-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid #10b981; }
+    .gs-short { background: rgba(244,63,94,0.22); color: #fda4af; border: 1px solid #f43f5e; }
+    .gs-fee { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
+
+    /* 하단 토스트 알림 */
+    #toast_bar {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #064e3b; border: 1.5px solid #34d399; color: #ecfdf5;
+      padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65); z-index: 99999;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; white-space: nowrap;
+    }
+    #toast_bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
-  <!-- 서버 인증 잠금 화면 (비밀번호는 Apps Script 서버에서만 검증) -->
+  <!-- 서버 인증 잠금 화면 -->
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#1e293b; border:2px solid #10b981; border-radius:18px; max-width:390px; width:100%; padding:28px 24px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
+    <div style="background:#1e293b; border:2px solid #10b981; border-radius:18px; max-width:390px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
-      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">기부보스필수 길드원 예상 투력 분석</h3>
-      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">길드원 전용 입력 및 배분 분석 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
+      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">기보필 길드원 예상 투력 분석</h3>
+      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">기보필 길드원 전용 입력 및 배분 분석 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
       <input type="password" id="gate_pw_input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyPw()"
-        style="width:100%; text-align:center; padding:12px; font-size:15px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
-      <button id="gate_submit_btn" onclick="verifyPw()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:12px; border-radius:10px; color:#fff; font-size:14.5px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
+        style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
+      <button id="gate_submit_btn" onclick="verifyPw()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
     </div>
   </div>
 
   <div class="container">
     <div class="header-bar">
       <div>
-        <h1 style="font-size:20px; color:#6ee7b7; margin-bottom:2px;">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기부보스필수</span>)</h1>
-        <span style="font-size:12.5px; color:#cbd5e1;">1타 점수 입력 시 3타 예상(×3) 자동 계산 · 영역별 타수 투자 및 잔여 총점 시뮬레이션</span>
+        <div class="header-title">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기보필</span>)</div>
+        <div class="header-sub">1타 점수 → 3타 예상(×3) 자동 계산 · 모바일 최적화 타수 배분 시뮬레이터</div>
       </div>
+      <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
     </div>
 
     <!-- 상단 탭 메뉴 -->
     <div class="main-tabs">
-      <button class="main-tab-btn active" id="tab_btn_input" onclick="switchMainTab('input')">✍️ 점수 입력 및 전체 현황</button>
-      <button class="main-tab-btn" id="tab_btn_analysis" onclick="switchMainTab('analysis')">🎯 영역별 타수 배분 분석</button>
+      <button class="main-tab-btn active" id="tab_btn_input" onclick="switchMainTab('input')">✍️ 점수 입력 · 현황</button>
+      <button class="main-tab-btn" id="tab_btn_analysis" onclick="switchMainTab('analysis')">🎯 영역별 타수 배분</button>
     </div>
 
-    <!-- 핵심 요약 대시보드 -->
+    <!-- 핵심 요약 대시보드 (모바일 2x2) -->
     <div class="summary-grid">
       <div class="stat-box" style="border-color:#34d399;">
-        <div class="stat-label">기입 완료 인원</div>
+        <div class="stat-label">기입 완료</div>
         <div class="stat-val" id="stat_entered_cnt" style="color:#6ee7b7;">0 / 0명</div>
         <div class="stat-sub" id="stat_missing_cnt">미기입 0명 남음</div>
       </div>
       <div class="stat-box" style="border-color:#38bdf8;">
-        <div class="stat-label">입력 인원 3타 예상 합계 (∑ 1타×3)</div>
+        <div class="stat-label">입력 3타 합계</div>
         <div class="stat-val" id="stat_entered_sum" style="color:#38bdf8;">0점</div>
         <div class="stat-sub" id="stat_entered_avg">1인 3타 평균: 0점</div>
       </div>
       <div class="stat-box" style="border-color:#fbbf24;">
-        <div class="stat-label" id="stat_proj_label">전체 인원 환산 예상 총점</div>
+        <div class="stat-label" id="stat_proj_label">전원 환산 총점</div>
         <div class="stat-val" id="stat_proj_all" style="color:#fde047;">0점</div>
-        <div class="stat-sub">미기입 인원은 입력 평균치로 추산</div>
+        <div class="stat-sub">미기입 평균치 추산</div>
       </div>
       <div class="stat-box" style="border-color:#a855f7;">
-        <div class="stat-label">전주 종료 시점 길드 총점</div>
+        <div class="stat-label">전주 마감 총점</div>
         <div class="stat-val" id="stat_prev_total" style="color:#d8b4fe;">0점</div>
-        <div class="stat-sub" id="stat_vs_prev">전주 대비 비교 대기 중</div>
+        <div class="stat-sub" id="stat_vs_prev">전주 비교 대기</div>
       </div>
     </div>
 
     <!-- [TAB 1] 점수 입력 및 전체 현황 -->
     <div id="view_tab_input">
-      <!-- 길드원 점수 입력 카드 -->
       <div class="card" style="border-left:4px solid #10b981;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
-            <h2 style="font-size:16.5px; color:#fff;">✍️ 내 1타 점수 입력 / 수정</h2>
-            <span style="font-size:12px; color:#94a3b8;">닉네임을 입력하면 구글 시트에 등록된 길드원이 아래에 뜹니다. 새 점수 입력 시 자동 업데이트됩니다.</span>
+            <h2 style="font-size:16px; color:#fff;">✍️ 내 1타 점수 입력 / 수정</h2>
+            <span style="font-size:12px; color:#94a3b8;">닉네임을 고르고 1타 점수를 입력하면 시트에 자동 반영됩니다.</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-sub" onclick="loadFromSheet(true)">🔄 시트 동기화</button>
-            <button class="btn-sub" onclick="downloadCsv()">📥 엑셀(CSV) 다운로드</button>
-          </div>
+          <button class="btn-sub" onclick="downloadCsv()">📥 CSV 저장</button>
         </div>
 
         <div class="input-row">
           <div class="ac-wrap">
-            <input type="text" id="nick_input" class="ac-input" placeholder="닉네임 검색 (클릭 시 전체 명단 표시)" autocomplete="off"
+            <input type="text" id="nick_input" class="ac-input" placeholder="닉네임 터치 후 선택" autocomplete="off"
               oninput="renderAutocomplete(this.value)" onfocus="renderAutocomplete(this.value)" onkeydown="onAcKeyDown(event)">
             <div id="ac_dropdown" class="ac-dropdown"></div>
           </div>
           <div>
-            <input type="number" id="score_input" class="ac-input" placeholder="1타 점수 입력 (예: 60000)" min="0" step="1000"
+            <input type="number" inputmode="numeric" id="score_input" class="ac-input" placeholder="1타 점수 (예: 60000)" min="0" step="1000"
               oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') submitMemberScore()">
-            <div id="live_3x_preview" style="font-size:11.5px; color:#fde047; margin-top:4px; padding-left:4px;">3타 예상(×3): 0점</div>
+            <div id="live_3x_preview" style="font-size:12px; color:#fde047; margin-top:4px; padding-left:4px;">3타 예상(×3): 0점</div>
           </div>
           <button class="btn-submit" id="btn_submit_score" onclick="submitMemberScore()">💾 등록 / 업데이트</button>
         </div>
@@ -285,69 +444,106 @@
       <!-- 미기입 길드원 리스트 -->
       <div class="card" style="border-left:4px solid #f43f5e;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2 style="font-size:15.5px; color:#fda4af;">🚨 미기입 길드원 리스트 (<span id="missing_cnt_title">0</span>명)</h2>
-          <button class="btn-sub" onclick="copyMissingList()">📋 미기입 명단 복사 (카톡 공지용)</button>
+          <h2 style="font-size:15px; color:#fda4af;">🚨 미기입 길드원 (<span id="missing_cnt_title">0</span>명)</h2>
+          <button class="btn-sub" onclick="copyMissingList()">📋 명단 복사</button>
         </div>
-        <p style="font-size:12px; color:#94a3b8; margin-top:3px;">* 이름을 클릭하면 위 입력창에 바로 자동 입력됩니다.</p>
+        <p style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다.</p>
         <div id="missing_chips_wrap" class="missing-chips"></div>
       </div>
 
-      <!-- 전체 길드원 현황 테이블 -->
+      <!-- 전체 길드원 현황 (PC 테이블 / 모바일 카드) -->
       <div class="card" style="border-left:4px solid #38bdf8;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <h2 style="font-size:16px; color:#fff;">📋 길드원 전체 현황 (<span id="roster_cnt_title">0</span>명 · 3타 예상 점수순 자동 정렬)</h2>
-          <span id="sync_status_badge" style="font-size:12px; color:#94a3b8;">인증 대기 중</span>
+          <h2 style="font-size:15.5px; color:#fff;">📋 길드원 전체 현황 (<span id="roster_cnt_title">0</span>명)</h2>
+          <span id="sync_status_badge" style="font-size:11.5px; color:#94a3b8;">인증 대기 중</span>
         </div>
-        <div class="table-wrap">
+
+        <div class="table-wrap desktop-only">
           <table>
             <thead>
               <tr>
                 <th style="width:65px;">순위</th>
                 <th style="text-align:left;">길드원 닉네임</th>
                 <th>1타 점수</th>
-                <th>3타 예상 점수 (×3)</th>
+                <th>3타 예상 (×3)</th>
                 <th>상태</th>
-                <th>최근 업데이트</th>
+                <th>업데이트</th>
               </tr>
             </thead>
             <tbody id="member_tbody"></tbody>
           </table>
         </div>
+
+        <div id="member_mobile_list" class="m-roster-list mobile-only"></div>
       </div>
     </div>
 
-    <!-- [TAB 2] 영역별 타수 배분 분석 -->
+    <!-- [TAB 2] 영역별 타수 배분 분석 (모바일 스티키 + 카드형 UI) -->
     <div id="view_tab_analysis" style="display:none;">
+      <!-- 🤖 자동 최적 배분 설정 카드 -->
+      <div class="auto-panel-card">
+        <div class="auto-panel-head" onclick="toggleAutoPanel()">
+          <div>
+            <div style="font-size:15.5px; font-weight:900; color:#38bdf8;">🤖 영역별 목표 설정 · 자동 최적 배분</div>
+            <div style="font-size:11.5px; color:#94a3b8;">목표 점수를 적거나 [참가만]을 켜고 실행하면 최저투력 참가비 + 최소 초과로 자동 배분합니다.</div>
+          </div>
+          <span id="auto_panel_toggle_txt" style="font-size:12px; font-weight:800; color:#94a3b8; white-space:nowrap;">접기 ▲</span>
+        </div>
+
+        <div id="auto_panel_body">
+          <div class="auto-goal-grid" id="auto_goal_grid"></div>
+          <div class="auto-action-bar">
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#cbd5e1; cursor:pointer;">
+              <input type="checkbox" id="chk_dump_leftover" onchange="saveZoneGoals()" style="width:16px; height:16px; accent-color:#38bdf8;">
+              <span>남는 타수 최고 목표 영역에 추가 몰빵</span>
+            </label>
+            <div style="display:flex; gap:7px; flex:1; justify-content:flex-end; flex-wrap:wrap;">
+              <button class="btn-sub" onclick="clearAllZoneGoals()">목표 비우기</button>
+              <button class="btn-auto-run" onclick="runOptimalAutoAllocate()">🚀 최적 자동 배분 실행</button>
+            </div>
+          </div>
+          <div id="auto_result_summary" class="msg-box" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
       <div class="card" style="border-left:4px solid #fbbf24;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
-            <h2 style="font-size:16.5px; color:#fde047;">🎯 영역 선택 후 길드원 1타 / 2타 / 3타 투자</h2>
-            <p style="font-size:12px; color:#94a3b8;">
-              아래 6개 영역 중 하나를 고른 뒤, 표에서 <b>길드원 이름을 클릭(+1타씩 순환)</b>하거나 <b>1타·2타·3타 버튼</b>을 누르면 총점수에서 차감되며 잔여 점수순으로 자동 줄세우기 됩니다.
-            </p>
+            <h2 style="font-size:16px; color:#fde047;">🎯 영역별 1타 / 2타 / 3타 배분</h2>
+            <p style="font-size:12px; color:#94a3b8;">위에서 영역을 고르고 아래 길드원의 타수 버튼을 누르세요.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-sub" onclick="copyZonePlanText()">📋 영역별 오더 복사</button>
-            <button class="btn-danger" onclick="resetAllAllocations()">🗑️ 전체 타수 초기화</button>
+            <button class="btn-sub" onclick="copyZonePlanText()">📋 오더 복사</button>
+            <button class="btn-danger" onclick="resetAllAllocations()">🗑️ 전체 초기화</button>
           </div>
         </div>
 
-        <!-- 6개 영역 선택 탭 -->
-        <div class="zone-selector-grid" id="zone_selector_grid"></div>
-
-        <!-- 선택 영역 요약 배너 -->
-        <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:11px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div id="active_zone_info" style="font-size:13.5px; font-weight:800; color:#fff;"></div>
-          <button class="btn-sub" onclick="resetCurrentZone()">현재 영역만 비우기</button>
+        <!-- 스크롤해도 상단에 고정되는 영역 선택 + 현황 바 -->
+        <div class="sticky-zone-dock">
+          <div class="zone-selector-grid" id="zone_selector_grid"></div>
+          <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div id="active_zone_info" style="font-size:13px; font-weight:800; color:#fff;"></div>
+            <button class="btn-sub" style="padding:5px 10px; font-size:11.5px;" onclick="resetCurrentZone()">이 영역 비우기</button>
+          </div>
         </div>
 
-        <!-- 잔여 점수순 길드원 타수 배분 테이블 -->
-        <div class="table-wrap">
+        <!-- 모바일 편의 필터 & 빠른 검색 -->
+        <div class="filter-toolbar">
+          <div class="filter-chips">
+            <button class="f-chip active" id="fchip_all" onclick="setAnalysisFilter('all')">전체</button>
+            <button class="f-chip" id="fchip_rem" onclick="setAnalysisFilter('rem')">잔여 타수 있음</button>
+            <button class="f-chip" id="fchip_cur" onclick="setAnalysisFilter('cur')">현재 영역 투입</button>
+          </div>
+          <input type="text" id="analysis_search" class="mini-search" placeholder="🔍 길드원 검색..." oninput="renderAnalysisTab()">
+        </div>
+
+        <!-- PC용 테이블 -->
+        <div class="table-wrap desktop-only">
           <table>
             <thead>
               <tr>
                 <th style="width:58px;">순위</th>
-                <th style="text-align:left;">길드원 (클릭 시 +1타)</th>
+                <th style="text-align:left;">길드원 (클릭 +1타)</th>
                 <th>1타 점수</th>
                 <th id="th_current_zone_invest">현재 영역 투자</th>
                 <th>배분 현황 (총 3타)</th>
@@ -358,22 +554,28 @@
             <tbody id="analysis_tbody"></tbody>
           </table>
         </div>
+
+        <!-- 모바일용 큼직한 터치 카드 리스트 -->
+        <div id="analysis_mobile_list" class="m-alloc-list mobile-only"></div>
       </div>
 
       <!-- 6개 영역별 투입 현황 한눈에 보기 -->
       <div class="card" style="border-left:4px solid #38bdf8;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <h2 style="font-size:16px; color:#fff;">🗺️ 영역별 투자 합산 및 투입 명단 요약</h2>
-          <span id="total_allocated_summary" style="font-size:12.5px; font-weight:800; color:#6ee7b7;"></span>
+          <h2 style="font-size:15.5px; color:#fff;">🗺️ 영역별 투자 합산 및 투입 명단</h2>
+          <span id="total_allocated_summary" style="font-size:12px; font-weight:800; color:#6ee7b7;"></span>
         </div>
         <div class="zone-board-grid" id="zone_board_grid"></div>
       </div>
     </div>
   </div>
 
+  <div id="toast_bar">✅ 완료되었습니다!</div>
+
 <script>
+  // ★ 둡둡 길드 전용 Apps Script 웹앱 링크
   const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXDtAHoyH-NlqJ1cyTFRgeffRsc3djQ-Kq3ohWV3_5KVA7eZOb_8MC2s8FdcIq4wqMGw/exec";
-  let activePw = sessionStorage.getItem("member_auth_pw") || "";
+  let activePw = sessionStorage.getItem("dubdub_auth_pw") || "";
 
   let dynamicRoster = [];
   let memberData = {};
@@ -381,27 +583,373 @@
   let acFocusIdx = -1;
   let currentAcList = [];
 
-  // 6개 영역 정의 및 타수 배분 상태
   const ZONES = [
-    { key: "절대", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
-    { key: "천상", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)" },
-    { key: "암흑", color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" },
-    { key: "불꽃", color: "#fb923c", bg: "rgba(251, 146, 60, 0.16)" },
     { key: "빙하", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)" },
-    { key: "초원", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" }
+    { key: "불꽃", color: "#fb923c", bg: "rgba(251, 146, 60, 0.16)" },
+    { key: "천상", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)" },
+    { key: "절대", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
+    { key: "초원", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" },
+    { key: "암흑", color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" }
   ];
-  let selectedZone = "절대";
-  // allocations[nick] = { "절대": 2, "천상": 1, ... }
+  let selectedZone = "빙하";
+  let analysisFilter = "all"; // 'all' | 'rem' | 'cur'
+  let autoPanelOpen = true;
+  // zoneGoals[zoneKey] = { mode: 'skip' | 'target' | 'fee', target: 0 }
+  let zoneGoals = {};
+  let dumpLeftover = false;
+  try {
+    const savedGoals = localStorage.getItem("dubdub_zone_goals_v1");
+    if (savedGoals) {
+      const parsed = JSON.parse(savedGoals);
+      zoneGoals = parsed.goals || {};
+      dumpLeftover = Boolean(parsed.dumpLeftover);
+    }
+  } catch (e) { zoneGoals = {}; }
+
+  function getZoneGoal(zk) {
+    if (!zoneGoals[zk]) zoneGoals[zk] = { mode: "skip", target: 0 };
+    return zoneGoals[zk];
+  }
+
+  function saveZoneGoals() {
+    const chk = document.getElementById("chk_dump_leftover");
+    if (chk) dumpLeftover = chk.checked;
+    try {
+      localStorage.setItem("dubdub_zone_goals_v1", JSON.stringify({ goals: zoneGoals, dumpLeftover }));
+    } catch (e) {}
+  }
+
+  function toggleAutoPanel() {
+    autoPanelOpen = !autoPanelOpen;
+    document.getElementById("auto_panel_body").style.display = autoPanelOpen ? "block" : "none";
+    document.getElementById("auto_panel_toggle_txt").innerText = autoPanelOpen ? "접기 ▲" : "열기 ▼";
+  }
+
+  function formatManKorean(num) {
+    const n = Number(num) || 0;
+    if (n <= 0) return "미투입 (0점)";
+    if (n >= 10000) {
+      const man = Math.floor(n / 10000);
+      const rest = n % 10000;
+      return rest > 0 ? `${man.toLocaleString()}만 ${rest.toLocaleString()}점` : `${man.toLocaleString()}만점`;
+    }
+    return `${n.toLocaleString()}점`;
+  }
+
+  function onGoalScoreInput(zk, rawVal) {
+    const val = Math.max(0, parseInt(String(rawVal || "0").replace(/[^0-9]/g, ""), 10) || 0);
+    const g = getZoneGoal(zk);
+    g.target = val;
+    if (g.mode !== "fee") {
+      g.mode = val > 0 ? "target" : "skip";
+    }
+    saveZoneGoals();
+    const hintEl = document.getElementById("goal_hint_" + zk);
+    if (hintEl) hintEl.innerText = g.mode === "fee" ? "최저투력 1타 자동 배정" : formatManKorean(val);
+    const cardEl = document.getElementById("goal_card_" + zk);
+    if (cardEl) {
+      cardEl.classList.toggle("mode-target", g.mode === "target");
+      cardEl.classList.toggle("mode-fee", g.mode === "fee");
+    }
+  }
+
+  function toggleZoneFeeMode(zk) {
+    const g = getZoneGoal(zk);
+    if (g.mode === "fee") {
+      g.mode = g.target > 0 ? "target" : "skip";
+    } else {
+      g.mode = "fee";
+    }
+    saveZoneGoals();
+    renderAutoGoalGrid();
+  }
+
+  function clearAllZoneGoals() {
+    ZONES.forEach(z => { zoneGoals[z.key] = { mode: "skip", target: 0 }; });
+    saveZoneGoals();
+    renderAutoGoalGrid();
+    const resBox = document.getElementById("auto_result_summary");
+    if (resBox) resBox.style.display = "none";
+    renderAnalysisTab();
+    showToast("목표 설정을 초기화했습니다.");
+  }
+
+  function renderAutoGoalGrid() {
+    const grid = document.getElementById("auto_goal_grid");
+    if (!grid) return;
+    const chk = document.getElementById("chk_dump_leftover");
+    if (chk) chk.checked = dumpLeftover;
+
+    grid.innerHTML = ZONES.map(z => {
+      const g = getZoneGoal(z.key);
+      const isFee = g.mode === "fee";
+      const isTgt = g.mode === "target" && g.target > 0;
+      const cls = isFee ? "mode-fee" : (isTgt ? "mode-target" : "");
+      return `
+        <div id="goal_card_${z.key}" class="goal-card ${cls}">
+          <div class="goal-card-top">
+            <span class="goal-zone-label" style="color:${z.color};">${z.key}</span>
+            <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">
+              ${isFee ? '✓ 참가만(1타)' : '참가만'}
+            </button>
+          </div>
+          <input type="number" inputmode="numeric" class="goal-input"
+            value="${g.target > 0 ? g.target : ''}"
+            placeholder="${isFee ? '참가비 1타 전용' : '목표 점수 (예: 1500000)'}"
+            ${isFee ? 'disabled' : ''}
+            oninput="onGoalScoreInput('${z.key}', this.value)">
+          <div id="goal_hint_${z.key}" class="goal-hint" style="color:${isFee ? '#d8b4fe' : (isTgt ? '#7dd3fc' : '#64748b')};">
+            ${isFee ? '최저투력 1타 자동 배정' : formatManKorean(g.target)}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function runOptimalAutoAllocate() {
+    const enteredMembers = dynamicRoster
+      .map(nick => ({ nick, score: memberData[nick]?.hitScore || 0 }))
+      .filter(m => m.score > 0);
+
+    if (enteredMembers.length === 0) {
+      showToast("⚠️ 1타 점수가 입력된 길드원이 없습니다.");
+      return;
+    }
+
+    const feeZones = ZONES.filter(z => getZoneGoal(z.key).mode === "fee").map(z => z.key);
+    const targetZones = ZONES
+      .filter(z => getZoneGoal(z.key).mode === "target" && getZoneGoal(z.key).target > 0)
+      .map(z => ({ key: z.key, target: getZoneGoal(z.key).target }))
+      .sort((a, b) => b.target - a.target); // 목표 점수가 높은 주력 영역부터 확보
+
+    if (feeZones.length === 0 && targetZones.length === 0) {
+      showToast("⚠️ 최소 1개 영역의 목표 점수나 [참가만]을 설정해 주세요.");
+      return;
+    }
+
+    const rem = {};
+    const scoreMap = {};
+    const newAlloc = {};
+    enteredMembers.forEach(m => {
+      rem[m.nick] = 3;
+      scoreMap[m.nick] = m.score;
+      newAlloc[m.nick] = {};
+    });
+
+    // 1단계: [참가만] 영역은 최저 투력 길드원부터 1타씩 배정 (고투력 손실 최소화)
+    const ascNicks = enteredMembers.slice().sort((a, b) => a.score - b.score).map(m => m.nick);
+    feeZones.forEach(zk => {
+      for (const nick of ascNicks) {
+        if (rem[nick] > 0) {
+          newAlloc[nick][zk] = (newAlloc[nick][zk] || 0) + 1;
+          rem[nick] -= 1;
+          break;
+        }
+      }
+    });
+
+    // 2단계: [목표 점수] 영역 배분 (고투력 3타 집중 투입 + 마지막 잔여 갭 정밀 조합 최소화)
+    targetZones.forEach(tz => {
+      const zk = tz.key;
+      const target = tz.target;
+      let cur = 0;
+
+      // 2-1. 벌크 투입: 남은 필요 점수를 넘지 않는 선에서 고투력 풀타(3타) 우선 집중
+      while (cur < target) {
+        const need = target - cur;
+        const cands = Object.keys(rem).filter(n => rem[n] > 0);
+        if (cands.length === 0) break;
+        cands.sort((a, b) => (scoreMap[b] - scoreMap[a]) || (rem[b] - rem[a]));
+        let picked = null;
+        for (const n of cands) {
+          if (scoreMap[n] * rem[n] <= need) {
+            picked = n;
+            break;
+          }
+        }
+        if (picked) {
+          const h = rem[picked];
+          newAlloc[picked][zk] = (newAlloc[picked][zk] || 0) + h;
+          rem[picked] -= h;
+          cur += scoreMap[picked] * h;
+        } else {
+          break;
+        }
+      }
+
+      // 2-2. 잔여 갭 정밀 탐색: 초과 점수 최소화 (1인 조합 & 2인 조합 탐색)
+      const need = target - cur;
+      if (need > 0) {
+        const cands = Object.keys(rem).filter(n => rem[n] > 0);
+        if (cands.length > 0) {
+          let best = null; // { over, splits, hits, picks: [[nick, h], ...] }
+          const consider = (val, splits, hits, picks) => {
+            if (val < need) return;
+            const over = val - need;
+            if (!best ||
+                over < best.over ||
+                (over === best.over && splits < best.splits) ||
+                (over === best.over && splits === best.splits && hits < best.hits)) {
+              best = { over, splits, hits, picks };
+            }
+          };
+
+          for (let i = 0; i < cands.length; i++) {
+            const n1 = cands[i];
+            for (let h1 = 1; h1 <= rem[n1]; h1++) {
+              consider(scoreMap[n1] * h1, 1, h1, [[n1, h1]]);
+            }
+          }
+          for (let i = 0; i < cands.length; i++) {
+            const n1 = cands[i];
+            for (let j = i + 1; j < cands.length; j++) {
+              const n2 = cands[j];
+              for (let h1 = 1; h1 <= rem[n1]; h1++) {
+                for (let h2 = 1; h2 <= rem[n2]; h2++) {
+                  if (h1 + h2 > 4) continue;
+                  consider(scoreMap[n1] * h1 + scoreMap[n2] * h2, 2, h1 + h2, [[n1, h1], [n2, h2]]);
+                }
+              }
+            }
+          }
+
+          if (best) {
+            best.picks.forEach(([n, h]) => {
+              newAlloc[n][zk] = (newAlloc[n][zk] || 0) + h;
+              rem[n] -= h;
+              cur += scoreMap[n] * h;
+            });
+          } else {
+            // 남은 전체 화력으로도 목표 미달 시 잔여 타수 전부 투입
+            cands.sort((a, b) => scoreMap[b] - scoreMap[a]);
+            cands.forEach(n => {
+              const h = rem[n];
+              newAlloc[n][zk] = (newAlloc[n][zk] || 0) + h;
+              rem[n] -= h;
+              cur += scoreMap[n] * h;
+            });
+          }
+        }
+      }
+    });
+
+    // 3단계: 로컬 미세 스왑 (초과 점수가 남았을 때 저투력 잔여 타수로 교체하거나 불필요 타수 회수)
+    targetZones.forEach(tz => {
+      const zk = tz.key;
+      const target = tz.target;
+      let improved = true;
+      let guard = 0;
+      while (improved && guard++ < 60) {
+        improved = false;
+        let cur = 0;
+        const inZone = [];
+        Object.keys(newAlloc).forEach(n => {
+          const h = newAlloc[n][zk] || 0;
+          if (h > 0) {
+            cur += scoreMap[n] * h;
+            inZone.push(n);
+          }
+        });
+        if (cur <= target) break;
+
+        // 불필요한 1타 제거 가능 여부 체크
+        inZone.sort((a, b) => scoreMap[a] - scoreMap[b]);
+        for (const n of inZone) {
+          if (cur - scoreMap[n] >= target) {
+            newAlloc[n][zk] -= 1;
+            if (newAlloc[n][zk] <= 0) delete newAlloc[n][zk];
+            rem[n] += 1;
+            improved = true;
+            break;
+          }
+        }
+        if (improved) continue;
+
+        // 1타 스왑으로 초과분 축소
+        const unused = Object.keys(rem).filter(n => rem[n] > 0);
+        let bestSwap = null;
+        for (const nIn of inZone) {
+          for (const nOut of unused) {
+            if (nIn === nOut) continue;
+            const diff = scoreMap[nIn] - scoreMap[nOut];
+            if (diff > 0 && cur - diff >= target) {
+              if (!bestSwap || diff > bestSwap.diff) {
+                bestSwap = { diff, nIn, nOut };
+              }
+            }
+          }
+        }
+        if (bestSwap) {
+          newAlloc[bestSwap.nIn][zk] -= 1;
+          if (newAlloc[bestSwap.nIn][zk] <= 0) delete newAlloc[bestSwap.nIn][zk];
+          rem[bestSwap.nIn] += 1;
+          newAlloc[bestSwap.nOut][zk] = (newAlloc[bestSwap.nOut][zk] || 0) + 1;
+          rem[bestSwap.nOut] -= 1;
+          improved = true;
+        }
+      }
+    });
+
+    // 4단계: 옵션 선택 시 남는 타수를 최고 목표 영역에 추가 몰빵
+    if (dumpLeftover && targetZones.length > 0) {
+      const topZk = targetZones[0].key;
+      Object.keys(rem).forEach(n => {
+        if (rem[n] > 0) {
+          newAlloc[n][topZk] = (newAlloc[n][topZk] || 0) + rem[n];
+          rem[n] = 0;
+        }
+      });
+    }
+
+    allocations = newAlloc;
+    saveAllocations();
+
+    // 결과 요약 출력
+    let hitOk = 0;
+    let shortList = [];
+    targetZones.forEach(tz => {
+      let sum = 0;
+      Object.keys(allocations).forEach(n => { sum += (allocations[n][tz.key] || 0) * scoreMap[n]; });
+      if (sum >= tz.target) hitOk++;
+      else shortList.push(`${tz.key}(-${(tz.target - sum).toLocaleString()}점)`);
+    });
+    const leftHits = Object.values(rem).reduce((a, b) => a + b, 0);
+    const leftScore = Object.keys(rem).reduce((a, n) => a + rem[n] * scoreMap[n], 0);
+
+    const resBox = document.getElementById("auto_result_summary");
+    if (shortList.length > 0) {
+      resBox.className = "msg-box msg-err";
+      resBox.innerText = `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳`;
+    } else {
+      resBox.className = "msg-box msg-ok";
+      resBox.innerText = `✅ 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳(최저투력) · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
+    }
+    resBox.style.display = "block";
+
+    // 첫 번째 설정된 목표 영역으로 포커스
+    if (targetZones.length > 0) selectedZone = targetZones[0].key;
+    else if (feeZones.length > 0) selectedZone = feeZones[0];
+
+    renderAnalysisTab();
+    showToast("🚀 최적 자동 배분이 완료되었습니다!");
+  }
   let allocations = {};
   try {
-    const savedAlloc = localStorage.getItem("gb_zone_allocations_v1");
+    const savedAlloc = localStorage.getItem("dubdub_zone_allocations_v1");
     if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
   } catch (e) { allocations = {}; }
 
   function saveAllocations() {
-    try {
-      localStorage.setItem("gb_zone_allocations_v1", JSON.stringify(allocations));
-    } catch (e) {}
+    try { localStorage.setItem("dubdub_zone_allocations_v1", JSON.stringify(allocations)); } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast_bar");
+    t.innerText = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
   }
 
   function escHtml(s) {
@@ -415,6 +963,14 @@
     document.getElementById("tab_btn_input").classList.toggle("active", isInput);
     document.getElementById("tab_btn_analysis").classList.toggle("active", !isInput);
     if (!isInput) renderAnalysisTab();
+  }
+
+  function setAnalysisFilter(f) {
+    analysisFilter = f;
+    ["all", "rem", "cur"].forEach(k => {
+      document.getElementById("fchip_" + k).classList.toggle("active", k === f);
+    });
+    renderAnalysisTab();
   }
 
   function findRosterMatch(raw) {
@@ -431,9 +987,7 @@
         const r = json.rows[i];
         const nick = String(r[0] || "").trim();
         if (!nick || nick === "총합계" || nick === "합계" || nick === "길드원명") continue;
-        if (!memberData[nick]) {
-          dynamicRoster.push(nick);
-        }
+        if (!memberData[nick]) dynamicRoster.push(nick);
         const hit = parseInt(String(r[1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
         memberData[nick] = {
           hitScore: hit,
@@ -449,7 +1003,7 @@
     }
     const now = new Date();
     document.getElementById("sync_status_badge").innerText =
-      `☁️ 시트 연동 완료 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
+      `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
     renderAll();
   }
 
@@ -465,7 +1019,7 @@
       const json = await res.json();
       if (json && json.ok) {
         activePw = val;
-        sessionStorage.setItem("member_auth_pw", val);
+        sessionStorage.setItem("dubdub_auth_pw", val);
         document.getElementById("gate_lock_overlay").style.display = "none";
         applySheetJson(json);
       } else {
@@ -474,7 +1028,7 @@
         inputEl.focus();
       }
     } catch (e) {
-      alert("서버 연결에 실패했습니다. Apps Script 웹앱 URL과 배포 상태를 확인해 주세요.");
+      alert("서버 연결에 실패했습니다. Apps Script 배포 상태를 확인해 주세요.");
     } finally {
       btnEl.disabled = false;
       btnEl.innerText = "🔓 입장하기";
@@ -508,7 +1062,7 @@
     acFocusIdx = -1;
 
     if (currentAcList.length === 0) {
-      dd.innerHTML = `<div style="padding:10px 14px; color:#fda4af; font-size:13px;">⚠️ 시트에 등록된 닉네임이 아닙니다.</div>`;
+      dd.innerHTML = `<div style="padding:11px 14px; color:#fda4af; font-size:13.5px;">⚠️ 시트에 등록된 닉네임이 아닙니다.</div>`;
       dd.style.display = "block";
       return;
     }
@@ -523,8 +1077,8 @@
         }
       }
       const badge = info.hitScore > 0
-        ? `<span style="font-size:11px; color:#6ee7b7;">${info.hitScore.toLocaleString()}점</span>`
-        : `<span style="font-size:11px; color:#fda4af;">미기입</span>`;
+        ? `<span style="font-size:12px; color:#6ee7b7;">${info.hitScore.toLocaleString()}점</span>`
+        : `<span style="font-size:12px; color:#fda4af;">미기입</span>`;
       return `<div class="ac-item" data-idx="${idx}" onmousedown="pickAcName('${escHtml(name)}')"><span>${label}</span>${badge}</div>`;
     }).join("");
     dd.style.display = "block";
@@ -537,8 +1091,12 @@
     if (info && info.hitScore > 0) {
       document.getElementById("score_input").value = info.hitScore;
       updateLivePreview();
+    } else {
+      document.getElementById("score_input").value = "";
+      updateLivePreview();
     }
     document.getElementById("score_input").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function onAcKeyDown(e) {
@@ -554,14 +1112,9 @@
       highlightAc();
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (acFocusIdx >= 0 && currentAcList[acFocusIdx]) {
-        pickAcName(currentAcList[acFocusIdx]);
-      } else if (currentAcList.length === 1) {
-        pickAcName(currentAcList[0]);
-      } else {
-        dd.style.display = "none";
-        document.getElementById("score_input").focus();
-      }
+      if (acFocusIdx >= 0 && currentAcList[acFocusIdx]) pickAcName(currentAcList[acFocusIdx]);
+      else if (currentAcList.length === 1) pickAcName(currentAcList[0]);
+      else { dd.style.display = "none"; document.getElementById("score_input").focus(); }
     } else if (e.key === "Escape") {
       dd.style.display = "none";
     }
@@ -586,20 +1139,21 @@
       document.getElementById("gate_lock_overlay").style.display = "flex";
       return;
     }
-    if (isManual) badge.innerText = "🔄 시트 불러오는 중...";
+    if (isManual) badge.innerText = "🔄 불러오는 중...";
     try {
       const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(activePw)}&_t=${Date.now()}`);
       const json = await res.json();
       if (!json || !json.ok) {
-        sessionStorage.removeItem("member_auth_pw");
+        sessionStorage.removeItem("dubdub_auth_pw");
         activePw = "";
         document.getElementById("gate_lock_overlay").style.display = "flex";
         return;
       }
       document.getElementById("gate_lock_overlay").style.display = "none";
       applySheetJson(json);
+      if (isManual) showToast("☁️ 시트 동기화 완료!");
     } catch (err) {
-      badge.innerText = "⚠️ 시트 연동 실패 (네트워크 또는 배포 확인)";
+      badge.innerText = "⚠️ 시트 연동 실패";
     }
   }
 
@@ -613,7 +1167,7 @@
 
     const matchedNick = findRosterMatch(rawNick);
     if (!matchedNick) {
-      showFormMsg("⚠️ 시트에 등록된 닉네임이 아닙니다. 아래 자동완성 목록에서 선택해 주세요.", true);
+      showFormMsg("⚠️ 시트에 등록된 닉네임이 아닙니다. 목록에서 선택해 주세요.", true);
       return;
     }
     if (hitScore <= 0) {
@@ -623,12 +1177,7 @@
 
     const now = new Date();
     const nowStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-    memberData[matchedNick] = {
-      hitScore,
-      est3x: hitScore * 3,
-      status: "입력완료",
-      updatedAt: nowStr
-    };
+    memberData[matchedNick] = { hitScore, est3x: hitScore * 3, status: "입력완료", updatedAt: nowStr };
     renderAll();
 
     const btn = document.getElementById("btn_submit_score");
@@ -641,7 +1190,8 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ pw: activePw, nickname: matchedNick, hitScore })
       });
-      showFormMsg(`✅ [${matchedNick}] 1타 ${hitScore.toLocaleString()}점 (3타 예상 ${(hitScore*3).toLocaleString()}점) 시트 반영 완료!`, false);
+      showFormMsg(`✅ [${matchedNick}] 1타 ${hitScore.toLocaleString()}점 (3타 ${(hitScore*3).toLocaleString()}점) 반영 완료!`, false);
+      showToast(`✅ ${matchedNick} 점수 저장 완료!`);
       setTimeout(() => loadFromSheet(false), 1200);
     } catch (e) {
       showFormMsg("⚠️ 시트 전송 중 오류가 발생했습니다.", true);
@@ -668,11 +1218,11 @@
     const projAll = entered.length > 0 ? Math.round(avg3x * totalMembers) : 0;
 
     document.getElementById("roster_cnt_title").innerText = totalMembers;
-    document.getElementById("stat_proj_label").innerText = `${totalMembers}명 전원 환산 예상 총점`;
+    document.getElementById("stat_proj_label").innerText = `${totalMembers}명 환산 총점`;
     document.getElementById("stat_entered_cnt").innerText = `${entered.length} / ${totalMembers}명`;
-    document.getElementById("stat_missing_cnt").innerText = `미기입 ${missing.length}명 남음`;
+    document.getElementById("stat_missing_cnt").innerText = `미기입 ${missing.length}명`;
     document.getElementById("stat_entered_sum").innerText = `${sum3x.toLocaleString()}점`;
-    document.getElementById("stat_entered_avg").innerText = `1인 3타 평균: ${avg3x.toLocaleString()}점`;
+    document.getElementById("stat_entered_avg").innerText = `평균: ${avg3x.toLocaleString()}점`;
     document.getElementById("stat_proj_all").innerText = `${projAll.toLocaleString()}점`;
     document.getElementById("stat_prev_total").innerText = `${prevWeekClosingTotal.toLocaleString()}점`;
 
@@ -680,10 +1230,10 @@
       const diff = projAll - prevWeekClosingTotal;
       const pct = ((diff / prevWeekClosingTotal) * 100).toFixed(1);
       document.getElementById("stat_vs_prev").innerHTML = diff >= 0
-        ? `<span style="color:#6ee7b7;">전주 대비 +${diff.toLocaleString()}점 (+${pct}%)</span>`
-        : `<span style="color:#fda4af;">전주 대비 ${diff.toLocaleString()}점 (${pct}%)</span>`;
+        ? `<span style="color:#6ee7b7;">+${diff.toLocaleString()} (+${pct}%)</span>`
+        : `<span style="color:#fda4af;">${diff.toLocaleString()} (${pct}%)</span>`;
     } else {
-      document.getElementById("stat_vs_prev").innerText = "전주 대비 비교 대기 중";
+      document.getElementById("stat_vs_prev").innerText = "전주 비교 대기";
     }
 
     document.getElementById("missing_cnt_title").innerText = missing.length;
@@ -694,10 +1244,11 @@
       mWrap.innerHTML = `<span style="color:#6ee7b7; font-size:13px; font-weight:800;">🎉 ${totalMembers}명 전원 기입 완료!</span>`;
     } else {
       mWrap.innerHTML = missing.map(m =>
-        `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)} (미기입)</span>`
+        `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)}</span>`
       ).join("");
     }
 
+    // PC 테이블
     document.getElementById("member_tbody").innerHTML = list.map((m, idx) => {
       const isDone = m.hitScore > 0;
       return `
@@ -712,15 +1263,35 @@
       `;
     }).join("");
 
+    // 모바일 카드 리스트
+    document.getElementById("member_mobile_list").innerHTML = list.map((m, idx) => {
+      const isDone = m.hitScore > 0;
+      return `
+        <div class="m-roster-card" onclick="pickAcName('${escHtml(m.name)}')">
+          <div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span style="font-size:12px; font-weight:900; color:${idx < 3 && isDone ? '#fde047' : '#94a3b8'}; min-width:28px;">${isDone ? (idx + 1) + "위" : "-"}</span>
+              <span style="font-size:15px; font-weight:800; color:${isDone ? '#fff' : '#94a3b8'};">${escHtml(m.name)}</span>
+              ${isDone ? '<span class="badge-done">완료</span>' : '<span class="badge-miss">미기입</span>'}
+            </div>
+            <div style="font-size:11.5px; color:#94a3b8; margin-top:3px; padding-left:35px;">
+              ${isDone ? `1타 <span style="color:#38bdf8; font-weight:700;">${m.hitScore.toLocaleString()}</span> · ${escHtml(m.updatedAt || "")}` : "터치해서 1타 점수 입력"}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:15px; font-weight:900; color:${isDone ? '#fde047' : '#475569'};">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</div>
+            <div style="font-size:10.5px; color:#94a3b8;">3타 예상</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
     renderAnalysisTab();
   }
 
   /* ================= 영역별 타수 배분 분석 로직 ================= */
-
   function getMemberAllocMap(nick) {
-    if (!allocations[nick] || typeof allocations[nick] !== "object") {
-      allocations[nick] = {};
-    }
+    if (!allocations[nick] || typeof allocations[nick] !== "object") allocations[nick] = {};
     return allocations[nick];
   }
 
@@ -734,14 +1305,13 @@
     renderAnalysisTab();
   }
 
-  // 특정 영역에 타수(1, 2, 3) 직접 설정 (이미 선택된 값을 다시 누르면 0으로 해제)
   function setZoneHits(nick, targetHits) {
     const m = getMemberAllocMap(nick);
     const curInZone = Number(m[selectedZone]) || 0;
     const otherUsed = getUsedHits(nick) - curInZone;
     const maxAllowed = Math.max(0, 3 - otherUsed);
 
-    if (curInZone === targetHits) {
+    if (targetHits === 0 || curInZone === targetHits) {
       delete m[selectedZone];
     } else {
       const nextVal = Math.min(targetHits, maxAllowed);
@@ -752,7 +1322,6 @@
     renderAnalysisTab();
   }
 
-  // 길드원 이름 클릭 시 현재 영역에 +1타씩 순환 (0 -> 1 -> 2 -> 3 -> 0)
   function cycleZoneHits(nick) {
     const m = getMemberAllocMap(nick);
     const curInZone = Number(m[selectedZone]) || 0;
@@ -780,6 +1349,7 @@
     });
     saveAllocations();
     renderAnalysisTab();
+    showToast(`🗑️ [${selectedZone}] 영역 배분을 비웠습니다.`);
   }
 
   function resetAllAllocations() {
@@ -787,13 +1357,13 @@
     allocations = {};
     saveAllocations();
     renderAnalysisTab();
+    showToast("🗑️ 전체 타수 배분이 초기화되었습니다.");
   }
 
   function renderAnalysisTab() {
+    renderAutoGoalGrid();
     const zoneStats = {};
-    ZONES.forEach(z => {
-      zoneStats[z.key] = { hits: 0, score: 0, members: [] };
-    });
+    ZONES.forEach(z => { zoneStats[z.key] = { hits: 0, score: 0, members: [] }; });
 
     dynamicRoster.forEach(nick => {
       const hitScore = memberData[nick]?.hitScore || 0;
@@ -808,35 +1378,46 @@
       });
     });
 
-    // 1. 상단 6개 영역 선택 바 렌더링
-    const selectorGrid = document.getElementById("zone_selector_grid");
-    selectorGrid.innerHTML = ZONES.map(z => {
+    // 1. 상단 6개 영역 선택 바
+    document.getElementById("zone_selector_grid").innerHTML = ZONES.map(z => {
       const st = zoneStats[z.key];
       const isActive = z.key === selectedZone;
+      const g = getZoneGoal(z.key);
+      let gBadge = "";
+      if (g.mode === "fee") {
+        gBadge = `<div class="goal-status-badge gs-fee">참가만</div>`;
+      } else if (g.mode === "target" && g.target > 0) {
+        const diff = st.score - g.target;
+        gBadge = diff >= 0
+          ? `<div class="goal-status-badge gs-ok">달성 +${(diff/10000).toFixed(1)}만</div>`
+          : `<div class="goal-status-badge gs-short">부족 ${(diff/10000).toFixed(1)}만</div>`;
+      }
       return `
         <div class="zone-pill ${isActive ? 'active' : ''}"
           style="border-color:${isActive ? z.color : '#334155'}; background:${isActive ? z.bg : '#0f172a'};"
           onclick="selectZone('${z.key}')">
           <div class="zone-pill-name" style="color:${z.color};">${z.key}</div>
-          <div class="zone-pill-score">${st.score.toLocaleString()}점</div>
+          <div class="zone-pill-score">${st.score.toLocaleString()}</div>
           <div class="zone-pill-cnt">${st.members.length}명 · ${st.hits}타</div>
+          ${gBadge}
         </div>
       `;
     }).join("");
 
-    // 2. 선택 영역 배너 업데이트
+    // 2. 선택 영역 배너
     const curZoneObj = ZONES.find(z => z.key === selectedZone) || ZONES[0];
     const curSt = zoneStats[selectedZone];
     document.getElementById("active_zone_banner").style.borderColor = curZoneObj.color;
     document.getElementById("active_zone_info").innerHTML = `
-      현재 선택 영역: <span style="color:${curZoneObj.color}; font-size:15px;">[${curZoneObj.key}]</span>
-      &nbsp;|&nbsp; 투입 인원 <span style="color:#6ee7b7;">${curSt.members.length}명 (${curSt.hits}타)</span>
-      &nbsp;|&nbsp; 영역 예상 합계 <span style="color:#fde047;">${curSt.score.toLocaleString()}점</span>
+      <span style="color:${curZoneObj.color}; font-size:14.5px;">[${curZoneObj.key}]</span>
+      <span style="color:#6ee7b7; margin-left:6px;">${curSt.members.length}명(${curSt.hits}타)</span>
+      <span style="color:#fde047; margin-left:6px;">${curSt.score.toLocaleString()}점</span>
     `;
     document.getElementById("th_current_zone_invest").innerHTML = `<span style="color:${curZoneObj.color};">[${curZoneObj.key}] 투자 타수</span>`;
 
-    // 3. 남은 총점수 기준 자동 줄세우기 (남은 총점수 내림차순 -> 1타 점수 내림차순 -> 이름순)
-    const rowsData = dynamicRoster.map(nick => {
+    // 3. 정렬 및 필터링
+    const searchQ = (document.getElementById("analysis_search")?.value || "").trim().toLowerCase();
+    let rowsData = dynamicRoster.map(nick => {
       const hitScore = memberData[nick]?.hitScore || 0;
       const total3x = hitScore * 3;
       const usedHits = getUsedHits(nick);
@@ -854,14 +1435,17 @@
       a.nick.localeCompare(b.nick, "ko")
     );
 
-    const tbody = document.getElementById("analysis_tbody");
-    tbody.innerHTML = rowsData.map((row, idx) => {
+    if (analysisFilter === "rem") rowsData = rowsData.filter(r => r.hitScore > 0 && r.remHits > 0);
+    else if (analysisFilter === "cur") rowsData = rowsData.filter(r => r.curZoneHits > 0);
+    if (searchQ) rowsData = rowsData.filter(r => r.nick.toLowerCase().includes(searchQ));
+
+    // PC 테이블 렌더링
+    document.getElementById("analysis_tbody").innerHTML = rowsData.map((row, idx) => {
       const isEntered = row.hitScore > 0;
       const isDepleted = isEntered && row.remHits === 0;
       const otherUsed = row.usedHits - row.curZoneHits;
       const maxForCurZone = 3 - otherUsed;
 
-      // 타수 버튼 (1타, 2타, 3타)
       const hitBtns = [1, 2, 3].map(h => {
         const isSelected = row.curZoneHits === h;
         const disabled = !isEntered || h > maxForCurZone;
@@ -869,7 +1453,6 @@
           onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}타</button>`;
       }).join("");
 
-      // 배분된 영역 뱃지 목록
       const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
         const h = Number(row.m[z.key]);
         return `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${h}타</span>`;
@@ -879,34 +1462,77 @@
         <tr class="${isDepleted ? 'row-depleted' : ''}">
           <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</td>
           <td style="text-align:left; font-weight:800;">
-            <span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}" title="클릭 시 [${escHtml(selectedZone)}] +1타">
-              ${escHtml(row.nick)}
-            </span>
+            <span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}">${escHtml(row.nick)}</span>
           </td>
           <td style="color:#38bdf8; font-weight:700;">${isEntered ? row.hitScore.toLocaleString() + "점" : "<span style='color:#64748b;'>미기입</span>"}</td>
           <td><div class="hit-btn-group">${hitBtns}</div></td>
           <td>${tags || "<span style='color:#64748b; font-size:12px;'>미배정</span>"}</td>
-          <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits} / 3타 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
+          <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits}/3 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
           <td style="font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">
             ${isEntered ? row.remScore.toLocaleString() + "점" : "-"}
-            ${row.usedHits > 0 && isEntered ? `<div style="font-size:10.5px; color:#fda4af; font-weight:700;">(-${(row.hitScore * row.usedHits).toLocaleString()})</div>` : ""}
           </td>
         </tr>
       `;
     }).join("");
 
-    // 4. 하단 6개 영역별 요약 보드 렌더링
+    // 모바일 카드 렌더링 (큰 터치 버튼 0타/1타/2타/3타)
+    const mList = document.getElementById("analysis_mobile_list");
+    if (rowsData.length === 0) {
+      mList.innerHTML = `<div style="text-align:center; padding:24px; color:#94a3b8; font-size:13px;">해당 조건에 맞는 길드원이 없습니다.</div>`;
+    } else {
+      mList.innerHTML = rowsData.map((row, idx) => {
+        const isEntered = row.hitScore > 0;
+        const isDepleted = isEntered && row.remHits === 0;
+        const otherUsed = row.usedHits - row.curZoneHits;
+        const maxForCurZone = 3 - otherUsed;
+
+        const mBtns = [0, 1, 2, 3].map(h => {
+          const isSelected = row.curZoneHits === h;
+          const disabled = !isEntered || (h > 0 && h > maxForCurZone);
+          const label = h === 0 ? "해제" : `${h}타`;
+          return `<button class="m-hit-btn ${h === 0 ? 'btn-zero' : ''} ${isSelected ? 'selected' : ''}" ${disabled ? 'disabled' : ''}
+            onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${label}</button>`;
+        }).join("");
+
+        const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
+          const h = Number(row.m[z.key]);
+          return `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${h}타</span>`;
+        }).join("");
+
+        return `
+          <div class="m-alloc-card ${isDepleted ? 'depleted' : ''}">
+            <div class="m-alloc-top">
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span style="font-size:12px; font-weight:900; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</span>
+                <span style="font-size:15.5px; font-weight:900; color:#fff;">${escHtml(row.nick)}</span>
+                <span style="font-size:12px; color:#38bdf8; font-weight:700;">${isEntered ? `1타 ${row.hitScore.toLocaleString()}` : "미기입"}</span>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-size:14.5px; font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() + "점" : "-"}</span>
+                <span style="font-size:11px; color:#94a3b8; display:block;">남은 총점 (${row.remHits}타)</span>
+              </div>
+            </div>
+            <div class="m-alloc-btns">${mBtns}</div>
+            <div class="m-alloc-bottom">
+              <div>${tags || "<span style='color:#64748b;'>미배정</span>"}</div>
+              <div style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">사용 ${row.usedHits} / 3타</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 4. 하단 6개 영역별 요약 보드
     let grandTotalScore = 0;
     let grandTotalHits = 0;
-    const boardGrid = document.getElementById("zone_board_grid");
-    boardGrid.innerHTML = ZONES.map(z => {
+    document.getElementById("zone_board_grid").innerHTML = ZONES.map(z => {
       const st = zoneStats[z.key];
       grandTotalScore += st.score;
       grandTotalHits += st.hits;
       st.members.sort((a, b) => b.score - a.score);
       const chips = st.members.length > 0
         ? st.members.map(m =>
-            `<span class="zone-member-chip" title="클릭 시 해당 영역 배정 해제" onclick="removeZoneMember('${z.key}', '${escHtml(m.nick)}')">
+            `<span class="zone-member-chip" onclick="removeZoneMember('${z.key}', '${escHtml(m.nick)}')">
               ${escHtml(m.nick)} <span style="color:${z.color}; font-weight:900;">${m.hits}타</span>
               <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span> ✕
             </span>`
@@ -916,7 +1542,7 @@
       return `
         <div class="zone-board-card" style="border-top:3px solid ${z.color};">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:15px; font-weight:900; color:${z.color};">${z.key} 영역</span>
+            <span style="font-size:14.5px; font-weight:900; color:${z.color};">${z.key} 영역</span>
             <span style="font-size:13.5px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11.5px; color:#94a3b8;">(${st.hits}타)</span></span>
           </div>
           <div>${chips}</div>
@@ -925,11 +1551,11 @@
     }).join("");
 
     document.getElementById("total_allocated_summary").innerText =
-      `전체 배정 합계: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타 투자 완료)`;
+      `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
   }
 
   function copyZonePlanText() {
-    const lines = ["[기부보스필수 쟁탈전 영역별 타수 배분표]"];
+    const lines = ["[기보필 쟁탈전 영역별 타수 배분표]"];
     ZONES.forEach(z => {
       const list = [];
       let sum = 0;
@@ -945,16 +1571,18 @@
       const detail = list.length > 0
         ? list.map(x => `${x.nick}(${x.h}타)`).join(", ")
         : "미배정";
-      lines.push(`▪ ${z.key} [${sum.toLocaleString()}점]: ${detail}`);
+      const g = getZoneGoal(z.key);
+      const tag = g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : "");
+      lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${detail}`);
     });
-    navigator.clipboard.writeText(lines.join("\n")).then(() => alert("영역별 타수 배분표가 복사되었습니다!"));
+    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 영역별 오더가 복사되었습니다!"));
   }
 
   function copyMissingList() {
     const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0);
-    if (missing.length === 0) { alert("미기입 길드원이 없습니다!"); return; }
-    const txt = `[기부보스필수 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
-    navigator.clipboard.writeText(txt).then(() => alert("미기입 명단이 복사되었습니다!"));
+    if (missing.length === 0) { showToast("🎉 미기입 길드원이 없습니다!"); return; }
+    const txt = `[기보필 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
+    navigator.clipboard.writeText(txt).then(() => showToast("📋 미기입 명단이 복사되었습니다!"));
   }
 
   function downloadCsv() {
@@ -968,7 +1596,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "기부보스필수_길드원_예상투력.csv";
+    a.download = "기길필_길드원_예상투력.csv";
     a.click();
   }
 
