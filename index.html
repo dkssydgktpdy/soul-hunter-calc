@@ -12943,6 +12943,35 @@
       }
     }
 
+    // ★ 위치가 자유로운 방어구·무기 룬은 기존 슬롯 위치를 그대로 유지해 불필요한 밀림 방지!
+    const prevRuneMap = HELPER_DIFF_STATE.rune.prev;
+    if (prevRuneMap) {
+      // 1) 방어구 3칸 위치 안정화 (고정 위치 룬 제외하고 기존 슬롯 우선 유지)
+      const arIds = ['slot_armor_top', 'slot_armor_mid', 'slot_armor_bot'];
+      const isFixedAr = r => r && (r.slotPos === 'top' || r.slotPos === 'mid' || r.slotPos === 'bot' || r.slotPos === 'job_auto');
+      const getFixedArIdx = r => r.slotPos === 'top' ? 0 : (r.slotPos === 'mid' ? 1 : (r.slotPos === 'bot' ? 2 : (currentRuneJob === 'reaper' ? 0 : (currentRuneJob === 'mage' ? 1 : 2))));
+      const nextAr = [null, null, null], freeAr = [];
+      finalArmor.slots.forEach(r => { if (!r) return; if (isFixedAr(r)) nextAr[getFixedArIdx(r)] = r; else freeAr.push(r); });
+      const remAr = [];
+      freeAr.forEach(r => {
+        const mIdx = arIds.findIndex((sid, idx) => !nextAr[idx] && prevRuneMap[sid] && prevRuneMap[sid].tier === r.tier && prevRuneMap[sid].name === r.name);
+        if (mIdx !== -1) nextAr[mIdx] = r; else remAr.push(r);
+      });
+      for (let i = 0; i < 3; i++) if (!nextAr[i] && remAr.length) nextAr[i] = remAr.shift();
+      finalArmor.slots = nextAr;
+
+      // 2) 무기 3칸 위치 안정화 (기존 슬롯 우선 유지)
+      const wpIds = ['slot_weap_1', 'slot_weap_2', 'slot_weap_3'];
+      const nextWp = [null, null, null], remWp = [];
+      finalWeap.slots.forEach(r => {
+        if (!r) return;
+        const mIdx = wpIds.findIndex((sid, idx) => weapUnlockFlags[idx] && !nextWp[idx] && prevRuneMap[sid] && prevRuneMap[sid].tier === r.tier && prevRuneMap[sid].name === r.name);
+        if (mIdx !== -1) nextWp[mIdx] = r; else remWp.push(r);
+      });
+      for (let i = 0; i < 3; i++) if (weapUnlockFlags[i] && !nextWp[i] && remWp.length) nextWp[i] = remWp.shift();
+      finalWeap.slots = nextWp;
+    }
+
     // 룬 추천 변경 감지 (10칸 비교)
     const curRuneSnap = {
       slot_armor_top: { label:'상의',    r: finalArmor.slots[0] },
@@ -13526,8 +13555,10 @@
     return { effP, atkPct, ampPct, effStep };
   }
 
- // 보유 보석을 장착된 코어들에 최적 배분 (사슬 한도 maxCap 내 4칸 꽉 채움 · 포인트 맥스/맥스오버 허용 · 공/증폭 최대화)
-  // 보유 보석을 장착된 코어들에 최적 배분 (사슬 리밋 내 실제 log10 곱연산 최대화 · 포인트 맥스오버 허용 · 24칸 공×증폭 밸런싱)
+ // 보유 보석을 장착된 코어들에 3단계 절대 우선순위로 최적 배분
+  // [1순위] 사슬 한도 내 전 코어 maxP(고대32/신화28/전설20) 이상 무조건 우선 달성
+  // [2순위] 코어 간·여분 보석 간 스왑으로 maxP 미달 코어 구제
+  // [3순위] 전 코어 달성 포인트(effP)를 1P도 떨어뜨리지 않는 조건에서 전체 24칸 (공% × 공증%) 극대화
   function allocateGemsToCores(equippedCores) {
     if (!ownedSoulGems.length || !equippedCores.length) return null;
     const tierWeight = { ancient: 5, mythic: 4, legend: 3, unique: 2, advanced: 1 };
@@ -13538,32 +13569,46 @@
       return getSingleInstanceScore(cb) - getSingleInstanceScore(ca);
     });
 
+    const getCoreUnlockScore = (inst, pSum) => {
+      const unlocked = getCoreUnlockedStatsByPoints(inst.tier, inst.core, pSum);
+      const c = inst.core;
+      let themeMult = 1;
+      if (unlocked.effStep > 0) {
+        if (c.isHyperRate) themeMult = unlocked.effStep === 1 ? 150 : (unlocked.effStep === 2 ? 500 : 2000);
+        else if (c.isHyperDmg) themeMult = unlocked.effStep === 1 ? 25 : (unlocked.effStep === 2 ? 925 : 123425);
+        else if (c.isMark) themeMult = unlocked.effStep === 1 ? 5 : (unlocked.effStep === 2 ? 1000 : 1200000);
+        else if (c.isAwkSkill) themeMult = (unlocked.effStep === 1 ? 50 : (unlocked.effStep === 2 ? 350 : 3850)) / 100;
+        else themeMult = Math.max(1, (unlocked.effStep === 1 ? c.p12 : (unlocked.effStep === 2 ? (c.p12 + c.p16) : (c.p12 + c.p16 + c.p20))) / 100);
+      }
+      const coreLog = Math.log10(1 + unlocked.atkPct / 100) + Math.log10(1 + unlocked.ampPct / 100) + Math.log10(Math.max(1, themeMult));
+      return { effP: unlocked.effP, coreLog };
+    };
+
     const usedGemIds = new Set();
     const assignments = Array.from({ length: equippedCores.length }, () => []);
-    let runningAtkSum = 0;
-    let runningAmpSum = 0;
 
+    // ==================== PHASE 1: 코어별 maxP 최우선 초기 배분 ====================
     coreIndices.forEach(cIdx => {
       const inst = equippedCores[cIdx];
       const maxCap = CORE_TIER_META[inst.tier].maxCap;
+      const maxP = CORE_TIER_META[inst.tier].maxP;
 
       const remaining = ownedSoulGems.filter(g => !usedGemIds.has(g.id));
       if (!remaining.length) return;
 
-      // 후보 풀 구성: 높은 스탯 / 높은 포인트 / 낮은 사슬 균형 선별 (최대 24개)
-      const byStat = [...remaining].sort((a, b) => ((b.atk || 0) + (b.amp || 0)) - ((a.atk || 0) + (a.amp || 0)) || tierWeight[b.tier] - tierWeight[a.tier] || b.pt - a.pt);
-      const byPt   = [...remaining].sort((a, b) => b.pt - a.pt || tierWeight[b.tier] - tierWeight[a.tier] || a.chain - b.chain);
-      const byCh   = [...remaining].sort((a, b) => a.chain - b.chain || b.pt - a.pt);
+      // 포인트 높은 순 + 낮은 사슬 순 + 스탯 높은 순으로 후보 22개 균형 구성
+      const byPt   = [...remaining].sort((a, b) => b.pt - a.pt || a.chain - b.chain || ((b.atk || 0) + (b.amp || 0)) - ((a.atk || 0) + (a.amp || 0)));
+      const byCh   = [...remaining].sort((a, b) => a.chain - b.chain || b.pt - a.pt || ((b.atk || 0) + (b.amp || 0)) - ((a.atk || 0) + (a.amp || 0)));
+      const byStat = [...remaining].sort((a, b) => ((b.atk || 0) + (b.amp || 0)) - ((a.atk || 0) + (a.amp || 0)) || b.pt - a.pt);
       const candSet = new Set();
-      const pushTop = (arr, limit) => { for (const g of arr) { if (candSet.size >= 24 || limit-- <= 0) break; candSet.add(g); } };
+      const pushTop = (arr, limit) => { for (const g of arr) { if (candSet.size >= 22 || limit-- <= 0) break; candSet.add(g); } };
       pushTop(byPt, 14);
-      pushTop(byStat, 14);
-      pushTop(byCh, 8);
+      pushTop(byCh, 6);
+      pushTop(byStat, 10);
       const avail = Array.from(candSet);
 
-      const baseGemLog10 = Math.log10(1 + runningAtkSum / 100) + Math.log10(1 + runningAmpSum / 100);
       let bestSubset = [];
-      let bestScore = -1;
+      let bestScore = -Infinity;
 
       function scoreSubset(sub) {
         let cSum = 0, pSum = 0, atkSum = 0, ampSum = 0, tierSum = 0;
@@ -13574,30 +13619,20 @@
           ampSum += (g.amp || 0);
           tierSum += (tierWeight[g.tier] || 1);
         }
-        // 사슬 한도 초과만 유일한 하드 제한! (포인트 맥스 오버는 100% 허용)
-        if (cSum > maxCap) return -1;
+        if (cSum > maxCap) return -Infinity;
 
-        // 1) 이 코어에서 pSum으로 실제 해금되는 코어 배율 (log10)
-        const unlocked = getCoreUnlockedStatsByPoints(inst.tier, inst.core, pSum);
-        const c = inst.core;
-        let themeMult = 1;
-        if (unlocked.effStep > 0) {
-          if (c.isHyperRate) themeMult = unlocked.effStep === 1 ? 150 : (unlocked.effStep === 2 ? 500 : 2000);
-          else if (c.isHyperDmg) themeMult = unlocked.effStep === 1 ? 25 : (unlocked.effStep === 2 ? 925 : 123425);
-          else if (c.isMark) themeMult = unlocked.effStep === 1 ? 5 : (unlocked.effStep === 2 ? 1000 : 1200000);
-          else if (c.isAwkSkill) themeMult = (unlocked.effStep === 1 ? 50 : (unlocked.effStep === 2 ? 350 : 3850)) / 100;
-          else themeMult = Math.max(1, (unlocked.effStep === 1 ? c.p12 : (unlocked.effStep === 2 ? (c.p12 + c.p16) : (c.p12 + c.p16 + c.p20))) / 100);
-        }
-        const coreLog10 = Math.log10(1 + unlocked.atkPct / 100) + Math.log10(1 + unlocked.ampPct / 100) + Math.log10(Math.max(1, themeMult));
-
-        // 2) 전체 24칸 기준 (누적 보석 공%) × (누적 보석 증폭%) 실제 곱연산 상승분 (log10)
-        const nextGemLog10 = Math.log10(1 + (runningAtkSum + atkSum) / 100) + Math.log10(1 + (runningAmpSum + ampSum) / 100);
-        const gemDeltaLog10 = nextGemLog10 - baseGemLog10;
-
-        // 3) 동률(또는 공/증폭 미입력)일 때만 작용하는 보조 정렬: 4칸 풀충전 ➔ 고등급 보석 ➔ 포인트 맥스/오버 ➔ 사슬 한도 풀활용
-        const tieBreaker = (sub.length * 0.001) + (tierSum * 0.0002) + (pSum * 0.00005) + (cSum * 0.00001);
-
-        return coreLog10 + gemDeltaLog10 + tieBreaker;
+        const { effP, coreLog } = getCoreUnlockScore(inst, pSum);
+        const hitMaxP = pSum >= maxP ? 1 : 0;
+        const overPt = Math.max(0, pSum - maxP);
+        // 1순위: maxP 이상 달성(+1,000,000) > 2순위: 코어 해금배율·effP > 3순위: 불필요한 포인트 오버 최소화(뒷코어 배려) > 4순위: 공/공증·4칸 채움
+        const statScore = Math.log10(1 + atkSum / 100) + Math.log10(1 + ampSum / 100);
+        return (hitMaxP * 1000000)
+          + (coreLog * 10000)
+          + (effP * 100)
+          - (overPt * 3)
+          + (statScore * 0.25)
+          + (sub.length * 0.05)
+          + (tierSum * 0.001);
       }
 
       const N = avail.length;
@@ -13618,13 +13653,174 @@
         }
       }
 
-      bestSubset.forEach(g => {
-        usedGemIds.add(g.id);
-        runningAtkSum += (g.atk || 0);
-        runningAmpSum += (g.amp || 0);
-      });
+      bestSubset.forEach(g => usedGemIds.add(g.id));
       assignments[cIdx] = bestSubset;
     });
+
+    // ==================== PHASE 2: 전역 스왑으로 maxP 미달 코어 최대한 구제 ====================
+    const evalPointsGlobal = () => {
+      let maxHits = 0, coreLogSum = 0, effPSum = 0;
+      for (let i = 0; i < equippedCores.length; i++) {
+        const inst = equippedCores[i];
+        const maxP = CORE_TIER_META[inst.tier].maxP;
+        const pSum = assignments[i].reduce((a, g) => a + g.pt, 0);
+        const { effP, coreLog } = getCoreUnlockScore(inst, pSum);
+        if (pSum >= maxP) maxHits++;
+        coreLogSum += coreLog;
+        effPSum += effP;
+      }
+      return { maxHits, coreLogSum, effPSum };
+    };
+    const isPtsBetter = (a, b) => {
+      if (a.maxHits !== b.maxHits) return a.maxHits > b.maxHits;
+      if (Math.abs(a.coreLogSum - b.coreLogSum) > 1e-6) return a.coreLogSum > b.coreLogSum;
+      return a.effPSum > b.effPSum;
+    };
+
+    let p2Improved = true, p2Guard = 0;
+    while (p2Improved && p2Guard++ < 35) {
+      p2Improved = false;
+      let curGlobal = evalPointsGlobal();
+
+      // 2-A) 빈 소켓 채우기 / 미장착 보석과 1:1 교체로 포인트 상승 탐색 (전체 인벤토리 대상)
+      const unusedList = ownedSoulGems.filter(g => !usedGemIds.has(g.id));
+      for (let i = 0; i < equippedCores.length && !p2Improved; i++) {
+        const maxCap = CORE_TIER_META[equippedCores[i].tier].maxCap;
+        const cSum = assignments[i].reduce((a, g) => a + g.chain, 0);
+        // 빈 소켓 추가
+        if (assignments[i].length < 4) {
+          for (const u of unusedList) {
+            if (cSum + u.chain > maxCap) continue;
+            assignments[i].push(u);
+            const nxt = evalPointsGlobal();
+            if (isPtsBetter(nxt, curGlobal)) { usedGemIds.add(u.id); p2Improved = true; break; }
+            assignments[i].pop();
+          }
+        }
+        if (p2Improved) break;
+        // 1:1 교체
+        for (let gi = 0; gi < assignments[i].length && !p2Improved; gi++) {
+          const oldG = assignments[i][gi];
+          for (const u of unusedList) {
+            if (cSum - oldG.chain + u.chain > maxCap) continue;
+            assignments[i][gi] = u;
+            const nxt = evalPointsGlobal();
+            if (isPtsBetter(nxt, curGlobal)) {
+              usedGemIds.delete(oldG.id); usedGemIds.add(u.id); p2Improved = true; break;
+            }
+            assignments[i][gi] = oldG;
+          }
+        }
+      }
+      if (p2Improved) continue;
+
+      // 2-B) 코어 A ↔ 코어 B 간 1:1 보석 스왑으로 미달 코어 구제 (예: 36P+28P ➔ 32P+32P)
+      for (let a = 0; a < equippedCores.length && !p2Improved; a++) {
+        const capA = CORE_TIER_META[equippedCores[a].tier].maxCap;
+        const chA = assignments[a].reduce((s, g) => s + g.chain, 0);
+        for (let b = a + 1; b < equippedCores.length && !p2Improved; b++) {
+          const capB = CORE_TIER_META[equippedCores[b].tier].maxCap;
+          const chB = assignments[b].reduce((s, g) => s + g.chain, 0);
+          for (let ga = 0; ga < assignments[a].length && !p2Improved; ga++) {
+            for (let gb = 0; gb < assignments[b].length && !p2Improved; gb++) {
+              const g1 = assignments[a][ga], g2 = assignments[b][gb];
+              if (chA - g1.chain + g2.chain > capA || chB - g2.chain + g1.chain > capB) continue;
+              assignments[a][ga] = g2; assignments[b][gb] = g1;
+              const nxt = evalPointsGlobal();
+              if (isPtsBetter(nxt, curGlobal)) { p2Improved = true; break; }
+              assignments[a][ga] = g1; assignments[b][gb] = g2;
+            }
+          }
+        }
+      }
+    }
+
+    // ==================== PHASE 3: 전 코어 달성 포인트 잠금 후, 전체 24칸 (공% × 공증%) 극대화 ====================
+    const lockedCoreState = equippedCores.map((inst, i) => {
+      const pSum = assignments[i].reduce((a, g) => a + g.pt, 0);
+      return getCoreUnlockScore(inst, pSum);
+    });
+
+    const keepsLockedPoints = (cIdx) => {
+      const inst = equippedCores[cIdx];
+      const maxCap = CORE_TIER_META[inst.tier].maxCap;
+      let cSum = 0, pSum = 0;
+      for (const g of assignments[cIdx]) { cSum += g.chain; pSum += g.pt; }
+      if (cSum > maxCap) return false;
+      const cur = getCoreUnlockScore(inst, pSum);
+      return cur.effP >= lockedCoreState[cIdx].effP && cur.coreLog >= lockedCoreState[cIdx].coreLog - 1e-9;
+    };
+
+    const evalTotalGemStatObj = () => {
+      let atk = 0, amp = 0, cnt = 0, tSum = 0;
+      for (const list of assignments) {
+        for (const g of list) {
+          atk += (g.atk || 0);
+          amp += (g.amp || 0);
+          cnt++;
+          tSum += (tierWeight[g.tier] || 1);
+        }
+      }
+      return Math.log10(1 + atk / 100) + Math.log10(1 + amp / 100) + (cnt * 1e-4) + (tSum * 1e-6);
+    };
+
+    let p3Improved = true, p3Guard = 0;
+    while (p3Improved && p3Guard++ < 40) {
+      p3Improved = false;
+      let curStatObj = evalTotalGemStatObj();
+      const unusedList = ownedSoulGems.filter(g => !usedGemIds.has(g.id));
+      if (!unusedList.length) break;
+
+      // 3-A) 빈 소켓 채우기 (공/증폭 추가)
+      for (let i = 0; i < equippedCores.length && !p3Improved; i++) {
+        if (assignments[i].length >= 4) continue;
+        for (const u of unusedList) {
+          assignments[i].push(u);
+          if (keepsLockedPoints(i) && evalTotalGemStatObj() > curStatObj + 1e-9) {
+            usedGemIds.add(u.id); p3Improved = true; break;
+          }
+          assignments[i].pop();
+        }
+      }
+      if (p3Improved) continue;
+
+      // 3-B) 장착 보석 ↔ 미장착 보석 1:1 교체 (포인트 유지 조건 하 공% × 공증% 상승)
+      for (let i = 0; i < equippedCores.length && !p3Improved; i++) {
+        for (let gi = 0; gi < assignments[i].length && !p3Improved; gi++) {
+          const oldG = assignments[i][gi];
+          for (const u of unusedList) {
+            assignments[i][gi] = u;
+            if (keepsLockedPoints(i) && evalTotalGemStatObj() > curStatObj + 1e-9) {
+              usedGemIds.delete(oldG.id); usedGemIds.add(u.id); p3Improved = true; break;
+            }
+            assignments[i][gi] = oldG;
+          }
+        }
+      }
+      if (p3Improved) continue;
+
+      // 3-C) 2단계 연쇄 교체: 코어 A의 보석을 코어 B로 옮기고, 남은 자리에 고스탯 미장착 보석 투입
+      const topUnused = [...unusedList].sort((a, b) => ((b.atk || 0) + (b.amp || 0)) - ((a.atk || 0) + (a.amp || 0))).slice(0, 10);
+      for (let a = 0; a < equippedCores.length && !p3Improved; a++) {
+        for (let b = 0; b < equippedCores.length && !p3Improved; b++) {
+          if (a === b) continue;
+          for (let ga = 0; ga < assignments[a].length && !p3Improved; ga++) {
+            for (let gb = 0; gb < assignments[b].length && !p3Improved; gb++) {
+              const gA = assignments[a][ga], gB = assignments[b][gb];
+              assignments[b][gb] = gA;
+              if (!keepsLockedPoints(b)) { assignments[b][gb] = gB; continue; }
+              for (const u of topUnused) {
+                assignments[a][ga] = u;
+                if (keepsLockedPoints(a) && evalTotalGemStatObj() > curStatObj + 1e-9) {
+                  usedGemIds.delete(gB.id); usedGemIds.add(u.id); p3Improved = true; break;
+                }
+              }
+              if (!p3Improved) { assignments[a][ga] = gA; assignments[b][gb] = gB; }
+            }
+          }
+        }
+      }
+    }
 
     return assignments;
   }
@@ -13876,7 +14072,27 @@
       for (let i = 0; i < cnt; i++) allInstances.push({ uid: `${key}__${i}`, tier, core: coreDef, copyIndex: i + 1 });
     });
 
-    const { bestCombo, bestEval } = findBestConnectComboHelper(allInstances);
+    const _rawScBest = findBestConnectComboHelper(allInstances);
+    const bestEval = _rawScBest.bestEval;
+    // ★ 코어 1~6번 위치는 배율이 100% 동일하므로, 기존에 껴있던 코어는 원래 슬롯 번호 그대로 고정!
+    const bestCombo = (() => {
+      const combo = _rawScBest.bestCombo;
+      const prevMap = HELPER_DIFF_STATE.connect.prev;
+      if (!prevMap || !combo.length) return combo;
+      const n = combo.length, aligned = new Array(n).fill(null), unplaced = [];
+      combo.forEach(inst => {
+        const k = `${inst.tier}_${inst.core.id}`;
+        let placed = false;
+        for (let i = 0; i < n; i++) {
+          if (!aligned[i] && prevMap[i + 1] && prevMap[i + 1].key === k) {
+            aligned[i] = inst; placed = true; break;
+          }
+        }
+        if (!placed) unplaced.push(inst);
+      });
+      for (let i = 0; i < n; i++) if (!aligned[i] && unplaced.length) aligned[i] = unplaced.shift();
+      return aligned;
+    })();
 
     // ★ [적운영 미사용] 상태에서도 보유 중인 [수호신 : 표식] 코어가 더 세다면 자동 감지하여 옆에 추천 안내 표시!
     const noMarkEl = document.getElementById('sc_cond_no_mark');
@@ -14492,9 +14708,61 @@
     }));
     if (unlockedRows === 0 || ownedPool.length === 0) return { unlockedRows, rowsData, totalMult: 1 };
 
-    let poolIdx = 0;
-    for (let r = unlockedRows; r >= 1; r--) if (poolIdx < ownedPool.length) rowsData[r - 1].specialSlot = ownedPool[poolIdx++];
+    // ★ 기존 배치 스냅샷 읽기 (최대 배율은 100% 유지하면서 불필요한 줄·칸 이동을 최소화!)
+    const prevMap = (typeof HELPER_DIFF_STATE !== 'undefined' && HELPER_DIFF_STATE.union && HELPER_DIFF_STATE.union.prev)
+      ? HELPER_DIFF_STATE.union.prev[type] : null;
+    const prevSpecialRowByUid = {}, prevNormalPosByUid = {};
+    if (prevMap) {
+      for (let r = 1; r <= 5; r++) {
+        const sp = prevMap[`r${r}_sp`];
+        if (sp && sp.uid) prevSpecialRowByUid[sp.uid] = r;
+        for (let c = 0; c < 4; c++) {
+          const np = prevMap[`r${r}_n${c}`];
+          if (np && np.uid) prevNormalPosByUid[np.uid] = { r: r - 1, c };
+        }
+      }
+    }
 
+    // 1) 특수칸(5➔1 역순): 동점 유닛 중에는 기존 특수칸에 있던 유닛을 원래 줄에 우선 고정!
+    ownedPool.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (prevSpecialRowByUid[b.uid] || 0) - (prevSpecialRowByUid[a.uid] || 0);
+    });
+    const pickedSpecial = ownedPool.slice(0, Math.min(unlockedRows, ownedPool.length));
+    const spAssigned = new Array(unlockedRows).fill(null);
+    // 점수 높은 순으로 위에서부터 뽑되, 같은 점수끼리는 원래 있던 특수 줄 번호(1~unlockedRows) 유지
+    const spRem = [];
+    for (let idx = 0; idx < pickedSpecial.length; idx++) {
+      const targetRowIdx = unlockedRows - 1 - idx; // 5➔1 역순 기본 배정 줄
+      const scoreVal = pickedSpecial[idx].score;
+      const sameScoreGroup = pickedSpecial.filter(u => u.score === scoreVal);
+      if (sameScoreGroup.length === 1) {
+        spAssigned[targetRowIdx] = pickedSpecial[idx];
+      } else {
+        spRem.push({ u: pickedSpecial[idx], targetRowIdx });
+      }
+    }
+    if (spRem.length) {
+      const scoreBuckets = new Map();
+      spRem.forEach(it => {
+        if (!scoreBuckets.has(it.u.score)) scoreBuckets.set(it.u.score, { units: [], rows: [] });
+        scoreBuckets.get(it.u.score).units.push(it.u);
+        scoreBuckets.get(it.u.score).rows.push(it.targetRowIdx);
+      });
+      scoreBuckets.forEach(({ units, rows }) => {
+        const freeRows = new Set(rows), leftUnits = [];
+        units.forEach(u => {
+          const pr = (prevSpecialRowByUid[u.uid] || 0) - 1;
+          if (freeRows.has(pr)) { spAssigned[pr] = u; freeRows.delete(pr); }
+          else leftUnits.push(u);
+        });
+        const remRowArr = Array.from(freeRows);
+        leftUnits.forEach((u, i) => { spAssigned[remRowArr[i]] = u; });
+      });
+    }
+    for (let r = 0; r < unlockedRows; r++) rowsData[r].specialSlot = spAssigned[r];
+
+    const poolIdx = pickedSpecial.length;
     const totalNormalSlots = unlockedRows * 4;
     const normalCandidates = ownedPool.slice(poolIdx, poolIdx + totalNormalSlots);
     while (normalCandidates.length < totalNormalSlots) normalCandidates.push(null);
@@ -14502,20 +14770,44 @@
     const THRESHOLDS = [100, 250, 400, 550, 700, 900, 1200, 1500, 1750, 2000];
     const getAchievedCut = sum => { let cut = 0; for (const t of THRESHOLDS) { if (sum >= t) cut = t; else break; } return cut; };
 
+    // 5! (최대 120가지) 줄 매칭으로 기존 배치와 가장 많이 겹치는 줄 번호 조합 계산
+    const getBestRowMatchCount = grid => {
+      if (!prevMap) return 0;
+      const n = unlockedRows;
+      const mat = Array.from({ length: n }, (_, gr) => Array.from({ length: n }, (__, pr) => {
+        let hit = 0;
+        for (let c = 0; c < 4; c++) { const u = grid[gr][c]; if (u && prevNormalPosByUid[u.uid]?.r === pr) hit++; }
+        return hit;
+      }));
+      let bestHit = -1;
+      const used = new Array(n).fill(false);
+      (function dfs(gr, acc) {
+        if (gr === n) { if (acc > bestHit) bestHit = acc; return; }
+        for (let pr = 0; pr < n; pr++) {
+          if (used[pr]) continue;
+          used[pr] = true; dfs(gr + 1, acc + mat[gr][pr]); used[pr] = false;
+        }
+      })(0, 0);
+      return bestHit;
+    };
+
     const evalGridScore = grid => {
       let prod = 1, tie = 0;
       for (let r = 0; r < unlockedRows; r++) {
         let sum = 0;
         for (let c = 0; c < 4; c++) if (grid[r][c]) sum += grid[r][c].score;
         const pct = getUnionNormalSynergyPct(sum);
-        // 유니온 전용 공식: 점수 구간 % 그대로 곱연산 (0%는 0.01로 처리해 100점(20%) 이상을 항상 우선)
         prod *= (pct > 0 ? pct / 100 : 0.01);
         const cut = getAchievedCut(sum), rem = sum - cut;
         tie += (cut * 1e-6) + (rem * rem * 1e-10);
       }
       return { prod, totalVal: prod + tie };
     };
-    const isBetter = (cand, cur) => Math.abs(cand.prod - cur.prod) > 1e-9 ? cand.prod > cur.prod : cand.totalVal > cur.totalVal + 1e-12;
+    const isBetter = (cand, cur, candRet = 0, curRet = 0) => {
+      if (Math.abs(cand.prod - cur.prod) > 1e-9) return cand.prod > cur.prod;
+      if (prevMap && candRet !== curRet) return candRet > curRet;
+      return cand.totalVal > cur.totalVal + 1e-12;
+    };
 
     const optimizeGrid = startGrid => {
       const g = startGrid.map(row => [...row]);
@@ -14530,20 +14822,38 @@
                 if (v1 === v2 || (v1 && v2 && v1.score === v2.score)) continue;
                 g[r1][c1] = v2; g[r2][c2] = v1;
                 const cand = evalGridScore(g);
-                if (isBetter(cand, curEv)) { curEv = cand; improved = true; }
-                else { g[r1][c1] = v1; g[r2][c2] = v2; }
+                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12 && !prevMap)) {
+                  curEv = cand; improved = true;
+                } else { g[r1][c1] = v1; g[r2][c2] = v2; }
               }
             for (let a = 0; a < 3; a++) for (let b = a + 1; b < 4; b++)
               for (let x = 0; x < 3; x++) for (let y = x + 1; y < 4; y++) {
                 const v1a = g[r1][a], v1b = g[r1][b], v2x = g[r2][x], v2y = g[r2][y];
                 g[r1][a] = v2x; g[r1][b] = v2y; g[r2][x] = v1a; g[r2][y] = v1b;
                 const cand = evalGridScore(g);
-                if (isBetter(cand, curEv)) { curEv = cand; improved = true; }
-                else { g[r1][a] = v1a; g[r1][b] = v1b; g[r2][x] = v2x; g[r2][y] = v2y; }
+                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12 && !prevMap)) {
+                  curEv = cand; improved = true;
+                } else { g[r1][a] = v1a; g[r1][b] = v1b; g[r2][x] = v2x; g[r2][y] = v2y; }
               }
           }
       }
-      return { grid: g, evalObj: curEv };
+      return { grid: g, evalObj: curEv, ret: getBestRowMatchCount(g) };
+    };
+
+    // 2) 기존 배치를 첫 시드로 우선 탐색해, 배율이 같다면 기존과 가장 비슷한 최적해 채택!
+    const buildPrevSeed = () => {
+      if (!prevMap) return null;
+      const g = Array.from({ length: unlockedRows }, () => [null, null, null, null]);
+      const left = [];
+      normalCandidates.forEach(u => {
+        if (!u) return;
+        const p = prevNormalPosByUid[u.uid];
+        if (p && p.r < unlockedRows && !g[p.r][p.c]) g[p.r][p.c] = u;
+        else left.push(u);
+      });
+      for (let r = 0; r < unlockedRows; r++)
+        for (let c = 0; c < 4; c++) if (!g[r][c] && left.length) g[r][c] = left.shift();
+      return g;
     };
 
     const buildCutSeed = () => {
@@ -14565,23 +14875,83 @@
       return seed;
     };
 
-    let bestResult = optimizeGrid(buildCutSeed());
-    const gridA = Array.from({ length: unlockedRows }, (_, r) => normalCandidates.slice(r * 4, r * 4 + 4));
+    const pSeed = buildPrevSeed();
+    let bestResult = pSeed ? optimizeGrid(pSeed) : optimizeGrid(buildCutSeed());
+    const seeds = [buildCutSeed()];
+    seeds.push(Array.from({ length: unlockedRows }, (_, r) => normalCandidates.slice(r * 4, r * 4 + 4)));
     const gridB = Array.from({ length: unlockedRows }, () => []);
     normalCandidates.forEach((it, i) => gridB[i % unlockedRows].push(it));
-    [gridA, gridB].forEach(gr => { const res = optimizeGrid(gr); if (isBetter(res.evalObj, bestResult.evalObj)) bestResult = res; });
+    seeds.push(gridB);
+    seeds.forEach(gr => { const res = optimizeGrid(gr); if (isBetter(res.evalObj, bestResult.evalObj, res.ret, bestResult.ret)) bestResult = res; });
 
-    for (let s = 0; s < 30; s++) {
+    for (let s = 0; s < 24; s++) {
       const sh = [...normalCandidates];
       for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; }
       const res = optimizeGrid(Array.from({ length: unlockedRows }, (_, r) => sh.slice(r * 4, r * 4 + 4)));
-      if (isBetter(res.evalObj, bestResult.evalObj)) bestResult = res;
+      if (isBetter(res.evalObj, bestResult.evalObj, res.ret, bestResult.ret)) bestResult = res;
     }
 
-    const sortedGrids = bestResult.grid
-      .map(row => [...row].sort((a, b) => (b ? b.score : 0) - (a ? a.score : 0)))
-      .sort((a, b) => b.reduce((ac, it) => ac + (it ? it.score : 0), 0) - a.reduce((ac, it) => ac + (it ? it.score : 0), 0));
-    for (let r = 0; r < unlockedRows; r++) rowsData[r].normalSlots = sortedGrids[r];
+    // 3) 5! 최적 줄 매칭 (기존 배치가 있으면 기존 줄 번호에 최대한 일치, 없으면 총점 내림차순)
+    let alignedGrids;
+    if (prevMap) {
+      const n = unlockedRows;
+      const mat = Array.from({ length: n }, (_, gr) => Array.from({ length: n }, (__, pr) => {
+        let hit = 0;
+        for (let c = 0; c < 4; c++) { const u = bestResult.grid[gr][c]; if (u && prevNormalPosByUid[u.uid]?.r === pr) hit++; }
+        return hit;
+      }));
+      let bestPerm = null, bestHit = -1;
+      const used = new Array(n).fill(false), curP = new Array(n);
+      (function dfs(gr, acc) {
+        if (gr === n) { if (acc > bestHit) { bestHit = acc; bestPerm = [...curP]; } return; }
+        for (let pr = 0; pr < n; pr++) {
+          if (used[pr]) continue;
+          used[pr] = true; curP[gr] = pr; dfs(gr + 1, acc + mat[gr][pr]); used[pr] = false;
+        }
+      })(0, 0);
+      alignedGrids = new Array(n);
+      for (let gr = 0; gr < n; gr++) alignedGrids[bestPerm[gr]] = [...bestResult.grid[gr]];
+
+      // 4) 동점 유닛 원위치 복귀 스왑 (배율·합산점수 0% 변동 · 불필요한 줄 교체 제거)
+      let eqSwapped = true, eqGuard = 0;
+      while (eqSwapped && eqGuard++ < 30) {
+        eqSwapped = false;
+        for (let r1 = 0; r1 < n && !eqSwapped; r1++)
+          for (let c1 = 0; c1 < 4 && !eqSwapped; c1++) {
+            const u1 = alignedGrids[r1][c1];
+            const p1 = u1 ? prevNormalPosByUid[u1.uid] : null;
+            if (!p1 || p1.r === r1 || p1.r >= n) continue;
+            const r2 = p1.r;
+            for (let c2 = 0; c2 < 4; c2++) {
+              const u2 = alignedGrids[r2][c2];
+              if (!u2 || u2.score !== u1.score) continue;
+              const p2 = prevNormalPosByUid[u2.uid];
+              if (!p2 || p2.r !== r2) {
+                alignedGrids[r1][c1] = u2; alignedGrids[r2][c2] = u1; eqSwapped = true; break;
+              }
+            }
+          }
+      }
+
+      // 5) 같은 줄 내 1~4번 칸(컬럼) 원래 위치 그대로 고정!
+      for (let r = 0; r < n; r++) {
+        const fixedRow = [null, null, null, null], newcomers = [];
+        alignedGrids[r].forEach(u => {
+          if (!u) return;
+          const p = prevNormalPosByUid[u.uid];
+          if (p && p.r === r && !fixedRow[p.c]) fixedRow[p.c] = u;
+          else newcomers.push(u);
+        });
+        newcomers.sort((a, b) => b.score - a.score);
+        for (let c = 0; c < 4; c++) if (!fixedRow[c] && newcomers.length) fixedRow[c] = newcomers.shift();
+        rowsData[r].normalSlots = fixedRow;
+      }
+    } else {
+      const sortedGrids = bestResult.grid
+        .map(row => [...row].sort((a, b) => (b ? b.score : 0) - (a ? a.score : 0)))
+        .sort((a, b) => b.reduce((ac, it) => ac + (it ? it.score : 0), 0) - a.reduce((ac, it) => ac + (it ? it.score : 0), 0));
+      for (let r = 0; r < unlockedRows; r++) rowsData[r].normalSlots = sortedGrids[r];
+    }
 
     let totalMult = 1, normalMultTotal = 1, specialMultTotal = 1;
     rowsData.forEach(rowObj => {
