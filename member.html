@@ -324,6 +324,16 @@
     .btn-fee-toggle.active {
       background: #9333ea; border-color: #c084fc; color: #fff;
     }
+    .goal-card.mode-allin {
+      border-color: #f59e0b; background: rgba(245, 158, 11, 0.14);
+    }
+    .btn-allin-toggle {
+      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-allin-toggle.active {
+      background: #d97706; border-color: #fde047; color: #fff;
+    }
     .goal-input {
       width: 100%; background: #131d33; border: 1px solid #475569; color: #fde047;
       padding: 7px 9px; border-radius: 8px; font-size: 15px; font-weight: 800; outline: none;
@@ -348,6 +358,7 @@
     .gs-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid #10b981; }
     .gs-short { background: rgba(244,63,94,0.22); color: #fda4af; border: 1px solid #f43f5e; }
     .gs-fee { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
+    .gs-allin { background: rgba(245,158,11,0.22); color: #fde047; border: 1px solid #f59e0b; }
 
     
     /* ⚙️ 관리자 모드 (아이폰 스타일 편집/삭제 & 빈칸 슬롯) */
@@ -594,7 +605,7 @@
         <div class="auto-panel-head" onclick="toggleAutoPanel()">
           <div>
             <div style="font-size:15.5px; font-weight:900; color:#38bdf8;">🤖 영역별 목표 설정 · 자동 최적 배분</div>
-            <div style="font-size:11.5px; color:#94a3b8;">목표 점수를 적거나 [참가만]을 켜고 실행하면 최저투력 참가비 + 최소 초과로 자동 배분합니다.</div>
+            <div style="font-size:11.5px; color:#94a3b8;">목표 점수를 적거나 [참가만] / [몰빵]을 선택하고 실행하면 최저투력 참가비 + 최소 초과 + 잔여 몰빵으로 자동 배분합니다.</div>
           </div>
           <span id="auto_panel_toggle_txt" style="font-size:12px; font-weight:800; color:#94a3b8; white-space:nowrap;">접기 ▲</span>
         </div>
@@ -602,10 +613,6 @@
         <div id="auto_panel_body">
           <div class="auto-goal-grid" id="auto_goal_grid"></div>
           <div class="auto-action-bar">
-            <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#cbd5e1; cursor:pointer;">
-              <input type="checkbox" id="chk_dump_leftover" onchange="saveZoneGoals()" style="width:16px; height:16px; accent-color:#38bdf8;">
-              <span>남는 타수 최고 목표 영역에 추가 몰빵</span>
-            </label>
             <div style="display:flex; gap:7px; flex:1; justify-content:flex-end; flex-wrap:wrap;">
               <button class="btn-sub" onclick="clearAllZoneGoals()">목표 비우기</button>
               <button class="btn-auto-run" onclick="runOptimalAutoAllocate()">🚀 최적 자동 배분 실행</button>
@@ -710,15 +717,13 @@
   let selectedZone = "빙하";
   let analysisFilter = "all"; // 'all' | 'rem' | 'cur'
   let autoPanelOpen = true;
-  // zoneGoals[zoneKey] = { mode: 'skip' | 'target' | 'fee', target: 0 }
+  // zoneGoals[zoneKey] = { mode: 'skip' | 'target' | 'fee' | 'allin', target: 0 }
   let zoneGoals = {};
-  let dumpLeftover = false;
   try {
     const savedGoals = localStorage.getItem("dubdub_zone_goals_v1");
     if (savedGoals) {
       const parsed = JSON.parse(savedGoals);
       zoneGoals = parsed.goals || {};
-      dumpLeftover = Boolean(parsed.dumpLeftover);
     }
   } catch (e) { zoneGoals = {}; }
 
@@ -728,10 +733,8 @@
   }
 
   function saveZoneGoals() {
-    const chk = document.getElementById("chk_dump_leftover");
-    if (chk) dumpLeftover = chk.checked;
     try {
-      localStorage.setItem("dubdub_zone_goals_v1", JSON.stringify({ goals: zoneGoals, dumpLeftover }));
+      localStorage.setItem("dubdub_zone_goals_v1", JSON.stringify({ goals: zoneGoals }));
     } catch (e) {}
   }
 
@@ -756,16 +759,21 @@
     const val = Math.max(0, parseInt(String(rawVal || "0").replace(/[^0-9]/g, ""), 10) || 0);
     const g = getZoneGoal(zk);
     g.target = val;
-    if (g.mode !== "fee") {
+    if (g.mode !== "fee" && g.mode !== "allin") {
       g.mode = val > 0 ? "target" : "skip";
     }
     saveZoneGoals();
     const hintEl = document.getElementById("goal_hint_" + zk);
-    if (hintEl) hintEl.innerText = g.mode === "fee" ? "최저투력 1타 자동 배정" : formatManKorean(val);
+    if (hintEl) {
+      hintEl.innerText = g.mode === "allin"
+        ? "타 구역 배정 후 잔여 전원 몰빵"
+        : (g.mode === "fee" ? "최저투력 1타 자동 배정" : formatManKorean(val));
+    }
     const cardEl = document.getElementById("goal_card_" + zk);
     if (cardEl) {
       cardEl.classList.toggle("mode-target", g.mode === "target");
       cardEl.classList.toggle("mode-fee", g.mode === "fee");
+      cardEl.classList.toggle("mode-allin", g.mode === "allin");
     }
   }
 
@@ -775,6 +783,22 @@
       g.mode = g.target > 0 ? "target" : "skip";
     } else {
       g.mode = "fee";
+    }
+    saveZoneGoals();
+    renderAutoGoalGrid();
+  }
+
+  function toggleZoneAllInMode(zk) {
+    const g = getZoneGoal(zk);
+    if (g.mode === "allin") {
+      g.mode = g.target > 0 ? "target" : "skip";
+    } else {
+      // 몰빵 구역은 1곳만 선택되도록 기존 몰빵 구역 해제
+      ZONES.forEach(z => {
+        const og = getZoneGoal(z.key);
+        if (og.mode === "allin") og.mode = og.target > 0 ? "target" : "skip";
+      });
+      g.mode = "allin";
     }
     saveZoneGoals();
     renderAutoGoalGrid();
@@ -793,29 +817,34 @@
   function renderAutoGoalGrid() {
     const grid = document.getElementById("auto_goal_grid");
     if (!grid) return;
-    const chk = document.getElementById("chk_dump_leftover");
-    if (chk) chk.checked = dumpLeftover;
 
     grid.innerHTML = ZONES.map(z => {
       const g = getZoneGoal(z.key);
       const isFee = g.mode === "fee";
+      const isAllIn = g.mode === "allin";
       const isTgt = g.mode === "target" && g.target > 0;
-      const cls = isFee ? "mode-fee" : (isTgt ? "mode-target" : "");
+      const cls = isAllIn ? "mode-allin" : (isFee ? "mode-fee" : (isTgt ? "mode-target" : ""));
+      const disabled = isFee || isAllIn;
       return `
         <div id="goal_card_${z.key}" class="goal-card ${cls}">
           <div class="goal-card-top">
             <span class="goal-zone-label" style="color:${z.color};">${z.key}</span>
-            <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">
-              ${isFee ? '✓ 참가만(1타)' : '참가만'}
-            </button>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">
+                ${isFee ? '✓ 참가만' : '참가만'}
+              </button>
+              <button type="button" class="btn-allin-toggle ${isAllIn ? 'active' : ''}" onclick="toggleZoneAllInMode('${z.key}')">
+                ${isAllIn ? '🔥 몰빵' : '몰빵'}
+              </button>
+            </div>
           </div>
           <input type="number" inputmode="numeric" class="goal-input"
             value="${g.target > 0 ? g.target : ''}"
-            placeholder="${isFee ? '참가비 1타 전용' : '목표 점수 (예: 1500000)'}"
-            ${isFee ? 'disabled' : ''}
+            placeholder="${isAllIn ? '남은 타수 전부 몰빵' : (isFee ? '참가비 1타 전용' : '목표 점수 (예: 1500000)')}"
+            ${disabled ? 'disabled' : ''}
             oninput="onGoalScoreInput('${z.key}', this.value)">
-          <div id="goal_hint_${z.key}" class="goal-hint" style="color:${isFee ? '#d8b4fe' : (isTgt ? '#7dd3fc' : '#64748b')};">
-            ${isFee ? '최저투력 1타 자동 배정' : formatManKorean(g.target)}
+          <div id="goal_hint_${z.key}" class="goal-hint" style="color:${isAllIn ? '#fde047' : (isFee ? '#d8b4fe' : (isTgt ? '#7dd3fc' : '#64748b'))};">
+            ${isAllIn ? '타 구역 배정 후 잔여 전원 몰빵' : (isFee ? '최저투력 1타 자동 배정' : formatManKorean(g.target))}
           </div>
         </div>
       `;
@@ -905,14 +934,15 @@
       return;
     }
 
+    const allInZone = (ZONES.find(z => getZoneGoal(z.key).mode === "allin") || {}).key || null;
     const feeZones = ZONES.filter(z => getZoneGoal(z.key).mode === "fee").map(z => z.key);
     const targetZones = ZONES
       .filter(z => getZoneGoal(z.key).mode === "target" && getZoneGoal(z.key).target > 0)
       .map(z => ({ key: z.key, target: getZoneGoal(z.key).target }))
       .sort((a, b) => b.target - a.target);
 
-    if (feeZones.length === 0 && targetZones.length === 0) {
-      showToast("⚠️ 최소 1개 영역의 목표 점수나 [참가만]을 설정해 주세요.");
+    if (feeZones.length === 0 && targetZones.length === 0 && !allInZone) {
+      showToast("⚠️ 최소 1개 영역의 목표 점수, [참가만], 또는 [몰빵]을 설정해 주세요.");
       return;
     }
 
@@ -951,12 +981,11 @@
       });
     });
 
-    // 3단계: 옵션 선택 시 남는 타수를 최고 목표 영역에 추가 몰빵
-    if (dumpLeftover && targetZones.length > 0) {
-      const topZk = targetZones[0].key;
+    // 3단계: [몰빵] 지정 구역에 남은 타수 전부 투입
+    if (allInZone) {
       Object.keys(rem).forEach(n => {
         if (rem[n] > 0) {
-          newAlloc[n][topZk] = (newAlloc[n][topZk] || 0) + rem[n];
+          newAlloc[n][allInZone] = (newAlloc[n][allInZone] || 0) + rem[n];
           rem[n] = 0;
         }
       });
@@ -977,16 +1006,18 @@
     const leftScore = Object.keys(rem).reduce((a, n) => a + rem[n] * scoreMap[n], 0);
 
     const resBox = document.getElementById("auto_result_summary");
+    const allInTag = allInZone ? ` · 🔥${allInZone} 몰빵` : "";
     if (shortList.length > 0) {
       resBox.className = "msg-box msg-err";
-      resBox.innerText = `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳`;
+      resBox.innerText = `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳${allInTag}`;
     } else {
       resBox.className = "msg-box msg-ok";
-      resBox.innerText = `✅ 정밀 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳 · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
+      resBox.innerText = `✅ 정밀 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳${allInTag} · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
     }
     resBox.style.display = "block";
 
-    if (targetZones.length > 0) selectedZone = targetZones[0].key;
+    if (allInZone) selectedZone = allInZone;
+    else if (targetZones.length > 0) selectedZone = targetZones[0].key;
     else if (feeZones.length > 0) selectedZone = feeZones[0];
 
     renderAnalysisTab();
@@ -1812,7 +1843,9 @@
       const isActive = z.key === selectedZone;
       const g = getZoneGoal(z.key);
       let gBadge = "";
-      if (g.mode === "fee") {
+      if (g.mode === "allin") {
+        gBadge = `<div class="goal-status-badge gs-allin">🔥 몰빵</div>`;
+      } else if (g.mode === "fee") {
         gBadge = `<div class="goal-status-badge gs-fee">참가만</div>`;
       } else if (g.mode === "target" && g.target > 0) {
         const diff = st.score - g.target;
@@ -2000,7 +2033,7 @@
         ? list.map(x => `${x.nick}(${x.h}타)`).join(", ")
         : "미배정";
       const g = getZoneGoal(z.key);
-      const tag = g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : "");
+      const tag = g.mode === "allin" ? " (🔥몰빵)" : (g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : ""));
       lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${detail}`);
     });
     navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 영역별 오더가 복사되었습니다!"));
