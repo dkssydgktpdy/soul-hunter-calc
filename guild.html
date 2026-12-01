@@ -1541,7 +1541,7 @@
             <strong style="color:#ffffff; font-size:13px; display:inline-flex; align-items:center; gap:5px;">${cfg.icon} ${cfg.name}구역</strong>
             <div style="display:flex; gap:3px; flex-wrap:wrap;">
               ${isEasy ? `<span style="background:#059669; color:#fef08a; font-size:10px; font-weight:800; padding:1.5px 5px; border-radius:4px;">🎯 최저</span>` : ''}
-              ${(virtualSpilloverMap[zk]?.inflows?.length || 0) >= 2 ? `<span class="inflow-warn-badge ${virtualSpilloverMap[zk].riskLevel === 'high' ? '' : 'mid'}" style="font-size:9.5px; padding:1px 5px;">🔥 유입+${virtualSpilloverMap[zk].inflows.length}</span>` : ''}
+              ${(memberPowerStats.linked && (virtualSpilloverMap[zk]?.inflows?.length || 0) >= 2) ? `<span class="inflow-warn-badge ${virtualSpilloverMap[zk].riskLevel === 'high' ? '' : 'mid'}" style="font-size:9.5px; padding:1px 5px;">🔥 유입+${virtualSpilloverMap[zk].inflows.length}</span>` : ''}
             </div>
           </div>
           <div style="background:#131d33; border:1px solid ${isEasy ? '#059669' : '#1e3a8a'}; border-radius:7px; padding:5px 7px; margin-bottom:7px;">
@@ -1879,6 +1879,8 @@
     } finally {
       memberPowerStats.loading = false;
       renderGuildTargetPlanner();
+      renderZoneCutlineSummary();
+      renderCurrentView();
     }
   }
 
@@ -2271,6 +2273,29 @@
     const box = document.getElementById('guild_target_planner_box');
     if (!box) return;
 
+    // ★ 비밀번호 인증(member.html 연동) 전에는 플래너·추천버튼·예상치 자체를 숨기고 잠금 바만 표시!
+    if (!memberPowerStats.linked) {
+      box.classList.remove('acc-collapsed');
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:15.5px; font-weight:900; color:#fde047;">🔒 기보필 전략 플래너 &amp; 잔여화력 가상투입 예측 (잠금)</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">
+              길드원 투력 시트 비밀번호를 입력하면 <strong>목표 등수 배분 · 각성석 최적화 · 강자 잔여화력 유입 예측</strong>이 연동되며 열립니다.
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="password" id="member_sync_pw_input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') unlockMemberPowerFromInput()"
+              style="width:145px; padding:7px 10px; font-size:13px; font-weight:700; background:#0f172a; border:1.5px solid #f59e0b; color:#fff; border-radius:8px; outline:none;">
+            <button onclick="unlockMemberPowerFromInput()" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:7px 14px; font-size:12.5px;">
+              ${memberPowerStats.loading ? '인증 중...' : '🔓 연동 및 잠금 해제'}
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const ourCur = guildDatabase.find(g => isOurGuild(g.name));
     const { power: budget, source: powerSource } = getOurAvailableGuildPower();
 
@@ -2546,12 +2571,12 @@
       `;
     }
 
-    // 2) 실시간 가상투입 시뮬레이션 기반 50위컷 분산 유입 경고 배너
+    // 2) 실시간 가상투입 시뮬레이션 기반 50위컷 분산 유입 경고 배너 (비밀번호 연동 후에만 표시)
     const simInflowNames = model.simInflows.slice(0, 6).map(x => `${x.name}(+${(x.drop/10000).toFixed(0)}만)`).join(', ');
     const inflowBadgeHtml = model.simInflows.length > 0
       ? `<span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 강자 잔여화력 유입 주의 (+${model.simInflows.length}개 길드 예상)</span>`
       : `<span class="inflow-warn-badge low">✅ 잔여화력 유입 위험 낮음</span>`;
-    const cut50BannerHtml = `
+    const cut50BannerHtml = !memberPowerStats.linked ? '' : `
       <div class="cut50-pred-banner">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong style="color:#fda4af;">🛡️ [${zName}구역] 50위컷 가상투입 예측:</strong>
