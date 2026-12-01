@@ -349,6 +349,69 @@
     .gs-short { background: rgba(244,63,94,0.22); color: #fda4af; border: 1px solid #f43f5e; }
     .gs-fee { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
 
+    
+    /* ⚙️ 관리자 모드 (아이폰 스타일 편집/삭제 & 빈칸 슬롯) */
+    .btn-admin {
+      background: #1e293b; border: 1.5px solid #64748b; color: #cbd5e1;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      min-height: 36px; transition: all 0.2s;
+    }
+    .btn-admin.active {
+      background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+      border-color: #fbbf24; color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+    .admin-bar {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, #0f172a 100%);
+      border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+      display: none;
+    }
+    .admin-bar.show { display: block; }
+    .admin-slot-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px;
+    }
+    .admin-slot-item {
+      position: relative; background: #0f172a; border: 1.5px solid #475569; border-radius: 11px;
+      padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .admin-slot-item.empty-slot {
+      border: 1.5px dashed #38bdf8; background: rgba(56, 189, 248, 0.08);
+      align-items: center; justify-content: center; min-height: 68px; cursor: pointer;
+    }
+    .admin-slot-item.empty-slot:hover { background: rgba(56, 189, 248, 0.16); }
+    .ios-del-btn {
+      position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%;
+      background: #ef4444; border: 2px solid #0b1120; color: #fff; font-size: 13px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .ios-del-btn:hover { background: #dc2626; transform: scale(1.1); }
+    .admin-edit-btn {
+      background: #1e293b; border: 1px solid #475569; color: #7dd3fc;
+      padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .admin-edit-btn:hover { border-color: #38bdf8; color: #fff; }
+
+    /* ⏰ 금요일 00시 기준 오래된 점수(Outdated) 배너 & 뱃지 */
+    .friday-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, #1e293b 100%);
+      border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .badge-mid {
+      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #38bdf8;
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-old {
+      background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b;
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .old-chip {
+      background: #0f172a; border: 1px solid #f59e0b; color: #fde68a;
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .old-chip:active { background: rgba(245, 158, 11, 0.25); }
+
     /* 하단 토스트 알림 */
     #toast_bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -374,13 +437,56 @@
     </div>
   </div>
 
+
+  <!-- 관리자 인증 모달 (비밀번호는 Apps Script 서버에서 검증) -->
+  <div id="admin_modal_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.88); backdrop-filter:blur(6px); z-index:999998; display:none; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#1e293b; border:2px solid #f59e0b; border-radius:16px; max-width:360px; width:100%; padding:24px 20px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
+      <div style="font-size:30px; margin-bottom:8px;">⚙️</div>
+      <h3 style="color:#fde047; font-size:18px; font-weight:900; margin-bottom:6px;">관리자 모드 인증</h3>
+      <p style="color:#cbd5e1; font-size:12.5px; margin-bottom:14px;">길드원 이름 수정 · 삭제 · 빈칸 추가를 위해<br>관리자 비밀번호를 입력해 주세요.</p>
+      <input type="password" id="admin_pw_input" placeholder="관리자 비밀번호" onkeydown="if(event.key==='Enter') verifyAdminPw()"
+        style="width:100%; text-align:center; padding:11px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:10px; outline:none;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button onclick="closeAdminModal()" style="background:#334155; border:1px solid #475569; padding:11px; border-radius:10px; color:#e2e8f0; font-size:14px; font-weight:800; cursor:pointer;">취소</button>
+        <button id="admin_submit_btn" onclick="verifyAdminPw()" style="background:linear-gradient(135deg,#f59e0b,#d97706); border:1px solid #fde047; padding:11px; border-radius:10px; color:#1c1917; font-size:14px; font-weight:900; cursor:pointer;">확인</button>
+      </div>
+    </div>
+  </div>
+
   <div class="container">
     <div class="header-bar">
       <div>
         <div class="header-title">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기보필</span>)</div>
         <div class="header-sub">1타 점수 → 3타 예상(×3) 자동 계산 · 모바일 최적화 타수 배분 시뮬레이터</div>
       </div>
-      <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
+        <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
+      </div>
+    </div>
+
+    <!-- ⏰ 금요일 00시 기준 점수 갱신 알림 배너 -->
+    <div id="friday_renewal_banner" class="friday-banner" style="display:none;">
+      <div>
+        <div id="friday_banner_title" style="font-size:14px; font-weight:900; color:#fde047;">📢 이번 주 쟁탈전 점수 기입 기간입니다!</div>
+        <div id="friday_banner_sub" style="font-size:12px; color:#e2e8f0;">금요일 00:00 이후 아직 점수를 갱신하지 않은 인원을 확인해 주세요.</div>
+      </div>
+      <button class="btn-sub" style="border-color:#f59e0b; color:#fde047;" onclick="copyOutdatedList()">📋 미갱신 명단 복사</button>
+    </div>
+
+    <!-- ⚙️ 관리자 전용 길드원 명단 편집 패널 (아이폰 스타일 삭제/빈칸 추가/수정) -->
+    <div id="admin_manager_panel" class="admin-bar">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:15px; font-weight:900; color:#fde047;">⚙️ 관리자 명단 편집 모드 (구글 시트 실시간 연동)</div>
+          <div style="font-size:11.5px; color:#cbd5e1;">빨간 <b>✕</b>를 누르면 시트에서 비워져 <b>빈칸</b>이 생기며, 빈칸을 눌러 새 길드원을 바로 추가할 수 있습니다.</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-sub" style="border-color:#38bdf8; color:#7dd3fc;" onclick="adminAddMember(null)">+ 맨 아래 추가</button>
+          <button class="btn-sub" onclick="logoutAdminMode()">관리자 종료</button>
+        </div>
+      </div>
+      <div id="admin_slot_grid" class="admin-slot-grid"></div>
     </div>
 
     <!-- 상단 탭 메뉴 -->
@@ -441,13 +547,16 @@
         <div id="form_msg_box" class="msg-box"></div>
       </div>
 
-      <!-- 미기입 길드원 리스트 -->
+      <!-- 미기입 & 오래된(금요일 00시 이후 미갱신) 길드원 리스트 -->
       <div class="card" style="border-left:4px solid #f43f5e;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2 style="font-size:15px; color:#fda4af;">🚨 미기입 길드원 (<span id="missing_cnt_title">0</span>명)</h2>
-          <button class="btn-sub" onclick="copyMissingList()">📋 명단 복사</button>
+          <h2 style="font-size:15px; color:#fda4af;">🚨 미기입 · 미갱신 길드원 (<span id="missing_cnt_title">0</span>명)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sub" onclick="copyOutdatedList()">📋 미갱신 전체 복사</button>
+            <button class="btn-sub" onclick="copyMissingList()">📋 0점만 복사</button>
+          </div>
         </div>
-        <p style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다.</p>
+        <p id="outdated_cutoff_desc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다. (빨강: 미기입 / 노랑: 금요일 00시 이전 오래된 점수)</p>
         <div id="missing_chips_wrap" class="missing-chips"></div>
       </div>
 
@@ -523,7 +632,10 @@
           <div class="zone-selector-grid" id="zone_selector_grid"></div>
           <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div id="active_zone_info" style="font-size:13px; font-weight:800; color:#fff;"></div>
-            <button class="btn-sub" style="padding:5px 10px; font-size:11.5px;" onclick="resetCurrentZone()">이 영역 비우기</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-sub" style="padding:5px 10px; font-size:11.5px; border-color:#f59e0b; color:#fde047; background:rgba(245,158,11,0.14);" onclick="dumpRemainingToCurrentZone()">🔥 남은 점수 몰빵</button>
+              <button class="btn-sub" style="padding:5px 10px; font-size:11.5px;" onclick="resetCurrentZone()">이 영역 비우기</button>
+            </div>
           </div>
         </div>
 
@@ -573,10 +685,14 @@
   <div id="toast_bar">✅ 완료되었습니다!</div>
 
 <script>
-  // ★ 둡둡 길드 전용 Apps Script 웹앱 링크
+  // ★ 기보필 길드 전용 Apps Script 웹앱 링크
   const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXDtAHoyH-NlqJ1cyTFRgeffRsc3djQ-Kq3ohWV3_5KVA7eZOb_8MC2s8FdcIq4wqMGw/exec";
   let activePw = sessionStorage.getItem("dubdub_auth_pw") || "";
+  let adminPw = sessionStorage.getItem("dubdub_admin_pw") || "";
+  let isAdminMode = Boolean(adminPw);
 
+  // sheetSlots: [{ rowNum, nick, hitScore, est3x, status, updatedAt }] (빈칸 포함!)
+  let sheetSlots = [];
   let dynamicRoster = [];
   let memberData = {};
   let prevWeekClosingTotal = 0;
@@ -706,6 +822,79 @@
     }).join("");
   }
 
+  function solveZoneExactDP(cands, scoreMap, remMap, target) {
+    const totalAvail = cands.reduce((acc, n) => acc + scoreMap[n] * remMap[n], 0);
+    if (totalAvail <= target) {
+      const all = {};
+      cands.forEach(n => { if (remMap[n] > 0) all[n] = remMap[n]; });
+      return all;
+    }
+
+    const picks = {};
+    const rem = { ...remMap };
+    let cur = 0;
+    const ordered = cands.slice().sort((a, b) => (scoreMap[b] - scoreMap[a]) || (rem[b] - rem[a]));
+
+    // 목표가 매우 클 때는 잔여 필요 점수가 약 45만 이하가 될 때까지 고투력 풀타로 선채움
+    for (const n of ordered) {
+      const block = scoreMap[n] * rem[n];
+      if (target - cur - block >= 450000) {
+        picks[n] = rem[n];
+        cur += block;
+        rem[n] = 0;
+      }
+    }
+
+    const need = target - cur;
+    if (need <= 0) return picks;
+
+    const dpCands = ordered.filter(n => rem[n] > 0);
+    // 버킷 DP (50점 단위): 목표 이상(>= need) 중 초과 점수가 가장 작은 조합 탐색
+    const BUCKET = 50;
+    let states = new Map();
+    states.set(0, { val: 0, part: 0, hits: 0, list: [] });
+    let bestSol = null; // { over, part, hits, list }
+
+    for (const n of dpCands) {
+      const s = scoreMap[n];
+      const maxH = rem[n];
+      const nextStates = new Map(states);
+      for (const st of states.values()) {
+        for (let h = 1; h <= maxH; h++) {
+          const nv = st.val + s * h;
+          const npart = st.part + (h < maxH ? 1 : 0);
+          const nhits = st.hits + h;
+          if (nv >= need) {
+            const over = nv - need;
+            if (!bestSol ||
+                over < bestSol.over ||
+                (over === bestSol.over && npart < bestSol.part) ||
+                (over === bestSol.over && npart === bestSol.part && nhits < bestSol.hits)) {
+              bestSol = { over, part: npart, hits: nhits, list: st.list.concat([[n, h]]) };
+            }
+          } else {
+            const b = Math.floor(nv / BUCKET);
+            const prev = nextStates.get(b);
+            if (!prev ||
+                npart < prev.part ||
+                (npart === prev.part && nhits < prev.hits) ||
+                (npart === prev.part && nhits === prev.hits && nv > prev.val)) {
+              nextStates.set(b, { val: nv, part: npart, hits: nhits, list: st.list.concat([[n, h]]) });
+            }
+          }
+        }
+      }
+      states = nextStates;
+    }
+
+    if (bestSol) {
+      bestSol.list.forEach(([n, h]) => {
+        picks[n] = (picks[n] || 0) + h;
+      });
+    }
+    return picks;
+  }
+
   function runOptimalAutoAllocate() {
     const enteredMembers = dynamicRoster
       .map(nick => ({ nick, score: memberData[nick]?.hitScore || 0 }))
@@ -720,7 +909,7 @@
     const targetZones = ZONES
       .filter(z => getZoneGoal(z.key).mode === "target" && getZoneGoal(z.key).target > 0)
       .map(z => ({ key: z.key, target: getZoneGoal(z.key).target }))
-      .sort((a, b) => b.target - a.target); // 목표 점수가 높은 주력 영역부터 확보
+      .sort((a, b) => b.target - a.target);
 
     if (feeZones.length === 0 && targetZones.length === 0) {
       showToast("⚠️ 최소 1개 영역의 목표 점수나 [참가만]을 설정해 주세요.");
@@ -736,7 +925,7 @@
       newAlloc[m.nick] = {};
     });
 
-    // 1단계: [참가만] 영역은 최저 투력 길드원부터 1타씩 배정 (고투력 손실 최소화)
+    // 1단계: [참가만] 영역은 최저 투력 길드원부터 1타씩 배정
     const ascNicks = enteredMembers.slice().sort((a, b) => a.score - b.score).map(m => m.nick);
     feeZones.forEach(zk => {
       for (const nick of ascNicks) {
@@ -748,149 +937,21 @@
       }
     });
 
-    // 2단계: [목표 점수] 영역 배분 (고투력 3타 집중 투입 + 마지막 잔여 갭 정밀 조합 최소화)
+    // 2단계: [목표 점수] 영역 정밀 DP 배분 (목표 이상 중 최소 초과 조합)
     targetZones.forEach(tz => {
-      const zk = tz.key;
-      const target = tz.target;
-      let cur = 0;
-
-      // 2-1. 벌크 투입: 남은 필요 점수를 넘지 않는 선에서 고투력 풀타(3타) 우선 집중
-      while (cur < target) {
-        const need = target - cur;
-        const cands = Object.keys(rem).filter(n => rem[n] > 0);
-        if (cands.length === 0) break;
-        cands.sort((a, b) => (scoreMap[b] - scoreMap[a]) || (rem[b] - rem[a]));
-        let picked = null;
-        for (const n of cands) {
-          if (scoreMap[n] * rem[n] <= need) {
-            picked = n;
-            break;
-          }
+      const cands = Object.keys(rem).filter(n => rem[n] > 0);
+      if (cands.length === 0) return;
+      const picks = solveZoneExactDP(cands, scoreMap, rem, tz.target);
+      Object.keys(picks).forEach(n => {
+        const h = picks[n];
+        if (h > 0) {
+          newAlloc[n][tz.key] = (newAlloc[n][tz.key] || 0) + h;
+          rem[n] -= h;
         }
-        if (picked) {
-          const h = rem[picked];
-          newAlloc[picked][zk] = (newAlloc[picked][zk] || 0) + h;
-          rem[picked] -= h;
-          cur += scoreMap[picked] * h;
-        } else {
-          break;
-        }
-      }
-
-      // 2-2. 잔여 갭 정밀 탐색: 초과 점수 최소화 (1인 조합 & 2인 조합 탐색)
-      const need = target - cur;
-      if (need > 0) {
-        const cands = Object.keys(rem).filter(n => rem[n] > 0);
-        if (cands.length > 0) {
-          let best = null; // { over, splits, hits, picks: [[nick, h], ...] }
-          const consider = (val, splits, hits, picks) => {
-            if (val < need) return;
-            const over = val - need;
-            if (!best ||
-                over < best.over ||
-                (over === best.over && splits < best.splits) ||
-                (over === best.over && splits === best.splits && hits < best.hits)) {
-              best = { over, splits, hits, picks };
-            }
-          };
-
-          for (let i = 0; i < cands.length; i++) {
-            const n1 = cands[i];
-            for (let h1 = 1; h1 <= rem[n1]; h1++) {
-              consider(scoreMap[n1] * h1, 1, h1, [[n1, h1]]);
-            }
-          }
-          for (let i = 0; i < cands.length; i++) {
-            const n1 = cands[i];
-            for (let j = i + 1; j < cands.length; j++) {
-              const n2 = cands[j];
-              for (let h1 = 1; h1 <= rem[n1]; h1++) {
-                for (let h2 = 1; h2 <= rem[n2]; h2++) {
-                  if (h1 + h2 > 4) continue;
-                  consider(scoreMap[n1] * h1 + scoreMap[n2] * h2, 2, h1 + h2, [[n1, h1], [n2, h2]]);
-                }
-              }
-            }
-          }
-
-          if (best) {
-            best.picks.forEach(([n, h]) => {
-              newAlloc[n][zk] = (newAlloc[n][zk] || 0) + h;
-              rem[n] -= h;
-              cur += scoreMap[n] * h;
-            });
-          } else {
-            // 남은 전체 화력으로도 목표 미달 시 잔여 타수 전부 투입
-            cands.sort((a, b) => scoreMap[b] - scoreMap[a]);
-            cands.forEach(n => {
-              const h = rem[n];
-              newAlloc[n][zk] = (newAlloc[n][zk] || 0) + h;
-              rem[n] -= h;
-              cur += scoreMap[n] * h;
-            });
-          }
-        }
-      }
+      });
     });
 
-    // 3단계: 로컬 미세 스왑 (초과 점수가 남았을 때 저투력 잔여 타수로 교체하거나 불필요 타수 회수)
-    targetZones.forEach(tz => {
-      const zk = tz.key;
-      const target = tz.target;
-      let improved = true;
-      let guard = 0;
-      while (improved && guard++ < 60) {
-        improved = false;
-        let cur = 0;
-        const inZone = [];
-        Object.keys(newAlloc).forEach(n => {
-          const h = newAlloc[n][zk] || 0;
-          if (h > 0) {
-            cur += scoreMap[n] * h;
-            inZone.push(n);
-          }
-        });
-        if (cur <= target) break;
-
-        // 불필요한 1타 제거 가능 여부 체크
-        inZone.sort((a, b) => scoreMap[a] - scoreMap[b]);
-        for (const n of inZone) {
-          if (cur - scoreMap[n] >= target) {
-            newAlloc[n][zk] -= 1;
-            if (newAlloc[n][zk] <= 0) delete newAlloc[n][zk];
-            rem[n] += 1;
-            improved = true;
-            break;
-          }
-        }
-        if (improved) continue;
-
-        // 1타 스왑으로 초과분 축소
-        const unused = Object.keys(rem).filter(n => rem[n] > 0);
-        let bestSwap = null;
-        for (const nIn of inZone) {
-          for (const nOut of unused) {
-            if (nIn === nOut) continue;
-            const diff = scoreMap[nIn] - scoreMap[nOut];
-            if (diff > 0 && cur - diff >= target) {
-              if (!bestSwap || diff > bestSwap.diff) {
-                bestSwap = { diff, nIn, nOut };
-              }
-            }
-          }
-        }
-        if (bestSwap) {
-          newAlloc[bestSwap.nIn][zk] -= 1;
-          if (newAlloc[bestSwap.nIn][zk] <= 0) delete newAlloc[bestSwap.nIn][zk];
-          rem[bestSwap.nIn] += 1;
-          newAlloc[bestSwap.nOut][zk] = (newAlloc[bestSwap.nOut][zk] || 0) + 1;
-          rem[bestSwap.nOut] -= 1;
-          improved = true;
-        }
-      }
-    });
-
-    // 4단계: 옵션 선택 시 남는 타수를 최고 목표 영역에 추가 몰빵
+    // 3단계: 옵션 선택 시 남는 타수를 최고 목표 영역에 추가 몰빵
     if (dumpLeftover && targetZones.length > 0) {
       const topZk = targetZones[0].key;
       Object.keys(rem).forEach(n => {
@@ -904,7 +965,6 @@
     allocations = newAlloc;
     saveAllocations();
 
-    // 결과 요약 출력
     let hitOk = 0;
     let shortList = [];
     targetZones.forEach(tz => {
@@ -922,16 +982,38 @@
       resBox.innerText = `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳`;
     } else {
       resBox.className = "msg-box msg-ok";
-      resBox.innerText = `✅ 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳(최저투력) · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
+      resBox.innerText = `✅ 정밀 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳 · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
     }
     resBox.style.display = "block";
 
-    // 첫 번째 설정된 목표 영역으로 포커스
     if (targetZones.length > 0) selectedZone = targetZones[0].key;
     else if (feeZones.length > 0) selectedZone = feeZones[0];
 
     renderAnalysisTab();
-    showToast("🚀 최적 자동 배분이 완료되었습니다!");
+    showToast("🚀 정밀 최적 배분이 완료되었습니다!");
+  }
+
+  function dumpRemainingToCurrentZone() {
+    let addedHits = 0;
+    let addedScore = 0;
+    dynamicRoster.forEach(nick => {
+      const hitScore = memberData[nick]?.hitScore || 0;
+      if (hitScore <= 0) return;
+      const remHits = Math.max(0, 3 - getUsedHits(nick));
+      if (remHits > 0) {
+        const m = getMemberAllocMap(nick);
+        m[selectedZone] = (Number(m[selectedZone]) || 0) + remHits;
+        addedHits += remHits;
+        addedScore += hitScore * remHits;
+      }
+    });
+    if (addedHits === 0) {
+      showToast("⚠️ 남은 타수가 없습니다.");
+      return;
+    }
+    saveAllocations();
+    renderAnalysisTab();
+    showToast(`🔥 [${selectedZone}]에 남은 ${addedHits}타(+${addedScore.toLocaleString()}점) 몰빵 완료!`);
   }
   let allocations = {};
   try {
@@ -970,6 +1052,7 @@
     ["all", "rem", "cur"].forEach(k => {
       document.getElementById("fchip_" + k).classList.toggle("active", k === f);
     });
+    updateAdminUI();
     renderAnalysisTab();
   }
 
@@ -979,6 +1062,7 @@
   }
 
   function applySheetJson(json) {
+    sheetSlots = [];
     dynamicRoster = [];
     memberData = {};
 
@@ -986,15 +1070,24 @@
       for (let i = 1; i < json.rows.length; i++) {
         const r = json.rows[i];
         const nick = String(r[0] || "").trim();
-        if (!nick || nick === "총합계" || nick === "합계" || nick === "길드원명") continue;
-        if (!memberData[nick]) dynamicRoster.push(nick);
+        if (nick === "총합계" || nick === "합계" || nick === "길드원명") continue;
+        const rowNum = i + 1; // 시트 실제 행 번호 (2행부터 시작)
+        if (!nick) {
+          sheetSlots.push({ rowNum, nick: "", hitScore: 0, est3x: 0, status: "빈칸", updatedAt: "" });
+          continue;
+        }
         const hit = parseInt(String(r[1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
-        memberData[nick] = {
+        const entry = {
+          rowNum,
+          nick,
           hitScore: hit,
           est3x: hit * 3,
           status: hit > 0 ? "입력완료" : "미기입",
           updatedAt: String(r[4] || "")
         };
+        sheetSlots.push(entry);
+        if (!memberData[nick]) dynamicRoster.push(nick);
+        memberData[nick] = entry;
       }
     }
 
@@ -1176,7 +1269,7 @@
     }
 
     const now = new Date();
-    const nowStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const nowStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
     memberData[matchedNick] = { hitScore, est3x: hitScore * 3, status: "입력완료", updatedAt: nowStr };
     renderAll();
 
@@ -1203,6 +1296,299 @@
     document.getElementById("nick_input").value = "";
     document.getElementById("score_input").value = "";
     updateLivePreview();
+  }
+
+
+  /* ================= ⏰ 시간 포맷 정리 & 요일별 최신/재갱신 판정 ================= */
+  const DAY_NAMES_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function getLatestMondayMidnight() {
+    const now = new Date();
+    const day = now.getDay(); // 0:일, 1:월, ..., 5:금, 6:토
+    const diffToMon = (day === 0) ? 6 : (day - 1);
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMon, 0, 0, 0, 0);
+  }
+
+  function getThisWeekFridayMidnight() {
+    const mon = getLatestMondayMidnight();
+    return new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 0, 0, 0, 0);
+  }
+
+  function isFridayUrgentWindow() {
+    const day = new Date().getDay();
+    return day === 5 || day === 6 || day === 0; // 금(5), 토(6), 일(0)
+  }
+
+  function parseUpdatedAtDate(str) {
+    if (!str) return null;
+    const s = String(str).trim();
+    // 1) ISO 형식 (예: 2026-11-29T14:31:00.000Z) -> 브라우저 로컬(KST) 시간으로 자동 변환
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    // 2) yyyy-MM-dd HH:mm 또는 yyyy/MM/dd HH:mm
+    let m = s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+    // 3) MM/dd HH:mm (기존 포맷 호환)
+    m = s.match(/(\d{1,2})[-\/.](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+    if (m) {
+      const now = new Date();
+      let yr = now.getFullYear();
+      const mo = Number(m[1]);
+      if (now.getMonth() === 0 && mo === 12) yr -= 1;
+      return new Date(yr, mo - 1, Number(m[2]), Number(m[3]), Number(m[4]));
+    }
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  // "2026-11-29T14:31:00.000Z" -> "11/29(일) 23:31" 형태로 깔끔하게 변환
+  function formatPrettyDate(str) {
+    const dt = parseUpdatedAtDate(str);
+    if (!dt) return str ? String(str) : "-";
+    const mm = dt.getMonth() + 1;
+    const dd = dt.getDate();
+    const dow = DAY_NAMES_KO[dt.getDay()];
+    const hh = String(dt.getHours()).padStart(2, "0");
+    const mi = String(dt.getMinutes()).padStart(2, "0");
+    return `${mm}/${dd}(${dow}) ${hh}:${mi}`;
+  }
+
+  /**
+   * 길드원 상태 분류:
+   * - 'missing'    : 점수 0 (미기입)
+   * - 'stale_prev' : 이번 주 월요일 00:00 이전 기록 (이번 주 한 번도 갱신 안 함)
+   * - 'need_fri'   : 월~목에 갱신했으나, 현재 금~일(재갱신 기간)이라 다시 업데이트 필요
+   * - 'mid_fresh'  : 월~목에 갱신했고, 현재 월~목 (예: '월요일 기준 최신' - 하늘색)
+   * - 'final_fresh': 금~일에 갱신함 (예: '금요일 기준 최신', '토요일 기준 최신' - 초록색)
+   */
+  function getMemberFreshness(m) {
+    if (!m || m.hitScore <= 0) {
+      return { code: "missing", label: "미기입", dayKo: "" };
+    }
+    const dt = parseUpdatedAtDate(m.updatedAt);
+    if (!dt) {
+      return { code: "stale_prev", label: "미갱신", dayKo: "" };
+    }
+    const monTs = getLatestMondayMidnight().getTime();
+    const friTs = getThisWeekFridayMidnight().getTime();
+    const t = dt.getTime();
+    const dayKo = DAY_NAMES_KO[dt.getDay()];
+
+    if (t < monTs) {
+      return { code: "stale_prev", label: "미갱신", dayKo };
+    }
+    if (t >= friTs) {
+      return { code: "final_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
+    }
+    // 월~목 사이에 갱신된 경우
+    if (isFridayUrgentWindow()) {
+      return { code: "need_fri", label: `재갱신 필요 (${dayKo})`, dayKo };
+    }
+    return { code: "mid_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
+  }
+
+  function isScoreOutdated(m) {
+    const f = getMemberFreshness(m);
+    return f.code === "stale_prev" || f.code === "need_fri";
+  }
+
+  function renderStatusBadgeHtml(m) {
+    const f = getMemberFreshness(m);
+    const isUrgent = isFridayUrgentWindow();
+    if (f.code === "missing") return '<span class="badge-miss">미기입</span>';
+    if (f.code === "stale_prev") {
+      return isUrgent
+        ? '<span class="badge-miss">🚨 미갱신</span>'
+        : '<span class="badge-old">⏰ 미갱신</span>';
+    }
+    if (f.code === "need_fri") {
+      return `<span class="badge-old">⏰ ${f.label}</span>`;
+    }
+    if (f.code === "mid_fresh") {
+      return `<span class="badge-mid">${f.label}</span>`;
+    }
+    return `<span class="badge-done">✓ ${f.label}</span>`;
+  }
+
+  /* ================= ⚙️ 관리자 모드 (비밀번호 서버 검증 + 시트 연동) ================= */
+  function updateAdminUI() {
+    const btn = document.getElementById("btn_admin_toggle");
+    const panel = document.getElementById("admin_manager_panel");
+    if (btn) {
+      btn.classList.toggle("active", isAdminMode);
+      btn.innerText = isAdminMode ? "⚙️ 관리자 ON" : "⚙️ 관리자";
+    }
+    if (panel) panel.classList.toggle("show", isAdminMode);
+    if (isAdminMode) renderAdminSlotGrid();
+  }
+
+  function onAdminBtnClick() {
+    if (isAdminMode) {
+      logoutAdminMode();
+    } else {
+      document.getElementById("admin_modal_overlay").style.display = "flex";
+      setTimeout(() => document.getElementById("admin_pw_input")?.focus(), 60);
+    }
+  }
+
+  function closeAdminModal() {
+    document.getElementById("admin_modal_overlay").style.display = "none";
+    document.getElementById("admin_pw_input").value = "";
+  }
+
+  async function verifyAdminPw() {
+    const inputEl = document.getElementById("admin_pw_input");
+    const btnEl = document.getElementById("admin_submit_btn");
+    const val = (inputEl?.value || "").trim();
+    if (!val) return;
+    btnEl.disabled = true;
+    btnEl.innerText = "확인 중...";
+    try {
+      const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(activePw)}&action=admin_auth&adminPw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+      const json = await res.json();
+      if (json && json.ok && json.adminOk) {
+        adminPw = val;
+        isAdminMode = true;
+        sessionStorage.setItem("dubdub_admin_pw", val);
+        closeAdminModal();
+        updateAdminUI();
+        showToast("⚙️ 관리자 모드가 활성화되었습니다!");
+      } else {
+        alert("관리자 비밀번호가 일치하지 않습니다.");
+        inputEl.value = "";
+        inputEl.focus();
+      }
+    } catch (e) {
+      alert("관리자 인증에 실패했습니다. Apps Script가 새 버전으로 배포되었는지 확인해 주세요.");
+    } finally {
+      btnEl.disabled = false;
+      btnEl.innerText = "확인";
+    }
+  }
+
+  function logoutAdminMode() {
+    isAdminMode = false;
+    adminPw = "";
+    sessionStorage.removeItem("dubdub_admin_pw");
+    updateAdminUI();
+    showToast("관리자 모드를 종료했습니다.");
+  }
+
+  function renderAdminSlotGrid() {
+    const grid = document.getElementById("admin_slot_grid");
+    if (!grid) return;
+    grid.innerHTML = sheetSlots.map(slot => {
+      if (!slot.nick) {
+        return `
+          <div class="admin-slot-item empty-slot" onclick="adminAddMember(${slot.rowNum})">
+            <div style="font-size:20px; color:#38bdf8; font-weight:900;">＋</div>
+            <div style="font-size:12px; color:#7dd3fc; font-weight:800;">빈칸 (${slot.rowNum}행) 추가</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="admin-slot-item">
+          <button type="button" class="ios-del-btn" title="길드원 삭제 (빈칸으로 비우기)" onclick="adminDeleteMember(${slot.rowNum}, '${escHtml(slot.nick)}')">✕</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; padding-left:8px;">
+            <span style="font-size:13.5px; font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(slot.nick)}</span>
+            <button type="button" class="admin-edit-btn" onclick="adminRenameMember(${slot.rowNum}, '${escHtml(slot.nick)}')">수정</button>
+          </div>
+          <div style="font-size:11px; color:#94a3b8; padding-left:8px;">
+            ${slot.hitScore > 0 ? `1타 ${slot.hitScore.toLocaleString()}점` : '미기입'} · ${slot.rowNum}행
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function sendAdminAction(payload, successMsg) {
+    try {
+      await fetch(MEMBER_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ pw: activePw, adminPw, ...payload })
+      });
+      showToast(successMsg);
+      setTimeout(() => loadFromSheet(false), 1200);
+    } catch (e) {
+      alert("시트 반영 중 오류가 발생했습니다.");
+    }
+  }
+
+  function adminDeleteMember(rowNum, nick) {
+    if (!confirm(`[${nick}] 길드원을 삭제하고 빈칸(${rowNum}행)으로 비울까요?`)) return;
+    const slot = sheetSlots.find(s => s.rowNum === rowNum);
+    if (slot) { slot.nick = ""; slot.hitScore = 0; slot.est3x = 0; slot.status = "빈칸"; slot.updatedAt = ""; }
+    delete memberData[nick];
+    dynamicRoster = dynamicRoster.filter(n => n !== nick);
+    renderAll();
+    sendAdminAction({ action: "admin_delete", rowNum, oldNick: nick }, `🗑️ [${nick}] 삭제 완료 (빈칸 생성)`);
+  }
+
+  function adminRenameMember(rowNum, oldNick) {
+    const newNick = prompt(`[${oldNick}] 길드원의 새 닉네임을 입력하세요:`, oldNick);
+    if (!newNick) return;
+    const trimmed = newNick.trim();
+    if (!trimmed || trimmed === oldNick) return;
+    if (findRosterMatch(trimmed)) {
+      alert("이미 등록된 닉네임입니다.");
+      return;
+    }
+    const slot = sheetSlots.find(s => s.rowNum === rowNum);
+    if (slot) slot.nick = trimmed;
+    memberData[trimmed] = { ...memberData[oldNick], nick: trimmed };
+    delete memberData[oldNick];
+    dynamicRoster = dynamicRoster.map(n => n === oldNick ? trimmed : n);
+    renderAll();
+    sendAdminAction({ action: "admin_rename", rowNum, oldNick, newNick: trimmed }, `✏️ [${oldNick} → ${trimmed}] 변경 완료!`);
+  }
+
+  function adminAddMember(rowNum) {
+    const label = rowNum ? `${rowNum}행 빈칸에 추가할` : "맨 아래에 추가할";
+    const newNick = prompt(`${label} 새 길드원 닉네임을 입력하세요:`);
+    if (!newNick) return;
+    const trimmed = newNick.trim();
+    if (!trimmed) return;
+    if (findRosterMatch(trimmed)) {
+      alert("이미 등록된 닉네임입니다.");
+      return;
+    }
+    if (rowNum) {
+      const slot = sheetSlots.find(s => s.rowNum === rowNum);
+      if (slot) { slot.nick = trimmed; slot.hitScore = 0; slot.est3x = 0; slot.status = "미기입"; slot.updatedAt = ""; }
+    } else {
+      const nextRow = sheetSlots.length > 0 ? Math.max(...sheetSlots.map(s => s.rowNum)) + 1 : 2;
+      sheetSlots.push({ rowNum: nextRow, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" });
+    }
+    dynamicRoster.push(trimmed);
+    memberData[trimmed] = { rowNum: rowNum || 0, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" };
+    renderAll();
+    sendAdminAction({ action: "admin_add", rowNum: rowNum || 0, newNick: trimmed }, `✅ [${trimmed}] 길드원 추가 완료!`);
+  }
+
+  function copyOutdatedList() {
+    const missing = [];
+    const stalePrev = [];
+    const needFri = [];
+    dynamicRoster.forEach(n => {
+      const f = getMemberFreshness(memberData[n]);
+      if (f.code === "missing") missing.push(n);
+      else if (f.code === "stale_prev") stalePrev.push(n);
+      else if (f.code === "need_fri") needFri.push(n);
+    });
+    const totalNeed = missing.length + stalePrev.length + needFri.length;
+    if (totalNeed === 0) { showToast("🎉 전원 최신 점수 갱신 완료!"); return; }
+    const isUrgent = isFridayUrgentWindow();
+    const baseDt = isUrgent ? getThisWeekFridayMidnight() : getLatestMondayMidnight();
+    const baseStr = `${baseDt.getMonth()+1}/${baseDt.getDate()}(${isUrgent ? "금" : "월"}) 00:00`;
+    const lines = [`[기보필 쟁탈전 점수 갱신 필요 명단 (${baseStr} 기준 · 총 ${totalNeed}명)]`];
+    if (missing.length > 0) lines.push(`▪ 미기입 (${missing.length}명): ${missing.join(", ")}`);
+    if (stalePrev.length > 0) lines.push(`▪ 이번주 미갱신 (${stalePrev.length}명): ${stalePrev.join(", ")}`);
+    if (needFri.length > 0) lines.push(`▪ 금요 재갱신 필요 (${needFri.length}명): ${needFri.join(", ")}`);
+    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 미갱신 명단이 복사되었습니다!"));
   }
 
   function renderAll() {
@@ -1236,29 +1622,70 @@
       document.getElementById("stat_vs_prev").innerText = "전주 비교 대기";
     }
 
-    document.getElementById("missing_cnt_title").innerText = missing.length;
+    const stalePrev = entered.filter(x => getMemberFreshness(x).code === "stale_prev");
+    const needFri = entered.filter(x => getMemberFreshness(x).code === "need_fri");
+    const totalNeedUpdate = missing.length + stalePrev.length + needFri.length;
+    const isUrgent = isFridayUrgentWindow();
+    const mon = getLatestMondayMidnight();
+    const fri = getThisWeekFridayMidnight();
+    const monLabel = `${mon.getMonth()+1}/${mon.getDate()}(월) 00:00`;
+    const friLabel = `${fri.getMonth()+1}/${fri.getDate()}(금) 00:00`;
+
+    const fBanner = document.getElementById("friday_renewal_banner");
+    if (fBanner) {
+      if (totalNeedUpdate > 0) {
+        fBanner.style.display = "flex";
+        fBanner.style.borderColor = isUrgent ? "#f43f5e" : "#f59e0b";
+        fBanner.style.background = isUrgent
+          ? "linear-gradient(135deg, rgba(244, 63, 94, 0.24) 0%, #1e293b 100%)"
+          : "linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, #1e293b 100%)";
+        document.getElementById("friday_banner_title").style.color = isUrgent ? "#fda4af" : "#fde047";
+        document.getElementById("friday_banner_title").innerText = isUrgent
+          ? `🚨 금요일 이후 재갱신 기간! 미갱신 ${totalNeedUpdate}명`
+          : `📢 이번 주 쟁탈전 점수 기입 기간! (미갱신 ${totalNeedUpdate}명)`;
+        document.getElementById("friday_banner_sub").innerText = isUrgent
+          ? `${friLabel} 기준: 미기입 ${missing.length}명 · 이번주 미갱신 ${stalePrev.length}명 · 주중 입력(재갱신 필요) ${needFri.length}명`
+          : `${monLabel} 기준: 미기입 ${missing.length}명 · 지난주 기록 ${stalePrev.length}명 (금요일에 최종 재갱신 진행)`;
+      } else {
+        fBanner.style.display = "none";
+      }
+    }
+
+    document.getElementById("outdated_cutoff_desc").innerText = isUrgent
+      ? `* 기준 시각: ${friLabel} 이후 최종 갱신 여부 (빨강: 이번주 미갱신 ${missing.length + stalePrev.length}명 / 노랑: 주중 입력·재갱신 필요 ${needFri.length}명)`
+      : `* 기준 시각: ${monLabel} 이후 갱신 여부 (미기입 ${missing.length}명 / 지난주 기록 ${stalePrev.length}명 · 이름 터치 시 바로 입력)`;
+
+    document.getElementById("missing_cnt_title").innerText = totalNeedUpdate;
     const mWrap = document.getElementById("missing_chips_wrap");
     if (totalMembers === 0) {
       mWrap.innerHTML = `<span style="color:#94a3b8; font-size:13px;">시트에서 명단을 불러오는 중...</span>`;
-    } else if (missing.length === 0) {
-      mWrap.innerHTML = `<span style="color:#6ee7b7; font-size:13px; font-weight:800;">🎉 ${totalMembers}명 전원 기입 완료!</span>`;
+    } else if (totalNeedUpdate === 0) {
+      mWrap.innerHTML = `<span style="color:#6ee7b7; font-size:13px; font-weight:800;">🎉 ${totalMembers}명 전원 ${isUrgent ? "금요일 이후 최종" : "이번 주"} 갱신 완료!</span>`;
     } else {
-      mWrap.innerHTML = missing.map(m =>
-        `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)}</span>`
-      ).join("");
+      const missChips = missing.map(m =>
+        `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)} (미기입)</span>`
+      );
+      const staleChips = stalePrev.map(m =>
+        `<span class="${isUrgent ? 'missing-chip' : 'old-chip'}" onclick="pickAcName('${escHtml(m.name)}')">${isUrgent ? "🚨" : "⏰"} ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))})</span>`
+      );
+      const friChips = needFri.map(m =>
+        `<span class="old-chip" onclick="pickAcName('${escHtml(m.name)}')">🔄 ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))} · 재갱신)</span>`
+      );
+      mWrap.innerHTML = missChips.concat(staleChips, friChips).join("");
     }
 
     // PC 테이블
     document.getElementById("member_tbody").innerHTML = list.map((m, idx) => {
       const isDone = m.hitScore > 0;
+      const prettyTime = isDone ? formatPrettyDate(m.updatedAt) : "-";
       return `
         <tr>
           <td style="font-weight:800; color:${idx < 3 && isDone ? '#fde047' : '#cbd5e1'};">${isDone ? (idx + 1) + "위" : "-"}</td>
           <td style="text-align:left; font-weight:800; color:${isDone ? '#ffffff' : '#94a3b8'}; cursor:pointer;" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)}</td>
           <td style="color:#38bdf8; font-weight:700;">${isDone ? m.hitScore.toLocaleString() + "점" : "-"}</td>
           <td style="color:#fde047; font-weight:900;">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</td>
-          <td>${isDone ? '<span class="badge-done">입력완료</span>' : '<span class="badge-miss">미기입</span>'}</td>
-          <td style="font-size:12px; color:#94a3b8;">${escHtml(m.updatedAt || "-")}</td>
+          <td>${renderStatusBadgeHtml(m)}</td>
+          <td style="font-size:12px; color:#94a3b8;">${escHtml(prettyTime)}</td>
         </tr>
       `;
     }).join("");
@@ -1266,16 +1693,17 @@
     // 모바일 카드 리스트
     document.getElementById("member_mobile_list").innerHTML = list.map((m, idx) => {
       const isDone = m.hitScore > 0;
+      const prettyTime = isDone ? formatPrettyDate(m.updatedAt) : "";
       return `
         <div class="m-roster-card" onclick="pickAcName('${escHtml(m.name)}')">
           <div>
-            <div style="display:flex; align-items:center; gap:7px;">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
               <span style="font-size:12px; font-weight:900; color:${idx < 3 && isDone ? '#fde047' : '#94a3b8'}; min-width:28px;">${isDone ? (idx + 1) + "위" : "-"}</span>
               <span style="font-size:15px; font-weight:800; color:${isDone ? '#fff' : '#94a3b8'};">${escHtml(m.name)}</span>
-              ${isDone ? '<span class="badge-done">완료</span>' : '<span class="badge-miss">미기입</span>'}
+              ${renderStatusBadgeHtml(m)}
             </div>
             <div style="font-size:11.5px; color:#94a3b8; margin-top:3px; padding-left:35px;">
-              ${isDone ? `1타 <span style="color:#38bdf8; font-weight:700;">${m.hitScore.toLocaleString()}</span> · ${escHtml(m.updatedAt || "")}` : "터치해서 1타 점수 입력"}
+              ${isDone ? `1타 <span style="color:#38bdf8; font-weight:700;">${m.hitScore.toLocaleString()}</span> · ${escHtml(prettyTime)}` : "터치해서 1타 점수 입력"}
             </div>
           </div>
           <div style="text-align:right;">
@@ -1596,7 +2024,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "기길필_길드원_예상투력.csv";
+    a.download = "기보필_길드원_예상투력.csv";
     a.click();
   }
 
