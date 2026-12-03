@@ -13641,18 +13641,24 @@
     return keepSet;
   }
 
-  // 현재 장착 + 가상 올고대 6코어(32P×6) 양쪽에서 모두 안 쓰이며, 수학적으로 완전 하위호환인 보석만 안전하게 [합성용] 판별!
+  // 현재 장착 + 가상 올고대 6코어(32P×6) 양쪽에서 모두 안 쓰이는 [상급~신화] 보석은 전부 윗등급 [합성용]으로 판별!
+  // (최상위 [고대] 보석만 24개 이상 완전 하위호환일 때만 합성용으로 안전 보호)
   function getFodderSoulGemIds() {
     const equippedIds = window._scEquippedGemIds || new Set();
     const futureAncIds = getFutureAllAncientGemIds();
     const fodder = new Set();
-    const ancCnt = ownedSoulGems.filter(g => g.tier === 'ancient').length;
 
     ownedSoulGems.forEach(g => {
-      // 1) 현재 장착 중이거나, 나중에 올고대 6코어(32P×6) 맞출 때 쓰이는 보석은 절대 삭제 대상 제외!
+      // 1) 현재 장착 중이거나, 올고대 6코어(32P×6) 종결 배치에 쓰이는 보석은 절대 보호!
       if (equippedIds.has(g.id) || futureAncIds.has(g.id)) return;
 
-      // 2) 이 보석보다 [사슬 ≤ · 포인트 ≥ · 공 ≥ · 공증 ≥] 모든 스펙이 같거나 우월한 보석이 이미 24개 이상 존재하면 100% 하위호환!
+      // 2) 상급 · 특급 · 전설 · 신화: 지금도 안 쓰고 올고대 종결에도 안 쓰이면 100% 윗등급 합성 재료!
+      if (g.tier !== 'ancient') {
+        fodder.add(g.id);
+        return;
+      }
+
+      // 3) 고대 보석(최고 등급): 사슬≤·포인트≥·공≥·공증≥인 상위 보석이 이미 24개 이상일 때만 합성용 표시
       let strictlyBetterCnt = 0;
       for (const o of ownedSoulGems) {
         if (o.id === g.id) continue;
@@ -13660,22 +13666,7 @@
           strictlyBetterCnt++;
         }
       }
-      if (strictlyBetterCnt >= 24) { fodder.add(g.id); return; }
-
-      // 3) 포인트 7 이상(예: 전설 8P, 신화 7~8P 등)은 24개 이상 완전 압도당하기 전에는 절대 합성용으로 띄우지 않음!
-      if (g.pt >= 7) {
-        // 단, 고대 보석이 이미 16개 이상(보석학 15개 충족)이고 고대 6사슬↑ 7P(스탯0)이면서 현재·올고대 모두 미사용인 경우만 합성 후보
-        if (g.tier === 'ancient' && ancCnt >= 16 && g.chain >= 6 && g.pt <= 7 && (g.atk || 0) === 0 && (g.amp || 0) === 0) {
-          fodder.add(g.id);
-        }
-        return;
-      }
-
-      // 4) 현재·올고대 모두 미사용 + 포인트 6 이하인 하위 보석 (32P 기준 평균 8P에 크게 미달)
-      if (g.tier === 'advanced') { fodder.add(g.id); return; }
-      if (g.tier === 'unique' && g.pt <= 5) { fodder.add(g.id); return; }
-      if (g.tier === 'legend' && g.pt <= 5) { fodder.add(g.id); return; }
-      if (g.tier === 'mythic' && g.pt <= 6 && g.chain >= 5 && (g.amp || 0) === 0) { fodder.add(g.id); return; }
+      if (strictlyBetterCnt >= 24) fodder.add(g.id);
     });
     return fodder;
   }
@@ -14577,7 +14568,7 @@
             : '';
           return `<div class="sc-gem-socket filled ${isGemChanged ? 'is-gem-changed' : ''}" style="flex-direction:column; align-items:stretch;">
             <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-              <span style="display:inline-flex;align-items:center;gap:3px;"><span class="sc-gem-dot g-${g.tier}"></span>${tierKrMap[g.tier]}${isGemChanged ? '<span class="mini-tag" style="background:#059669;color:#fef08a;font-size:8px;padding:0 3px;">NEW</span>' : ''}</span>
+              <span style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;"><span class="sc-gem-dot g-${g.tier}"></span>${tierKrMap[g.tier]}${isGemChanged ? '<span class="mini-tag" style="background:#059669;color:#fef08a;font-size:7.5px;padding:0 3px;">NEW</span>' : ''}</span>
               <span><strong style="color:#86efac;">🔗${g.chain}</strong> <strong style="color:#fde047;">🅿️${g.pt}</strong></span>
             </div>
             ${statRow}
