@@ -13428,13 +13428,39 @@
       atkEl.disabled = !allowAtk;
       atkEl.style.opacity = allowAtk ? '1' : '0.36';
       atkEl.placeholder = allowAtk ? '생략가능' : '상급 없음';
+      atkEl.enterKeyHint = allowAmp ? 'next' : 'done';
       if (!allowAtk) atkEl.value = '';
     }
     if (ampEl) {
       ampEl.disabled = !allowAmp;
       ampEl.style.opacity = allowAmp ? '1' : '0.36';
       ampEl.placeholder = allowAmp ? '생략가능' : (tier === 'advanced' ? '상급 없음' : '전설·특급 없음');
+      ampEl.enterKeyHint = 'done';
       if (!allowAmp) ampEl.value = '';
+    }
+
+    // PC / 모바일 + 등급별 입력 안내 바 자동 표시 (자릿수가 달라 Enter·Space / [다음·완료] 이동 이유 명시)
+    const inputBar = document.querySelector('#sc_gem_modal_overlay .sc-gem-input-bar');
+    if (inputBar && inputBar.parentNode) {
+      let hintEl = document.getElementById('sc_gem_input_hint_bar');
+      if (!hintEl) {
+        hintEl = document.createElement('div');
+        hintEl.id = 'sc_gem_input_hint_bar';
+        hintEl.style.cssText = 'font-size:11.5px; color:#bae6fd; background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:6px 10px; margin-bottom:8px; line-height:1.45;';
+        inputBar.parentNode.insertBefore(hintEl, inputBar);
+      }
+      const isMob = typeof isMobileDonationEnv === 'function' && isMobileDonationEnv();
+      if (allowAmp) {
+        hintEl.innerHTML = isMob
+          ? '📱 <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 키보드 <strong style="color:#fde047;">[다음 / 완료]</strong> 버튼으로 이동·추가해 주세요!'
+          : '⌨️ <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 <strong style="color:#fde047;">Enter 또는 Space</strong>로 다음 칸 이동·추가해 주세요!';
+      } else if (allowAtk) {
+        hintEl.innerHTML = isMob
+          ? '📱 <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 키보드 <strong style="color:#fde047;">[완료]</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>'
+          : '⌨️ <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 <strong style="color:#fde047;">Enter 또는 Space</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>';
+      } else {
+        hintEl.innerHTML = '⚡ <strong>입력 팁:</strong> 상급 보석은 공/공증이 없어 <strong>사슬 ➔ 포인트</strong> 입력 즉시 자동 추가됩니다!';
+      }
     }
   }
 
@@ -13456,6 +13482,17 @@
     }
   }
 
+  function advanceAfterScGemPt() {
+    if (currentScGemAddTier === 'advanced') {
+      // 상급은 보석공% / 보석공증%가 없으므로 포인트 입력 직후 즉시 자동 추가
+      addSoulConnectGemFromInput(true);
+    } else {
+      // 특급·전설·신화·고대는 보석공% 입력칸으로 자동 이동 (미리 추가 방지!)
+      const atkEl = document.getElementById('sc_gem_add_atk');
+      if (atkEl && !atkEl.disabled) { atkEl.focus(); atkEl.select(); }
+    }
+  }
+
   function onScGemPtInput(el) {
     if (scGemAutoTabTimer) { clearTimeout(scGemAutoTabTimer); scGemAutoTabTimer = null; }
     const raw = el.value.replace(/[^0-9]/g, '');
@@ -13469,18 +13506,43 @@
     if (!chVal) return;
 
     if (num === 1 && raw.length === 1) {
-      scGemAutoTabTimer = setTimeout(() => { addSoulConnectGemFromInput(true); }, 380);
+      scGemAutoTabTimer = setTimeout(() => { advanceAfterScGemPt(); }, 380);
     } else {
-      addSoulConnectGemFromInput(true);
+      advanceAfterScGemPt();
     }
   }
 
   function onScGemKeyDown(e, field) {
-    if (e.key === 'Enter') { e.preventDefault(); addSoulConnectGemFromInput(true); }
-    else if (e.key === 'Backspace' && field === 'pt' && e.target.value === '') {
+    const tid = e.target?.id || '';
+    if (e.key === 'Enter' || e.key === ' ') { 
       e.preventDefault();
-      const ch = document.getElementById('sc_gem_add_chain');
-      if (ch) { ch.focus(); ch.select(); }
+      if (field === 'chain') {
+        const ptEl = document.getElementById('sc_gem_add_pt');
+        if (ptEl) { ptEl.focus(); ptEl.select(); }
+      } else if (field === 'pt') {
+        advanceAfterScGemPt();
+      } else if (tid === 'sc_gem_add_atk') {
+        // 고대·신화는 보석공증%로 이동, 전설·특급은 공증 없으므로 즉시 추가!
+        const ampEl = document.getElementById('sc_gem_add_amp');
+        if (ampEl && !ampEl.disabled) { ampEl.focus(); ampEl.select(); }
+        else addSoulConnectGemFromInput(true);
+      } else {
+        addSoulConnectGemFromInput(true);
+      }
+    } else if (e.key === 'Backspace' && e.target.value === '') {
+      if (tid === 'sc_gem_add_amp') {
+        e.preventDefault();
+        const atkEl = document.getElementById('sc_gem_add_atk');
+        if (atkEl && !atkEl.disabled) { atkEl.focus(); atkEl.select(); }
+      } else if (tid === 'sc_gem_add_atk') {
+        e.preventDefault();
+        const ptEl = document.getElementById('sc_gem_add_pt');
+        if (ptEl) { ptEl.focus(); ptEl.select(); }
+      } else if (field === 'pt') {
+        e.preventDefault();
+        const chEl = document.getElementById('sc_gem_add_chain');
+        if (chEl) { chEl.focus(); chEl.select(); }
+      }
     }
   }
 
@@ -13751,7 +13813,8 @@
   // [1순위] 사슬 한도 내 전 코어 maxP(고대32/신화28/전설20) 이상 무조건 우선 달성
   // [2순위] 코어 간·여분 보석 간 스왑으로 maxP 미달 코어 구제
   // [3순위] 전 코어 달성 포인트(effP)를 1P도 떨어뜨리지 않는 조건에서 전체 24칸 (공% × 공증%) 극대화
-  function allocateGemsToCores(equippedCores) {
+  function allocateGemsToCores(equippedCores, prevSlotGemIds = null) {
+    const prevGemSets = Array.isArray(prevSlotGemIds) ? prevSlotGemIds.map(arr => new Set(arr || [])) : null;
     if (!ownedSoulGems.length || !equippedCores.length) return null;
     const tierWeight = { ancient: 5, mythic: 4, legend: 3, unique: 2, advanced: 1 };
 
@@ -13796,6 +13859,10 @@
       const pushTop = (arr, limit) => { for (const g of arr) { if (candSet.size >= 22 || limit-- <= 0) break; candSet.add(g); } };
       pushTop(byPt, 14);
       pushTop(byCh, 6);
+      if (prevGemSets && prevGemSets[cIdx]?.size) {
+        const prevInCore = remaining.filter(g => prevGemSets[cIdx].has(g.id));
+        pushTop(prevInCore, 4);
+      }
       pushTop(byStat, 10);
       const avail = Array.from(candSet);
 
@@ -13824,7 +13891,8 @@
           - (overPt * 3)
           + (statScore * 0.25)
           + (sub.length * 0.05)
-          + (tierSum * 0.001);
+          + (tierSum * 0.001)
+          + ((prevGemSets && prevGemSets[cIdx]) ? sub.reduce((a, g) => a + (prevGemSets[cIdx].has(g.id) ? 0.004 : 0), 0) : 0);
       }
 
       const N = avail.length;
@@ -14011,6 +14079,96 @@
             }
           }
         }
+      }
+    }
+
+    // ==================== PHASE 4: 배율·포인트 100% 유지 + 불필요한 보석 이동/재배분 표시 최소화 ====================
+    if (prevGemSets && prevGemSets.some(s => s.size > 0)) {
+      // 4-A) 동일 등급·동일 해금상태 코어끼리 4보석 묶음 전체를 기존 코어 위치로 최적 매칭
+      const bundleGroups = new Map();
+      equippedCores.forEach((inst, idx) => {
+        const st = lockedCoreState[idx];
+        const gKey = `${inst.tier}_${st.effP}_${Math.round(st.coreLog * 1000)}`;
+        if (!bundleGroups.has(gKey)) bundleGroups.set(gKey, []);
+        bundleGroups.get(gKey).push(idx);
+      });
+      bundleGroups.forEach(idxs => {
+        if (idxs.length < 2) return;
+        const m = idxs.length;
+        const mat = Array.from({ length: m }, (_, r) => Array.from({ length: m }, (__, c) => {
+          const pSet = prevGemSets[idxs[c]];
+          return assignments[idxs[r]].reduce((acc, g) => acc + (pSet.has(g.id) ? 1 : 0), 0);
+        }));
+        let bestPerm = null, bestHit = -1;
+        const used = new Array(m).fill(false), curP = new Array(m);
+        (function dfs(r, acc) {
+          if (r === m) { if (acc > bestHit) { bestHit = acc; bestPerm = [...curP]; } return; }
+          for (let c = 0; c < m; c++) {
+            if (used[c]) continue;
+            used[c] = true; curP[r] = c; dfs(r + 1, acc + mat[r][c]); used[c] = false;
+          }
+        })(0, 0);
+        if (bestPerm) {
+          const snap = idxs.map(i => assignments[i]);
+          for (let r = 0; r < m; r++) assignments[idxs[bestPerm[r]]] = snap[r];
+        }
+      });
+
+      // 4-B) 동일 스펙 미장착 복제 보석 ID 복원 + 코어 간 포인트·사슬 유지 원위치 복귀 스왑
+      const unusedNow = ownedSoulGems.filter(g => !usedGemIds.has(g.id));
+      for (let i = 0; i < equippedCores.length; i++) {
+        const pSet = prevGemSets[i];
+        if (!pSet.size) continue;
+        for (let gi = 0; gi < assignments[i].length; gi++) {
+          const curG = assignments[i][gi];
+          if (pSet.has(curG.id)) continue;
+          const cloneIdx = unusedNow.findIndex(u => pSet.has(u.id) && u.tier === curG.tier && u.chain === curG.chain && u.pt === curG.pt && (u.atk || 0) === (curG.atk || 0) && (u.amp || 0) === (curG.amp || 0));
+          if (cloneIdx !== -1) {
+            const cloneG = unusedNow[cloneIdx];
+            assignments[i][gi] = cloneG;
+            usedGemIds.delete(curG.id); usedGemIds.add(cloneG.id);
+            unusedNow[cloneIdx] = curG;
+          }
+        }
+      }
+
+      const prevOwnerOf = new Map();
+      prevGemSets.forEach((s, ci) => s.forEach(gid => prevOwnerOf.set(gid, ci)));
+      let eqSwapped = true, eqGuard = 0;
+      while (eqSwapped && eqGuard++ < 30) {
+        eqSwapped = false;
+        for (let a = 0; a < equippedCores.length && !eqSwapped; a++) {
+          for (let ga = 0; ga < assignments[a].length && !eqSwapped; ga++) {
+            const gA = assignments[a][ga];
+            const homeA = prevOwnerOf.get(gA.id);
+            if (homeA === undefined || homeA === a || homeA >= equippedCores.length) continue;
+            const b = homeA;
+            for (let gb = 0; gb < assignments[b].length; gb++) {
+              const gB = assignments[b][gb];
+              if (prevGemSets[b].has(gB.id)) continue; // 이미 자기 자리에 있는 보석은 유지
+              assignments[a][ga] = gB; assignments[b][gb] = gA;
+              if (keepsLockedPoints(a) && keepsLockedPoints(b)) {
+                eqSwapped = true; break;
+              }
+              assignments[a][ga] = gA; assignments[b][gb] = gB;
+            }
+          }
+        }
+      }
+
+      // 4-C) 같은 코어 안쪽 4소켓(0~3번 칸) 원래 위치 순서 그대로 고정!
+      for (let i = 0; i < equippedCores.length; i++) {
+        const prevOrder = prevSlotGemIds[i] || [];
+        if (!prevOrder.length || !assignments[i].length) continue;
+        const n = assignments[i].length;
+        const fixed = new Array(n).fill(null), newcomers = [];
+        assignments[i].forEach(g => {
+          const pIdx = prevOrder.indexOf(g.id);
+          if (pIdx >= 0 && pIdx < n && !fixed[pIdx]) fixed[pIdx] = g;
+          else newcomers.push(g);
+        });
+        for (let k = 0; k < n; k++) if (!fixed[k] && newcomers.length) fixed[k] = newcomers.shift();
+        assignments[i] = fixed;
       }
     }
 
@@ -14342,7 +14500,11 @@
     }
 
     // 보석 인벤토리가 등록되어 있으면 코어별 4소켓 최적 배분 수행
-    const gemAssignments = allocateGemsToCores(bestCombo);
+    const prevSlotGemIds = bestCombo.map((inst, i) => {
+      const p = HELPER_DIFF_STATE.connect.prev?.[i + 1];
+      return (p && p.key === `${inst.tier}_${inst.core.id}` && Array.isArray(p.gemIds)) ? p.gemIds : [];
+    });
+    const gemAssignments = allocateGemsToCores(bestCombo, prevSlotGemIds);
     window._scEquippedGemIds = new Set();
     if (gemAssignments) gemAssignments.forEach(list => list.forEach(g => window._scEquippedGemIds.add(g.id)));
     renderSoulGemInventoryList();
