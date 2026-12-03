@@ -13850,10 +13850,6 @@
       const pushTop = (arr, limit) => { for (const g of arr) { if (candSet.size >= 22 || limit-- <= 0) break; candSet.add(g); } };
       pushTop(byPt, 14);
       pushTop(byCh, 6);
-      if (prevGemSets && prevGemSets[cIdx]?.size) {
-        const prevInCore = remaining.filter(g => prevGemSets[cIdx].has(g.id));
-        pushTop(prevInCore, 4);
-      }
       pushTop(byStat, 10);
       const avail = Array.from(candSet);
 
@@ -13882,8 +13878,7 @@
           - (overPt * 3)
           + (statScore * 0.25)
           + (sub.length * 0.05)
-          + (tierSum * 0.001)
-          + ((prevGemSets && prevGemSets[cIdx]) ? sub.reduce((a, g) => a + (prevGemSets[cIdx].has(g.id) ? 0.004 : 0), 0) : 0);
+          + (tierSum * 0.001);
       }
 
       const N = avail.length;
@@ -14069,6 +14064,51 @@
               if (!p3Improved) { assignments[a][ga] = gA; assignments[b][gb] = gB; }
             }
           }
+        }
+      }
+    }
+
+    // ★ 기존 배치가 현재 인벤토리에서 그대로 유효하고, 새 배치와 포인트·스탯이 동급 이상이면 단 1칸도 안 바꾸고 원형 유지!
+    if (prevGemSets && prevGemSets.some(s => s.size > 0)) {
+      const gemById = new Map(ownedSoulGems.map(g => [g.id, g]));
+      const seenPrev = new Set();
+      let prevValid = true;
+      const prevAssigns = equippedCores.map((inst, i) => {
+        const ids = prevSlotGemIds[i] || [];
+        if (ids.length > 4) { prevValid = false; return []; }
+        const list = [];
+        let cSum = 0;
+        for (const gid of ids) {
+          const g = gemById.get(gid);
+          if (!g || seenPrev.has(gid)) { prevValid = false; break; }
+          seenPrev.add(gid);
+          cSum += g.chain;
+          list.push(g);
+        }
+        if (cSum > CORE_TIER_META[inst.tier].maxCap) prevValid = false;
+        return list;
+      });
+      if (prevValid && seenPrev.size > 0) {
+        const calcPtsOf = (asg) => {
+          let maxHits = 0, coreLogSum = 0, effPSum = 0;
+          for (let i = 0; i < equippedCores.length; i++) {
+            const inst = equippedCores[i], maxP = CORE_TIER_META[inst.tier].maxP;
+            const pSum = asg[i].reduce((a, g) => a + g.pt, 0);
+            const { effP, coreLog } = getCoreUnlockScore(inst, pSum);
+            if (pSum >= maxP) maxHits++;
+            coreLogSum += coreLog; effPSum += effP;
+          }
+          return { maxHits, coreLogSum, effPSum };
+        };
+        const calcStatOf = (asg) => {
+          let atk = 0, amp = 0, cnt = 0, tSum = 0;
+          for (const list of asg) for (const g of list) { atk += (g.atk || 0); amp += (g.amp || 0); cnt++; tSum += (tierWeight[g.tier] || 1); }
+          return Math.log10(1 + atk / 100) + Math.log10(1 + amp / 100) + (cnt * 1e-4) + (tSum * 1e-6);
+        };
+        const newPts = calcPtsOf(assignments), prevPts = calcPtsOf(prevAssigns);
+        const newStat = calcStatOf(assignments), prevStat = calcStatOf(prevAssigns);
+        if (!isPtsBetter(newPts, prevPts) && (isPtsBetter(prevPts, newPts) || prevStat >= newStat - 1e-9)) {
+          return prevAssigns;
         }
       }
     }
