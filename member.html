@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>길드원 예상 투력 분석 (기보필 전용)</title>
+  <title>길드원 예상 투력 분석 (통합 버전)</title>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -440,8 +440,8 @@
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#1e293b; border:2px solid #10b981; border-radius:18px; max-width:390px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
-      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">기보필 길드원 예상 투력 분석</h3>
-      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">기보필 길드원 전용 입력 및 배분 분석 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
+      <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">길드원 예상 투력 분석</h3>
+      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">소속 길드 비밀번호를 입력하면<br>해당 길드의 투력 시트로 자동 연동됩니다.</p>
       <input type="password" id="gate_pw_input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyPw()"
         style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
       <button id="gate_submit_btn" onclick="verifyPw()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
@@ -467,10 +467,11 @@
   <div class="container">
     <div class="header-bar">
       <div>
-        <div class="header-title">📊 길드원 예상 투력 분석 (<span style="color:#fde047;">기보필</span>)</div>
+        <div class="header-title">📊 길드원 예상 투력 분석 (<span id="header_guild_badge" style="color:#fde047;">길드</span>)</div>
         <div class="header-sub">1타 점수 → 3타 예상(×3) 자동 계산 · 모바일 최적화 타수 배분 시뮬레이터</div>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 전환</button>
         <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
         <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
       </div>
@@ -692,11 +693,67 @@
   <div id="toast_bar">✅ 완료되었습니다!</div>
 
 <script>
-  // ★ 기보필 길드 전용 Apps Script 웹앱 링크
-  const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXDtAHoyH-NlqJ1cyTFRgeffRsc3djQ-Kq3ohWV3_5KVA7eZOb_8MC2s8FdcIq4wqMGw/exec";
-  let activePw = sessionStorage.getItem("dubdub_auth_pw") || "";
-  let adminPw = sessionStorage.getItem("dubdub_admin_pw") || "";
-  let isAdminMode = Boolean(adminPw);
+  // ★ 중앙 라우터 (이계쟁탈전 Apps Script) — 비밀번호에 따라 기보필/천사/둡둡 시트를 서버에서 자동 배정
+  const CENTRAL_ROUTER_URL = "https://script.google.com/macros/s/AKfycbxjyf_C3Me9HLimtqH4hQ_FZ5vT6QlymFIA4F1FgRv093rTTUYzhqxEX8KwvRUlJmwB/exec";
+  let MEMBER_WEBHOOK_URL = "";
+  let CURRENT_GUILD_KEY = "";
+  let CURRENT_GUILD_NAME = "";
+  let CURRENT_GUILD_SHORT = "길드";
+
+  let activePw = sessionStorage.getItem("unified_member_auth_pw") || "";
+  let adminPw = "";
+  let isAdminMode = false;
+
+  function applyMemberGuildProfile(profile) {
+    CURRENT_GUILD_KEY = profile.guildKey || "gbg";
+    CURRENT_GUILD_NAME = profile.guildName || "길드";
+    CURRENT_GUILD_SHORT = profile.shortName || CURRENT_GUILD_NAME;
+    MEMBER_WEBHOOK_URL = profile.memberWebhookUrl || "";
+
+    document.title = `길드원 예상 투력 분석 (${CURRENT_GUILD_SHORT} 전용)`;
+    const hBadge = document.getElementById("header_guild_badge");
+    if (hBadge) hBadge.innerText = CURRENT_GUILD_SHORT;
+
+    // 길드별 독립 관리자 세션 & 배분/목표 저장소 로드
+    adminPw = sessionStorage.getItem(`member_admin_pw_${CURRENT_GUILD_KEY}`) || "";
+    isAdminMode = Boolean(adminPw);
+
+    zoneGoals = {};
+    try {
+      const savedGoals = localStorage.getItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`)
+        || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_goals_v1") : null);
+      if (savedGoals) {
+        const parsed = JSON.parse(savedGoals);
+        zoneGoals = parsed.goals || {};
+      }
+    } catch (e) { zoneGoals = {}; }
+
+    allocations = {};
+    try {
+      const savedAlloc = localStorage.getItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`)
+        || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_allocations_v1") : null);
+      if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
+    } catch (e) { allocations = {}; }
+  }
+
+  function switchGuildAccount() {
+    sessionStorage.removeItem("unified_member_auth_pw");
+    if (CURRENT_GUILD_KEY) sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
+    activePw = "";
+    adminPw = "";
+    isAdminMode = false;
+    MEMBER_WEBHOOK_URL = "";
+    CURRENT_GUILD_KEY = "";
+    CURRENT_GUILD_NAME = "";
+    CURRENT_GUILD_SHORT = "길드";
+    sheetSlots = [];
+    dynamicRoster = [];
+    memberData = {};
+    updateAdminUI();
+    document.getElementById("gate_lock_overlay").style.display = "flex";
+    const inp = document.getElementById("gate_pw_input");
+    if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 80); }
+  }
 
   // sheetSlots: [{ rowNum, nick, hitScore, est3x, status, updatedAt }] (빈칸 포함!)
   let sheetSlots = [];
@@ -719,13 +776,6 @@
   let autoPanelOpen = true;
   // zoneGoals[zoneKey] = { mode: 'skip' | 'target' | 'fee' | 'allin', target: 0 }
   let zoneGoals = {};
-  try {
-    const savedGoals = localStorage.getItem("dubdub_zone_goals_v1");
-    if (savedGoals) {
-      const parsed = JSON.parse(savedGoals);
-      zoneGoals = parsed.goals || {};
-    }
-  } catch (e) { zoneGoals = {}; }
 
   function getZoneGoal(zk) {
     if (!zoneGoals[zk]) zoneGoals[zk] = { mode: "skip", target: 0 };
@@ -733,8 +783,9 @@
   }
 
   function saveZoneGoals() {
+    if (!CURRENT_GUILD_KEY) return;
     try {
-      localStorage.setItem("dubdub_zone_goals_v1", JSON.stringify({ goals: zoneGoals }));
+      localStorage.setItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`, JSON.stringify({ goals: zoneGoals }));
     } catch (e) {}
   }
 
@@ -1047,13 +1098,10 @@
     showToast(`🔥 [${selectedZone}]에 남은 ${addedHits}타(+${addedScore.toLocaleString()}점) 몰빵 완료!`);
   }
   let allocations = {};
-  try {
-    const savedAlloc = localStorage.getItem("dubdub_zone_allocations_v1");
-    if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
-  } catch (e) { allocations = {}; }
 
   function saveAllocations() {
-    try { localStorage.setItem("dubdub_zone_allocations_v1", JSON.stringify(allocations)); } catch (e) {}
+    if (!CURRENT_GUILD_KEY) return;
+    try { localStorage.setItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`, JSON.stringify(allocations)); } catch (e) {}
   }
 
   let toastTimer = null;
@@ -1128,40 +1176,57 @@
     const now = new Date();
     document.getElementById("sync_status_badge").innerText =
       `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
+    updateAdminUI();
     renderAll();
   }
 
-  async function verifyPw() {
+  async function verifyPw(overridePw = null, isSilent = false) {
     const inputEl = document.getElementById("gate_pw_input");
     const btnEl = document.getElementById("gate_submit_btn");
-    const val = (inputEl?.value || "").trim();
+    const val = overridePw !== null ? String(overridePw).trim() : (inputEl?.value || "").trim();
     if (!val) return;
-    btnEl.disabled = true;
-    btnEl.innerText = "확인 중...";
+    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "길드 시트 연결 중..."; }
     try {
-      const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
-      const json = await res.json();
-      if (json && json.ok) {
+      // 1단계: 중앙 라우터에서 비밀번호 검증 & 소속 길드 웹앱 URL 수신
+      const routeRes = await fetch(`${CENTRAL_ROUTER_URL}?action=member_route&pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+      const routeJson = await routeRes.json();
+      if (!routeJson || !routeJson.ok || !routeJson.memberWebhookUrl) {
+        sessionStorage.removeItem("unified_member_auth_pw");
+        activePw = "";
+        document.getElementById("gate_lock_overlay").style.display = "flex";
+        if (!isSilent) alert("비밀번호가 일치하지 않습니다.");
+        if (inputEl) { inputEl.value = ""; inputEl.focus(); }
+        return;
+      }
+
+      applyMemberGuildProfile(routeJson);
+
+      // 2단계: 배정된 소속 길드 멤버 시트 데이터 로드
+      const sheetRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+      const sheetJson = await sheetRes.json();
+      if (sheetJson && sheetJson.ok) {
         activePw = val;
-        sessionStorage.setItem("dubdub_auth_pw", val);
+        sessionStorage.setItem("unified_member_auth_pw", val);
         document.getElementById("gate_lock_overlay").style.display = "none";
-        applySheetJson(json);
+        applySheetJson(sheetJson);
+        if (!isSilent) showToast(`✅ [${CURRENT_GUILD_SHORT}] 길드 시트 연결 완료!`);
       } else {
-        alert("비밀번호가 일치하지 않습니다.");
-        inputEl.value = "";
-        inputEl.focus();
+        sessionStorage.removeItem("unified_member_auth_pw");
+        activePw = "";
+        document.getElementById("gate_lock_overlay").style.display = "flex";
+        if (!isSilent) alert(`[${CURRENT_GUILD_SHORT}] 멤버 시트 비밀번호(SERVER_PW)가 라우터 설정과 일치하지 않습니다. 해당 길드 Apps Script를 확인해 주세요.`);
+        if (inputEl) { inputEl.value = ""; inputEl.focus(); }
       }
     } catch (e) {
-      alert("서버 연결에 실패했습니다. Apps Script 배포 상태를 확인해 주세요.");
+      if (!isSilent) alert("서버 연결에 실패했습니다. Apps Script 새 버전 배포 상태를 확인해 주세요.");
     } finally {
-      btnEl.disabled = false;
-      btnEl.innerText = "🔓 입장하기";
+      if (btnEl) { btnEl.disabled = false; btnEl.innerText = "🔓 입장하기"; }
     }
   }
 
   function checkAuth() {
     if (activePw) {
-      loadFromSheet(false);
+      verifyPw(activePw, true);
     } else {
       setTimeout(() => document.getElementById("gate_pw_input")?.focus(), 80);
     }
@@ -1263,19 +1328,22 @@
       document.getElementById("gate_lock_overlay").style.display = "flex";
       return;
     }
+    if (!MEMBER_WEBHOOK_URL) {
+      return verifyPw(activePw, true);
+    }
     if (isManual) badge.innerText = "🔄 불러오는 중...";
     try {
       const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(activePw)}&_t=${Date.now()}`);
       const json = await res.json();
       if (!json || !json.ok) {
-        sessionStorage.removeItem("dubdub_auth_pw");
+        sessionStorage.removeItem("unified_member_auth_pw");
         activePw = "";
         document.getElementById("gate_lock_overlay").style.display = "flex";
         return;
       }
       document.getElementById("gate_lock_overlay").style.display = "none";
       applySheetJson(json);
-      if (isManual) showToast("☁️ 시트 동기화 완료!");
+      if (isManual) showToast(`☁️ [${CURRENT_GUILD_SHORT}] 시트 동기화 완료!`);
     } catch (err) {
       badge.innerText = "⚠️ 시트 연동 실패";
     }
@@ -1482,7 +1550,7 @@
       if (json && json.ok && json.adminOk) {
         adminPw = val;
         isAdminMode = true;
-        sessionStorage.setItem("dubdub_admin_pw", val);
+        sessionStorage.setItem(`member_admin_pw_${CURRENT_GUILD_KEY}`, val);
         closeAdminModal();
         updateAdminUI();
         showToast("⚙️ 관리자 모드가 활성화되었습니다!");
@@ -1502,7 +1570,7 @@
   function logoutAdminMode() {
     isAdminMode = false;
     adminPw = "";
-    sessionStorage.removeItem("dubdub_admin_pw");
+    if (CURRENT_GUILD_KEY) sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
     updateAdminUI();
     showToast("관리자 모드를 종료했습니다.");
   }
@@ -1615,7 +1683,7 @@
     const isUrgent = isFridayUrgentWindow();
     const baseDt = isUrgent ? getThisWeekFridayMidnight() : getLatestMondayMidnight();
     const baseStr = `${baseDt.getMonth()+1}/${baseDt.getDate()}(${isUrgent ? "금" : "월"}) 00:00`;
-    const lines = [`[기보필 쟁탈전 점수 갱신 필요 명단 (${baseStr} 기준 · 총 ${totalNeed}명)]`];
+    const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 점수 갱신 필요 명단 (${baseStr} 기준 · 총 ${totalNeed}명)]`];
     if (missing.length > 0) lines.push(`▪ 미기입 (${missing.length}명): ${missing.join(", ")}`);
     if (stalePrev.length > 0) lines.push(`▪ 이번주 미갱신 (${stalePrev.length}명): ${stalePrev.join(", ")}`);
     if (needFri.length > 0) lines.push(`▪ 금요 재갱신 필요 (${needFri.length}명): ${needFri.join(", ")}`);
@@ -2016,7 +2084,7 @@
   }
 
   function copyZonePlanText() {
-    const lines = ["[기보필 쟁탈전 영역별 타수 배분표]"];
+    const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 영역별 타수 배분표]`];
     ZONES.forEach(z => {
       const list = [];
       let sum = 0;
@@ -2042,7 +2110,7 @@
   function copyMissingList() {
     const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0);
     if (missing.length === 0) { showToast("🎉 미기입 길드원이 없습니다!"); return; }
-    const txt = `[기보필 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
+    const txt = `[${CURRENT_GUILD_SHORT} 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
     navigator.clipboard.writeText(txt).then(() => showToast("📋 미기입 명단이 복사되었습니다!"));
   }
 
@@ -2057,7 +2125,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "기보필_길드원_예상투력.csv";
+    a.download = `${CURRENT_GUILD_SHORT}_길드원_예상투력.csv`;
     a.click();
   }
 

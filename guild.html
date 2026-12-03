@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>이계 쟁탈전 길드 분석 (기부랑길보필수 전용) - 29서버 겨울눈사람</title>
+  <title>이계 쟁탈전 길드 전략 분석실 - 겨울눈사람</title>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -647,9 +647,9 @@
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11, 17, 32, 0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#1e293b; border:2px solid #f43f5e; border-radius:18px; max-width:400px; width:100%; padding:28px 24px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
-      <h3 style="color:#fda4af; font-size:19px; font-weight:800; margin-bottom:8px;">기부랑길보필수 전용 쟁탈전 분석실</h3>
+      <h3 style="color:#fda4af; font-size:19px; font-weight:800; margin-bottom:8px;">이계 쟁탈전 전략 분석실</h3>
       <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:20px; line-height:1.55;">
-        길드원 전용 대외비 분석 대시보드입니다.<br>길드 공지방에 안내된 비밀번호를 입력해주세요.
+        길드 전용 대외비 분석 대시보드입니다.<br>소속 길드 비밀번호를 입력하면 해당 길드 기준으로 자동 연동됩니다.
       </p>
 
       <input type="password" id="gate_password_input" placeholder="비밀번호를 입력하세요" onkeydown="if(event.key==='Enter') verifyGatePassword()" 
@@ -674,10 +674,13 @@
   <div class="container">
     <div class="header-bar">
       <div>
-        <h1 style="font-size:20px; color:var(--accent); margin-bottom:2px;">⚔️ 이계 쟁탈전 전략 분석실 (<span style="color:#fde047;">기부랑길보필수</span> 전용)</h1>
+        <h1 style="font-size:20px; color:var(--accent); margin-bottom:2px;">⚔️ 이계 쟁탈전 전략 분석실 (<span id="header_guild_name" style="color:#fde047;">인증 대기</span> 전용)</h1>
         <span style="font-size:12.5px; color:#94a3b8;">이번 주 vs 저번 주 자동 교차 분석 · 존버/몰빵/정찰병 실시간 태그 추적</span>
       </div>
-      <a href="index.html" class="btn-home">🏠 메인 계산기로 돌아가기</a>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="logoutGuildGate()" class="btn-home" style="border:1px solid #475569; cursor:pointer; background:#1e293b;">🔄 길드 전환</button>
+        <a href="index.html" class="btn-home">🏠 메인 계산기로 돌아가기</a>
+      </div>
     </div>
 
     <!-- 상단 시트 동기화 & 시즌 마감 상태 통합 바 -->
@@ -801,9 +804,11 @@
   let activeGuildPw = sessionStorage.getItem("guild_auth_pw") || "";
   const SPREADSHEET_ID = "1k5IvfxaEFlI6BKYIbHnbKIY71lxBlVN4i1UU7S1LTeY";
   const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxjyf_C3Me9HLimtqH4hQ_FZ5vT6QlymFIA4F1FgRv093rTTUYzhqxEX8KwvRUlJmwB/exec";
-  const OUR_GUILD_NAME = "기부랑길보필수";
-  const MEMBER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXDtAHoyH-NlqJ1cyTFRgeffRsc3djQ-Kq3ohWV3_5KVA7eZOb_8MC2s8FdcIq4wqMGw/exec";
-  let memberSheetPw = sessionStorage.getItem("gb_member_auth_pw") || "";
+  let OUR_GUILD_KEY = "gbg";
+  let OUR_GUILD_NAME = "기부랑길보필수";
+  let OUR_GUILD_SHORT = "기보필";
+  let MEMBER_WEBHOOK_URL = "";
+  let memberSheetPw = "";
   let memberPowerStats = {
     linked: false,
     loading: false,
@@ -811,16 +816,63 @@
     totalCnt: 30,
     enteredSum3x: 0,
     proj30Sum: 0,
-    powerMode: localStorage.getItem("shk_planner_power_mode") || "entered", // 'entered' | 'proj30' | 'custom'
-    customPower: parseInt(localStorage.getItem("shk_planner_custom_power") || "0", 10) || 0,
+    powerMode: "entered", // 'entered' | 'proj30' | 'custom'
+    customPower: 0,
     updatedAt: ""
   };
   // 각 구역 목표 등수 설정: 'none' | 'fee' | '50' | '20' | '10' | '5' | '4' | '3' | '2' | '1'
   let zoneTargetPlans = { ice: 'none', fire: 'none', heaven: 'none', abyss: 'none', grass: 'none', dark: 'none' };
-  try {
-    const savedPlan = localStorage.getItem("shk_guild_zone_target_plans_v1");
-    if (savedPlan) zoneTargetPlans = { ...zoneTargetPlans, ...JSON.parse(savedPlan) };
-  } catch (e) {}
+
+  function applyGuildProfile(profile) {
+    OUR_GUILD_KEY = profile.guildKey || "gbg";
+    OUR_GUILD_NAME = profile.guildName || "기부랑길보필수";
+    OUR_GUILD_SHORT = profile.shortName || OUR_GUILD_NAME;
+    MEMBER_WEBHOOK_URL = profile.memberWebhookUrl || "";
+
+    document.title = `이계 쟁탈전 길드 분석 (${OUR_GUILD_NAME} 전용) - 겨울눈사람`;
+    const hName = document.getElementById("header_guild_name");
+    if (hName) hName.innerText = OUR_GUILD_NAME;
+
+    // 길드별 독립 저장소 복원
+    memberSheetPw = sessionStorage.getItem(`member_auth_pw_${OUR_GUILD_KEY}`) || "";
+    memberPowerStats = {
+      linked: false,
+      loading: false,
+      enteredCnt: 0,
+      totalCnt: 30,
+      enteredSum3x: 0,
+      proj30Sum: 0,
+      powerMode: localStorage.getItem(`shk_planner_power_mode_${OUR_GUILD_KEY}`) || "entered",
+      customPower: parseInt(localStorage.getItem(`shk_planner_custom_power_${OUR_GUILD_KEY}`) || "0", 10) || 0,
+      updatedAt: ""
+    };
+
+    zoneTargetPlans = { ice: 'none', fire: 'none', heaven: 'none', abyss: 'none', grass: 'none', dark: 'none' };
+    try {
+      const savedPlan = localStorage.getItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`);
+      if (savedPlan) zoneTargetPlans = { ...zoneTargetPlans, ...JSON.parse(savedPlan) };
+    } catch (e) {}
+
+    ourMemberDelta = parseInt(localStorage.getItem(`shk_guild_member_delta_${OUR_GUILD_KEY}`) || '0', 10) || 0;
+    updateMajorBoostBtnUI();
+  }
+
+  function logoutGuildGate() {
+    sessionStorage.removeItem("guild_auth_pw");
+    activeGuildPw = "";
+    memberSheetPw = "";
+    memberPowerStats.linked = false;
+    if (autoRefreshTimer) {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = null;
+      const chk = document.getElementById("chk_auto_refresh");
+      if (chk) chk.checked = false;
+    }
+    const overlay = document.getElementById("gate_lock_overlay");
+    if (overlay) overlay.style.display = "flex";
+    const pwInput = document.getElementById("gate_password_input");
+    if (pwInput) { pwInput.value = ""; setTimeout(() => pwInput.focus(), 80); }
+  }
   let zoneLeaderboardSort = "current"; // 'current' | 'expected' | 'prevTotal' | 'unspent' 
   let virtualSpilloverMap = {}; // { zk: { inflows: [{name, drop, prevTotal}], sim50Cut, base50Cut, riskLevel } }
 
@@ -879,28 +931,30 @@
     return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
 
-  const GUILD_TYPO_MAP = {"z00": "Zoo", "zo0": "Zoo", "z0o": "Zoo", "zoo": "Zoo", "200": "Zoo", "2oo": "Zoo", "2o0": "Zoo", "20o": "Zoo", "둘둘": "둡둡", "둠둠": "둡둡", "돔돔": "둡둡", "돌돌": "둡둡", "돕돕": "둡둡", "둑둑": "둡둡", "둠둡": "둡둡", "둡둠": "둡둡", "담팁": "탑팀", "담딥": "탑팀", "답딤": "탑팀", "담딤": "탑팀", "탑팁": "탑팀", "답팀": "탑팀", "담팀": "탑팀", "탐팀": "탑팀", "탐팁": "탑팀", "탑딥": "탑팀", "과금없음": "과금없는", "괴금없는": "과금없는", "고금없는": "과금없는", "과금업는": "과금없는", "과금없는길드": "과금없는", "이름없음": "이름없는", "이릉없는": "이름없는", "이름업는": "이름없는", "무걸": "무결", "귀열": "귀멸", "돌맹이": "돌멩이", "낭낭펀지": "냥냥펀치", "낭낭펀치": "냥냥펀치", "냥냥펀지": "냥냥펀치", "심수": "학살", "네오": "네모", "조심": "초심", "파열": "파멸", "버리": "베리", "배리": "베리", "비스": "버스", "pemulaz": "PEMULA2", "pemula_2": "PEMULA2", "zer0": "ZERO", "2ero": "ZERO", "2er0": "ZERO", "zero": "ZERO", "n00b": "NOOB", "no0b": "NOOB", "n0ob": "NOOB", "noob": "NOOB", "t0p": "TOP", "top": "TOP", "k0rosu": "KOROSU", "kor0su": "KOROSU", "k0r0su": "KOROSU", "korosu": "KOROSU", "k0rea": "KOREA", "korea": "KOREA", "bluem00n": "BlueMoon", "bluemo0n": "BlueMoon", "bluem0on": "BlueMoon", "bluemoon": "BlueMoon", "the0rder": "TheOrder", "theorder": "TheOrder", "twllight": "Twilight", "tw1light": "Twilight", "twilight": "Twilight", "phstrike": "PhStrike", "phstr1ke": "PhStrike", "sukar0ti": "SukaRoti", "sukaroti": "SukaRoti", "n0rmies": "Normies", "norm1es": "Normies", "normies": "Normies", "bac0n": "BACON", "bacon": "BACON", "err0r": "ERROR", "error": "ERROR", "w0rd": "WORD", "word": "WORD", "warl0rds": "WARLORDS", "warlords": "WARLORDS", "sogood": "S0G00D", "s0good": "S0G00D", "sog00d": "S0G00D", "s0g0od": "S0G00D", "f2p": "F2p", "fzp": "F2p", "iapis": "lapis", "1apis": "lapis", "lapis": "lapis", "didnei": "djdnei", "sn0wly": "snowly", "snowly": "snowly", "m1lkyway": "milkyway", "milkyway": "milkyway", "mm0rpg": "Mmorpg", "mmorpg": "Mmorpg", "da1sy": "Daisy", "daisy": "Daisy", "s0ul": "Soul", "soul": "Soul", "drag0n": "Dragon", "dragon": "Dragon", "d0bridom": "Dobridom", "dobr1dom": "Dobridom", "hungexp0": "Hungexpo", "k1ller": "Killer", "killer": "Killer"};
+  const GUILD_TYPO_MAP = {"z00": "Zoo", "zo0": "Zoo", "z0o": "Zoo", "zoo": "Zoo", "200": "Zoo", "2oo": "Zoo", "2o0": "Zoo", "20o": "Zoo", "둘둘": "둡둡", "둠둠": "둡둡", "돔돔": "둡둡", "돌돌": "둡둡", "돕돕": "둡둡", "둑둑": "둡둡", "둠둡": "둡둡", "둡둠": "둡둡", "담팁": "탑팀", "담딥": "탑팀", "답딤": "탑팀", "담딤": "탑팀", "탑팁": "탑팀", "답팀": "탑팀", "담팀": "탑팀", "탐팀": "탑팀", "탐팁": "탑팀", "탑딥": "탑팀", "과금없음": "과금없는", "괴금없는": "과금없는", "고금없는": "과금없는", "과금업는": "과금없는", "과금없는길드": "과금없는", "이름없음": "이름없는", "얼음없는": "얼음없음", "아무냥": "아무낭", "이릉없는": "이름없는", "이름업는": "이름없는", "무걸": "무결", "귀열": "귀멸", "돌맹이": "돌멩이", "낭낭펀지": "냥냥펀치", "낭낭펀치": "냥냥펀치", "냥냥펀지": "냥냥펀치", "심수": "학살", "네오": "네모", "조심": "초심", "파열": "파멸", "버리": "베리", "배리": "베리", "비스": "버스", "pemulaz": "PEMULA2", "pemula_2": "PEMULA2", "zer0": "ZERO", "2ero": "ZERO", "2er0": "ZERO", "zero": "ZERO", "n00b": "NOOB", "no0b": "NOOB", "n0ob": "NOOB", "noob": "NOOB", "t0p": "TOP", "top": "TOP", "k0rosu": "KOROSU", "kor0su": "KOROSU", "k0r0su": "KOROSU", "korosu": "KOROSU", "k0rea": "KOREA", "korea": "KOREA", "bluem00n": "BlueMoon", "bluemo0n": "BlueMoon", "bluem0on": "BlueMoon", "bluemoon": "BlueMoon", "the0rder": "TheOrder", "theorder": "TheOrder", "twllight": "Twilight", "tw1light": "Twilight", "twilight": "Twilight", "phstrike": "PhStrike", "phstr1ke": "PhStrike", "sukar0ti": "SukaRoti", "sukaroti": "SukaRoti", "n0rmies": "Normies", "norm1es": "Normies", "normies": "Normies", "bac0n": "BACON", "bacon": "BACON", "err0r": "ERROR", "error": "ERROR", "w0rd": "WORD", "word": "WORD", "warl0rds": "WARLORDS", "warlords": "WARLORDS", "sogood": "S0G00D", "s0good": "S0G00D", "sog00d": "S0G00D", "s0g0od": "S0G00D", "f2p": "F2p", "fzp": "F2p", "iapis": "lapis", "1apis": "lapis", "lapis": "lapis", "didnei": "djdnei", "sn0wly": "snowly", "snowly": "snowly", "m1lkyway": "milkyway", "milkyway": "milkyway", "mm0rpg": "Mmorpg", "mmorpg": "Mmorpg", "da1sy": "Daisy", "daisy": "Daisy", "s0ul": "Soul", "soul": "Soul", "drag0n": "Dragon", "dragon": "Dragon", "d0bridom": "Dobridom", "dobr1dom": "Dobridom", "hungexp0": "Hungexpo", "k1ller": "Killer", "killer": "Killer"};
 
   function cleanGuildName(raw) {
     if (!raw) return "";
     const s = String(raw).trim();
-    if (s.replace(/\s+/g, '').startsWith(OUR_GUILD_NAME)) return OUR_GUILD_NAME;
+    if (s.replace(/\s+/g, '').startsWith("기부랑길보필수")) return "기부랑길보필수";
     const low = s.toLowerCase();
     if (GUILD_TYPO_MAP[low]) return GUILD_TYPO_MAP[low];
-    if (/^[z2][o0]{2}$/i.test(s)) return "Zoo";
+    if (/^[z27][o0]{2}$/i.test(s)) return "Zoo";
     return s;
   }
 
   function isOurGuild(name) {
-    if (!name) return false;
-    return String(name).replace(/\s+/g, '').startsWith(OUR_GUILD_NAME);
+    if (!name || !OUR_GUILD_NAME) return false;
+    const norm = String(name).replace(/\s+/g, '').toLowerCase();
+    const target = String(OUR_GUILD_NAME).replace(/\s+/g, '').toLowerCase();
+    if (target === "기부랑길보필수") return norm.startsWith(target);
+    return norm === target;
   }
 
   function checkGateAuth() {
     const overlay = document.getElementById("gate_lock_overlay");
     if (activeGuildPw) {
-      if (overlay) overlay.style.display = "none";
-      autoDetectSheetSeasons();
+      verifyGatePassword(activeGuildPw, true);
     } else {
       if (overlay) overlay.style.display = "flex";
       const pwInput = document.getElementById("gate_password_input");
@@ -908,9 +962,9 @@
     }
   }
 
-  async function verifyGatePassword() {
+  async function verifyGatePassword(overridePw = null, isSilent = false) {
     const inputEl = document.getElementById("gate_password_input");
-    const val = inputEl ? inputEl.value.trim() : "";
+    const val = overridePw !== null ? String(overridePw).trim() : (inputEl ? inputEl.value.trim() : "");
     if (!val) return;
     try {
       const res = await fetch(`${GOOGLE_WEBHOOK_URL}?action=auth&pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
@@ -918,14 +972,21 @@
       if (json && json.ok) {
         activeGuildPw = val;
         sessionStorage.setItem("guild_auth_pw", val);
+        applyGuildProfile(json);
         document.getElementById("gate_lock_overlay").style.display = "none";
         autoDetectSheetSeasons();
+        if (memberSheetPw && MEMBER_WEBHOOK_URL) {
+          syncMemberPowerSheet(memberSheetPw);
+        }
       } else {
-        alert("비밀번호가 일치하지 않습니다.");
+        sessionStorage.removeItem("guild_auth_pw");
+        activeGuildPw = "";
+        document.getElementById("gate_lock_overlay").style.display = "flex";
+        if (!isSilent) alert("비밀번호가 일치하지 않습니다.");
         if (inputEl) { inputEl.value = ""; inputEl.focus(); }
       }
     } catch (e) {
-      alert("서버 인증에 실패했습니다. Apps Script가 새 버전으로 배포되었는지 확인해 주세요.");
+      if (!isSilent) alert("서버 인증에 실패했습니다. Apps Script가 새 버전으로 배포되었는지 확인해 주세요.");
     }
   }
 
@@ -1704,7 +1765,7 @@
 
   function onOurMemberDeltaChange(val) {
     ourMemberDelta = parseInt(val, 10) || 0;
-    localStorage.setItem('shk_guild_our_member_delta', String(ourMemberDelta));
+    localStorage.setItem(`shk_guild_member_delta_${OUR_GUILD_KEY}`, String(ourMemberDelta));
     renderGuildTargetPlanner();
     renderCurrentView();
   }
@@ -1836,7 +1897,10 @@
   // ==================== 🔐 기보필 member.html 투력 시트 연동 (비밀번호 서버 검증) ====================
   async function syncMemberPowerSheet(inputPw = null) {
     const pwToUse = inputPw !== null ? String(inputPw).trim() : memberSheetPw;
-    if (!pwToUse) return;
+    if (!pwToUse || !MEMBER_WEBHOOK_URL) {
+      if (inputPw !== null && !MEMBER_WEBHOOK_URL) alert("연동된 길드원 투력 시트 링크가 없습니다. Apps Script 설정을 확인해 주세요.");
+      return;
+    }
     memberPowerStats.loading = true;
     renderGuildTargetPlanner();
     try {
@@ -1844,7 +1908,7 @@
       const json = await res.json();
       if (json && json.ok && Array.isArray(json.rows)) {
         memberSheetPw = pwToUse;
-        sessionStorage.setItem("gb_member_auth_pw", pwToUse);
+        sessionStorage.setItem(`member_auth_pw_${OUR_GUILD_KEY}`, pwToUse);
         let enteredCnt = 0;
         let totalCnt = 0;
         let sum3x = 0;
@@ -1870,7 +1934,7 @@
         memberPowerStats.updatedAt = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       } else {
         if (inputPw !== null) alert("길드원 투력 시트 비밀번호가 일치하지 않습니다.");
-        sessionStorage.removeItem("gb_member_auth_pw");
+        sessionStorage.removeItem(`member_auth_pw_${OUR_GUILD_KEY}`);
         memberSheetPw = "";
         memberPowerStats.linked = false;
       }
@@ -1893,14 +1957,14 @@
 
   function onPlannerPowerModeChange(mode) {
     memberPowerStats.powerMode = mode;
-    localStorage.setItem("shk_planner_power_mode", mode);
+    localStorage.setItem(`shk_planner_power_mode_${OUR_GUILD_KEY}`, mode);
     renderGuildTargetPlanner();
   }
 
   function onPlannerCustomPowerInput(val) {
     const num = Math.max(0, parseInt(String(val || "0").replace(/[^0-9]/g, ""), 10) || 0);
     memberPowerStats.customPower = num;
-    localStorage.setItem("shk_planner_custom_power", String(num));
+    localStorage.setItem(`shk_planner_custom_power_${OUR_GUILD_KEY}`, String(num));
     renderGuildTargetPlanner();
   }
 
@@ -2180,13 +2244,13 @@
 
   function onZonePlanSelectChange(zk, val) {
     zoneTargetPlans[zk] = val;
-    try { localStorage.setItem("shk_guild_zone_target_plans_v1", JSON.stringify(zoneTargetPlans)); } catch (e) {}
+    try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
     renderGuildTargetPlanner();
   }
 
   function resetAllZonePlans() {
     ZONE_KEYS.forEach(zk => { zoneTargetPlans[zk] = 'none'; });
-    try { localStorage.setItem("shk_guild_zone_target_plans_v1", JSON.stringify(zoneTargetPlans)); } catch (e) {}
+    try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
     renderGuildTargetPlanner();
   }
 
@@ -2241,7 +2305,7 @@
 
     if (bestPlan) {
       ZONE_KEYS.forEach((zk, i) => { zoneTargetPlans[zk] = bestPlan[i]; });
-      try { localStorage.setItem("shk_guild_zone_target_plans_v1", JSON.stringify(zoneTargetPlans)); } catch (e) {}
+      try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
       renderGuildTargetPlanner();
     } else {
       alert("가용 투력이 부족하여 추천 조합을 찾지 못했습니다.");
@@ -2253,7 +2317,7 @@
     let totalNeed = 0;
     let totalStones = 0;
     let maxBuff = 0;
-    const lines = [`[기부랑길보필수 이계 쟁탈전 목표 배분표 | 가용 투력 ${(budget/10000).toFixed(1)}만 (${source})]`];
+    const lines = [`[${OUR_GUILD_NAME} 이계 쟁탈전 목표 배분표 | 가용 투력 ${(budget/10000).toFixed(1)}만 (${source})]`];
     ZONE_KEYS.forEach(zk => {
       const code = zoneTargetPlans[zk] || 'none';
       if (code === 'none') return;
@@ -2279,7 +2343,7 @@
       box.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
           <div>
-            <div style="font-size:15.5px; font-weight:900; color:#fde047;">🔒 기보필 전략 플래너 &amp; 잔여화력 가상투입 예측 (잠금)</div>
+            <div style="font-size:15.5px; font-weight:900; color:#fde047;">🔒 ${escHtml(OUR_GUILD_SHORT)} 전략 플래너 &amp; 잔여화력 가상투입 예측 (잠금)</div>
             <div style="font-size:12px; color:#94a3b8; margin-top:2px;">
               길드원 투력 시트 비밀번호를 입력하면 <strong>목표 등수 배분 · 각성석 최적화 · 강자 잔여화력 유입 예측</strong>이 연동되며 열립니다.
             </div>
@@ -2356,7 +2420,7 @@
       memberBarHtml = `
         <div class="member-sync-bar">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px;">
-            <span style="color:#34d399; font-weight:900;">✅ 기보필 member.html 연동됨</span>
+            <span style="color:#34d399; font-weight:900;">✅ ${escHtml(OUR_GUILD_SHORT)} member.html 연동됨</span>
             <span style="color:#cbd5e1;">기입 <strong>${memberPowerStats.enteredCnt}/${memberPowerStats.totalCnt}명</strong></span>
             <span style="color:#38bdf8;">기입 3타합: <strong>${memberPowerStats.enteredSum3x.toLocaleString()}점</strong></span>
             <span style="color:#fde047;">전원 환산: <strong>${memberPowerStats.proj30Sum.toLocaleString()}점</strong></span>
@@ -2376,7 +2440,7 @@
       memberBarHtml = `
         <div class="member-sync-bar locked">
           <div style="font-size:12.5px; color:#fde68a;">
-            🔐 <strong>기보필 길드원 예상 투력(member.html) 연동:</strong> 비밀번호를 입력하면 실제 참여 인원 기준 정확한 총 투력을 불러옵니다.
+            🔐 <strong>${escHtml(OUR_GUILD_SHORT)} 길드원 예상 투력(member.html) 연동:</strong> 비밀번호를 입력하면 실제 참여 인원 기준 정확한 총 투력을 불러옵니다.
             <small style="color:#94a3b8;">(미연동 시 전주 체급 추정치 <strong>${budget.toLocaleString()}점</strong> 적용)</small>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -2758,7 +2822,6 @@
     });
     checkGateAuth();
     updateMajorBoostBtnUI();
-    if (memberSheetPw) syncMemberPowerSheet(memberSheetPw);
   });
 </script>
 
