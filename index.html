@@ -13418,11 +13418,32 @@
   let currentScGemAddTier = 'ancient';
   let scGemAutoTabTimer = null;
 
+  function applyScGemStatFieldLocks(tier) {
+    const atkEl = document.getElementById('sc_gem_add_atk');
+    const ampEl = document.getElementById('sc_gem_add_amp');
+    const allowAtk = (tier !== 'advanced');
+    const allowAmp = (tier === 'ancient' || tier === 'mythic');
+
+    if (atkEl) {
+      atkEl.disabled = !allowAtk;
+      atkEl.style.opacity = allowAtk ? '1' : '0.36';
+      atkEl.placeholder = allowAtk ? '생략가능' : '상급 없음';
+      if (!allowAtk) atkEl.value = '';
+    }
+    if (ampEl) {
+      ampEl.disabled = !allowAmp;
+      ampEl.style.opacity = allowAmp ? '1' : '0.36';
+      ampEl.placeholder = allowAmp ? '생략가능' : (tier === 'advanced' ? '상급 없음' : '전설·특급 없음');
+      if (!allowAmp) ampEl.value = '';
+    }
+  }
+
   function selectScGemAddTier(tier) {
     currentScGemAddTier = tier;
     document.querySelectorAll('#sc_gem_tier_radio_bar .radio-pill').forEach(el => {
       el.classList.toggle('selected', el.getAttribute('data-gtier') === tier);
     });
+    applyScGemStatFieldLocks(tier);
   }
 
   function onScGemChainInput(el) {
@@ -13467,27 +13488,33 @@
     if (scGemAutoTabTimer) { clearTimeout(scGemAutoTabTimer); scGemAutoTabTimer = null; }
     const chEl = document.getElementById('sc_gem_add_chain');
     const ptEl = document.getElementById('sc_gem_add_pt');
+    const atkEl = document.getElementById('sc_gem_add_atk');
+    const ampEl = document.getElementById('sc_gem_add_amp');
+    const qtyEl = document.getElementById('sc_gem_add_qty');
     const chain = parseInt(chEl?.value || '', 10);
     const pt = parseInt(ptEl?.value || '', 10);
     if (isNaN(chain) || isNaN(pt) || chain < 1 || pt < 1) return;
 
-    const atk = Math.max(0, parseInt(document.getElementById('sc_gem_add_atk')?.value || '0', 10) || 0);
-    const amp = Math.max(0, parseInt(document.getElementById('sc_gem_add_amp')?.value || '0', 10) || 0);
-    const qty = Math.max(1, Math.min(24, parseInt(document.getElementById('sc_gem_add_qty')?.value || '1', 10) || 1));
+    const allowAtk = (currentScGemAddTier !== 'advanced');
+    const allowAmp = (currentScGemAddTier === 'ancient' || currentScGemAddTier === 'mythic');
+    const atk = allowAtk ? Math.max(0, parseInt(atkEl?.value || '0', 10) || 0) : 0;
+    const amp = allowAmp ? Math.max(0, parseInt(ampEl?.value || '0', 10) || 0) : 0;
+    const qty = Math.max(1, Math.min(24, parseInt(qtyEl?.value || '1', 10) || 1));
 
     for (let i = 0; i < qty; i++) {
       ownedSoulGems.push({ id: `gem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${i}`, tier: currentScGemAddTier, chain, pt, atk, amp });
     }
     saveSoulGemsToLocal();
-    renderSoulGemInventoryList();
     calculateBestConnectLoadout();
+    renderSoulGemInventoryList();
     triggerAutoSave();
 
-    if (isAutoTab || document.getElementById('sc_gem_autotab_chk')?.checked) {
-      if (chEl) chEl.value = '';
-      if (ptEl) ptEl.value = '';
-      if (chEl) chEl.focus();
-    }
+    if (chEl) chEl.value = '';
+    if (ptEl) ptEl.value = '';
+    if (atkEl) atkEl.value = '';
+    if (ampEl) ampEl.value = '';
+    if (qtyEl) qtyEl.value = '1';
+    if (chEl) chEl.focus();
   }
 
   function addPresetSoulGems(tier, chain, pt, qty) {
@@ -13495,16 +13522,16 @@
       ownedSoulGems.push({ id: `gem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${i}`, tier, chain, pt, atk: 0, amp: 0 });
     }
     saveSoulGemsToLocal();
-    renderSoulGemInventoryList();
     calculateBestConnectLoadout();
+    renderSoulGemInventoryList();
     triggerAutoSave();
   }
 
   function removeSoulConnectGem(gemId) {
     ownedSoulGems = ownedSoulGems.filter(g => g.id !== gemId);
     saveSoulGemsToLocal();
-    renderSoulGemInventoryList();
     calculateBestConnectLoadout();
+    renderSoulGemInventoryList();
     triggerAutoSave();
   }
 
@@ -13512,12 +13539,13 @@
     if (!ownedSoulGems.length) return;
     ownedSoulGems = [];
     saveSoulGemsToLocal();
-    renderSoulGemInventoryList();
     calculateBestConnectLoadout();
+    renderSoulGemInventoryList();
     triggerAutoSave();
   }
 
   function openScGemModal() {
+    applyScGemStatFieldLocks(currentScGemAddTier);
     renderSoulGemInventoryList();
     document.getElementById('sc_gem_modal_overlay').style.display = 'flex';
     setTimeout(() => { document.getElementById('sc_gem_add_chain')?.focus(); }, 60);
@@ -13533,37 +13561,59 @@
     renderSoulGemInventoryList();
   }
 
-  // 올고대 종결(6코어 24칸 · 20사슬/32P) 기준, 지워도(합성 재료로 써도) 안전한 보석 자동 판별
+  // 가상 [올고대 6코어 (20사슬 / 32P × 6)] 종결 배치를 캐싱 시뮬레이션해 미래에 꼭 쓰일 보석(예: 전설 8P 등)을 100% 보호!
+  let _cachedFutureAncGemSig = '';
+  let _cachedFutureAncGemIds = new Set();
+
+  function getFutureAllAncientGemIds() {
+    if (!ownedSoulGems.length) return new Set();
+    const sig = ownedSoulGems.map(g => `${g.id}:${g.tier[0]}${g.chain}_${g.pt}_${g.atk||0}_${g.amp||0}`).join('|');
+    if (sig === _cachedFutureAncGemSig) return _cachedFutureAncGemIds;
+    const baseCore = CORE_TYPES_DB.find(c => c.id === 'c3_trans') || CORE_TYPES_DB[0];
+    const virtual6Ancient = Array.from({ length: 6 }, (_, i) => ({ uid: `v_anc_${i}`, tier: 'ancient', core: baseCore }));
+    const assigns = allocateGemsToCores(virtual6Ancient);
+    const keepSet = new Set();
+    if (assigns) assigns.forEach(list => list.forEach(g => keepSet.add(g.id)));
+    _cachedFutureAncGemSig = sig;
+    _cachedFutureAncGemIds = keepSet;
+    return keepSet;
+  }
+
+  // 현재 장착 + 가상 올고대 6코어(32P×6) 양쪽에서 모두 안 쓰이며, 수학적으로 완전 하위호환인 보석만 안전하게 [합성용] 판별!
   function getFodderSoulGemIds() {
     const equippedIds = window._scEquippedGemIds || new Set();
+    const futureAncIds = getFutureAllAncientGemIds();
     const fodder = new Set();
-    const tierRank = { ancient: 5, mythic: 4, legend: 3, unique: 2, advanced: 1 };
     const ancCnt = ownedSoulGems.filter(g => g.tier === 'ancient').length;
-    const ancOrMytCnt = ownedSoulGems.filter(g => g.tier === 'ancient' || g.tier === 'mythic').length;
 
     ownedSoulGems.forEach(g => {
-      if (equippedIds.has(g.id)) return; // 장착 중인 보석은 절대 삭제 대상 제외!
+      // 1) 현재 장착 중이거나, 나중에 올고대 6코어(32P×6) 맞출 때 쓰이는 보석은 절대 삭제 대상 제외!
+      if (equippedIds.has(g.id) || futureAncIds.has(g.id)) return;
 
-      // 1) 이 보석보다 등급·사슬·포인트·공·공증이 모두 같거나 높은 보석이 이미 24개 이상 존재하면 완전 하위호환
-      let betterCnt = 0;
+      // 2) 이 보석보다 [사슬 ≤ · 포인트 ≥ · 공 ≥ · 공증 ≥] 모든 스펙이 같거나 우월한 보석이 이미 24개 이상 존재하면 100% 하위호환!
+      let strictlyBetterCnt = 0;
       for (const o of ownedSoulGems) {
         if (o.id === g.id) continue;
-        if ((tierRank[o.tier] || 0) >= (tierRank[g.tier] || 0) &&
-            o.chain <= g.chain && o.pt >= g.pt &&
-            (o.atk || 0) >= (g.atk || 0) && (o.amp || 0) >= (g.amp || 0)) {
-          betterCnt++;
+        if (o.chain <= g.chain && o.pt >= g.pt && (o.atk || 0) >= (g.atk || 0) && (o.amp || 0) >= (g.amp || 0)) {
+          strictlyBetterCnt++;
         }
       }
-      if (betterCnt >= 24) { fodder.add(g.id); return; }
+      if (strictlyBetterCnt >= 24) { fodder.add(g.id); return; }
 
-      // 2) 미장착 하위 등급 & 올고대(20사슬/32P) 기준 미달 보석
-      if (g.tier === 'advanced' || g.tier === 'unique' || g.tier === 'legend') {
-        if (ancOrMytCnt >= 24 || g.tier === 'advanced' || g.tier === 'unique' || g.pt <= 5) { fodder.add(g.id); return; }
-      } else if (g.tier === 'mythic') {
-        if (ancCnt >= 24 || (g.pt <= 6 && g.chain >= 5)) { fodder.add(g.id); return; }
-      } else if (g.tier === 'ancient') {
-        if (g.chain >= 6 && g.pt <= 7 && (g.atk || 0) === 0 && (g.amp || 0) === 0) { fodder.add(g.id); return; }
+      // 3) 포인트 7 이상(예: 전설 8P, 신화 7~8P 등)은 24개 이상 완전 압도당하기 전에는 절대 합성용으로 띄우지 않음!
+      if (g.pt >= 7) {
+        // 단, 고대 보석이 이미 16개 이상(보석학 15개 충족)이고 고대 6사슬↑ 7P(스탯0)이면서 현재·올고대 모두 미사용인 경우만 합성 후보
+        if (g.tier === 'ancient' && ancCnt >= 16 && g.chain >= 6 && g.pt <= 7 && (g.atk || 0) === 0 && (g.amp || 0) === 0) {
+          fodder.add(g.id);
+        }
+        return;
       }
+
+      // 4) 현재·올고대 모두 미사용 + 포인트 6 이하인 하위 보석 (32P 기준 평균 8P에 크게 미달)
+      if (g.tier === 'advanced') { fodder.add(g.id); return; }
+      if (g.tier === 'unique' && g.pt <= 5) { fodder.add(g.id); return; }
+      if (g.tier === 'legend' && g.pt <= 5) { fodder.add(g.id); return; }
+      if (g.tier === 'mythic' && g.pt <= 6 && g.chain >= 5 && (g.amp || 0) === 0) { fodder.add(g.id); return; }
     });
     return fodder;
   }
@@ -13571,19 +13621,20 @@
   function deleteFodderSoulGems() {
     const fodderSet = getFodderSoulGemIds();
     if (fodderSet.size === 0) { alert('삭제할 합성용(미장착 하위) 보석이 없습니다!'); return; }
-    if (!confirm(`🗑️ 장착 중이지 않으며 종결까지 쓰이지 않는 [합성용 보석 ${fodderSet.size}개]를 인벤토리에서 일괄 삭제하시겠습니까?\n(현재 코어에 장착된 보석과 우수 고대 보석은 안전하게 유지됩니다)`)) return;
+    if (!confirm(`🗑️ 현재 장착 및 올고대 6코어(32P×6) 종결 배치에 모두 쓰이지 않는 [합성용 보석 ${fodderSet.size}개]를 인벤토리에서 일괄 삭제하시겠습니까?\n(장착 보석 및 전설 8P 등 올고대용 보석은 안전하게 보호됩니다)`)) return;
     ownedSoulGems = ownedSoulGems.filter(g => !fodderSet.has(g.id));
     saveSoulGemsToLocal();
     calculateBestConnectLoadout();
     renderSoulGemInventoryList();
     triggerAutoSave();
-    showGlobalCopyToast(`🗑️ 합성용 보석 ${fodderSet.size}개 정리 완료!`, '장착 보석과 종결 후보 보석은 그대로 유지되었습니다.');
+    showGlobalCopyToast(`🗑️ 합성용 보석 ${fodderSet.size}개 정리 완료!`, '장착 보석과 올고대 종결용 보석은 안전하게 유지되었습니다.');
   }
 
   function renderSoulGemInventoryList() {
     const listEl = document.getElementById('sc_gem_inventory_list');
     const badgeEl = document.getElementById('sc_gem_inv_count_badge');
     const equippedIds = window._scEquippedGemIds || new Set();
+    const futureAncIds = getFutureAllAncientGemIds();
     const fodderIds = getFodderSoulGemIds();
 
     if (badgeEl) {
@@ -13638,7 +13689,7 @@
     const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
     const tierRk = { ancient:5, mythic:4, legend:3, unique:2, advanced:1 };
 
-    // 필터링 + 정렬: ① 장착 중 맨 위 ➔ ② 보존 보석(등급·포인트 높은 순) ➔ ③ 합성용 맨 아래
+    // 정렬: ① 장착 중 맨 위 ➔ ② 올고대 종결용(🔮) ➔ ③ 일반 보존 ➔ ④ 합성용(🗑️) 맨 아래
     const visible = ownedSoulGems.filter(g => {
       if (currentScGemFilterTier === 'all') return true;
       if (currentScGemFilterTier === 'fodder') return fodderIds.has(g.id);
@@ -13646,6 +13697,8 @@
     }).sort((a, b) => {
       const aEq = equippedIds.has(a.id) ? 1 : 0, bEq = equippedIds.has(b.id) ? 1 : 0;
       if (bEq !== aEq) return bEq - aEq;
+      const aFut = futureAncIds.has(a.id) ? 1 : 0, bFut = futureAncIds.has(b.id) ? 1 : 0;
+      if (bFut !== aFut) return bFut - aFut;
       const aFod = fodderIds.has(a.id) ? 1 : 0, bFod = fodderIds.has(b.id) ? 1 : 0;
       if (aFod !== bFod) return aFod - bFod;
       if ((tierRk[b.tier] || 0) !== (tierRk[a.tier] || 0)) return (tierRk[b.tier] || 0) - (tierRk[a.tier] || 0);
@@ -13659,11 +13712,16 @@
 
     listEl.innerHTML = visible.map(g => {
       const isEq = equippedIds.has(g.id);
+      const isFut = !isEq && futureAncIds.has(g.id);
       const isFod = fodderIds.has(g.id);
-      const statTxt = (g.atk > 0 || g.amp > 0) ? ` · <span style="color:#cbd5e1; font-size:11px;">공+${formatKoreanNumber(g.atk)}%/증+${formatKoreanNumber(g.amp)}%</span>` : '';
+      const statParts = [];
+      if (g.atk > 0) statParts.push(`공+${formatKoreanNumber(g.atk)}%`);
+      if (g.amp > 0) statParts.push(`증+${formatKoreanNumber(g.amp)}%`);
+      const statTxt = statParts.length ? ` · <span style="color:#cbd5e1; font-size:11px;">${statParts.join('/')}</span>` : '';
       const tagHtml = isEq
         ? `<span class="mini-tag" style="background:#059669; color:#fff; font-size:9.5px; padding:1px 5px;">장착중</span>`
-        : (isFod ? `<span class="mini-tag" style="background:#dc2626; color:#fff; font-size:9.5px; padding:1px 5px;">합성용</span>` : '');
+        : (isFut ? `<span class="mini-tag" style="background:#7c3aed; color:#f3e8ff; font-size:9.5px; padding:1px 5px;">🔮올고대용</span>`
+        : (isFod ? `<span class="mini-tag" style="background:#dc2626; color:#fff; font-size:9.5px; padding:1px 5px;">합성용</span>` : ''));
       return `<div class="sc-gem-chip gt-${g.tier} ${isEq?'is-equipped':''} ${isFod?'is-fodder':''}">
         <span class="sc-gem-dot g-${g.tier}"></span>
         ${tagHtml}
