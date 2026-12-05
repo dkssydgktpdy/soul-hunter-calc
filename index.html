@@ -17151,11 +17151,19 @@
     crit3.forEach(n => tryInv(n, 1));
     tryInv(mark3[0], 1); tryInv(mark3[1], 1);
 
-    // ★ 사신(리퍼)은 표식이 늦게 차므로 1번째 줄(표식 확률) 1·2번 칸(5/5 + 5/5 = 총 10렙, 40%)을 무조건 고정 투자!
-    // 아크메이지·오버로드는 1차 Lv.80+ 토글 ON 시 3/5(19%) 다이어트 적용
-    const mark1Target = isReaper ? [5,5,0,0,0,0] : (trait2Job1Lv80 ? [3,0,0,0,0,0] : [5,1,0,0,0,0]);
+    // ★ 직업별 2차 표식 획득 확률(1번째 줄) 고정 분리:
+    // - 사신(리퍼): [5, 5, 0, 0, 0, 0] (1·2번 칸 10렙 = 40% 고정)
+    // - 다크로드(팬텀): [5, 5, 3, 0, 0, 0] (스택이 매우 느려 1·2·3번 칸 5-5-3 = 49% 필수 고정!)
+    // - 아크메이지(미스틱): 1차 Lv.80+ 토글 ON 시 [3, 0, 0, 0, 0, 0] (19% 다이어트)
+    const isLord = (guideJob === 'lord');
+    const isFixedMarkProb = (isReaper || isLord);
+    const mark1Target = isReaper
+      ? [5, 5, 0, 0, 0, 0]
+      : (isLord
+        ? [5, 5, 3, 0, 0, 0]
+        : (trait2Job1Lv80 ? [3, 0, 0, 0, 0, 0] : [5, 1, 0, 0, 0, 0]));
 
-    if (isReaper) {
+    if (isFixedMarkProb) {
       mark1Target.forEach((t, i) => tryInv(mark1[i], t));
       if (lv >= 90) crit1.forEach(n => tryInv(n, 5));
       else if (lv >= 70) [5,5,0,0,0,0].forEach((t, i) => tryInv(crit1[i], t));
@@ -17196,7 +17204,7 @@
     [5,5,0,0,0,0].forEach((t, i) => tryInv(crit1[i], t));
     mark1Target.forEach((t, i) => tryInv(mark1[i], t));
 
-    const leftoverArrays = (isReaper || trait2Job1Lv80) ? [crit1] : [crit1, mark1];
+    const leftoverArrays = (isFixedMarkProb || trait2Job1Lv80) ? [crit1] : [crit1, mark1];
     for (let st = 0; st < 60; st++) {
       let prog = false;
       for (const arr of leftoverArrays) {
@@ -17204,7 +17212,7 @@
       }
       if (!prog) break;
     }
-    if ((isReaper || trait2Job1Lv80) && remTP > 0) {
+    if ((isFixedMarkProb || trait2Job1Lv80) && remTP > 0) {
       for (const n of mark1) { while (lv >= n.reqLv && n.cur < n.max && remTP >= n.cost) { n.cur++; remTP -= n.cost; } }
     }
     for (let i = 2; i < 6; i++) tryInv(mark3[i], 1);
@@ -17506,7 +17514,7 @@
           <span style="font-size:10.5px; color:${isReaper?'#fecdd3':'#fde047'}; font-weight:800; margin-top:6px; text-align:center;">${activeRoot.name}</span>
         </div>
         <div style="flex:1;">
-          ${buildRow(activeTree.r1, 1, isMark ? `1번째 줄 · ${jobPrefix} 표식 획득 확률 증가 ${isReaper ? '(사신 전용: 1·2번 칸 총 10렙 필수 고정!)' : '(칸당 +15%)'}` : `1번째 줄 · ${jobPrefix} 크리티컬 확률 증가 (Lv.90부터 100% 마스터)`)}
+          ${buildRow(activeTree.r1, 1, isMark ? `1번째 줄 · ${jobPrefix} 표식 획득 확률 증가 ${isReaper ? '(사신 전용: 1·2번 칸 5-5 고정!)' : (guideJob==='lord' ? '(다크로드 전용: 1·2·3번 칸 5-5-3 필수 고정!)' : '(칸당 +15%)')}` : `1번째 줄 · ${jobPrefix} 크리티컬 확률 증가 (Lv.90부터 100% 마스터)`)}
           ${buildRow(activeTree.r2, 2, isMark ? `2번째 줄 · ${jobPrefix} 표식 1개당 피해량 증가 (Lv.120~170 실측 반영)` : `2번째 줄 · ${jobPrefix} 크리티컬 피해량 증가 (Lv.120~170 실측 반영)`)}
           ${buildRow(activeTree.r3, 3, isMark ? `3번째 줄 · ${jobPrefix} 표식 추가 획득 (1·2번 칸만 투자 고정)` : `3번째 줄 · ${jobPrefix} 저주 상태 적이 입는 피해량 증가 (0순위 마스터)`)}
           ${buildRow(activeTree.r4, 4, isMark ? `4번째 줄 · 3차 전용 ${jobPrefix} 표식 증폭` : `4번째 줄 · 3차 전용 ${jobPrefix} 크리티컬 증폭`)}
@@ -18279,28 +18287,36 @@
 
     if (currentTraitTabStep === 2) {
       const isReaper = (guideJob === 'reaper');
+      const isLord = (guideJob === 'lord');
       const jobPrefix = isReaper ? '리퍼' : (guideJob === 'mage' ? '미스틱' : '팬텀');
-      if (!isReaper && currentTrait2ndLv >= 90 && !trait2Job1Lv80 && !trait2Lv80ManualOff) {
+      if (guideJob === 'mage' && currentTrait2ndLv >= 90 && !trait2Job1Lv80 && !trait2Lv80ManualOff) {
         trait2Job1Lv80 = true;
         showTrait2AutoToast('2차 Lv.90 이상 감지! [1차 Lv.80+ 표식확률 3/5 다이어트] 옵션이 자동 활성화되었습니다.');
       }
       const quickBtns = [10,20,30,35,40,45,50,60,70,80,90,100,111,120,130,140,150,160,170,180].map(q => `<button type="button" class="t2-quick-lv-btn" data-lv="${q}" onclick="changeTrait2ndLevel(${q})" style="padding:5px 4px; font-size:11.5px; font-weight:800; border-radius:6px; cursor:pointer; border:1.5px solid #334155; background:#0f172a; color:#cbd5e1;">Lv.${q}</button>`).join('');
 
+      const t2BorderCol = isReaper ? '#fb7185' : (isLord ? '#c084fc' : '#38bdf8');
+      const t2StatusTxt = isReaper
+        ? '리퍼 전용 트리 (표식확률 1·2번 칸 [5-5] 40% 고정)'
+        : (isLord
+          ? '팬텀 전용 트리 (스택이 느려 표식확률 1·2·3번 칸 [5-5-3] 49% 필수 고정!)'
+          : '미스틱 전용 트리 (1차 Lv.80+ 달성 시 표식확률 [3-0] 19% 다이어트)');
+
       const t2JobSwitchHtml = `
-        <div style="background:#0b1120; padding:10px 12px; border-radius:11px; border:1.5px solid ${isReaper?'#fb7185':'#334155'}; margin-bottom:12px;">
+        <div style="background:#0b1120; padding:10px 12px; border-radius:11px; border:1.5px solid ${t2BorderCol}; margin-bottom:12px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-            <label style="margin:0; color:${isReaper?'#fda4af':'#94a3b8'}; font-size:12px; font-weight:800;">내 직업 선택 (사신 전용 표식 확률 1·2번 칸 고정 최적화 분리)</label>
-            <span style="font-size:11px; color:${isReaper?'#fecdd3':'#7dd3fc'}; font-weight:800;">${isReaper ? '리퍼 전용 트리 (표식확률 1·2칸 10렙 고정 · 3줄 1·2칸 고정)' : `${jobPrefix} 트리 (앜메·오버로드 공통)`}</span>
+            <label style="margin:0; color:#e2e8f0; font-size:12px; font-weight:800;">내 직업 선택 (사신 [5-5] · 아크메이지 [3-0] · 다크로드 [5-5-3] 직업별 표식 확률 분리 최적화!)</label>
+            <span style="font-size:11px; color:${t2BorderCol}; font-weight:800;">${t2StatusTxt}</span>
           </div>
           <div class="radio-pill-group">
             <div class="radio-pill job-pill-btn job-switch-reaper ${guideJob==='reaper'?'selected':''}" onclick="selectGuideJob('reaper')" style="padding:8px 10px; font-size:13px;">
-              <img src="images/reaper.png" alt="사신" onerror="this.style.display='none';"><span>사신 (리퍼 전용 트리)</span>
+              <img src="images/reaper.png" alt="사신" onerror="this.style.display='none';"><span>사신 (리퍼 · 5-5 고정)</span>
             </div>
             <div class="radio-pill job-pill-btn job-switch-mage ${guideJob==='mage'?'selected':''}" onclick="selectGuideJob('mage')" style="padding:8px 10px; font-size:13px;">
-              <img src="images/mystic.png" alt="아크메이지" onerror="this.style.display='none';"><span>아크메이지 (미스틱)</span>
+              <img src="images/mystic.png" alt="아크메이지" onerror="this.style.display='none';"><span>아크메이지 (미스틱 · 3-0)</span>
             </div>
             <div class="radio-pill job-pill-btn job-switch-lord ${guideJob==='lord'?'selected':''}" onclick="selectGuideJob('lord')" style="padding:8px 10px; font-size:13px;">
-              <img src="images/overload.png" alt="오버로드" onerror="this.style.display='none';"><span>오버로드 (팬텀)</span>
+              <img src="images/overload.png" alt="오버로드" onerror="this.style.display='none';"><span>다크로드 (팬텀 · 5-5-3 고정)</span>
             </div>
           </div>
         </div>`;
@@ -18310,22 +18326,32 @@
             <div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong style="color:#fecdd3; font-size:13px;">사신 전용 표식 확률 고정</strong>
-                <span class="grade-badge grade-mythic">1·2번 칸 5/5 + 5/5 고정</span>
+                <span class="grade-badge grade-mythic">1·2번 칸 [5 / 5] 고정</span>
               </div>
-              <div style="font-size:11px; color:#e2e8f0; margin-top:2px;">사신은 리퍼 표식이 늦게 차므로 1줄 2번째 칸까지 총 10렙(40%)을 무조건 고정 투자합니다.</div>
+              <div style="font-size:11px; color:#e2e8f0; margin-top:2px;">사신은 리퍼 표식이 늦게 차므로 1줄 2번째 칸까지 총 10렙(40%)을 고정 투자합니다.</div>
             </div>
           </div>`
-        : `<label id="t2_cond_box_lv80" class="cond-toggle-row" style="padding:10px 13px; border-color:${trait2Job1Lv80?'#38bdf8':'#334155'}; background:${trait2Job1Lv80?'linear-gradient(90deg, rgba(56,189,248,0.16) 0%, #0f172a 100%)':'#0b1120'};">
-            <input type="checkbox" id="t2_chk_job1_lv80" class="neon-toggle-input" ${trait2Job1Lv80?'checked':''} onchange="toggleTrait2Job1Lv80(this.checked)">
-            <div style="flex:1;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong style="color:#f8fafc; font-size:13px;">1차 Lv.80+ 버프 달성</strong>
-                <span id="t2_cond_badge_lv80" class="grade-badge" style="background:${trait2Job1Lv80?'#0284c7':'#1e293b'}; color:${trait2Job1Lv80?'#fff':'#94a3b8'};">${trait2Job1Lv80?'ON · 표식확률 3/5':'OFF'}</span>
+        : (isLord
+          ? `<div style="background:linear-gradient(90deg, rgba(168,85,247,0.24) 0%, #0f172a 100%); border:1.5px solid #c084fc; border-radius:10px; padding:10px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="color:#f3e8ff; font-size:13px;">다크로드 전용 표식 확률 [5-5-3] 고정</strong>
+                  <span class="grade-badge grade-unique">1·2·3번 칸 [5 / 5 / 3] 고정</span>
+                </div>
+                <div style="font-size:11px; color:#e2e8f0; margin-top:2px;">다크로드는 영웅 타격 기반이라 스택이 매우 느리게 쌓이므로 표식 확률을 <strong>5 / 5 / 3 (총 49%)</strong>으로 고정해 예열 딜로스를 막습니다!</div>
               </div>
-              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">표식 초고속 충전 ➔ 확률 3/5만 찍고 크피 올인 (2차 Lv.90 자동 ON)</div>
-            </div>
-            <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
-          </label>`;
+            </div>`
+          : `<label id="t2_cond_box_lv80" class="cond-toggle-row" style="padding:10px 13px; border-color:${trait2Job1Lv80?'#38bdf8':'#334155'}; background:${trait2Job1Lv80?'linear-gradient(90deg, rgba(56,189,248,0.16) 0%, #0f172a 100%)':'#0b1120'};">
+              <input type="checkbox" id="t2_chk_job1_lv80" class="neon-toggle-input" ${trait2Job1Lv80?'checked':''} onchange="toggleTrait2Job1Lv80(this.checked)">
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="color:#f8fafc; font-size:13px;">1차 Lv.80+ 버프 달성</strong>
+                  <span id="t2_cond_badge_lv80" class="grade-badge" style="background:${trait2Job1Lv80?'#0284c7':'#1e293b'}; color:${trait2Job1Lv80?'#fff':'#94a3b8'};">${trait2Job1Lv80?'ON · 표식확률 3/5':'OFF'}</span>
+                </div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">표식 초고속 충전 ➔ 확률 3/5만 찍고 크피 올인 (2차 Lv.90 자동 ON)</div>
+              </div>
+              <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
+            </label>`);
 
       container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:${isReaper?'#f43f5e':'#eab308'};">
         <div class="stage-build-header"><span class="stage-build-title">2차 전직 특성 (${jobPrefix} 표식 · ${jobPrefix} 크리티컬 트리)</span><span class="grade-badge ${isReaper?'grade-mythic':'grade-legend'}">Lv.1 ~ Lv.180 (Global DP)</span></div>
@@ -18390,9 +18416,14 @@
 
     if (currentTraitTabStep === 3) {
       const lv3Btns = [{lv:0,l:"Lv.0"},{lv:10,l:"Lv.10"},{lv:15,l:"Lv.15"},{lv:20,l:"Lv.20"},{lv:30,l:"Lv.30"},{lv:40,l:"Lv.40"},{lv:50,l:"Lv.50"},{lv:60,l:"Lv.60"}].map(it => `<button type="button" onclick="changeTrait3rdLevel(${it.lv})" style="padding:8px 6px; font-size:12px; font-weight:800; border-radius:8px; cursor:pointer; border:1.5px solid ${currentTrait3rdLv===it.lv?'#f43f5e':'#334155'}; background:${currentTrait3rdLv===it.lv?'#e11d48':'#0f172a'}; color:#fff;">${it.l}</button>`).join('');
-      const isLCave = guideJob === 'lord' && currentLord3rdMode === 'cave', isLWar = guideJob === 'lord' && currentLord3rdMode === 'war', isLOther = guideJob === 'lord' && currentLord3rdMode === 'other';
       const u10 = currentTrait3rdLv >= 10, u20 = currentTrait3rdLv >= 20, u30 = currentTrait3rdLv >= 30, u40 = currentTrait3rdLv >= 40, u50 = currentTrait3rdLv >= 50, u60 = currentTrait3rdLv >= 60;
-      const lordModeHtml = guideJob === 'lord' ? `<div style="background:rgba(168,85,247,0.18); border:2px solid #c084fc; border-radius:14px; padding:12px 14px; margin-bottom:14px;"><div style="font-size:13.5px; font-weight:900; color:#f3e8ff; margin-bottom:8px;">⚔️ [다크로드 전용] 콘텐츠별 3차 특화 선택</div><div class="grid-3" style="gap:8px;"><button type="button" onclick="changeLord3rdMode('other')" style="padding:9px; border-radius:9px; cursor:pointer; font-weight:900; border:2px solid ${isLOther?'#fbbf24':'#475569'}; background:${isLOther?'#3b0764':'#0f172a'}; color:#fff;">🌟 일반 콘텐츠 (3-3-3)</button><button type="button" onclick="changeLord3rdMode('war')" style="padding:9px; border-radius:9px; cursor:pointer; font-weight:900; border:2px solid ${isLWar?'#f43f5e':'#475569'}; background:${isLWar?'#3b0764':'#0f172a'}; color:#fff;">🏆 이계 쟁탈전 (3-3-2)</button><button type="button" onclick="changeLord3rdMode('cave')" style="padding:9px; border-radius:9px; cursor:pointer; font-weight:900; border:2px solid ${isLCave?'#38bdf8':'#475569'}; background:${isLCave?'#3b0764':'#0f172a'}; color:#fff;">🪨 수련동굴 비석 (2-3-2)</button></div></div>` : '';
+      const lordModeHtml = guideJob === 'lord'
+        ? `<div style="background:linear-gradient(135deg, rgba(168,85,247,0.22) 0%, #161026 100%); border:2px solid #c084fc; border-radius:14px; padding:12px 15px; margin-bottom:14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
+            <div style="font-size:13.5px; font-weight:900; color:#fde047; margin-bottom:4px;">👑 [다크로드 3차 특화 국룰] 전 콘텐츠 3 - 3 - 3 - (주속성) - 3 고정 추천!</div>
+            • <strong>왜 3-3-3-3이 제일 센가요?</strong> 다크로드는 영웅 스킬로 스택을 쌓아 충전이 느린데, <strong>Lv.40 3번(최대 중첩 -30 / 증폭 +1,500%)</strong>을 찍으면 최대 중첩 요구량이 <code>100 ➔ 70개</code>로 확 줄어들어 <strong>Lv.20 3번(풀스택 +400%) · Lv.60(풀스택 +10,000%)</strong> 발동이 훨씬 빨라지고 중첩당 증폭도 +1,500%로 가장 높습니다!<br>
+            • <span style="color:#bae6fd;">※ 단, 다크로드는 영웅 랜덤 타격과 딜 편차가 매우 크므로, 수련동굴 비석이나 이계 쟁탈전에서는 파란색 <strong>[비교 선택 (Lv.0 2번 · Lv.20 2번 · Lv.40 1·2번)]</strong>도 직접 쳐보며 본인 세팅 최고점을 비교해 보세요!</span>
+          </div>`
+        : '';
 
       container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:#f43f5e;">
         <div class="stage-build-header"><span class="stage-build-title">🔥 3차 전직 (${jMeta.c3}) 레벨별 특화 트리 추천표 (Lv.0~60)</span><span class="grade-badge" style="background:rgba(251,191,36,0.2); color:#fde047; border:1px solid #fbbf24;">🟡 주력 채택 / 🔵 비교 선택</span></div>
@@ -18402,20 +18433,20 @@
           <tr>
             <td style="width:70px; font-weight:900; color:#fde047; text-align:center;">Lv.0</td>
             <td class="spec-3rd-cell ${(guideJob==='reaper'||(guideJob==='mage'&&currentTrait3rdLv>=15))?'recommended':''}">속성 버프 최대 중첩 +30${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 1번)</small>':''}</td>
-            <td class="spec-3rd-cell ${isLCave?'recommended':((guideJob==='reaper'||guideJob==='lord')?'compare-pick':'')}">속성 버프 획득 확률 +50%${guideJob==='reaper'?'<br><small style="color:#bae6fd;">(표식 느림/비아우렐 시)</small>':''}</td>
-            <td class="spec-3rd-cell ${((guideJob==='lord'&&!isLCave)||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':((guideJob==='mage'||isLCave)?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%</td>
+            <td class="spec-3rd-cell ${(guideJob==='reaper'||guideJob==='lord')?'compare-pick':''}">속성 버프 획득 확률 +50%${(guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(스택 느릴 때 비석 비교)</small>':''}</td>
+            <td class="spec-3rd-cell ${(guideJob==='lord'||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':(guideJob==='mage'?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%${guideJob==='lord'?'<br><small style="color:#fde68a;">(닼로 국룰 3번)</small>':''}</td>
           </tr>
           <tr class="${u10?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u10?'#fde047':'#64748b'}; text-align:center;">Lv.10</td>
             <td class="spec-3rd-cell ${u10&&guideJob==='reaper'?'recommended':''}">모든 ${guideJob==='reaper'?'강타':(guideJob==='mage'?'스킬':'영웅스킬')} 피해 +200%${guideJob==='reaper'?'<br><small style="color:#fde68a;">(1·2번 중 선택)</small>':''}</td>
             <td class="spec-3rd-cell ${u10&&guideJob==='reaper'?'recommended':''}">${guideJob==='reaper'?'스킬 1% ➔ 강타 5% 전환<br><small style="color:#fde68a;">(1·2번 중 선택)</small>':'강타 1% ➔ 주력 5% 전환'}</td>
-            <td class="spec-3rd-cell ${u10&&guideJob!=='reaper'?'recommended':''}">${guideJob==='lord'?'스킬 1% ➔ 영웅스킬 5% 전환':'영웅스킬 1% ➔ 주력 5% 전환'}</td>
+            <td class="spec-3rd-cell ${u10&&guideJob!=='reaper'?'recommended':''}">${guideJob==='lord'?'스킬 1% ➔ 영웅스킬 5% 전환<br><small style="color:#fde68a;">(닼로 국룰 3번)</small>':'영웅스킬 1% ➔ 주력 5% 전환'}</td>
           </tr>
           <tr class="${u20?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u20?'#fde047':'#64748b'}; text-align:center;">Lv.20</td>
             <td class="spec-3rd-cell">모든 피해량 +150%</td>
-            <td class="spec-3rd-cell ${u20&&(isLWar||isLCave)?'recommended':(u20&&isLOther?'compare-pick':'')}">최대 중첩 50% 이상 시 모피증 +200%</td>
-            <td class="spec-3rd-cell ${u20&&(guideJob!=='lord'||isLOther)?'recommended':(u20&&(isLWar||isLCave)?'compare-pick':'')}">최대 중첩 시 모피증 +400%</td>
+            <td class="spec-3rd-cell ${u20&&guideJob==='lord'?'compare-pick':''}">최대 중첩 50% 이상 시 모피증 +200%${guideJob==='lord'?'<br><small style="color:#bae6fd;">(단기전/쟁탈전 비교)</small>':''}</td>
+            <td class="spec-3rd-cell ${u20?'recommended':''}">최대 중첩 시 모피증 +400%${guideJob==='lord'?'<br><small style="color:#fde68a;">(닼로 국룰 3번)</small>':''}</td>
           </tr>
           <tr class="${u30?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u30?'#fde047':'#64748b'}; text-align:center;">Lv.30</td>
@@ -18425,9 +18456,9 @@
           </tr>
           <tr class="${u40?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u40?'#fde047':'#64748b'}; text-align:center;">Lv.40</td>
-            <td class="spec-3rd-cell ${u40&&guideJob==='lord'?'recommended':''}">획득 확률 +20% / 증폭 +250%</td>
-            <td class="spec-3rd-cell ${u40&&guideJob==='mage'?'recommended':(u40&&(guideJob==='reaper'||guideJob==='lord')?'compare-pick':'')}">획득 확률 -20% / 증폭 +1,000%${guideJob==='reaper'?'<br><small style="color:#bae6fd;">(3번과 비석 비교)</small>':''}</td>
-            <td class="spec-3rd-cell ${u40&&guideJob==='reaper'?'recommended':(u40&&guideJob==='mage'?'compare-pick':'')}">최대 중첩 -30 / 증폭 +1,500%${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 3번)</small>':''}</td>
+            <td class="spec-3rd-cell ${u40&&guideJob==='lord'?'compare-pick':''}">획득 확률 +20% / 증폭 +250%${guideJob==='lord'?'<br><small style="color:#bae6fd;">(스택 부족 시 비교)</small>':''}</td>
+            <td class="spec-3rd-cell ${u40&&guideJob==='mage'?'recommended':(u40&&(guideJob==='reaper'||guideJob==='lord')?'compare-pick':'')}">획득 확률 -20% / 증폭 +1,000%${(guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(3번과 비석 비교)</small>':''}</td>
+            <td class="spec-3rd-cell ${u40&&(guideJob==='reaper'||guideJob==='lord')?'recommended':(u40&&guideJob==='mage'?'compare-pick':'')}">최대 중첩 -30 / 증폭 +1,500%${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 3번)</small>':(guideJob==='lord'?'<br><small style="color:#fde68a;">★닼로 국룰 3번 (70스택 압축!)</small>':'')}</td>
           </tr>
           <tr class="${u50?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u50?'#fde047':'#64748b'}; text-align:center;">Lv.50</td>
@@ -18445,7 +18476,7 @@
         <div class="build-tip-box" style="margin-top:12px; border-color:#38bdf8;">
           <span class="mini-tag" style="background:#0284c7; color:#fff; margin-right:6px;">Lv.50 · Lv.60 신규 특화 해설</span><br>
           • <strong>아우렐 사용 시 (즉시 100% 최대 중첩):</strong> 예열이 0초이므로 <strong>Lv.50 1번(1.7×16 = 27.2배)</strong>이 3번(21배)보다 <strong>+29.5% 압도적 고정 종결!</strong><br>
-          • <strong>연나래(최종 종결 수호신) / 4차 전용 수호신 사용 시:</strong> 기본은 <strong>1번(27.2배)</strong>이 최강이지만, 최대 중첩 요구량이 +70% 늘어나 <strong>Lv.60(최대 중첩 시 101배)</strong> 발동이 늦어지는 단기전(10초 보스)에서는 <strong>3번(21배 · 빠른 풀스택)</strong> 또는 <strong>[Lv.40 3번(-30) + Lv.50 1번]</strong> 조합을 수련동굴 비석에서 비교해 선택하세요!
+          • <strong>연나래(최종 종결 수호신) / 4차 전용 수호신 사용 시:</strong> 기본은 <strong>1번(27.2배)</strong>이 최강이지만, 최대 중첩 요구량이 +70% 늘어나 <strong>Lv.60(최대 중첩 시 101배)</strong> 발동이 늦어지는 단기전(10초 보스)이나 스택이 느린 다크로드에서는 <strong>3번(21배 · 빠른 풀스택)</strong>과 <strong>[Lv.40 3번(-30) + Lv.50 1번(119스택)]</strong>을 수련동굴 비석에서 꼭 비교해 선택하세요!
         </div>
         ${guideJob === 'reaper' ? `<div class="build-tip-box" style="margin-top:12px; border-color:#f43f5e;">
           <span class="mini-tag" style="background:#e11d48; color:#fff; margin-right:6px;">사신 3차 국룰 해설</span><br>
