@@ -8,6 +8,14 @@
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-T45D3S1C5N');
+    // 기기(OS/브라우저) 다크·라이트 모드 자동 인식 및 저장된 사용자 테마 즉시 적용 (깜빡임 방지)
+    (function () {
+      try {
+        var pref = localStorage.getItem('shk_theme_pref_v1') || 'auto';
+        var isLight = pref === 'light' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        if (isLight) document.documentElement.classList.add('theme-light');
+      } catch (e) {}
+    })();
 
     // 이미지 로드 타이밍 에러 원천 차단용 <head> 선행 폴백 함수
     function handleAvatarError(img) {
@@ -2714,18 +2722,6 @@
       .refine-res-seg { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
     }
 
-    /* 6대 도우미 PC 3x2 그리드 / 모바일 2x3 그리드 */
-    .helper-grid-6 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    @media (max-width: 768px) {
-      .helper-grid-6 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-    }
     /* 가이드 좌(2) | 우(2) 완벽 1:1 대칭 보정 */
     .guides-split-left, .guides-split-right { flex: 1 !important; }
 
@@ -4623,17 +4619,6 @@
       .end5-anim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    /* ==================== 13. 8대 도우미 4x2 대칭 그리드 & 기본 특성(CP) 육각 트리 UI ==================== */
-    .helper-grid-8 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .helper-grid-8 > .hub-card { padding: 18px 10px !important; }
-    @media (max-width: 768px) {
-      .helper-grid-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    }
-
     /* 인게임 [성장 > 특성] 우주 성운 보드 */
     .btrait-window {
       background: radial-gradient(circle at 50% 35%, #16294d 0%, #0b1529 65%, #070c18 100%);
@@ -4796,6 +4781,722 @@
     @media (max-width: 780px) {
       .btrait-2col-split { grid-template-columns: 1fr; }
     }
+
+    /* ==================== 14. v.11.0.0 미니멀 가로 리스트 허브 UI (도우미 · 계산기 공용) ==================== */
+    .min-hub-wrap {
+      background: #0f172a;
+      border: 1.5px solid #26334a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .min-hub-group + .min-hub-group {
+      border-top: 1px solid #26334a;
+    }
+    .min-hub-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      background: #0b1120;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+    .min-hub-group-head small {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .min-hub-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .min-hub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 18px;
+      background: transparent;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: background-color 0.16s ease, padding-left 0.16s ease;
+    }
+    .min-hub-row + .min-hub-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18px;
+      right: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.25), transparent);
+    }
+    .min-hub-row:hover {
+      background: rgba(56, 189, 248, 0.08);
+      padding-left: 22px;
+    }
+    .min-hub-row:active {
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .min-hub-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .min-hub-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: #0b1120;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 4px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .min-hub-icon img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .min-hub-row:hover .min-hub-icon {
+      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.14);
+    }
+    .min-hub-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .min-hub-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .min-hub-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.2px;
+    }
+    .min-hub-ver {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 1px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .min-hub-ver.is-new {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.1);
+    }
+    .min-hub-desc {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+    .min-hub-arrow {
+      font-size: 16px;
+      color: #64748b;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+    .min-hub-row:hover .min-hub-arrow {
+      transform: translateX(4px);
+      color: #38bdf8;
+    }
+    @media (max-width: 640px) {
+      .min-hub-group-head { padding: 8px 13px; font-size: 11px; }
+      .min-hub-row { padding: 11px 13px; gap: 10px; }
+      .min-hub-row:hover { padding-left: 15px; }
+      .min-hub-row + .min-hub-row::before { left: 13px; right: 13px; }
+      .min-hub-icon { width: 38px; height: 38px; border-radius: 9px; }
+      .min-hub-title { font-size: 14px; }
+      .min-hub-desc { font-size: 11.5px; }
+    }
+
+    /* ==================== 15. 다크 / 라이트 모드 전환 UI & 고대비 라이트 테마 ==================== */
+    .theme-switch-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .theme-switch-hint {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .theme-switch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    .theme-sw-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .theme-sw-btn:hover { color: #f8fafc; }
+    .theme-sw-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* ---------- ☀️ 라이트 모드 (html.theme-light) ---------- */
+    html.theme-light {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-inner: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border: #cbd5e1;
+    }
+    html.theme-light body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    html.theme-light .theme-switch-hint { color: #475569; }
+    html.theme-light .theme-switch-group {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    html.theme-light .theme-sw-btn { color: #64748b; }
+    html.theme-light .theme-sw-btn:hover { color: #0f172a; }
+    html.theme-light .theme-sw-btn.active { color: #ffffff !important; }
+
+    /* 1. 헤더 (낮 겨울 하늘 테마) */
+    html.theme-light header {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.18) 0%, transparent 52%),
+        linear-gradient(135deg, #e0f2fe 0%, #e0e7ff 52%, #f8fafc 100%);
+      border-color: #7dd3fc;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+    }
+    html.theme-light .snowflake { color: #0284c7; text-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
+    html.theme-light .header-badge { background: #ffffff; border-color: #38bdf8; color: #0369a1; }
+    html.theme-light header h1 { color: #0f172a !important; text-shadow: none !important; }
+    html.theme-light .author-tag { color: #334155 !important; }
+    html.theme-light .author-tag strong { color: #0369a1 !important; text-shadow: none; }
+    html.theme-light .header-thanks-box {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #93c5fd;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    html.theme-light .thanks-title { color: #b45309 !important; }
+    html.theme-light .thanks-person span { color: #0f172a !important; }
+    html.theme-light .header-donation-btn {
+      background: #ffffff;
+      border-color: #ec4899;
+      color: #9d174d;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.18);
+    }
+    html.theme-light .header-donation-popover {
+      background: #ffffff;
+      border-color: #38bdf8;
+      color: #1e293b;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+    html.theme-light .header-donation-popover div { color: #334155 !important; background: transparent !important; }
+    html.theme-light .header-donation-popover strong { color: #0f172a !important; }
+
+    /* 2. 상단 링크 · 카톡방 · 통합 검색 · 슬롯 바 · 진단실 진입 · 4대 메인 탭 */
+    html.theme-light .lounge-link-banner {
+      background: #ffffff !important;
+      border-color: #a5b4fc !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .lounge-link-banner a { color: #0284c7 !important; background: #e0f2fe !important; border-color: #7dd3fc !important; }
+    html.theme-light .lounge-link-banner a:hover { background: #0284c7 !important; color: #ffffff !important; }
+    html.theme-light a[href*="open.kakao.com"] {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.theme-light a[href*="open.kakao.com"] span { color: #0369a1 !important; background: #e0f2fe !important; }
+
+    html.theme-light .global-omni-box {
+      background: #ffffff;
+      border-color: #94a3b8;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+    html.theme-light .global-omni-box:focus-within { background: #ffffff; border-color: #0284c7; }
+    html.theme-light .global-omni-box input { color: #0f172a !important; }
+    html.theme-light .global-omni-dropdown {
+      background: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    }
+    html.theme-light .omni-item div { color: #0f172a !important; }
+    html.theme-light .omni-item:hover, html.theme-light .omni-item.active-item { background: #e0f2fe; }
+    html.theme-light .omni-hl { color: #b45309 !important; }
+
+    html.theme-light .main-banner-slot-box {
+      background: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    html.theme-light .main-banner-slot-box > span { color: #0369a1 !important; }
+    html.theme-light .slot-switcher-bar { background: #f1f5f9; border-color: #cbd5e1; }
+    html.theme-light .slot-pill-btn { color: #475569; }
+    html.theme-light .slot-pill-btn:hover { background: #e2e8f0; color: #0f172a; }
+    html.theme-light .slot-pill-btn.active { color: #ffffff !important; }
+
+    html.theme-light .stage-diag-entry-btn {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%, #e0f2fe 100%) !important;
+      border-color: #10b981 !important;
+      color: #0f172a !important;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+    }
+    html.theme-light .stage-diag-entry-btn.has-alert {
+      background: linear-gradient(135deg, #fef3c7 0%, #ffffff 55%, #ffe4e6 100%) !important;
+      border-color: #f59e0b !important;
+    }
+    html.theme-light .stage-diag-entry-btn > div > div:first-child {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
+      border-color: #10b981 !important;
+    }
+    html.theme-light .stage-diag-entry-btn > div > div:last-child div { color: #0f172a !important; }
+    html.theme-light .stage-diag-entry-btn > div > div:last-child div:last-child { color: #475569 !important; }
+    html.theme-light .stage-diag-entry-btn > div > div:last-child span { color: #047857 !important; }
+    html.theme-light .diag-entry-badge { background: #e0f2fe !important; border-color: #38bdf8 !important; color: #0369a1 !important; }
+    html.theme-light .diag-entry-badge.is-alert { background: linear-gradient(135deg, #e11d48 0%, #d97706 100%) !important; color: #ffffff !important; }
+
+    /* 상단 4대 탭 & 비활성 네온 SVG 아이콘 고대비 보정 */
+    html.theme-light .mode-switcher {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .mode-btn { color: #334155; }
+    html.theme-light .mode-btn:not(.active) svg,
+    html.theme-light .growth-sub-tab-btn:not([class*="active-"]) svg,
+    html.theme-light .radio-pill:not(.selected) svg,
+    html.theme-light .diag-subtab-btn:not(.active) svg {
+      filter: brightness(0.55) contrast(1.45) saturate(1.5) drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25)) !important;
+    }
+    html.theme-light .mode-btn:hover:not(.active) { background: #f1f5f9; color: #0f172a; box-shadow: none; }
+    html.theme-light .mode-btn.active { color: #ffffff !important; }
+
+    /* 3. 미니멀 리스트 허브 & 아이콘 박스 (다크 타일 유지 ➔ 네온 아이콘 100% 선명!) */
+    html.theme-light .min-hub-wrap {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+    html.theme-light .min-hub-group + .min-hub-group { border-top-color: #e2e8f0; }
+    html.theme-light .min-hub-group-head { background: #f8fafc; border-bottom-color: #e2e8f0; color: #334155; }
+    html.theme-light .min-hub-group-head small { color: #64748b; }
+    html.theme-light .min-hub-row + .min-hub-row::before {
+      background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+    }
+    html.theme-light .min-hub-row:hover { background: #f0f9ff; }
+    html.theme-light .min-hub-icon,
+    html.theme-light .hub-card-icon,
+    html.theme-light .ency-icon-box,
+    html.theme-light .gaho-icon-wrapper {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important;
+    }
+    html.theme-light .min-hub-title { color: #0f172a !important; }
+    html.theme-light .min-hub-desc { color: #475569 !important; }
+    html.theme-light .min-hub-ver { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    html.theme-light .min-hub-ver.is-new { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    html.theme-light .min-hub-arrow { color: #94a3b8; }
+    html.theme-light .min-hub-row:hover .min-hub-arrow { color: #0284c7; }
+
+    /* 4. 등급 배지 · 섹션 배지 · 크레딧 배지 · 미니 태그 라이트 전용 고대비 팔레트 */
+    html.theme-light .grade-badge { font-weight: 800; }
+    html.theme-light .grade-normal   { background: #fef3c7 !important; color: #92400e !important; border-color: #d97706 !important; }
+    html.theme-light .grade-middle   { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+    html.theme-light .grade-advanced { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #3b82f6 !important; }
+    html.theme-light .grade-unique   { background: #f3e8ff !important; color: #6d28d9 !important; border-color: #a855f7 !important; }
+    html.theme-light .grade-legend   { background: #fef3c7 !important; color: #b45309 !important; border-color: #f59e0b !important; }
+    html.theme-light .grade-mythic   { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .grade-ancient  { background: #cffafe !important; color: #0e7490 !important; border-color: #06b6d4 !important; }
+    html.theme-light .grade-eternal  { background: #d1fae5 !important; color: #065f46 !important; border-color: #10b981 !important; }
+    html.theme-light .grade-immortal { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #e11d48 !important; box-shadow: none !important; }
+
+    /* SECTION 01~03 · STEP 01~03 · 종합공략 우측 태그 칩 · 데이터 제공 배지 */
+    html.theme-light .step-num-badge {
+      background: #e0f2fe !important;
+      border-color: #38bdf8 !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .ency-section-box .step-num-badge {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .ency-section-box .grade-badge {
+      background: #f1f5f9 !important;
+      color: #1e293b !important;
+    }
+    html.theme-light .ency-article-card .mini-tag {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-color: #7dd3fc !important;
+    }
+    html.theme-light span[style*="border-radius:20px"][style*="linear-gradient"] {
+      background: #fff1f2 !important;
+      border-color: #fb7185 !important;
+      color: #881337 !important;
+    }
+    html.theme-light span[style*="border-radius:20px"][style*="linear-gradient"] strong {
+      color: #be123c !important;
+    }
+    html.theme-light .guides-unified-panel .grade-badge { background: #f1f5f9 !important; color: #334155 !important; border-color: #94a3b8 !important; }
+    html.theme-light .guides-group-label span:first-child { color: #0f172a !important; }
+    html.theme-light #guides_hub_view > div:last-child { background: #f5f3ff !important; border-color: #c084fc !important; }
+    html.theme-light #guide_job_inner_controls { background: #f0f9ff !important; border-color: #38bdf8 !important; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.12) !important; }
+
+    /* 5. 통합 인벤토리 모달 전용 라이트 컨트롤 (스테퍼 · 01/02/03 · I~IV · 슬롯/코드 박스) */
+    html.theme-light .minv-sec-num {
+      background: #e0e7ff !important;
+      border-color: #6366f1 !important;
+      color: #3730a3 !important;
+    }
+    html.theme-light .minv-stepper-row {
+      background: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .minv-step-val { color: #0f172a !important; }
+    html.theme-light .minv-step-btn {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .minv-step-btn:hover {
+      background: #0284c7 !important;
+      border-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .minv-step-input {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-radius: 5px;
+    }
+    html.theme-light .minv-growth-box span[style*="padding:1px 5px"] {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1;
+    }
+    html.theme-light #modal_slot_manager_box {
+      background: #ecfdf5 !important;
+      border-color: #34d399 !important;
+    }
+    html.theme-light #master_inv_modal_overlay .help-modal-box > div[style*="border:1.5px solid #818cf8"] {
+      background: #eef2ff !important;
+      border-color: #818cf8 !important;
+    }
+    html.theme-light #sc_gem_modal_overlay .sc-gem-input-bar {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .sc-gem-preset-btn {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    html.theme-light .sc-gem-chip {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .sc-gem-chip.is-equipped { background: #ecfdf5 !important; border-color: #10b981 !important; }
+    html.theme-light .sc-gem-chip.is-fodder   { background: #fef2f2 !important; border-color: #ef4444 !important; }
+
+    /* 6. 카드 · 가이드 · 아코디언 · 입력폼 · 테이블 · 대시보드 · 종합공략 · 모달 */
+    html.theme-light .card,
+    html.theme-light .stage-build-card,
+    html.theme-light .guides-unified-panel,
+    html.theme-light .ency-section-box,
+    html.theme-light .ency-block,
+    html.theme-light .ency-article-card,
+    html.theme-light .help-modal-box,
+    html.theme-light .ancient-select-card,
+    html.theme-light .hub-card {
+      background: #ffffff !important;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .hub-card:hover { background: #f0f9ff !important; border-color: #0284c7 !important; }
+    html.theme-light .ancient-select-card.selected { background: #e0f2fe !important; border-color: #0284c7 !important; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25) !important; }
+    html.theme-light .end5-anim-card { background: #ffffff; border-color: #cbd5e1; }
+    html.theme-light .end5-anim-card.is-hit { background: #fef3c7; border-color: #d97706; }
+    html.theme-light .end5-anim-card.is-done { background: #ecfdf5; border-color: #10b981; }
+
+    html.theme-light .card-title,
+    html.theme-light .stage-build-title,
+    html.theme-light .hub-card-title,
+    html.theme-light .ancient-name,
+    html.theme-light .help-modal-title,
+    html.theme-light .ency-sec-title,
+    html.theme-light .ency-block h3 { color: #0f172a !important; }
+    html.theme-light .ancient-sub { color: #0369a1 !important; }
+    html.theme-light .ancient-req { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    html.theme-light .rank-pill-1 { color: #6d28d9 !important; }
+    html.theme-light .rank-pill-2 { color: #0369a1 !important; }
+    html.theme-light .rank-pill-3 { color: #b45309 !important; }
+    html.theme-light .rank-pill-4 { color: #be123c !important; }
+    html.theme-light .exclude-btn { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+    html.theme-light .same-rune-badge { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+
+    html.theme-light .ency-list li { color: #1e293b !important; }
+    html.theme-light .ency-list li strong { color: #b45309 !important; }
+    html.theme-light .ency-callout.warn { background: #fef2f2 !important; border-color: #f87171 !important; color: #7f1d1d !important; }
+    html.theme-light .ency-callout.tip  { background: #ecfdf5 !important; border-color: #34d399 !important; color: #064e3b !important; }
+    html.theme-light .ency-callout.gold { background: #fffbeb !important; border-color: #f59e0b !important; color: #78350f !important; }
+    html.theme-light .ency-fig,
+    html.theme-light .ency-item-chip { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+    html.theme-light .ency-item-chip-name { color: #0f172a !important; }
+    html.theme-light .ency-fig-cap { color: #0369a1 !important; }
+    html.theme-light .ency-jump-btn { background: #f1f5f9 !important; border-color: #38bdf8 !important; color: #0369a1 !important; }
+    html.theme-light .ency-jump-btn:hover { background: #0284c7 !important; color: #ffffff !important; }
+
+    html.theme-light select,
+    html.theme-light input[type="number"],
+    html.theme-light input[type="text"],
+    html.theme-light textarea {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light select:focus,
+    html.theme-light input:focus,
+    html.theme-light textarea:focus { border-color: #0284c7 !important; }
+    html.theme-light label { color: #334155; }
+
+    html.theme-light .accordion-item { background: #ffffff; border-color: #cbd5e1; }
+    html.theme-light .accordion-header { background: #f8fafc !important; }
+    html.theme-light .accordion-header:hover { background: #e0f2fe !important; }
+    html.theme-light .accordion-title-text { color: #0f172a !important; }
+    html.theme-light .accordion-content { background: #f8fafc; border-top-color: #e2e8f0; }
+    html.theme-light .accordion-count-badge { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+    html.theme-light .accordion-count-badge.has-selected { background: #cffafe; color: #0e7490; border-color: #06b6d4; }
+
+    html.theme-light .custom-table-container { background: #ffffff; border-color: #cbd5e1; }
+    html.theme-light .custom-table th { background: #e0f2fe; color: #0c4a6e; border-bottom-color: #7dd3fc; }
+    html.theme-light .custom-table td { color: #1e293b; border-bottom-color: #e2e8f0; }
+    html.theme-light .custom-table tbody tr:hover { background: #f0f9ff; }
+
+    /* 결과 대시보드 (계산기 결과 & 하단 열쇠 카드까지 완전 화이트화!) */
+    html.theme-light .result-dashboard {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%) !important;
+      border-color: #6366f1 !important;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.14);
+    }
+    html.theme-light .result-dashboard.green {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%) !important;
+      border-color: #10b981 !important;
+    }
+    html.theme-light .result-dashboard .grid-2 > div,
+    html.theme-light .result-dashboard .grid-3 > div {
+      background: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .res-label { color: #3730a3 !important; }
+    html.theme-light .res-value { color: #0369a1 !important; }
+    html.theme-light .result-dashboard.green .res-value { color: #047857 !important; }
+    html.theme-light .res-sub { color: #334155 !important; }
+    html.theme-light .res-sub strong { color: #0f172a !important; }
+
+    /* 라디오 · 탭 · 서브 컨트롤 */
+    html.theme-light .radio-pill,
+    html.theme-light .job-pill-btn,
+    html.theme-light .growth-sub-tab-btn,
+    html.theme-light .guardian-radio-btn,
+    html.theme-light .part-radio-btn,
+    html.theme-light .seg-pill-btn,
+    html.theme-light .diag-switch-btn,
+    html.theme-light .diag-subtab-btn,
+    html.theme-light .minv-tab-btn,
+    html.theme-light .minv-stage-pill,
+    html.theme-light .minv-cut-chip,
+    html.theme-light .minv-brk-chip,
+    html.theme-light .rune-tier-tab,
+    html.theme-light .connect-tier-tab {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    html.theme-light .rune-tier-tab.active-ancient, html.theme-light .connect-tier-tab.active-ancient { background: #cffafe; color: #0e7490; border-color: #06b6d4; }
+    html.theme-light .rune-tier-tab.active-eternal  { background: #d1fae5; color: #065f46; border-color: #10b981; }
+    html.theme-light .rune-tier-tab.active-immortal, html.theme-light .connect-tier-tab.active-mythic { background: #ffe4e6; color: #be123c; border-color: #f43f5e; }
+    html.theme-light .connect-tier-tab.active-legend   { background: #ffedd5; color: #c2410c; border-color: #f97316; }
+    html.theme-light .connect-tier-tab.active-unique   { background: #f3e8ff; color: #6d28d9; border-color: #a855f7; }
+    html.theme-light .connect-tier-tab.active-advanced { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
+
+    html.theme-light .radio-pill.selected,
+    html.theme-light .job-pill-btn.selected,
+    html.theme-light .part-radio-btn.active,
+    html.theme-light .seg-pill-btn.active,
+    html.theme-light .diag-switch-btn.active,
+    html.theme-light .diag-subtab-btn.active,
+    html.theme-light .minv-tab-btn.active,
+    html.theme-light .minv-stage-pill.active,
+    html.theme-light .minv-cut-chip.active,
+    html.theme-light .minv-brk-chip.active,
+    html.theme-light .growth-sub-tab-btn[class*="active-"],
+    html.theme-light .guardian-radio-btn.selected {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #ffffff !important;
+    }
+    html.theme-light .radio-pill.selected *,
+    html.theme-light .job-pill-btn.selected *,
+    html.theme-light .guardian-radio-btn.selected * { color: #ffffff !important; }
+
+    html.theme-light .calc-group-radio-box,
+    html.theme-light .growth-sub-tabs,
+    html.theme-light .guardian-mode-radio-bar,
+    html.theme-light .rune-tier-tabs,
+    html.theme-light .connect-tier-tabs,
+    html.theme-light .part-radio-bar-6,
+    html.theme-light .part-panel-box,
+    html.theme-light .minv-tab-bar,
+    html.theme-light .minv-section-card,
+    html.theme-light .minv-refine-card,
+    html.theme-light .minv-growth-box,
+    html.theme-light .minv-mini-card,
+    html.theme-light .cond-modal-row,
+    html.theme-light .cond-toggle-row,
+    html.theme-light .cond-action-card,
+    html.theme-light .safe-mode-switch-row,
+    html.theme-light .refine-res-compact-row,
+    html.theme-light .refine-equip-card,
+    html.theme-light .material-row,
+    html.theme-light .inv-tier-card,
+    html.theme-light .item-select-box,
+    html.theme-light .build-slot-item,
+    html.theme-light .build-tip-box,
+    html.theme-light .diag-stage-box,
+    html.theme-light .diag-dash-card,
+    html.theme-light .diag-switch-bar,
+    html.theme-light .diag-subtab-bar,
+    html.theme-light .union-unit-editor,
+    html.theme-light .mcard-editor-card,
+    html.theme-light .rune-mult-breakdown-list,
+    html.theme-light .legend-guide-bar,
+    html.theme-light .spec-3rd-cell,
+    html.theme-light .diff-summary-banner,
+    html.theme-light .diff-summary-chip,
+    html.theme-light .diag-alert-banner {
+      background: #f8fafc !important;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    html.theme-light .diff-summary-banner { background: #fffbeb !important; border-color: #f59e0b !important; }
+    html.theme-light .diag-alert-banner { background: #fff1f2 !important; border-color: #fb7185 !important; }
+    html.theme-light .diag-alert-banner.all-good { background: #ecfdf5 !important; border-color: #34d399 !important; }
+    html.theme-light .item-select-box.selected,
+    html.theme-light .union-unit-editor.owned,
+    html.theme-light .mcard-editor-card.owned {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+    }
+    html.theme-light .step-section-title { color: #0f172a; }
+    html.theme-light .cond-chip { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    html.theme-light .cond-chip.is-warn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    html.theme-light .spec-3rd-cell.recommended { background: #fef3c7 !important; border-color: #d97706 !important; color: #78350f !important; }
+    html.theme-light .spec-3rd-cell.compare-pick { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0c4a6e !important; }
+
+    /* 플로팅 서랍 위젯 & 푸터 */
+    html.theme-light .top-right-floating-widget {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    html.theme-light .float-widget-drag-bar { color: #334155; border-bottom-color: #e2e8f0; }
+    html.theme-light .mini-save-btn { background: #f1f5f9; border-color: #cbd5e1; color: #1e293b; }
+    html.theme-light .drawer-edge-tab { background: #ffffff; border-color: #0284c7; color: #0f172a; }
+    html.theme-light footer { color: #475569; border-top-color: #cbd5e1; }
+
+    /* ==================== 🛡️ 전 영역(.container + 모달) 흰글씨/어두운박스 완전 차단 안전망 ==================== */
+    /* 1) 인라인 어두운 배경 박스 전부 깔끔한 라이트 표면으로 통일 (인게임 다크 보드 10종 & 아이콘 타일 제외) */
+    html.theme-light :is(.container, .help-modal-box) div[style*="background" i]:is([style*="#0f172a" i], [style*="#0b1120" i], [style*="#131d33" i], [style*="#090e1a" i], [style*="#090d16" i], [style*="#1e293b" i], [style*="#1e1b4b" i], [style*="#1c10" i], [style*="#1c1917" i], [style*="#161026" i], [style*="#450a0a" i], [style*="#7f1d1d" i], [style*="#064e3b" i], [style*="#022c22" i], [style*="15,23,42"], [style*="15, 23, 42"]):not(header, header *, .rune-equip-stage, .rune-equip-stage *, .connect-hex-stage, .connect-hex-stage *, .union-ingame-window, .union-ingame-window *, .trait-slots-stage, .trait-slots-stage *, .trait2-ingame-board, .trait2-ingame-board *, .trait4-link-board, .trait4-link-board *, .refsim-window, .refsim-window *, .ench-game-window, .ench-game-window *, .mcard-board-window, .mcard-board-window *, .btrait-window, .btrait-window *, .min-hub-icon, .hub-card-icon, .ency-icon-box, .gaho-icon-wrapper, .radio-pill.selected, .job-pill-btn.selected, .guardian-radio-btn.selected, .build-slot-thumb, .icon-clean-wrap, .icon-avatar-wrapper, .core-hex-badge, .stage-diag-entry-btn *) {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    /* 2) .container + 모달 내부 모든 일반 텍스트를 짙은 먹색으로 강제 (흰 글씨/연한 글씨 원천 차단!) */
+    html.theme-light :is(.container, .help-modal-box) :is(div, p, span, strong, small, label, h2, h3, h4, li, td):not(header, header *, .rune-equip-stage, .rune-equip-stage *, .connect-hex-stage, .connect-hex-stage *, .union-ingame-window, .union-ingame-window *, .trait-slots-stage, .trait-slots-stage *, .trait2-ingame-board, .trait2-ingame-board *, .trait4-link-board, .trait4-link-board *, .refsim-window, .refsim-window *, .ench-game-window, .ench-game-window *, .mcard-board-window, .mcard-board-window *, .btrait-window, .btrait-window *, button, button *, a.ency-jump-btn, .grade-badge, .grade-badge *, .mini-tag, .mini-tag *, .build-slot-tag, .trait-tier-badge, .ench-grade-pill, .cond-action-cta, .cond-action-cta *, .radio-pill.selected, .radio-pill.selected *, .job-pill-btn.selected, .job-pill-btn.selected *, .guardian-radio-btn.selected, .guardian-radio-btn.selected *, .icon-stars-top, .icon-stars-top *, .core-hex-badge, .min-hub-icon *, .hub-card-icon *, .ency-icon-box *, .stage-diag-entry-btn *) {
+      color: #1e293b !important;
+    }
+    html.theme-light :is(.container, .help-modal-box) :is(small, .item-box-sub, .build-slot-note, .card-subtitle):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button *, .radio-pill.selected *, .job-pill-btn.selected *) {
+      color: #475569 !important;
+    }
+
+    /* 3) 핵심 강조 컬러만 라이트 모드 고대비 딥 컬러로 재점등 (결과 대시보드 포함) */
+    html.theme-light :is(.container, .help-modal-box) :is(span, strong, div, td, label):is([style*="#fde047" i], [style*="#fef08a" i], [style*="#fde68a" i], [style*="#fbbf24" i], [style*="#facc15" i], [style*="#f59e0b" i]):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button, button *, .grade-badge, .mini-tag, .radio-pill.selected *, .job-pill-btn.selected *, .icon-stars-top *) {
+      color: #b45309 !important;
+    }
+    html.theme-light :is(.container, .help-modal-box) :is(span, strong, div, td, label):is([style*="#38bdf8" i], [style*="#7dd3fc" i], [style*="#67e8f9" i], [style*="#bae6fd" i], [style*="#22d3ee" i], [style*="#06b6d4" i]):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button, button *, .grade-badge, .mini-tag, .radio-pill.selected *, .job-pill-btn.selected *, .icon-stars-top *) {
+      color: #0369a1 !important;
+    }
+    html.theme-light :is(.container, .help-modal-box) :is(span, strong, div, td, label):is([style*="#34d399" i], [style*="#6ee7b7" i], [style*="#a7f3d0" i], [style*="#10b981" i], [style*="#4ade80" i]):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button, button *, .grade-badge, .mini-tag, .radio-pill.selected *, .job-pill-btn.selected *) {
+      color: #047857 !important;
+    }
+    html.theme-light :is(.container, .help-modal-box) :is(span, strong, div, td, label):is([style*="#f43f5e" i], [style*="#fb7185" i], [style*="#fda4af" i], [style*="#fca5a5" i], [style*="#ef4444" i], [style*="#f87171" i]):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button, button *, .grade-badge, .mini-tag, .radio-pill.selected *, .job-pill-btn.selected *) {
+      color: #be123c !important;
+    }
+    html.theme-light :is(.container, .help-modal-box) :is(span, strong, div, td, label):is([style*="#c084fc" i], [style*="#d8b4fe" i], [style*="#a855f7" i], [style*="#e879f9" i], [style*="#f0abfc" i]):not(header *, .rune-equip-stage *, .connect-hex-stage *, .union-ingame-window *, .trait-slots-stage *, .trait2-ingame-board *, .trait4-link-board *, .refsim-window *, .ench-game-window *, .mcard-board-window *, .btrait-window *, button, button *, .grade-badge, .mini-tag, .radio-pill.selected *, .job-pill-btn.selected *) {
+      color: #6d28d9 !important;
+    }
+
+    /* 벤치마크 누적 비교 바 안쪽 중립 배지 보정 */
+    html.theme-light span[style*="background:#1e293b"] {
+      background: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+
+    /* PWA · 토스 QR · 각성 1각 경고 팝업은 다크 원본 유지 */
+    html.theme-light #pwa_install_modal_overlay .help-modal-box,
+    html.theme-light #toss_qr_modal_overlay .help-modal-box,
+    html.theme-light #awk_1st_warn_modal_overlay .help-modal-box {
+      background: linear-gradient(165deg, #0f172a 0%, #172554 60%, #0b1120 100%) !important;
+      color: #f8fafc !important;
+    }
+    html.theme-light #pwa_install_modal_overlay .help-modal-box *,
+    html.theme-light #toss_qr_modal_overlay .help-modal-box *,
+    html.theme-light #awk_1st_warn_modal_overlay .help-modal-box * {
+      color: revert !important;
+    }
   </style>
 </head>
 
@@ -4843,6 +5544,16 @@
 
   <div class="container">
 
+    <!-- 테마 모드 전환 바 (기본: 기기 자동 인식 / 수동 라이트·다크 전환) -->
+    <div class="theme-switch-topbar">
+      <span class="theme-switch-hint" id="theme_mode_status_hint">화면 테마</span>
+      <div class="theme-switch-group" role="group" aria-label="화면 테마 선택">
+        <button type="button" class="theme-sw-btn active" id="theme_btn_auto" onclick="setSiteThemeMode('auto')">자동</button>
+        <button type="button" class="theme-sw-btn" id="theme_btn_light" onclick="setSiteThemeMode('light')">라이트 모드</button>
+        <button type="button" class="theme-sw-btn" id="theme_btn_dark" onclick="setSiteThemeMode('dark')">다크 모드</button>
+      </div>
+    </div>
+
     <!-- ==================== 2. 메인 헤더 (눈송이 · 아바타 · 후원 · Special Thanks) ==================== -->
     <header onclick="resetToHome()" style="cursor: pointer;" title="클릭 시 메인 홈으로 이동">
       <div class="snow-container" aria-hidden="true">
@@ -4872,7 +5583,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.10.1.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.11.0.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -4965,26 +5676,38 @@
             </div>
           </div>
 
-          <div style="width:100%; border-top:1px dashed rgba(125, 211, 252, 0.3); padding-top:8px; margin-top:2px; display:flex; align-items:stretch; justify-content:space-around; gap:10px;">
-            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:5px;">
-              <div class="thanks-title" style="color:#7dd3fc; font-size:10px; line-height:1.35; text-align:center;">
-                🎨 배너 아바타 제공<br>&amp; 사신 데이터 제공
+          <div style="width:100%; border-top:1px dashed rgba(125, 211, 252, 0.3); padding-top:8px; margin-top:2px; display:flex; align-items:stretch; justify-content:space-between; gap:6px;">
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+              <div class="thanks-title" style="color:#c084fc; font-size:9px; line-height:1.3; text-align:center; min-height:24px; display:flex; align-items:center; justify-content:center;">
+                다크로드 전직<br>데이터 제공
               </div>
-              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 사신은 인내하라.">
-                <img src="images/oki.png" alt="영웅오키V" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/oki.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/oki.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/oki.JPG';}else{this.onerror=null;this.outerHTML='<div style=\'width:44px;height:44px;border-radius:50%;border:2px solid #c084fc;background:#1e1b4b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:12px;\'>오키</div>';}">
-                <span>영웅오키V</span>
+              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 둡둡 다크로드 화이팅!">
+                <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:38px; height:38px; border-color:#c084fc;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/chunbae.JPG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/chunbae.png';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/chunbae.jpeg';}else{this.onerror=null;this.outerHTML='<div style=\'width:38px;height:38px;border-radius:50%;border:2px solid #c084fc;background:#2e1065;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:11px;\'>춘배</div>';}">
+                <span style="font-size:10px; white-space:nowrap;">냐한춘배(둡둡)</span>
               </div>
             </div>
 
-            <div style="width:1px; border-left:1px dashed rgba(125, 211, 252, 0.35);"></div>
+            <div style="width:1px; border-left:1px dashed rgba(125, 211, 252, 0.3);"></div>
 
-            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:5px;">
-              <div class="thanks-title" style="color:#34d399; font-size:10px; line-height:1.35; text-align:center; display:flex; align-items:center; min-height:27px;">
-                📊 1·2차특성 데이터 제공
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+              <div class="thanks-title" style="color:#7dd3fc; font-size:9px; line-height:1.3; text-align:center; min-height:24px; display:flex; align-items:center; justify-content:center;">
+                배너 아바타<br>&amp; 사신 데이터
+              </div>
+              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 사신은 인내하라.">
+                <img src="images/oki.png" alt="영웅오키V" style="width:38px; height:38px;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/oki.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/oki.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/oki.JPG';}else{this.onerror=null;this.outerHTML='<div style=\'width:38px;height:38px;border-radius:50%;border:2px solid #c084fc;background:#1e1b4b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:11px;\'>오키</div>';}">
+                <span style="font-size:10px; white-space:nowrap;">영웅오키V</span>
+              </div>
+            </div>
+
+            <div style="width:1px; border-left:1px dashed rgba(125, 211, 252, 0.3);"></div>
+
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+              <div class="thanks-title" style="color:#34d399; font-size:9px; line-height:1.3; text-align:center; min-height:24px; display:flex; align-items:center; justify-content:center;">
+                1·2차 특성<br>데이터 제공
               </div>
               <div class="thanks-person speech-bubble-wrap" data-bubble="💬 감기조심">
-                <img src="images/raon_banner.jpeg" alt="탑팀x라온" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/raon_banner.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/raon_banner.JPEG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/raon_banner.png';}else{this.onerror=null;this.outerHTML='<div style=\'width:44px;height:44px;border-radius:50%;border:2px solid #34d399;background:#1e1b4b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6ee7b7;font-size:12px;\'>라온</div>';}">
-                <span>탑팀x라온</span>
+                <img src="images/raon_banner.jpeg" alt="탑팀x라온" style="width:38px; height:38px;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/raon_banner.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/raon_banner.JPEG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/raon_banner.png';}else{this.onerror=null;this.outerHTML='<div style=\'width:38px;height:38px;border-radius:50%;border:2px solid #34d399;background:#1e1b4b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6ee7b7;font-size:11px;\'>라온</div>';}">
+                <span style="font-size:10px; white-space:nowrap;">탑팀x라온</span>
               </div>
             </div>
           </div>
@@ -5806,9 +6529,9 @@
           <div style="font-size:13px; color:#e2e8f0;">
             🔮 <strong style="color:#f5d0fe;">잠깐! 심화 세팅 전에 [고대 패시브 1~3순위]를 먼저 맞추셨나요?</strong> <span style="color:#cbd5e1;">각성석 절약 정석 루트를 먼저 확인해 보세요.</span>
           </div>
-          <a href="https://naver.me/FNtUSE2n" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg, #9333ea 0%, #6366f1 100%); color:#ffffff; font-weight:800; font-size:12.5px; padding:6px 13px; border-radius:8px; text-decoration:none; border:1px solid #d8b4fe; white-space:nowrap;">
-            📖 고패 &amp; 각성 가이드 보기 ➔
-          </a>
+          <button type="button" onclick="jumpToAncientRecipeGuide()" style="display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg, #9333ea 0%, #6366f1 100%); color:#ffffff; font-weight:800; font-size:12.5px; padding:7px 14px; border-radius:8px; border:1px solid #d8b4fe; cursor:pointer; white-space:nowrap;">
+            고패 1~3순위 제작 로드맵 보기 ➔
+          </button>
         </div>
       </div>
 
@@ -5890,235 +6613,249 @@
     <div id="mode_deep_container">
       <div id="deep_hub_view">
 
-        <!-- ==================== 🎲 확률 기댓값 & 재화 계산기 (5대 아이콘 통합 허브) ==================== -->
+        <!-- ==================== 🎲 확률 기댓값 & 재화 계산기 (인게임 섹션별 미니멀 리스트) ==================== -->
         <div class="hub-section" id="calc_icons_hub_section" style="display:none;">
-          <div class="helper-grid-6">
-            <!-- 1. 전직 · 드래곤 · 수호신 재화 (5종 통합) -->
-            <div class="hub-card" onclick="openGrowthResourceCalculator('job1')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #34d399; background:linear-gradient(160deg, rgba(16,185,129,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(16,185,129,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #6ee7b7; background:radial-gradient(circle, rgba(16,185,129,0.34) 0%, #0f172a 100%); box-shadow:0 0 16px rgba(16,185,129,0.4);">
-                <svg width="38" height="38" viewBox="0 0 44 44" fill="none" style="filter:drop-shadow(0 0 7px rgba(110,231,183,0.95));">
-                  <polygon points="22,3 38,12 38,32 22,41 6,32 6,12" fill="rgba(16,185,129,0.22)" stroke="#6ee7b7" stroke-width="1.8"/>
-                  <polygon points="10,29 12,15 18,21 22,11 26,21 32,15 34,29" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-                  <rect x="10" y="31" width="24" height="3.5" rx="1.5" fill="#fef08a"/>
-                  <circle cx="22" cy="8.5" r="2.2" fill="#ffffff"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;">전직·드래곤·수호신 계산기</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(16,185,129,0.25); color:#a7f3d0; border:1px solid #34d399;">6종 통합</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">1~4차·용·수호신 열쇠/소탕권</span>
+          <div class="min-hub-wrap">
+
+            <!-- 섹션 1: 전직 · 성장 (우측 전직/드래곤/수호신 · 하단 성장) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>전직 · 드래곤 · 수호신 · 성장</span><small>재화 &amp; 어빌리티</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openGrowthResourceCalculator('job1')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#34d399;">
+                      <svg width="26" height="26" viewBox="0 0 44 44" fill="none"><polygon points="22,3 38,12 38,32 22,41 6,32 6,12" fill="rgba(16,185,129,0.22)" stroke="#6ee7b7" stroke-width="2"/><polygon points="10,29 12,15 18,21 22,11 26,21 32,15 34,29" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">전직 · 드래곤 · 수호신 재화 계산기</span><span class="min-hub-ver">6종 통합</span></div>
+                      <div class="min-hub-desc">1~4차 전직 · 드래곤 육성/승급 · 수호신 돌파/잠재/강화서 열쇠·소탕권 계산</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-ability')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#fbbf24;">
+                      <img src="images/option_dice.png" alt="어빌리티" onerror="this.onerror=null; this.src='images/elem_light.jpg';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">가호 &amp; 원혼 어빌리티 계산기</span><span class="min-hub-ver">옵션 주사위</span></div>
+                      <div class="min-hub-desc">별·달·해·유성의 가호 및 원혼 강화 잠금별 옵션 주사위 기댓값</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 2. 영원무기 (연마 · 옵션 변환 2종 통합) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-refine')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #22d3ee; background:linear-gradient(160deg, rgba(34,211,238,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(34,211,238,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #67e8f9; background:radial-gradient(circle, rgba(34,211,238,0.3) 0%, #0f172a 100%); box-shadow:0 0 16px rgba(34,211,238,0.4);">
-                <img src="images/accessory.png" alt="영원무기" onerror="this.onerror=null; this.src='images/scythe.png'; this.onerror=function(){this.parentElement.innerHTML='🔨';};">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;">영원무기 기댓값 계산기</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(34,211,238,0.25); color:#a5f3fc; border:1px solid #22d3ee;">연마 · 옵션변환</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">Lv.0~20 연마 &amp; 심연정수 변환</span>
+            <!-- 섹션 2: 장비 · 심연장비 -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>장비 · 심연장비</span><small>연마 · 옵션변환 · 인챈트</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-refine')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#22d3ee;">
+                      <img src="images/accessory.png" alt="영원무기" onerror="this.onerror=null; this.src='images/scythe.png';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">영원무기 기댓값 계산기</span><span class="min-hub-ver">연마 · 옵션변환 · 미니게임</span></div>
+                      <div class="min-hub-desc">영원 대낫·오브·장식 Lv.0~20 마르코프 연마 계산 및 심연정수 옵션 변환</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-enchant')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#60a5fa;">
+                      <img src="images/scroll.png" alt="인챈트" onerror="this.onerror=null; this.src='images/scroll.PNG';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">심연장비 인챈트 계산기</span><span class="min-hub-ver">기댓값 · 미니게임</span></div>
+                      <div class="min-hub-desc">7칸 15% 조기포기 초기화 컷 · 회귀/증폭 스크롤 기댓값 및 실전 시뮬레이터</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 3. 고대 패시브 & 각성 시너지 (3종 통합) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-passive-break')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #c084fc; background:linear-gradient(160deg, rgba(192,132,252,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(192,132,252,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #e9d5ff; background:radial-gradient(circle, rgba(168,85,247,0.34) 0%, #1e1b4b 100%); box-shadow:0 0 16px rgba(192,132,252,0.45);">
-                <img src="images/ancient_passive.png" alt="고패각성석" onerror="this.onerror=null; this.src='images/frenzy.jpg'; this.onerror=function(){this.parentElement.innerHTML='🔮';};">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;"> 고대 패시브 &amp; 각성 시너지</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(192,132,252,0.25); color:#f3e8ff; border:1px solid #c084fc;">3종 통합</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">고패 돌파 · 제작 · 시너지</span>
+            <!-- 섹션 3: 편성 · 소환 -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>편성 · 소환</span><small>고대 패시브 · 각성 시너지 · 소환 확률</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-passive-break')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#c084fc;">
+                      <img src="images/ancient_passive.png" alt="고패" onerror="this.onerror=null; this.src='images/frenzy.jpg';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">고대 패시브 &amp; 각성 시너지 계산기</span><span class="min-hub-ver is-new">3종 통합 · 돌파 NEW</span></div>
+                      <div class="min-hub-desc">고패 0~10돌 고대의 돌 계산 · 고패 제작 각성석 파밍 · 시너지 공격력(%)</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openNewbieCalculator('equip')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#fb7185;">
+                      <svg width="26" height="26" viewBox="0 0 44 44" fill="none"><polygon points="14,9 30,9 38,18 22,38 6,18" fill="rgba(244,63,94,0.3)" stroke="#fda4af" stroke-width="2.2" stroke-linejoin="round"/><polyline points="6,18 38,18" stroke="#ffe4e6" stroke-width="1.5"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">종합 소환 확률 기댓값 계산기</span><span class="min-hub-ver">5종 통합</span></div>
+                      <div class="min-hub-desc">장비(27슬롯 합성) · 패시브 · 스킬 · 영웅 · 정령 픽업/통상 기댓값</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 4. 가호 & 원혼 어빌리티 -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-ability')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(251,191,36,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #fde047; background:radial-gradient(circle, rgba(251,191,36,0.3) 0%, #1c1917 100%); box-shadow:0 0 16px rgba(251,191,36,0.4);">
-                <img src="images/option_dice.png" alt="어빌리티" onerror="this.onerror=null; this.src='images/elem_light.jpg'; this.onerror=function(){this.parentElement.innerHTML='🌙';};">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;"> 가호 &amp; 원혼 어빌리티</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(251,191,36,0.24); color:#fef08a; border:1px solid #fbbf24;">옵션 주사위</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">별·달·해·유성 &amp; 원혼 잠금</span>
-              </div>
-            </div>
-
-            <!-- 5. 심연장비 인챈트 기댓값 & 실전 시뮬레이터 (신설!) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-enchant')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #60a5fa; background:linear-gradient(160deg, rgba(59,130,246,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(59,130,246,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #93c5fd; background:radial-gradient(circle, rgba(59,130,246,0.34) 0%, #0f172a 100%); box-shadow:0 0 16px rgba(59,130,246,0.45);">
-                <img src="images/scroll.png" alt="심연장비 인챈트" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/scroll.PNG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/scroll.jpg';}else{this.onerror=null;this.parentElement.innerHTML='📜';}">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;">심연장비 인챈트 계산기</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(59,130,246,0.25); color:#dbeafe; border:1px solid #60a5fa;">기댓값 · 미니게임</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">7칸 강화·회귀·증폭 &amp; 실전 시뮬</span>
-              </div>
-            </div>
-
-            <!-- 6. 소환 확률 기댓값 (5종 통합) -->
-            <div class="hub-card" onclick="openNewbieCalculator('equip')" style="flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 12px; gap:10px; border:2px solid #fb7185; background:linear-gradient(160deg, rgba(244,63,94,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(244,63,94,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #fda4af; background:radial-gradient(circle, rgba(244,63,94,0.34) 0%, #1f1022 100%); box-shadow:0 0 16px rgba(244,63,94,0.45);">
-                <svg width="38" height="38" viewBox="0 0 44 44" fill="none" style="filter:drop-shadow(0 0 7px rgba(253,164,175,0.95));">
-                  <polygon points="14,9 30,9 38,18 22,38 6,18" fill="rgba(244,63,94,0.34)" stroke="#fda4af" stroke-width="2" stroke-linejoin="round"/>
-                  <polyline points="6,18 38,18" stroke="#ffe4e6" stroke-width="1.5"/>
-                  <polyline points="14,9 17,18 22,38 27,18 30,9" stroke="#ffe4e6" stroke-width="1.4" stroke-linejoin="round"/>
-                  <path d="M35 4L36.5 7.5L40 9L36.5 10.5L35 14L33.5 10.5L30 9L33.5 7.5L35 4Z" fill="#fde047"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15px; margin-bottom:4px; color:#ffffff;">종합 소환 확률 기댓값 계산기</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(244,63,94,0.25); color:#ffe4e6; border:1px solid #fb7185;">5종 통합</span>
-                <span class="hub-card-desc" style="display:block; font-size:11.5px; color:#cbd5e1;">장비·패시브·스킬·영웅·정령</span>
-              </div>
-            </div>
-
-            
           </div>
         </div>
       
 
-        <!-- ==================== 🛠️ 세팅 도우미 모음 (6대 도우미 PC 3x2 그리드) ==================== -->
+        <!-- ==================== 🛠️ 세팅 도우미 모음 (인게임 메뉴 섹션별 미니멀 리스트) ==================== -->
         <div class="hub-section" id="helper_icons_accordion_section">
-          <div class="helper-grid-8">
-            <!-- 1. 소울커넥트 코어 도우미 (시안 #22d3ee) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-connect')" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #22d3ee; background:linear-gradient(160deg, rgba(34,211,238,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(34,211,238,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #67e8f9; background:radial-gradient(circle, rgba(34,211,238,0.28) 0%, #0f172a 100%); box-shadow:0 0 14px rgba(34,211,238,0.38);">
-                <img src="images/core_helper_main.png" alt="소울커넥트" onerror="this.onerror=null; this.src='images/core_helper_main.jpg'; this.onerror=function(){this.parentElement.innerHTML='🔮';};">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">소울커넥트 코어 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(34,211,238,0.25); color:#a5f3fc; border:1px solid #22d3ee;">v.1.4.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">2~6슬롯 최고 배율 &amp; 중복 배치</span>
+          <div class="min-hub-wrap">
+
+            <!-- 1. 전직 (우측 메뉴) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>전직</span><small>우측 메뉴 · 1~4차 전직 특성 &amp; 직변</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openTraitHelperFromHub()">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#a78bfa;">
+                      <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><polygon points="18,4 28,10 28,26 18,32 8,26 8,10" stroke="#c4b5fd" stroke-width="2" fill="rgba(139,92,246,0.3)"/><path d="M18 9L21 15L27 18L21 21L18 27L15 21L9 18L15 15Z" fill="#fde047"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">1~4차 전직 특성 도우미</span><span class="min-hub-ver is-new">v.2.1.0 · 4차 전직업 오픈</span></div>
+                      <div class="min-hub-desc">1차 자동추천 · 2차 Global DP · 3차 특화 · 4차 소울 링크 (사신·앜메·다크로드)</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openTransitionCheckerFromHub()">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#fbbf24;">
+                      <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><line x1="18" y1="6" x2="18" y2="29" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/><line x1="7" y1="11" x2="29" y2="11" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><path d="M7 11L4.5 19.5C4.5 21.5 6 22.8 8.2 22.8C10.4 22.8 11.9 21.5 11.9 19.5L9.4 11" stroke="#6ee7b7" stroke-width="1.6" fill="rgba(52,211,153,0.25)"/><path d="M29 11L26.5 19.5C26.5 21.5 28 22.8 30.2 22.8C32.4 22.8 33.9 21.5 33.9 19.5L31.4 11" stroke="#fde047" stroke-width="1.6" fill="rgba(250,204,21,0.25)"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">사신 ➔ 아크메이지 전환 판정기</span><span class="min-hub-ver">v.1.0.0</span></div>
+                      <div class="min-hub-desc">유니온·소울커넥트·고대 패시브 기반 아크메이지 직변 가능 여부 실시간 진단</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 2. 룬 착용 도우미 (에메랄드 민트 #34d399) -->
-            <div class="hub-card" onclick="openRuneHelperView()" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #34d399; background:linear-gradient(160deg, rgba(52,211,153,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(52,211,153,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #6ee7b7; background:radial-gradient(circle, rgba(52,211,153,0.28) 0%, #0f172a 100%); box-shadow:0 0 14px rgba(52,211,153,0.38);">
-                <img src="images/main_rune.png" alt="룬 도우미" onerror="this.onerror=null; this.src='images/main_rune.jpg'; this.onerror=function(){this.parentElement.innerHTML='🛡️';};">
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">룬 착용 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(52,211,153,0.25); color:#a7f3d0; border:1px solid #34d399;">v.1.5.1</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">10칸 최고 배율 &amp; 대체 룬 추천</span>
-              </div>
-            </div>
-
-            <!-- 3. 몬스터 카드 세팅 도우미 (오렌지 골드 #fb923c) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-mcard')" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #fb923c; background:linear-gradient(160deg, rgba(249,115,22,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(249,115,22,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #fdba74; background:radial-gradient(circle, rgba(249,115,22,0.34) 0%, #1c1008 100%); box-shadow:0 0 16px rgba(249,115,22,0.45);">
-                <img src="images/main_mcard.png" alt="몬스터 카드" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" style="display:none; filter:drop-shadow(0 0 6px rgba(251,146,60,0.9));">
-                  <rect x="8" y="4" width="24" height="32" rx="4" fill="rgba(249,115,22,0.32)" stroke="#fdba74" stroke-width="2"/>
-                  <polygon points="20,11 26,20 20,29 14,20" fill="#fde047" stroke="#ffffff" stroke-width="1.3"/>
-                  <circle cx="20" cy="20" r="2.6" fill="#e11d48"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">몬스터 카드 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(249,115,22,0.28); color:#ffedd5; border:1px solid #fb923c;">NEW · v.1.0.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">상급~신화 3장 &amp; 시너지 자동 최적화</span>
+            <!-- 2. 소울커넥트 (우측 메뉴) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>소울커넥트</span><small>우측 메뉴 · 코어 &amp; 24보석</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-connect')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#22d3ee;">
+                      <img src="images/core_helper_main.png" alt="소울커넥트" onerror="this.onerror=null; this.src='images/core_helper_main.jpg';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">소울커넥트 코어 도우미</span><span class="min-hub-ver">v.1.4.0</span></div>
+                      <div class="min-hub-desc">2~6슬롯 최고 배율 코어 조합 · 중복 배치 · 보유 보석 24칸 자동 배분</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 4. 유니온 세팅 도우미 (코발트 스카이 #60a5fa) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-union')" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #60a5fa; background:linear-gradient(160deg, rgba(96,165,250,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(96,165,250,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #93c5fd; background:radial-gradient(circle, rgba(96,165,250,0.34) 0%, #111827 100%); box-shadow:0 0 16px rgba(96,165,250,0.45);">
-                <svg width="40" height="40" viewBox="0 0 44 44" fill="none" style="filter:drop-shadow(0 0 7px rgba(147,197,253,0.95));">
-                  <polygon points="22,2 39,11 39,33 22,42 5,33 5,11" stroke="#67e8f9" stroke-width="1.8" fill="rgba(56,189,248,0.18)"/>
-                  <polygon points="22,6 35,13.5 35,30.5 22,38 9,30.5 9,13.5" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="3 2" fill="rgba(96,165,250,0.28)"/>
-                  <circle cx="15" cy="16" r="2.6" fill="#fef08a"/><circle cx="29" cy="16" r="2.6" fill="#fef08a"/>
-                  <circle cx="15" cy="28" r="2.6" fill="#67e8f9"/><circle cx="29" cy="28" r="2.6" fill="#67e8f9"/>
-                  <path d="M22 9L25.5 18.5L35 22L25.5 25.5L22 35L18.5 25.5L9 22L18.5 18.5L22 9Z" fill="url(#unionGradBright)" stroke="#ffffff" stroke-width="1.4"/>
-                  <circle cx="22" cy="22" r="3.2" fill="#ffffff"/>
-                  <defs><linearGradient id="unionGradBright" x1="9" y1="9" x2="35" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#67e8f9"/><stop offset="0.5" stop-color="#93c5fd"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">유니온 세팅 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(96,165,250,0.25); color:#dbeafe; border:1px solid #93c5fd;">v.1.1.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">특수칸 역순 &amp; 구간 컷 자동 배치</span>
+            <!-- 3. 편성 (하단 메뉴: 유니온 · 몬스터 카드 · 패시브/각성) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>편성</span><small>하단 메뉴 · 유니온 · 몬스터 카드 · 패시브/각성</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-union')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#60a5fa;">
+                      <svg width="26" height="26" viewBox="0 0 44 44" fill="none"><polygon points="22,3 38,12 38,32 22,41 6,32 6,12" stroke="#93c5fd" stroke-width="2" fill="rgba(96,165,250,0.22)"/><path d="M22 10L25.5 18.5L34 22L25.5 25.5L22 34L18.5 25.5L10 22L18.5 18.5Z" fill="#67e8f9"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">유니온 세팅 도우미</span><span class="min-hub-ver">v.1.1.0</span></div>
+                      <div class="min-hub-desc">스킬·영웅 특수칸(5➔1 역순) &amp; 일반칸 구간 컷 자동 최적화 (위치 고정)</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-mcard')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#fb923c;">
+                      <img src="images/main_mcard.png" alt="몬스터 카드" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                      <svg width="24" height="24" viewBox="0 0 40 40" fill="none" style="display:none;"><rect x="8" y="4" width="24" height="32" rx="4" fill="rgba(249,115,22,0.3)" stroke="#fdba74" stroke-width="2.2"/><polygon points="20,11 26,20 20,29 14,20" fill="#fde047"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">몬스터 카드 도우미</span><span class="min-hub-ver">v.1.0.0</span></div>
+                      <div class="min-hub-desc">상급~신화 24종 3슬롯 추천 및 5종 시너지 조합 자동 최적화</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
+
+                <div class="min-hub-row" onclick="openAwakeningHelperFromHub()">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#e879f9;">
+                      <svg width="26" height="26" viewBox="0 0 44 44" fill="none"><polygon points="22,6 34,22 22,38 10,22" fill="rgba(232,121,249,0.35)" stroke="#f0abfc" stroke-width="2"/><path d="M22 14L24.5 19.5L30 22L24.5 24.5L22 30L19.5 24.5L14 22L19.5 19.5Z" fill="#fef08a"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">각성 &amp; 패시브 도우미</span><span class="min-hub-ver">v.1.2.0</span></div>
+                      <div class="min-hub-desc">고패 1~3순위 제작 · 0~3고패 슬롯 교체표 · 스킬/영웅 3각 · 5고패 돌파 순서</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 5. 1~4차 전직 특성 도우미 (라벤더 바이올렛 #a78bfa) -->
-            <div class="hub-card" onclick="openTraitHelperFromHub()" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #a78bfa; background:linear-gradient(160deg, rgba(167,139,250,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(167,139,250,0.2);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #c4b5fd; background:radial-gradient(circle, rgba(139,92,246,0.34) 0%, #1e1b4b 100%); box-shadow:0 0 16px rgba(167,139,250,0.45);">
-                <svg width="38" height="38" viewBox="0 0 36 36" fill="none" style="filter: drop-shadow(0 0 8px rgba(196,181,253,0.95));">
-                  <polygon points="18,2 23,7 30,6 29,13 34,18 29,23 30,30 23,29 18,34 13,29 6,30 7,23 2,18 7,13 6,6 13,7" stroke="#ddd6fe" stroke-width="1.8" fill="rgba(167,139,250,0.2)"/>
-                  <polygon points="18,7 27,12.5 27,23.5 18,29 9,23.5 9,12.5" stroke="#c084fc" stroke-width="1.7" fill="rgba(139,92,246,0.55)"/>
-                  <path d="M18 9.5 L21.2 14.8 L26.5 18 L21.2 21.2 L18 26.5 L14.8 21.2 L9.5 18 L14.8 14.8 Z" fill="#ffffff" stroke="#fde047" stroke-width="1"/>
-                  <circle cx="18" cy="18" r="2.5" fill="#fde047"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">1~4차 전직 특성 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(167,139,250,0.24); color:#ede9fe; border:1px solid #c4b5fd;">v.2.0.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">1차 레벨별 추천 &amp; 2·3차 트리</span>
-                <span style="display:block; font-size:10.5px; color:#fde047; margin-top:2px;">(4차 앜메·사신 오픈!)</span>
-              </div>
-            </div>
-
-            <!-- 5.5 기본 특성(CP) 세팅 도우미 (스카이 인디고 #38bdf8) -->
-            <div class="hub-card" onclick="openDeepCalculator('tab-btrait')" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #38bdf8; background:linear-gradient(160deg, rgba(56,189,248,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(56,189,248,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #7dd3fc; background:radial-gradient(circle, rgba(56,189,248,0.34) 0%, #0c1f3d 100%); box-shadow:0 0 16px rgba(56,189,248,0.45);">
-                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" style="filter:drop-shadow(0 0 7px rgba(125,211,252,0.95));">
-                  <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="rgba(37,99,235,0.32)" stroke="#7dd3fc" stroke-width="2"/>
-                  <polygon points="20,9 29,14 29,26 20,31 11,26 11,14" fill="rgba(56,189,248,0.22)" stroke="#fde047" stroke-width="1.5"/>
-                  <path d="M20 12V28M14 20H26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="20" cy="20" r="3" fill="#fde047"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">기본 특성(CP) 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(56,189,248,0.25); color:#bae6fd; border:1px solid #38bdf8;">NEW · v.1.0.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">기본·스킬·영웅 CP 자동 배분</span>
+            <!-- 4. 심연장비 (하단 메뉴: 룬) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>심연장비</span><small>하단 메뉴 · 룬 착용</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openRuneHelperView()">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#34d399;">
+                      <img src="images/main_rune.png" alt="룬 도우미" onerror="this.onerror=null; this.src='images/main_rune.jpg';">
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">룬 착용 도우미</span><span class="min-hub-ver">v.1.5.1</span></div>
+                      <div class="min-hub-desc">고대·영원·불멸 10칸 최고 배율 자동 세팅 및 동일 배율 대체 룬 추천</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 6. 각성 우선순위 & 패시브 도우미 (오키드 마젠타 #e879f9) -->
-            <div class="hub-card" onclick="openAwakeningHelperFromHub()" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #e879f9; background:linear-gradient(160deg, rgba(232,121,249,0.22) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(232,121,249,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #f0abfc; background:radial-gradient(circle, rgba(232,121,249,0.34) 0%, #1e1b4b 100%); box-shadow:0 0 16px rgba(232,121,249,0.45);">
-                <svg width="40" height="40" viewBox="0 0 44 44" fill="none" style="filter:drop-shadow(0 0 8px rgba(240,171,252,0.95));">
-                  <defs>
-                    <linearGradient id="awkHubGemBright" x1="12" y1="5" x2="32" y2="39" gradientUnits="userSpaceOnUse">
-                      <stop stop-color="#ffffff"/><stop offset="0.45" stop-color="#f0abfc"/><stop offset="1" stop-color="#c026d3"/>
-                    </linearGradient>
-                  </defs>
-                  <polygon points="22,3 38,12 38,32 22,41 6,32 6,12" stroke="#f5d0fe" stroke-width="1.6" stroke-dasharray="3 2" fill="rgba(232,121,249,0.2)"/>
-                  <polygon points="22,7 33,22 22,37 11,22" fill="url(#awkHubGemBright)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-                  <polygon points="22,12 27.5,22 22,32 16.5,22" fill="rgba(255,255,255,0.42)"/>
-                  <path d="M22 14L24.2 19.8L30 22L24.2 24.2L22 30L19.8 24.2L14 22L19.8 19.8L22 14Z" fill="#fef08a"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#ffffff;">각성 &amp; 패시브 도우미</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(232,121,249,0.25); color:#fae8ff; border:1px solid #f0abfc;">v.1.2.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">0~5고패 슬롯 &amp; 3각 우선순위</span>
+            <!-- 5. 성장 (하단 메뉴: 기본 특성 CP) -->
+            <div class="min-hub-group">
+              <div class="min-hub-group-head"><span>성장</span><small>하단 메뉴 · 기본 특성</small></div>
+              <div class="min-hub-list">
+                <div class="min-hub-row" onclick="openDeepCalculator('tab-btrait')">
+                  <div class="min-hub-left">
+                    <div class="min-hub-icon" style="border-color:#38bdf8;">
+                      <svg width="26" height="26" viewBox="0 0 40 40" fill="none"><polygon points="20,4 34,12 34,28 20,36 6,28 6,12" fill="rgba(56,189,248,0.25)" stroke="#7dd3fc" stroke-width="2"/><path d="M20 12V28M14 20H26" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/></svg>
+                    </div>
+                    <div class="min-hub-text">
+                      <div class="min-hub-title-line"><span class="min-hub-title">기본 특성(CP) 도우미</span><span class="min-hub-ver">v.1.0.0</span></div>
+                      <div class="min-hub-desc">기본 · 스킬 · 영웅 3개 육각 트리 CP 자동 배분 및 모든 피해량 최적화</div>
+                    </div>
+                  </div>
+                  <span class="min-hub-arrow">➔</span>
+                </div>
               </div>
             </div>
 
-            <!-- 7. 사신 ➔ 아크메이지 전환 판정기 (솔라 골드 #fbbf24) -->
-            <div class="hub-card" onclick="openTransitionCheckerFromHub()" style="flex-direction:column; align-items:center; text-align:center; padding:20px 14px; gap:10px; border:2px solid #fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.24) 0%, #16223b 100%); box-shadow:0 6px 18px rgba(251,191,36,0.22);">
-              <div class="hub-card-icon" style="width:62px; height:62px; border-radius:14px; border:2px solid #fde047; background:radial-gradient(circle, rgba(251,191,36,0.34) 0%, #1c1917 100%); box-shadow:0 0 16px rgba(251,191,36,0.45);">
-                <svg width="38" height="38" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 0 7px rgba(253,224,71,0.9));">
-                  <line x1="18" y1="6" x2="18" y2="29" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
-                  <line x1="11" y1="29" x2="25" y2="29" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
-                  <line x1="7" y1="11" x2="29" y2="11" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M7 11L4.5 19.5C4.5 21.5 6 22.8 8.2 22.8C10.4 22.8 11.9 21.5 11.9 19.5L9.4 11" stroke="#6ee7b7" stroke-width="1.6" fill="rgba(52,211,153,0.28)"/>
-                  <path d="M29 11L26.5 19.5C26.5 21.5 28 22.8 30.2 22.8C32.4 22.8 33.9 21.5 33.9 19.5L31.4 11" stroke="#fde047" stroke-width="1.6" fill="rgba(250,204,21,0.28)"/>
-                  <circle cx="18" cy="6.5" r="2.3" fill="#ffffff"/>
-                </svg>
-              </div>
-              <div>
-                <span class="hub-card-title" style="font-size:15.5px; margin-bottom:4px; color:#fef08a;">사신➔아크메이지<br>전환 판정기</span>
-                <span class="grade-badge" style="font-size:10.5px; margin-bottom:5px; background:rgba(251,191,36,0.25); color:#fef08a; border:1px solid #fbbf24;">v.1.0.0</span>
-                <span class="hub-card-desc" style="display:block; font-size:12px; color:#cbd5e1;">유니온·소울·고패 자동 전환 진단</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -8246,7 +8983,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.10.1.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.11.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -9061,6 +9798,7 @@
       }
     } catch (e) {
     } finally {
+      restorePinnedLayoutsFromLocal();
       isRestoringState = false;
     }
   }
@@ -9273,6 +10011,7 @@
     const sName = window.shkSlotMeta.names[cur] || `슬롯 ${cur}`;
     if (!confirm(`⚠️ 현재 선택된 [#${cur} ${sName}] 슬롯의 모든 저장 데이터를 초기화하시겠습니까?\n(다른 슬롯의 데이터는 안전하게 유지됩니다)`)) return;
     localStorage.removeItem(SLOT_DATA_PREFIX + cur);
+    localStorage.removeItem(getPinnedLayoutKey());
     clearMemoryStateForEmptySlot(false);
     alert(`✅ [#${cur} ${sName}] 슬롯이 초기화되었습니다.`);
   }
@@ -12952,6 +13691,35 @@
     union:   { prev: { skill: null, hero: null }, diffs: { skill: {}, hero: {} } }
   };
 
+  // ==================== 🔒 유니온 · 룬 · 소울커넥트 배치 위치 영구 고정 캐시 ====================
+  function getPinnedLayoutKey() {
+    return `shk_pinned_layouts_v11_slot_${(window.shkSlotMeta && window.shkSlotMeta.activeSlot) || 1}`;
+  }
+  function persistPinnedLayout(kind, data) {
+    if (isRestoringState) return;
+    try {
+      const key = getPinnedLayoutKey();
+      const cur = JSON.parse(localStorage.getItem(key) || '{}');
+      cur[kind] = data;
+      localStorage.setItem(key, JSON.stringify(cur));
+    } catch (e) {}
+  }
+  function restorePinnedLayoutsFromLocal() {
+    try {
+      const raw = localStorage.getItem(getPinnedLayoutKey());
+      if (!raw) return;
+      const cur = JSON.parse(raw);
+      if (cur.rune)    HELPER_DIFF_STATE.rune.prev = cur.rune;
+      if (cur.connect) HELPER_DIFF_STATE.connect.prev = cur.connect;
+      if (cur.union && (cur.union.skill || cur.union.hero)) {
+        HELPER_DIFF_STATE.union.prev = {
+          skill: cur.union.skill || null,
+          hero:  cur.union.hero  || null
+        };
+      }
+    } catch (e) {}
+  }
+
   const HELPER_BENCHMARK = {
     rune:    { active: false, baseLog10: 0, snap: null, label: '룬 10칸' },
     connect: { active: false, baseLog10: 0, snap: null, label: '소울커넥트' },
@@ -12994,6 +13762,7 @@
     bm.active = true;
     bm.baseLog10 = bm._lastCurLog10 || 0;
     bm.snap = bm._lastCurSnap ? JSON.parse(JSON.stringify(bm._lastCurSnap)) : null;
+    if (bm.snap && (kind === 'rune' || kind === 'connect' || kind === 'union')) persistPinnedLayout(kind, bm.snap);
     if (kind === 'rune') { HELPER_DIFF_STATE.rune.prev = bm.snap; HELPER_DIFF_STATE.rune.diffs = {}; calculateBestRuneLoadout(); }
     else if (kind === 'connect') { HELPER_DIFF_STATE.connect.prev = bm.snap; HELPER_DIFF_STATE.connect.diffs = {}; calculateBestConnectLoadout(); }
     else if (kind === 'union') { HELPER_DIFF_STATE.union.prev = bm.snap; HELPER_DIFF_STATE.union.diffs = { skill: {}, hero: {} }; calculateAndRenderUnionBoard(); }
@@ -13187,6 +13956,7 @@
     const nextRunePrev = {};
     Object.entries(curRuneSnap).forEach(([sid, info]) => { nextRunePrev[sid] = info.r ? { tier: info.r.tier, name: info.r.name } : null; });
     if (!HELPER_BENCHMARK.rune.active) HELPER_DIFF_STATE.rune.prev = nextRunePrev;
+    persistPinnedLayout('rune', nextRunePrev);
     renderHelperBenchmarkBar('rune', 'rune_diff_summary_bar', combinedLog10, nextRunePrev);
     renderHelperDiffBanner('rune_diff_summary_bar', 'rune', HELPER_DIFF_STATE.rune.diffs);
 
@@ -14724,6 +15494,7 @@
       if (HELPER_BENCHMARK.connect.active || Object.keys(nextDiffs).length > 0) HELPER_DIFF_STATE.connect.diffs = nextDiffs;
     }
     if (!HELPER_BENCHMARK.connect.active) HELPER_DIFF_STATE.connect.prev = curCoreSnap;
+    persistPinnedLayout('connect', curCoreSnap);
     const scBenchGemLog = (() => {
       let a = 0, m = 0;
       if (gemAssignments) gemAssignments.forEach(l => l.forEach(g => { a += (g.atk || 0); m += (g.amp || 0); }));
@@ -15256,7 +16027,7 @@
         if (sc > 0) ownedPool.push({ ...u, lv: autoLv, brk: validBrk, awk: awkVal, score: sc });
       }
     });
-    ownedPool.sort((a, b) => b.score - a.score);
+    ownedPool.sort((a, b) => (b.score - a.score) || a.uid.localeCompare(b.uid));
 
     const rowsData = [1, 2, 3, 4, 5].map(r => ({
       rowNum: r, unlocked: r <= unlockedRows, normalSlots: [null, null, null, null], specialSlot: null,
@@ -15282,7 +16053,9 @@
     // 1) 특수칸(5➔1 역순): 동점 유닛 중에는 기존 특수칸에 있던 유닛을 원래 줄에 우선 고정!
     ownedPool.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      return (prevSpecialRowByUid[b.uid] || 0) - (prevSpecialRowByUid[a.uid] || 0);
+      const pa = prevSpecialRowByUid[a.uid] || 0, pb = prevSpecialRowByUid[b.uid] || 0;
+      if (pb !== pa) return pb - pa;
+      return a.uid.localeCompare(b.uid);
     });
     const pickedSpecial = ownedPool.slice(0, Math.min(unlockedRows, ownedPool.length));
     const spAssigned = new Array(unlockedRows).fill(null);
@@ -15431,8 +16204,15 @@
       return seed;
     };
 
+    // 결정론적 시드 PRNG (새로고침해도 100% 동일한 순서 보장!)
+    let detSeed = 133791;
+    const nextDetRand = () => { detSeed = (Math.imul(detSeed, 1664525) + 1013904223) >>> 0; return detSeed / 4294967296; };
+
     const pSeed = buildPrevSeed();
-    let bestResult = pSeed ? optimizeGrid(pSeed) : optimizeGrid(buildCutSeed());
+    const pSeedRawEv = pSeed ? evalGridScore(pSeed) : null;
+    const pSeedOpt = pSeed ? optimizeGrid(pSeed) : null;
+    let bestResult = pSeedOpt || optimizeGrid(buildCutSeed());
+
     const seeds = [buildCutSeed()];
     seeds.push(Array.from({ length: unlockedRows }, (_, r) => normalCandidates.slice(r * 4, r * 4 + 4)));
     const gridB = Array.from({ length: unlockedRows }, () => []);
@@ -15442,9 +16222,14 @@
 
     for (let s = 0; s < 24; s++) {
       const sh = [...normalCandidates];
-      for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; }
+      for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(nextDetRand() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; }
       const res = optimizeGrid(Array.from({ length: unlockedRows }, (_, r) => sh.slice(r * 4, r * 4 + 4)));
       if (isBetter(res.evalObj, bestResult.evalObj, res.ret, bestResult.ret)) bestResult = res;
+    }
+
+    // ★ 기존 저장된 배치가 현재 최고 배율(prod)과 동일하다면 단 1칸도 옮기지 않고 원형 그대로 잠금!
+    if (pSeed && pSeedRawEv && pSeedRawEv.prod >= bestResult.evalObj.prod - 1e-9) {
+      bestResult = { grid: pSeed, evalObj: pSeedRawEv, ret: getBestRowMatchCount(pSeed) };
     }
 
     // 3) 5! 최적 줄 매칭 (기존 배치가 있으면 기존 줄 번호에 최대한 일치, 없으면 총점 내림차순)
@@ -15562,6 +16347,7 @@
     });
 
     const unionGrandLog10 = Math.log10(Math.max(1e-9, skillRes.totalMult)) + Math.log10(Math.max(1e-9, heroRes.totalMult));
+    persistPinnedLayout('union', bothSnaps);
     renderHelperBenchmarkBar('union', 'union_diff_summary_bar', unionGrandLog10, bothSnaps);
     const curUDiffs = HELPER_DIFF_STATE.union.diffs[currentUnionType] || {};
     renderHelperDiffBanner('union_diff_summary_bar', 'union', curUDiffs);
@@ -15814,6 +16600,35 @@
     document.getElementById("floating_guide_btn").style.display = "none";
     document.getElementById("floating_back_text").innerText = "각성 가이드 메뉴로 돌아가기";
 
+    renderBuildGuideContent();
+  }
+
+  function jumpToAncientRecipeGuide() {
+    currentMainMode = 'helpers';
+    currentGuideOrigin = 'helpers';
+    currentGuideType = 'awakening_order';
+    awkGuideJob = guideJob || 'reaper';
+    awkGuideElem = guideElem || 'fire';
+    awkSubView = 'recipe';
+
+    document.getElementById("mode_deep_container").style.display = "none";
+    document.getElementById("mode_newbie_container").style.display = "none";
+    document.getElementById("mode_guides_container").style.display = "block";
+    document.getElementById("guides_hub_view").style.display = "none";
+    document.getElementById("guides_detail_view").style.display = "block";
+    document.getElementById("guide_job_inner_controls").style.display = "none";
+    document.getElementById("guide_job_header_icon").style.display = "none";
+    document.getElementById("btn_mode_helpers")?.classList.add("active");
+    document.getElementById("btn_mode_guides")?.classList.remove("active");
+    document.getElementById("btn_mode_calcs")?.classList.remove("active");
+
+    document.getElementById("guide_view_title").innerText = "🔮 각성 우선순위 & 패시브 세팅 가이드";
+    document.getElementById("guide_view_badge").innerText = "1~3순위 고패 제작식";
+    document.getElementById("guide_view_subtitle").innerText = "직업별 1~3순위 고대 패시브 제작 조합식과 필요 각성석 가이드입니다.";
+
+    document.getElementById("floating_back_btn").style.display = "flex";
+    document.getElementById("floating_guide_btn").style.display = "none";
+    document.getElementById("floating_back_text").innerText = "각성 도우미 메뉴로 돌아가기";
     renderBuildGuideContent();
   }
 
@@ -16118,6 +16933,10 @@
               <div><div style="font-size:11.5px; color:#67e8f9; font-weight:800;">📜 고패 제작 시 패시브 5칸은 어떻게 끼나요?</div><div style="font-size:13.5px; font-weight:900; color:#ffffff; margin-top:2px;">0~3고패 단계별 패시브 편성 도우미 보기</div></div>
               <span style="font-size:16px; color:#22d3ee; font-weight:900;">➔</span>
             </div>
+          </div>
+          <div style="margin-top:12px; background:#0b1120; border:1px solid #334155; border-radius:10px; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12.5px; color:#cbd5e1;">📖 고대 패시브 &amp; 각성석 운용을 <strong>더 자세하게</strong> 알고 싶으시다면?</span>
+            <a href="https://naver.me/FNtUSE2n" target="_blank" rel="noopener noreferrer" style="background:#1e293b; border:1px solid #38bdf8; color:#7dd3fc; font-size:12px; font-weight:800; padding:6px 12px; border-radius:7px; text-decoration:none; white-space:nowrap;">네이버 라운지 상세 공략집 보기 ➔</a>
           </div>`;
         return;
       }
@@ -17410,7 +18229,7 @@
     const mv = document.getElementById('minv_job2_lv'); if (mv) mv.value = String(currentTrait2ndLv);
 
     // ★ 2차 Lv.90 도달 시 [1차 Lv.80+ 표식확률 3/5 다이어트] 자동 활성화 & 팝업 안내!
-    if (currentTrait2ndLv >= 90 && !trait2Job1Lv80 && !trait2Lv80ManualOff) {
+    if (guideJob === 'mage' && currentTrait2ndLv >= 90 && !trait2Job1Lv80 && !trait2Lv80ManualOff) {
       trait2Job1Lv80 = true;
       const chk80 = document.getElementById('t2_chk_job1_lv80');
       if (chk80) chk80.checked = true;
@@ -17810,10 +18629,176 @@
     return `<svg ${base}>${scythe}<path d="M19 13V21M16.5 15.5L19 13L21.5 15.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
+  // ==================== 4차 소울이터(다크로드) 영웅 소울 링크 DB & 3차↔4차 자동 연동 ====================
+  const TRAIT_4TH_LORD_LINKS_DB = [
+    { id:'ld_goyang1',     name:'고양 I',        reqLv:0,  tier:'normal',   desc:'링크된 영웅 발동 시 5초간 4차 영웅 스킬 피해량 +30% (최대 10중첩, +300%)' },
+    { id:'ld_limit_brk',   name:'한계 돌파',     reqLv:0,  tier:'normal',   desc:'링크된 영웅의 돌파 효과 +50% 증가' },
+    { id:'ld_awk_proof',   name:'각성의 증명',   reqLv:15, tier:'middle',   desc:'링크된 영웅이 3각성 이상일 때 영웅 스킬 피해량 +1,000% (곱연산)' },
+    { id:'ld_goyang2',     name:'고양 II',       reqLv:15, tier:'middle',   desc:'링크된 영웅 발동 시 5초간 4차 영웅 스킬 피해량 +50% (최대 10중첩, +500%)' },
+    { id:'ld_might_fire',  name:'화염의 맹위',   reqLv:25, tier:'advanced', desc:'링크된 영웅이 화염 속성일 때 화염 피해량 +1,500% (곱연산)' },
+    { id:'ld_might_light', name:'번개의 맹위',   reqLv:25, tier:'advanced', desc:'링크된 영웅이 번개 속성일 때 번개 피해량 +1,500% (곱연산)' },
+    { id:'ld_might_dark',  name:'어둠의 맹위',   reqLv:25, tier:'advanced', desc:'링크된 영웅이 어둠 속성일 때 어둠 피해량 +1,500% (곱연산)' },
+    { id:'ld_stack_pow',   name:'쌓이는 힘',     reqLv:35, tier:'unique',   desc:'영웅 발동 시 기운 1개 획득 · 기운 1개당 링크 영웅 피해 +120% (최대 25개, +3,000%)' },
+    { id:'ld_critical_pt', name:'임계점',        reqLv:35, tier:'unique',   desc:'기운 25개 이상일 때 모든 영웅 스킬 피해량 +5,000% (곱연산)' },
+    { id:'ld_awk_amp',     name:'각성 증폭',     reqLv:35, tier:'unique',   desc:'링크된 영웅의 각성 효과 +400% 증가' },
+    { id:'ld_brand_fire',  name:'작열의 낙인',   reqLv:45, tier:'legend',   desc:'화염 영웅 링크 시 화상 부여 · 모든 영웅 스킬 피해량 +5,000% (곱연산 · 51배)' },
+    { id:'ld_brand_light', name:'뇌전의 낙인',   reqLv:45, tier:'legend',   desc:'번개 영웅 링크 시 감전 부여 · 모든 영웅 스킬 피해량 +5,000% (곱연산 · 51배)' },
+    { id:'ld_brand_dark',  name:'혼돈의 낙인',   reqLv:45, tier:'legend',   desc:'어둠 영웅 링크 시 혼돈 부여 · 모든 영웅 스킬 피해량 +5,000% (곱연산 · 51배)' },
+    { id:'ld_fixed_cd',    name:'일정한 주기',   reqLv:50, tier:'mythic',   desc:'쿨타임 100초 고정 · 링크 영웅 피해 +10,000% (메인딜 확률 20%라 딜 손해 · 미채용)' },
+    { id:'ld_fixed_prob',  name:'일정한 확률',   reqLv:50, tier:'mythic',   desc:'발동 확률 1% 고정 · 링크 영웅 피해 +10,000% (확률 저하로 미채용)' },
+    { id:'ld_flash_focus', name:'찰나의 집중',   reqLv:55, tier:'ancient',  desc:'영웅 버프 지속시간 50% 감소 · 모든 영웅 스킬 피해량 +15,000% (곱연산 · 151배)' },
+    { id:'ld_chain_cast',  name:'연쇄 시전',     reqLv:60, tier:'eternal',  desc:'링크 영웅 발동 시 10% 확률 타 슬롯 무작위 영웅 5회 시전 (딜로스 심해 미채용)' },
+    { id:'ld_fate_shift',  name:'운명 전환',     reqLv:65, tier:'immortal', desc:'발동 확률 10% 고정 · 링크된 영웅 스킬 피해량 +300,000% (곱연산 · 3,001배!)' },
+    { id:'ld_cycle_shift', name:'주기 전환',     reqLv:65, tier:'immortal', desc:'쿨타임 1초 고정 · 링크된 영웅 스킬 피해량 +300,000% (곱연산)' },
+    { id:'ld_trans_limit', name:'한계 초월',     reqLv:70, tier:'heaven',   desc:'링크된 영웅의 돌파 효과 +100% · 각성 효과 +700% 증가 (백운귀 최우선 추천!)' },
+    { id:'ld_brand2_fire', name:'열상의 낙인',   reqLv:75, tier:'abyss',    desc:'화상 부여 · 모영스피 +20,000% + 열상 적 추가 +80,000% (곱연산 약 16만배)' },
+    { id:'ld_brand2_light',name:'과부하의 낙인', reqLv:75, tier:'abyss',    desc:'감전 부여 · 모영스피 +20,000% + 과부하 적 추가 +80,000% (곱연산 약 16만배)' },
+    { id:'ld_brand2_dark', name:'공포의 낙인',   reqLv:75, tier:'abyss',    desc:'혼돈 부여 · 모영스피 +20,000% + 공포 적 추가 +80,000% (곱연산 약 16만배)' },
+    { id:'ld_fate_shift2', name:'운명 전환 II',  reqLv:80, tier:'origin',   desc:'발동 확률 20% 고정 · 링크된 영웅 스킬 피해량 +50,000,000% (50만배 최종 종결!)' },
+    { id:'ld_cycle_shift2',name:'주기 전환 II',  reqLv:80, tier:'origin',   desc:'쿨타임 0.5초 고정 · 링크된 영웅 스킬 피해량 +50,000,000%' }
+  ];
+
+  let lord3rdSyncAlertMsg = '';
+
+  function getTrait4LordLinkById(id) {
+    return TRAIT_4TH_LORD_LINKS_DB.find(x => x.id === id) || TRAIT_4TH_LORD_LINKS_DB[0];
+  }
+
+  function getLord3rdSpecPresetBy4thLv(lv4) {
+    const lv = parseInt(lv4, 10) || 0;
+    // Lv.35~39 (각성증폭+맹위), Lv.45~64 (각성증폭+낙인/찰나) => 1-3-3-3 고점 세팅
+    // Lv.0~34, Lv.40~44 (쌓이는힘+임계점), Lv.65~80 (운명전환) => 3-3-3-3 스택 안정 세팅
+    if ((lv >= 35 && lv < 40) || (lv >= 45 && lv < 65)) return '1333';
+    return '3333';
+  }
+
+  function getRecommended4thLordLinks(lv, elem) {
+    const hr3 = elem === 'fire' ? '칼리아' : (elem === 'light' ? '카이렌' : '모르반');
+    const hr4 = elem === 'fire' ? '화련'   : (elem === 'light' ? '청운'   : '자월');
+    const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
+    const has4thInInv = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName('hero', hr4).owned : false;
+    const use4th = trait4thSkillOverride === '4th' ? true : (trait4thSkillOverride === '3rd' ? false : has4thInInv);
+    const mainHr = use4th ? hr4 : hr3;
+
+    const mightId  = elem === 'fire' ? 'ld_might_fire'  : (elem === 'light' ? 'ld_might_light'  : 'ld_might_dark');
+    const brand1Id = elem === 'fire' ? 'ld_brand_fire'  : (elem === 'light' ? 'ld_brand_light'  : 'ld_brand_dark');
+    const brand2Id = elem === 'fire' ? 'ld_brand2_fire' : (elem === 'light' ? 'ld_brand2_light' : 'ld_brand2_dark');
+    const subBrandHr = elem === 'fire' ? '카엘' : '솔라리스';
+    const subBrandId = elem === 'fire' ? 'ld_brand_dark' : 'ld_brand_fire';
+    const flashHero  = elem === 'fire' ? '솔라리스' : '카엘';
+
+    const rec3rdPreset = getLord3rdSpecPresetBy4thLv(lv);
+    const unlockedSlots = lv >= 80 ? 5 : (lv >= 60 ? 4 : (lv >= 40 ? 3 : (lv >= 20 ? 2 : (lv >= 5 ? 1 : 0))));
+    let slots = [], tip = '';
+
+    if (unlockedSlots === 0) {
+      tip = '4차 전직 Lv.5 달성 시 영웅 소울 링크 1슬롯이 최초 해금됩니다. Lv.5까지 먼저 육성해 주세요.';
+    } else if (lv < 15) {
+      slots = [{ hero: mainHr, linkId: 'ld_limit_brk', note: '메인딜 돌파 효과 +50%' }];
+      tip = 'Lv.5~14 (1슬롯 · 3차 3-3-3-3): 초반에는 메인딜 영웅에 [한계 돌파]를 장착합니다.';
+    } else if (lv < 20) {
+      slots = [{ hero: mainHr, linkId: 'ld_awk_proof', note: '3각↑ 영웅 피해 +1,000% 곱' }];
+      tip = 'Lv.15~19 (1슬롯 · 3차 3-3-3-3): 3각성 기준 곱연산 +1,000%인 [각성의 증명]으로 교체합니다.';
+    } else if (lv < 25) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_proof', note: '메인딜 +1,000% 곱연산' },
+        { hero: '백운귀', linkId: 'ld_goyang2', note: '4차 영스피 +500%' }
+      ];
+      tip = 'Lv.20~24 (2슬롯 · 3차 3-3-3-3): 2슬롯 개방! 메인딜 [각성의 증명] + 2번 슬롯 [고양 II]를 장착합니다.';
+    } else if (lv < 35) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_proof', note: '메인딜 +1,000% 곱연산' },
+        { hero: newElemHr, linkId: mightId, note: '주속성 +1,500% 곱연산' }
+      ];
+      tip = `Lv.25~34 (2슬롯 · 3차 3-3-3-3): 고양 II 대신 주속성 영웅(${newElemHr})에 [${getTrait4LordLinkById(mightId).name}(+1,500% 곱)]을 연결합니다.`;
+    } else if (lv < 40) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_amp', note: '★각성증폭! 3차 [1-3-3-3] 필수' },
+        { hero: newElemHr, linkId: mightId, note: '주속성 +1,500% 곱연산' }
+      ];
+      tip = 'Lv.35~39 (2슬롯 · ★3차 1-3-3-3 변경!): 다크로드 1차 Lv.80 버프가 확률이 아닌 이속·공속이라 기운 25스택이 안 쌓입니다. 메인딜 [각성 증폭] + [주속성 맹위]를 쓰고 3차 특화를 [1-3-3-3] 고점으로 변경하세요!';
+    } else if (lv < 45) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_stack_pow', note: '기운 25스택 (+3,000%)' },
+        { hero: newElemHr, linkId: 'ld_awk_amp', note: '주속성 신영웅 각성 +400%' },
+        { hero: '카엘', linkId: 'ld_critical_pt', note: '임의 영웅 · 기운25 +5,000%' }
+      ];
+      tip = 'Lv.40~44 (3슬롯 · ★3차 3-3-3-3 복귀!): 3슬롯이 열리면 메인딜 [쌓이는 힘] + 주속성 신영웅 [각성 증폭] + 임의 영웅 [임계점] 조합을 쓰며, 스택 유지 때문에 3차 특화를 [3-3-3-3]으로 복귀합니다!';
+    } else if (lv < 55) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_amp', note: '★각성증폭! 3차 [1-3-3-3]' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
+        { hero: subBrandHr, linkId: subBrandId, note: '2번째 낙인 +5,000% (51배)' }
+      ];
+      tip = 'Lv.45~54 (3슬롯 · ★3차 1-3-3-3 변경!): 45렙 낙인 2개(51×51배) + 메인딜 [각성 증폭]으로 전환하며 3차 특화를 다시 [1-3-3-3]으로 맞춥니다. (Lv.50 주기/확률은 메인딜 발동확률이 20%로 낮아 오히려 딜이 떨어지므로 그대로 유지!)';
+    } else if (lv < 60) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_amp', note: '메인딜 각성 +400%' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '낙인1 대체 · +15,000% (151배!)' }
+      ];
+      tip = 'Lv.55~59 (3슬롯 · 3차 1-3-3-3 유지): 2번째 낙인(51배)을 빼고 55렙 [찰나의 집중(151배)]을 투입합니다.';
+    } else if (lv < 65) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_awk_amp', note: '메인딜 각성 +400%' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' },
+        { hero: subBrandHr, linkId: subBrandId, note: '4슬롯 2번째 낙인 (+5,000%)' }
+      ];
+      tip = 'Lv.60~64 (4슬롯 · 3차 1-3-3-3 유지): 60렙 [연쇄 시전]은 딜로스가 심해 미채용하고, 4슬롯에 [2번째 낙인]을 추가해 [각성 증폭 + 찰나의 집중 + 2낙인]으로 운용합니다.';
+    } else if (lv < 70) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_fate_shift', note: '★운명 전환 +30만%! 3차 3-3-3-3' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' },
+        { hero: subBrandHr, linkId: subBrandId, note: '2번째 낙인 +5,000% (51배)' }
+      ];
+      tip = 'Lv.65~69 (4슬롯 · ★3차 3-3-3-3 복귀!): 메인딜을 [운명 전환(10% 고정 · +300,000% = 3,001배)]으로 업그레이드하며, 스택 안정화를 위해 3차 특화를 [3-3-3-3]으로 복귀합니다!';
+    } else if (lv < 75) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_fate_shift', note: '메인딜 +300,000% (3,001배)' },
+        { hero: '백운귀', linkId: 'ld_trans_limit', note: '★1·2·3각 전원 증폭! (나리타 비교)' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' }
+      ];
+      tip = 'Lv.70~74 (4슬롯 · 3차 3-3-3-3): [한계 초월(돌파+100%·각성+700%)]은 1·2·3각이 모두 피해 증폭인 [백운귀]가 3각만 증폭인 [나리타]보다 이론상 압도적입니다! 백운귀에 먼저 넣고 방무가 부족한 구간에서는 나리타와 비석으로 비교해 보세요.';
+    } else if (lv < 80) {
+      slots = [
+        { hero: mainHr, linkId: 'ld_fate_shift', note: '메인딜 +300,000% (3,001배)' },
+        { hero: '백운귀', linkId: 'ld_trans_limit', note: '★한계 초월 (나리타와 비석 비교)' },
+        { hero: newElemHr, linkId: brand2Id, note: '75렙 상위 낙인 (약 16만배!)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' }
+      ];
+      tip = `Lv.75~79 (4슬롯 · 3차 3-3-3-3): 3번 슬롯의 일반 낙인을 75렙 [${getTrait4LordLinkById(brand2Id).name}(+2만% × +8만% = 약 16만배)]으로 업그레이드합니다!`;
+    } else {
+      slots = [
+        { hero: mainHr, linkId: 'ld_fate_shift2', note: '20% 고정 · +5천만% (50만배!)' },
+        { hero: '백운귀', linkId: 'ld_trans_limit', note: '★한계 초월 (나리타와 비석 비교)' },
+        { hero: newElemHr, linkId: brand2Id, note: '75렙 상위 낙인 (약 16만배)' },
+        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' },
+        { hero: subBrandHr, linkId: subBrandId, note: '★확정 51배! (각성증폭 5~25배 압도)' }
+      ];
+      tip = 'Lv.80 (5슬롯 최종 종결 · 3차 3-3-3-3): 메인딜 [운명 전환 II(+5천만%)] · 백운귀 [한계 초월] · 주속성 [75렙 상위 낙인] · [찰나의 집중] · 5슬롯은 [45렙 2번째 낙인(확정 ×51배)]이 남은 영웅 [각성 증폭(×5~25배)]보다 2~10배 더 강하므로 2번째 낙인으로 최종 완성합니다!';
+    }
+    return { unlockedSlots, slots, tip, mainHr, use4th, has4thInInv, hr3, hr4, rec3rdPreset };
+  }
+
   function changeTrait4thLevel(lv) {
+    const prevLv = currentTrait4thLv;
     currentTrait4thLv = Math.max(0, Math.min(80, parseInt(lv, 10) || 0));
     const sl = document.getElementById('trait4_lv_slider'); if (sl) sl.value = String(currentTrait4thLv);
     const el = document.getElementById('jc4_cur_lv'); if (el) el.value = String(currentTrait4thLv);
+    const mv = document.getElementById('minv_job4_lv'); if (mv) mv.value = String(currentTrait4thLv);
+
+    if (guideJob === 'lord') {
+      const prev3rd = getLord3rdSpecPresetBy4thLv(prevLv);
+      const next3rd = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
+      if (prev3rd !== next3rd) {
+        const label = next3rd === '1333' ? '1-3-3-3 (각성증폭 고점 세팅)' : '3-3-3-3 (스택 안정 세팅)';
+        lord3rdSyncAlertMsg = `4차 Lv.${prevLv} ➔ Lv.${currentTrait4thLv} 변경으로 3차 전직 특화가 [${label}]으로 변경되었습니다!`;
+        showTrait2AutoToast(`⚠️ 다크로드 3차 특화가 [${label}]으로 변경되었습니다! 3차 특화 탭을 확인하세요.`);
+      }
+    }
     updateTrait4thBoardOnly();
     triggerAutoSave();
   }
@@ -18139,6 +19124,66 @@
       return { rec, slotCardsHtml, allLinksHtml, isReaper: true };
     }
 
+    if (guideJob === 'lord') {
+      const rec = getRecommended4thLordLinks(currentTrait4thLv, guideElem);
+      const slotCardsHtml = [0, 1, 2, 3, 4].map(idx => {
+        const reqLv = unlockLvs[idx];
+        if (currentTrait4thLv < reqLv) {
+          return `<div class="trait4-slot-card is-locked">
+            ${getTrait2NodeSvg(true, 1, 0, true)}
+            <div style="font-size:12.5px; font-weight:900; color:#f87171;">영웅 슬롯 ${idx + 1}</div>
+            <div style="font-size:11px; color:#94a3b8;">4차 Lv.${reqLv} 해금</div>
+          </div>`;
+        }
+        const item = rec.slots[idx];
+        if (!item) return '';
+        const linkObj = getTrait4LordLinkById(item.linkId);
+        const tMeta = getTraitTierMeta(linkObj.tier);
+        const hrFile = HERO_ICON_MAP[item.hero];
+        const hrImg = hrFile
+          ? `<img src="images/${hrFile}.png" alt="${item.hero}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${hrFile}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${hrFile}.PNG';}else{this.style.display='none';}">`
+          : `<span style="font-size:11px; font-weight:900; color:#e9d5ff;">영웅</span>`;
+
+        return `<div class="trait4-slot-card t4-card-${linkObj.tier}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <span style="font-size:11px; font-weight:800; color:#d8b4fe;">영웅 슬롯 ${idx + 1}</span>
+            <span class="trait-tier-badge ${tMeta.cls}" style="font-size:10px; padding:1px 6px;">${tMeta.kr} · Lv.${linkObj.reqLv}</span>
+          </div>
+          <div class="trait4-link-pair">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; min-width:56px;">
+              <div class="trait4-icon-box" style="border-color:#c084fc;">${hrImg}</div>
+              <span style="font-size:11px; font-weight:800; color:#ffffff; text-align:center; line-height:1.15;">${item.hero}</span>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-bottom:14px;">
+              <path d="M9 12H15M8 8H6C3.8 8 2 9.8 2 12C2 14.2 3.8 16 6 16H8M16 8H18C20.2 8 22 9.8 22 12C22 14.2 20.2 16 18 16H16" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; min-width:56px;">
+              <div class="trait4-icon-box t4-box-${linkObj.tier}">${getTrait4LinkSvg(linkObj.id.replace('ld_', ''))}</div>
+              <span style="font-size:11px; font-weight:900; color:#fef08a; text-align:center; line-height:1.15;">${linkObj.name}</span>
+            </div>
+          </div>
+          <div class="trait4-link-desc"><strong style="color:#ffffff;">${item.note}</strong><br><span style="color:#cbd5e1;">${linkObj.desc}</span></div>
+        </div>`;
+      }).join('');
+
+      const allLinksHtml = TRAIT_4TH_LORD_LINKS_DB.map(lk => {
+        const tm = getTraitTierMeta(lk.tier);
+        const unlocked = currentTrait4thLv >= lk.reqLv;
+        return `<div style="background:#0f172a; border:1px solid ${unlocked?'#334155':'#1e293b'}; opacity:${unlocked?1:0.55}; border-radius:9px; padding:9px 11px; display:flex; align-items:center; gap:10px;">
+          <div class="trait4-icon-box t4-box-${lk.tier}" style="width:38px; height:38px;">${getTrait4LinkSvg(lk.id.replace('ld_', ''))}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:12.5px; color:#ffffff;">${lk.name}</strong>
+              <span class="trait-tier-badge ${tm.cls}" style="font-size:10px; padding:1px 6px;">${tm.kr} · Lv.${lk.reqLv} 개방</span>
+            </div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${lk.desc}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      return { rec, slotCardsHtml, allLinksHtml, isReaper: false, isLord: true };
+    }
+
     const rec = getRecommended4thLinks(currentTrait4thLv, guideElem);
     const slotCardsHtml = [0, 1, 2, 3, 4].map(idx => {
       const reqLv = unlockLvs[idx];
@@ -18213,7 +19258,7 @@
   function updateTrait4thBoardOnly() {
     const lvEl = document.getElementById('t4_cur_lv_text');
     if (!lvEl) { renderBuildGuideContent(); return; }
-    const { rec, slotCardsHtml, allLinksHtml, isReaper } = buildTrait4thDynamicHtml();
+    const { rec, slotCardsHtml, allLinksHtml, isReaper, isLord } = buildTrait4thDynamicHtml();
 
     lvEl.innerText = `Lv.${currentTrait4thLv}`;
     const slotChip = document.getElementById('t4_slot_cnt_chip');
@@ -18222,7 +19267,21 @@
     if (boardTitle) {
       boardTitle.innerText = isReaper
         ? `그림리퍼 강타 소울 링크 추천 (Lv.${currentTrait4thLv} · ${rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계'})`
-        : `소울 링크 추천 배치 (Lv.${currentTrait4thLv} · 주력기: ${rec.mainSk})`;
+        : (isLord
+          ? `소울이터 영웅 소울 링크 추천 (Lv.${currentTrait4thLv} · 주력 영웅: ${rec.mainHr})`
+          : `소울 링크 추천 배치 (Lv.${currentTrait4thLv} · 주력기: ${rec.mainSk})`);
+    }
+    const lordSyncEl = document.getElementById('t4_lord_3rd_sync_banner');
+    if (lordSyncEl && isLord) {
+      const pTxt = rec.rec3rdPreset === '1333' ? '1 - 3 - 3 - 3 (각성증폭 고점)' : '3 - 3 - 3 - 3 (스택 안정)';
+      const isChanged = Boolean(lord3rdSyncAlertMsg);
+      lordSyncEl.style.borderColor = isChanged ? '#facc15' : '#c084fc';
+      lordSyncEl.style.background = isChanged ? 'linear-gradient(135deg, rgba(245,158,11,0.26) 0%, #1c1026 100%)' : 'linear-gradient(135deg, rgba(168,85,247,0.2) 0%, #161026 100%)';
+      lordSyncEl.innerHTML = `<div style="flex:1; min-width:210px; font-size:12.5px; color:#f3e8ff; line-height:1.5;">
+        ${isChanged ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">⚠️ ${lord3rdSyncAlertMsg}</div>` : ''}
+        🔗 <strong>3차 특화 자동 연동 (4차 Lv.${currentTrait4thLv} 기준):</strong> 현재 추천 3차 특화는 <strong style="color:#fde047; font-size:13.5px;">[${pTxt}]</strong> 입니다!
+      </div>
+      <button type="button" onclick="lord3rdSyncAlertMsg=''; changeTraitTabStep(3);" style="background:linear-gradient(135deg,#9333ea,#6d28d9); border:1.5px solid #e9d5ff; color:#fff; font-size:12px; font-weight:900; padding:7px 12px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인하러 가기 ➔</button>`;
     }
     const rpTargetTxt = document.getElementById('t4_reaper_strike_stage');
     if (rpTargetTxt) rpTargetTxt.innerText = rec.isEternalStrike ? '영원 등급 강타 (240,000,000% · 4타)' : '강타 26단계 (고대 대낫 3)';
@@ -18235,11 +19294,12 @@
         spdAlert.style.display = 'none';
       }
     }
+    
 
     const gridEl = document.getElementById('t4_slot_grid_wrap');
     if (gridEl) gridEl.innerHTML = slotCardsHtml;
     const tipEl = document.getElementById('t4_tip_text_wrap');
-    if (tipEl) tipEl.innerHTML = `<span class="mini-tag" style="background:${isReaper?'#be123c':'#b45309'}; color:#fef08a; margin-right:6px;">${rec.isEstimated ? '이론 계산' : '핵심 해설'}</span>${rec.tip}`;
+    if (tipEl) tipEl.innerHTML = `<span class="mini-tag" style="background:${isReaper ? '#be123c' : (isLord ? '#7e22ce' : '#b45309')}; color:#fef08a; margin-right:6px;">${rec.isEstimated ? '이론 계산' : '핵심 해설'}</span>${rec.tip}`;
     const allEl = document.getElementById('t4_all_links_grid');
     if (allEl) allEl.innerHTML = allLinksHtml;
 
@@ -18287,49 +19347,51 @@
         </div>
       </div>`;
 
-    if (guideJob === 'lord') {
-      return `${stepTabs}<div class="stage-build-card" style="border-left-color:#a855f7;">
-        <div class="stage-build-header">
-          <span class="stage-build-title">4차 전직 (${jMeta.c4}) 소울 링크 도우미</span>
-          <span class="grade-badge grade-unique">데이터 수집 중</span>
-        </div>
-        ${jobElemSwitchBar}
-        <div style="text-align:center; padding:26px 14px; background:#0b1120; border-radius:12px; border:1px dashed #475569;">
-          <div style="margin-bottom:10px;">${UI_SVG.roman(4, 42)}</div>
-          <div style="font-size:16px; font-weight:900; color:#e9d5ff; margin-bottom:6px;">[${jMeta.c4}] 4차 소울 링크 데이터 수집 중</div>
-          <p style="font-size:13px; color:#cbd5e1; margin-bottom:16px;">현재 <strong>그림리퍼(사신)</strong>와 <strong>슈프림(아크메이지)</strong> 4차 소울 링크 도우미가 오픈되었으며, 소울이터 데이터는 확보되는 대로 바로 추가됩니다.</p>
-          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-            <button type="button" onclick="selectGuideJob('reaper')" class="cond-open-btn" style="padding:9px 16px; background:linear-gradient(135deg,#e11d48 0%,#9f1239 100%); border-color:#fda4af;">그림리퍼(사신) 보기 ➔</button>
-            <button type="button" onclick="selectGuideJob('mage')" class="cond-open-btn" style="padding:9px 16px;">슈프림(아크메이지) 보기 ➔</button>
-          </div>
-        </div>
-      </div>`;
-    }
-
-    const { rec, slotCardsHtml, allLinksHtml, isReaper } = buildTrait4thDynamicHtml();
+    const { rec, slotCardsHtml, allLinksHtml, isReaper, isLord } = buildTrait4thDynamicHtml();
     const quickLvs = [0, 5, 15, 20, 25, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
     const quickBtns = quickLvs.map(q => `<button type="button" class="t4-quick-lv-btn" data-lv="${q}" onclick="changeTrait4thLevel(${q})" style="padding:5px 4px; font-size:11.5px; font-weight:800; border-radius:6px; cursor:pointer; border:1.5px solid ${clampedLv===q?'#fbbf24':'#334155'}; background:${clampedLv===q?'#b45309':'#0f172a'}; color:${clampedLv===q?'#fff':'#cbd5e1'};">Lv.${q}</button>`).join('');
 
-    const okiShoutoutBadge = isReaper
+    const creditBadge = isReaper
       ? `<span style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, rgba(168,85,247,0.24) 0%, rgba(15,23,42,0.95) 100%); border:1.5px solid #c084fc; color:#f3e8ff; padding:3px 10px 3px 5px; border-radius:20px; font-size:11.5px; font-weight:900;">
-          <img src="images/oki.png" alt="영웅오키V" style="width:20px; height:20px; border-radius:50%; border:1.5px solid #fde047; object-fit:cover;" onerror="this.onerror=null; this.src='images/oki.jpg'; this.onerror=function(){this.style.display='none';};">
+          <img src="images/oki.png" alt="영웅오키V" style="width:20px; height:20px; border-radius:50%; border:1.5px solid #fde047; object-fit:cover;" onerror="this.style.display='none';">
           <span>데이터 제공: <strong style="color:#fde047;">영웅오키V</strong>님</span>
         </span>`
-      : '';
+      : (isLord
+        ? `<span style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, rgba(168,85,247,0.28) 0%, rgba(15,23,42,0.95) 100%); border:1.5px solid #c084fc; color:#f3e8ff; padding:3px 10px 3px 5px; border-radius:20px; font-size:11.5px; font-weight:900;">
+            <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:20px; height:20px; border-radius:50%; border:1.5px solid #fde047; object-fit:cover;" onerror="this.style.display='none';">
+            <span>데이터 제공: <strong style="color:#fde047;">냐한춘배(둡둡)</strong>님</span>
+          </span>`
+        : '');
 
     const rightSwitcher = isReaper
       ? `<span class="cond-chip is-on" style="border-color:#fb7185; color:#fecdd3;">링크 대상 · 강타 1개에 5슬롯 장착</span>`
-      : `<div style="display:inline-flex; align-items:center; gap:4px; background:#090e1a; padding:3px; border-radius:8px; border:1px solid #334155;">
-          <button type="button" onclick="setTrait4thSkillOverride('auto')" class="seg-pill-btn ${trait4thSkillOverride==='auto'?'active':''}" style="padding:4px 8px; font-size:11px;">자동 (${rec.has4thInInv?'4차 보유':'3차 기준'})</button>
-          <button type="button" onclick="setTrait4thSkillOverride('3rd')" class="seg-pill-btn ${trait4thSkillOverride==='3rd'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.sk3}</button>
-          <button type="button" onclick="setTrait4thSkillOverride('4th')" class="seg-pill-btn ${trait4thSkillOverride==='4th'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.sk4}</button>
-        </div>`;
+      : (isLord
+        ? `<div style="display:inline-flex; align-items:center; gap:4px; background:#090e1a; padding:3px; border-radius:8px; border:1px solid #334155;">
+            <button type="button" onclick="setTrait4thSkillOverride('auto')" class="seg-pill-btn ${trait4thSkillOverride==='auto'?'active':''}" style="padding:4px 8px; font-size:11px;">자동 (${rec.has4thInInv?'4차 보유':'3차 기준'})</button>
+            <button type="button" onclick="setTrait4thSkillOverride('3rd')" class="seg-pill-btn ${trait4thSkillOverride==='3rd'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.hr3}</button>
+            <button type="button" onclick="setTrait4thSkillOverride('4th')" class="seg-pill-btn ${trait4thSkillOverride==='4th'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.hr4}</button>
+          </div>`
+        : `<div style="display:inline-flex; align-items:center; gap:4px; background:#090e1a; padding:3px; border-radius:8px; border:1px solid #334155;">
+            <button type="button" onclick="setTrait4thSkillOverride('auto')" class="seg-pill-btn ${trait4thSkillOverride==='auto'?'active':''}" style="padding:4px 8px; font-size:11px;">자동 (${rec.has4thInInv?'4차 보유':'3차 기준'})</button>
+            <button type="button" onclick="setTrait4thSkillOverride('3rd')" class="seg-pill-btn ${trait4thSkillOverride==='3rd'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.sk3}</button>
+            <button type="button" onclick="setTrait4thSkillOverride('4th')" class="seg-pill-btn ${trait4thSkillOverride==='4th'?'active':''}" style="padding:4px 8px; font-size:11px;">${rec.sk4}</button>
+          </div>`);
 
     const reaperSpeedAlertHtml = isReaper
       ? `<div id="t4_reaper_speed_alert" class="t4-speed-cyan-alert" style="display:${clampedLv >= 55 ? 'block' : 'none'};">${getReaper4thSpeedAlertHtml(clampedLv)}</div>`
       : '';
 
-    const mage3AwkToggleHtml = !isReaper
+    const lord3rdSyncBannerHtml = isLord
+      ? `<div id="t4_lord_3rd_sync_banner" style="margin-bottom:14px; padding:11px 14px; border-radius:12px; border:2px solid ${lord3rdSyncAlertMsg?'#facc15':'#c084fc'}; background:${lord3rdSyncAlertMsg?'linear-gradient(135deg, rgba(245,158,11,0.26) 0%, #1c1026 100%)':'linear-gradient(135deg, rgba(168,85,247,0.2) 0%, #161026 100%)'}; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="flex:1; min-width:210px; font-size:12.5px; color:#f3e8ff; line-height:1.5;">
+            ${lord3rdSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">⚠️ ${lord3rdSyncAlertMsg}</div>` : ''}
+            🔗 <strong>3차 특화 자동 연동 (4차 Lv.${clampedLv} 기준):</strong> 현재 추천 3차 특화는 <strong style="color:#fde047; font-size:13.5px;">[${rec.rec3rdPreset === '1333' ? '1 - 3 - 3 - 3 (각성증폭 고점)' : '3 - 3 - 3 - 3 (스택 안정)'}]</strong> 입니다!
+          </div>
+          <button type="button" onclick="lord3rdSyncAlertMsg=''; changeTraitTabStep(3);" style="background:linear-gradient(135deg,#9333ea,#6d28d9); border:1.5px solid #e9d5ff; color:#fff; font-size:12px; font-weight:900; padding:7px 12px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인하러 가기 ➔</button>
+        </div>`
+      : '';
+
+    const mage3AwkToggleHtml = (!isReaper && !isLord)
       ? `<label id="t4_cond_box_3awk" class="cond-toggle-row" style="margin-bottom:14px; padding:10px 14px; border-color:${trait4thMainSkill3Awk?'#10b981':'#334155'}; background:${trait4thMainSkill3Awk?'linear-gradient(90deg, rgba(16,185,129,0.16) 0%, #0f172a 100%)':'#0b1120'};">
           <input type="checkbox" class="neon-toggle-input" ${trait4thMainSkill3Awk?'checked':''} onchange="toggleTrait4thMain3Awk(this.checked)">
           <div style="flex:1;">
@@ -18342,7 +19404,6 @@
           <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
         </label>`
       : '';
-
 
     const reaperTargetBarHtml = isReaper
       ? `<div class="trait4-reaper-target-bar">
@@ -18357,20 +19418,20 @@
         </div>`
       : '';
 
-    const dbCount = isReaper ? TRAIT_4TH_REAPER_LINKS_DB.length : TRAIT_4TH_LINKS_DB.length;
+    const dbCount = isReaper ? TRAIT_4TH_REAPER_LINKS_DB.length : (isLord ? TRAIT_4TH_LORD_LINKS_DB.length : TRAIT_4TH_LINKS_DB.length);
+    const boardStyleExtra = isLord ? 'background:radial-gradient(circle at 20% 20%, #2e1065 0%, #140826 70%, #090612 100%); border-color:#a855f7;' : '';
 
-    return `${stepTabs}<div class="stage-build-card" style="border-left-color:${isReaper ? '#f43f5e' : '#facc15'};">
+    return `${stepTabs}<div class="stage-build-card" style="border-left-color:${isReaper ? '#f43f5e' : (isLord ? '#a855f7' : '#facc15')};">
       <div class="stage-build-header">
         <span class="stage-build-title">4차 전직 (${jMeta.c4}) 소울 링크 레벨별 자동 추천</span>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-          ${okiShoutoutBadge}
-          <span class="grade-badge ${isReaper ? 'grade-mythic' : 'grade-legend'}">Lv.0 ~ Lv.80 (최대 5슬롯)</span>
+          ${creditBadge}
+          <span class="grade-badge ${isReaper ? 'grade-mythic' : (isLord ? 'grade-unique' : 'grade-legend')}">Lv.0 ~ Lv.80 (최대 5슬롯)</span>
         </div>
       </div>
 
       ${jobElemSwitchBar}
 
-      <!-- 4차 레벨 컨트롤 + 슬라이더 (Lv.0~80) -->
       <div style="background:#131d33; padding:14px 16px; border-radius:12px; border:1.5px solid #334155; margin-bottom:14px;">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -18390,22 +19451,21 @@
       </div>
 
       ${reaperSpeedAlertHtml}
+      ${lord3rdSyncBannerHtml}
       ${mage3AwkToggleHtml}
 
-      <!-- 인게임 소울 링크 5슬롯 보드 -->
-      <div class="trait4-link-board ${isReaper ? 'reaper-theme' : ''}">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid ${isReaper ? 'rgba(244,63,94,0.35)' : 'rgba(217,119,6,0.35)'};">
-          <strong id="t4_board_title_text" style="font-size:14.5px; color:#fef08a;">${isReaper ? `그림리퍼 강타 소울 링크 추천 (Lv.${clampedLv} · ${rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계'})` : `소울 링크 추천 배치 (Lv.${clampedLv} · 주력기: ${rec.mainSk})`}</strong>
+      <div class="trait4-link-board ${isReaper ? 'reaper-theme' : ''}" style="${boardStyleExtra}">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid ${isReaper ? 'rgba(244,63,94,0.35)' : (isLord ? 'rgba(168,85,247,0.4)' : 'rgba(217,119,6,0.35)')};">
+          <strong id="t4_board_title_text" style="font-size:14.5px; color:#fef08a;">${isReaper ? `그림리퍼 강타 소울 링크 추천 (Lv.${clampedLv} · ${rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계'})` : (isLord ? `소울이터 영웅 소울 링크 추천 (Lv.${clampedLv} · 주력 영웅: ${rec.mainHr})` : `소울 링크 추천 배치 (Lv.${clampedLv} · 주력기: ${rec.mainSk})`)}</strong>
           <span style="font-size:11px; color:#fdba74;">해금 구간: Lv.5 / Lv.20 / Lv.40 / Lv.60 / Lv.80</span>
         </div>
         ${reaperTargetBarHtml}
         <div class="trait4-slot-grid" id="t4_slot_grid_wrap">${slotCardsHtml}</div>
-        <div class="build-tip-box" id="t4_tip_text_wrap" style="margin-top:12px; border-color:${isReaper ? '#be123c' : '#92400e'}; background:rgba(15,23,42,0.88);">
-          <span class="mini-tag" style="background:${isReaper ? '#be123c' : '#b45309'}; color:#fef08a; margin-right:6px;">${rec.isEstimated ? '이론 계산' : '핵심 해설'}</span>${rec.tip}
+        <div class="build-tip-box" id="t4_tip_text_wrap" style="margin-top:12px; border-color:${isReaper ? '#be123c' : (isLord ? '#9333ea' : '#92400e')}; background:rgba(15,23,42,0.88);">
+          <span class="mini-tag" style="background:${isReaper ? '#be123c' : (isLord ? '#7e22ce' : '#b45309')}; color:#fef08a; margin-right:6px;">${rec.isEstimated ? '이론 계산' : '핵심 해설'}</span>${rec.tip}
         </div>
       </div>
 
-      <!-- 4차 소울 링크 전체 도감 아코디언 -->
       <div class="accordion-item" id="acc_all_4th_links" style="margin-top:14px;">
         <div class="accordion-header" onclick="toggleNewbieAccordion('acc_all_4th_links')">
           <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text" style="font-size:13.5px;">[${jMeta.c4}] 4차 소울 링크 전체 효과 도감 펼치기 (Lv.0 ~ Lv.80)</span></div>
@@ -18434,7 +19494,7 @@
         <div class="hub-card" onclick="changeTraitTabStep(1)" style="border:2px solid #34d399; background:linear-gradient(145deg, rgba(16,185,129,0.2) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#6ee7b7;">${UI_SVG.roman(1, 30)}</div><div><span class="hub-card-title">1차 전직 특성 자동 추천</span><span class="hub-card-desc">Lv.1 ~ Lv.150 · 18등급 최적 5슬롯</span></div></div><div class="hub-card-arrow">➔</div></div>
         <div class="hub-card" onclick="changeTraitTabStep(2)" style="border:2px solid #c084fc; background:linear-gradient(145deg, rgba(168,85,247,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#d8b4fe;">${UI_SVG.roman(2, 30)}</div><div><span class="hub-card-title">2차 전직 특성 (표식 · 크리티컬)</span><span class="hub-card-desc">Lv.1 ~ Lv.180 · Global DP</span></div></div><div class="hub-card-arrow">➔</div></div>
         <div class="hub-card" onclick="changeTraitTabStep(3)" style="border:2px solid #fb7185; background:linear-gradient(145deg, rgba(244,63,94,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fda4af;">${UI_SVG.roman(3, 30)}</div><div><span class="hub-card-title">3차 전직 특화 트리 추천표</span><span class="hub-card-desc">Lv.0 ~ Lv.40 · 직업/속성/콘텐츠별 특화</span></div></div><div class="hub-card-arrow">➔</div></div>
-        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미</span><span class="hub-card-desc">Lv.0 ~ Lv.80 · 슈프림 · 그림리퍼 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
+        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미</span><span class="hub-card-desc">Lv.0 ~ Lv.80 · 슈프림 · 그림리퍼 · 소울이터 전원 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
       </div>`;
       return;
     }
@@ -18576,11 +19636,15 @@
     if (currentTraitTabStep === 3) {
       const lv3Btns = [{lv:0,l:"Lv.0"},{lv:10,l:"Lv.10"},{lv:15,l:"Lv.15"},{lv:20,l:"Lv.20"},{lv:30,l:"Lv.30"},{lv:40,l:"Lv.40"},{lv:50,l:"Lv.50"},{lv:60,l:"Lv.60"}].map(it => `<button type="button" onclick="changeTrait3rdLevel(${it.lv})" style="padding:8px 6px; font-size:12px; font-weight:800; border-radius:8px; cursor:pointer; border:1.5px solid ${currentTrait3rdLv===it.lv?'#f43f5e':'#334155'}; background:${currentTrait3rdLv===it.lv?'#e11d48':'#0f172a'}; color:#fff;">${it.l}</button>`).join('');
       const u10 = currentTrait3rdLv >= 10, u20 = currentTrait3rdLv >= 20, u30 = currentTrait3rdLv >= 30, u40 = currentTrait3rdLv >= 40, u50 = currentTrait3rdLv >= 50, u60 = currentTrait3rdLv >= 60;
+      const lord4thPreset = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
+      const isLord1333 = (guideJob === 'lord' && lord4thPreset === '1333');
       const lordModeHtml = guideJob === 'lord'
-        ? `<div style="background:linear-gradient(135deg, rgba(168,85,247,0.22) 0%, #161026 100%); border:2px solid #c084fc; border-radius:14px; padding:12px 15px; margin-bottom:14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
-            <div style="font-size:13.5px; font-weight:900; color:#fde047; margin-bottom:4px;">👑 [다크로드 3차 특화 국룰] 전 콘텐츠 3 - 3 - 3 - (주속성) - 3 고정 추천!</div>
-            • <strong>왜 3-3-3-3이 제일 센가요?</strong> 다크로드는 영웅 스킬로 스택을 쌓아 충전이 느린데, <strong>Lv.40 3번(최대 중첩 -30 / 증폭 +1,500%)</strong>을 찍으면 최대 중첩 요구량이 <code>100 ➔ 70개</code>로 확 줄어들어 <strong>Lv.20 3번(풀스택 +400%) · Lv.60(풀스택 +10,000%)</strong> 발동이 훨씬 빨라지고 중첩당 증폭도 +1,500%로 가장 높습니다!<br>
-            • <span style="color:#bae6fd;">※ 단, 다크로드는 영웅 랜덤 타격과 딜 편차가 매우 크므로, 수련동굴 비석이나 이계 쟁탈전에서는 파란색 <strong>[비교 선택 (Lv.0 2번 · Lv.20 2번 · Lv.40 1·2번)]</strong>도 직접 쳐보며 본인 세팅 최고점을 비교해 보세요!</span>
+        ? `<div style="background:linear-gradient(135deg, ${isLord1333 ? 'rgba(245,158,11,0.22)' : 'rgba(168,85,247,0.22)'} 0%, #161026 100%); border:2px solid ${isLord1333 ? '#facc15' : '#c084fc'}; border-radius:14px; padding:12px 15px; margin-bottom:14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:13.5px; color:#fde047;">🔗 [4차 소울이터 Lv.${currentTrait4thLv} 자동 연동] 현재 추천: ${isLord1333 ? '1 - 3 - 3 - (주속성) - 3 (각성증폭 고점!)' : '3 - 3 - 3 - (주속성) - 3 (스택 안정 국룰!)'}</strong>
+              <button type="button" onclick="changeTraitTabStep(4)" style="background:#4c1d95; border:1px solid #d8b4fe; color:#fff; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:7px; cursor:pointer;">4차 링크에서 레벨 조정 ➔</button>
+            </div>
+            • <strong>자동 전환 기준:</strong> 4차 소울 링크에서 <strong>[각성 증폭]을 메인딜에 쓰는 구간(Lv.35~39 · Lv.45~64)</strong>은 고점 극대화를 위해 <strong style="color:#fde047;">1-3-3-3 (Lv.0 최대 중첩 +30)</strong>, <strong>[쌓이는 힘(Lv.40~44) · 운명 전환(Lv.65+) · 4차 입문(Lv.0~34)]</strong>은 스택 안정화를 위해 <strong style="color:#d8b4fe;">3-3-3-3 (Lv.0 중첩당 +75%)</strong>으로 자동 연동됩니다!
           </div>`
         : '';
 
@@ -18591,9 +19655,9 @@
         <div style="overflow-x:auto;"><table class="spec-3rd-table"><tbody>
           <tr>
             <td style="width:70px; font-weight:900; color:#fde047; text-align:center;">Lv.0</td>
-            <td class="spec-3rd-cell ${(guideJob==='reaper'||(guideJob==='mage'&&currentTrait3rdLv>=15))?'recommended':''}">속성 버프 최대 중첩 +30${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 1번)</small>':''}</td>
+            <td class="spec-3rd-cell ${(guideJob==='reaper'||isLord1333||(guideJob==='mage'&&currentTrait3rdLv>=15))?'recommended':''}">속성 버프 최대 중첩 +30${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 1번)</small>':(isLord1333?'<br><small style="color:#fde68a;">★닼로 4차 각증 연동 (1-3-3-3)</small>':'')}</td>
             <td class="spec-3rd-cell ${(guideJob==='reaper'||guideJob==='lord')?'compare-pick':''}">속성 버프 획득 확률 +50%${(guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(스택 느릴 때 비석 비교)</small>':''}</td>
-            <td class="spec-3rd-cell ${(guideJob==='lord'||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':(guideJob==='mage'?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%${guideJob==='lord'?'<br><small style="color:#fde68a;">(닼로 국룰 3번)</small>':''}</td>
+            <td class="spec-3rd-cell ${((guideJob==='lord'&&!isLord1333)||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':((guideJob==='mage'||isLord1333)?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%${(guideJob==='lord'&&!isLord1333)?'<br><small style="color:#fde68a;">★닼로 4차 연동 (3-3-3-3)</small>':''}</td>
           </tr>
           <tr class="${u10?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u10?'#fde047':'#64748b'}; text-align:center;">Lv.10</td>
@@ -19492,7 +20556,7 @@
     { title:"🌟 1차 전직 특성 자동 추천 도우미 (Lv.1~150)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"1차 전직 특성 도우미 강화강타 각성기봉인 강타타수감소 버프효과", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(1); } },
     { title:"⚡ 2차 전직 특성 표식 & 크리티컬 트리 도우미 (Lv.1~180)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"2차 전직 특성 도우미 표식 크리티컬 2차저주 포인트 TP", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(2); } },
     { title:"🔥 3차 전직 특화 트리 도우미 (Lv.0~40)", cat:"🛠️ 세팅 도우미", badge:"grade-mythic", keywords:"3차 전직 특화 도우미 속성버프 중첩 전환", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(3); } },
-    { title:"4차 전직 소울 링크 도우미 (슈프림 · 그림리퍼)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"4차 전직 소울링크 슈프림 그림리퍼 아크메이지 사신 초가속 영원한일격 사신의수확 연쇄강타 주기전환 한계초월 각성증폭", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(4); } },
+    { title:"4차 전직 소울 링크 도우미 (슈프림 · 그림리퍼 · 소울이터)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"4차 전직 소울링크 슈프림 그림리퍼 소울이터 아크메이지 사신 다크로드 오버로드 백운귀 운명전환 초가속 영원한일격 사신의수확 연쇄강타 주기전환 한계초월 각성증폭", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(4); } },
     { title:"🐣 5,000렙 뉴비 극초반 스킬 & 영웅 추천 빌드", cat:"⚔️ 세팅 가이드", badge:"grade-legend", keywords:"뉴비 극초반 5000렙 입문 전투태세 집중모드 오로라 나찰 바토리", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('early'); } },
     { title:"💎 각성 우선순위 & 0~5고패 패시브 도우미 v.1.2.0", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"각성 우선순위 고대패시브 고패 슬롯 교체표 3각 순위 5고패 원소창조 고대의기억", action:()=>{ openAwakeningHelperFromHub(); } },
     { title:"🔄 사신 ➔ 아크메이지(미스틱) 전환 가이드", cat:"⚔️ 세팅 가이드", badge:"grade-ancient", keywords:"사신 아크메이지 미스틱 제네시스 직변 전환 타이밍", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('transition'); } },
@@ -20179,11 +21243,12 @@
   function getRecommended3rdSpecPicks() {
     const isLCave = guideJob === 'lord' && currentLord3rdMode === 'cave';
     const isLOther = guideJob === 'lord' && currentLord3rdMode === 'other';
-    const r0 = guideJob === 'reaper' ? [0, 1] : (guideJob === 'mage' ? (currentTrait3rdLv >= 15 ? [0] : [2]) : (isLCave ? [1] : [2]));
+    const lordP = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
+    const r0 = guideJob === 'reaper' ? [0, 1] : (guideJob === 'mage' ? (currentTrait3rdLv >= 15 ? [0] : [2]) : (lordP === '1333' ? [0] : [2]));
     const r1 = guideJob === 'reaper' ? [0, 1] : [2];
     const r2 = (guideJob !== 'lord' || isLOther) ? [2] : [1];
     const r3 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
-    const r4 = guideJob === 'lord' ? [0] : (guideJob === 'mage' ? [1, 2] : [2, 1]);
+    const r4 = guideJob === 'lord' ? [2, 1, 0] : (guideJob === 'mage' ? [1, 2] : [2, 1]);
     return [r0, r1, r2, r3, r4];
   }
 
@@ -20219,15 +21284,19 @@
       if (!recT3[idx].includes(p)) t3DiffCnt++;
     });
 
-    const validT4Db = guideJob === 'reaper' ? TRAIT_4TH_REAPER_LINKS_DB : TRAIT_4TH_LINKS_DB;
+    const validT4Db = guideJob === 'reaper' ? TRAIT_4TH_REAPER_LINKS_DB : (guideJob === 'lord' ? TRAIT_4TH_LORD_LINKS_DB : TRAIT_4TH_LINKS_DB);
     const validT4JobIds = new Set(validT4Db.map(lk => lk.id));
-    const t4Filled = guideJob === 'lord' ? [] : stageDiagState.trait4.filter(x => x && x.linkId && validT4JobIds.has(x.linkId));
+    const t4Filled = stageDiagState.trait4.filter(x => x && x.linkId && validT4JobIds.has(x.linkId));
     let t4Diff = false;
-    if (t4Filled.length > 0 && guideJob !== 'lord') {
+    if (t4Filled.length > 0) {
       if (guideJob === 'reaper') {
         const rec4 = getRecommended4thReaperLinks(currentTrait4thLv, guideElem);
         const rec4Ids = new Set(rec4.slots.map(s => s.linkId));
         t4Diff = t4Filled.length !== rec4Ids.size || t4Filled.some(x => !rec4Ids.has(x.linkId));
+      } else if (guideJob === 'lord') {
+        const rec4 = getRecommended4thLordLinks(currentTrait4thLv, guideElem);
+        const rec4Pairs = new Set(rec4.slots.map(s => `${s.hero}__${s.linkId}`));
+        t4Diff = t4Filled.length !== rec4Pairs.size || t4Filled.some(x => !x.skill || !rec4Pairs.has(`${x.skill}__${x.linkId}`));
       } else {
         const rec4 = getRecommended4thLinks(currentTrait4thLv, guideElem);
         const rec4Pairs = new Set(rec4.slots.map(s => `${s.skill}__${s.linkId}`));
@@ -20675,9 +21744,10 @@
   function clearDiagTrait3() { stageDiagState.trait3 = [null, null, null, null, null]; renderStageDiagAll(); triggerAutoSave(); }
 
   function copyRecTrait4ToDiag() {
-    if (guideJob === 'lord') return;
-    const rec = guideJob === 'reaper' ? getRecommended4thReaperLinks(currentTrait4thLv, guideElem) : getRecommended4thLinks(currentTrait4thLv, guideElem);
-    stageDiagState.trait4 = [0, 1, 2, 3, 4].map(i => rec.slots[i] ? { skill: rec.slots[i].skill || null, linkId: rec.slots[i].linkId } : null);
+    const rec = guideJob === 'reaper'
+      ? getRecommended4thReaperLinks(currentTrait4thLv, guideElem)
+      : (guideJob === 'lord' ? getRecommended4thLordLinks(currentTrait4thLv, guideElem) : getRecommended4thLinks(currentTrait4thLv, guideElem));
+    stageDiagState.trait4 = [0, 1, 2, 3, 4].map(i => rec.slots[i] ? { skill: rec.slots[i].skill || rec.slots[i].hero || null, linkId: rec.slots[i].linkId } : null);
     renderStageDiagAll();
     triggerAutoSave();
   }
@@ -21035,16 +22105,14 @@
       return;
     }
 
-    // 4차 소울 링크 (사신: 링크 단독 / 아크메이지: 스킬 + 링크 쌍 표시 & 정밀 비교)
-    if (guideJob === 'lord') {
-      body.innerHTML = `${subTabs}<div style="padding:24px; text-align:center; background:#0f172a; border:1px dashed #475569; border-radius:12px; color:#cbd5e1; font-size:13px;">소울이터(다크로드) 4차 소울 링크는 데이터 수집 중입니다. 위에서 사신 또는 아크메이지로 전환해 확인하실 수 있습니다.</div>`;
-      return;
-    }
     const isReaper = guideJob === 'reaper';
-    const validT4Set = new Set((isReaper ? TRAIT_4TH_REAPER_LINKS_DB : TRAIT_4TH_LINKS_DB).map(lk => lk.id));
-    const rec4 = isReaper ? getRecommended4thReaperLinks(currentTrait4thLv, guideElem) : getRecommended4thLinks(currentTrait4thLv, guideElem);
+    const isLord = guideJob === 'lord';
+    const validT4Set = new Set((isReaper ? TRAIT_4TH_REAPER_LINKS_DB : (isLord ? TRAIT_4TH_LORD_LINKS_DB : TRAIT_4TH_LINKS_DB)).map(lk => lk.id));
+    const rec4 = isReaper
+      ? getRecommended4thReaperLinks(currentTrait4thLv, guideElem)
+      : (isLord ? getRecommended4thLordLinks(currentTrait4thLv, guideElem) : getRecommended4thLinks(currentTrait4thLv, guideElem));
     const rec4Ids = new Set(rec4.slots.map(s => s.linkId));
-    const rec4Pairs = new Set(rec4.slots.map(s => `${s.skill}__${s.linkId}`));
+    const rec4Pairs = new Set(rec4.slots.map(s => `${s.skill || s.hero}__${s.linkId}`));
     const unlockLvs = [5, 20, 40, 60, 80];
 
     const cards4 = [0, 1, 2, 3, 4].map(idx => {
@@ -21053,9 +22121,9 @@
       }
       const cur = stageDiagState.trait4[idx];
       if (!cur || !cur.linkId || !validT4Set.has(cur.linkId)) {
-        return `<div class="trait4-slot-card diag-slot-clickable" style="align-items:center; justify-content:center; min-height:156px; border-style:dashed;" onclick="openDiagTrait4Picker(${idx})"><div style="font-size:12px; font-weight:800; color:#38bdf8; text-align:center;">슬롯 ${idx + 1}<br><span style="font-size:11px; color:#94a3b8;">${isReaper ? '클릭하여 링크 선택' : '클릭하여 스킬+링크 선택'}</span></div></div>`;
+        return `<div class="trait4-slot-card diag-slot-clickable" style="align-items:center; justify-content:center; min-height:156px; border-style:dashed;" onclick="openDiagTrait4Picker(${idx})"><div style="font-size:12px; font-weight:800; color:#38bdf8; text-align:center;">슬롯 ${idx + 1}<br><span style="font-size:11px; color:#94a3b8;">${isReaper ? '클릭하여 링크 선택' : (isLord ? '클릭하여 영웅+링크 선택' : '클릭하여 스킬+링크 선택')}</span></div></div>`;
       }
-      const lk = isReaper ? getTrait4ReaperLinkById(cur.linkId) : getTrait4LinkById(cur.linkId);
+      const lk = isReaper ? getTrait4ReaperLinkById(cur.linkId) : (isLord ? getTrait4LordLinkById(cur.linkId) : getTrait4LinkById(cur.linkId));
       const tm = getTraitTierMeta(lk.tier);
 
       if (isReaper) {
@@ -21071,30 +22139,29 @@
         </div>`;
       }
 
-      // 아크메이지(슈프림): 스킬 + 소울 링크 쌍 카드
-      const skName = cur.skill || '스킬 미선택';
-      const skFile = cur.skill ? SKILL_ICON_MAP[cur.skill] : null;
-      const skImg = skFile
-        ? `<img src="images/${skFile}.png" alt="${skName}" onerror="this.onerror=null;this.src='images/${skFile}.PNG';">`
-        : `<span style="font-size:10px; font-weight:900; color:#f87171;">스킬?</span>`;
+      const unitName = cur.skill || (isLord ? '영웅 미선택' : '스킬 미선택');
+      const unitFile = cur.skill ? (isLord ? HERO_ICON_MAP[cur.skill] : SKILL_ICON_MAP[cur.skill]) : null;
+      const unitImg = unitFile
+        ? `<img src="images/${unitFile}.png" alt="${unitName}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${unitFile}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${unitFile}.PNG';}else{this.style.display='none';}">`
+        : `<span style="font-size:10px; font-weight:900; color:#f87171;">${isLord?'영웅?':'스킬?'}</span>`;
       const isPairOk = Boolean(cur.skill && rec4Pairs.has(`${cur.skill}__${cur.linkId}`));
       const isLinkOnlyOk = !isPairOk && rec4Ids.has(cur.linkId);
       const misTag = !isPairOk
-        ? `<span class="mini-tag" style="background:#e11d48; color:#fff;">${isLinkOnlyOk ? '연결 스킬 변경 권장' : '추천 변경 권장'}</span>`
+        ? `<span class="mini-tag" style="background:#e11d48; color:#fff;">${isLinkOnlyOk ? (isLord ? '연결 영웅 변경 권장' : '연결 스킬 변경 권장') : '추천 변경 권장'}</span>`
         : '';
 
       return `<div class="trait4-slot-card t4-card-${lk.tier} diag-slot-clickable ${!isPairOk?'diag-slot-mismatch':''}" onclick="openDiagTrait4Picker(${idx})">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:10.5px; color:#fdba74; font-weight:800;">슬롯 ${idx + 1}</span><span class="trait-tier-badge ${tm.cls}" style="font-size:9.5px; padding:1px 5px;">${tm.kr}</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:10.5px; color:${isLord?'#d8b4fe':'#fdba74'}; font-weight:800;">${isLord?'영웅':'스킬'} 슬롯 ${idx + 1}</span><span class="trait-tier-badge ${tm.cls}" style="font-size:9.5px; padding:1px 5px;">${tm.kr}</span></div>
         <div class="trait4-link-pair">
           <div style="display:flex; flex-direction:column; align-items:center; gap:3px; min-width:52px;">
-            <div class="trait4-icon-box" style="width:42px; height:42px; border-color:${cur.skill?'#fb923c':'#ef4444'};">${skImg}</div>
-            <span style="font-size:10.5px; font-weight:800; color:${cur.skill?'#ffffff':'#fca5a5'}; text-align:center; line-height:1.15;">${skName}</span>
+            <div class="trait4-icon-box" style="width:42px; height:42px; border-color:${cur.skill?(isLord?'#c084fc':'#fb923c'):'#ef4444'};">${unitImg}</div>
+            <span style="font-size:10.5px; font-weight:800; color:${cur.skill?'#ffffff':'#fca5a5'}; text-align:center; line-height:1.15;">${unitName}</span>
           </div>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-bottom:14px;">
             <path d="M9 12H15M8 8H6C3.8 8 2 9.8 2 12C2 14.2 3.8 16 6 16H8M16 8H18C20.2 8 22 9.8 22 12C22 14.2 20.2 16 18 16H16" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
           <div style="display:flex; flex-direction:column; align-items:center; gap:3px; min-width:52px;">
-            <div class="trait4-icon-box t4-box-${lk.tier}" style="width:42px; height:42px;">${getTrait4LinkSvg(lk.id)}</div>
+            <div class="trait4-icon-box t4-box-${lk.tier}" style="width:42px; height:42px;">${getTrait4LinkSvg(lk.id.replace('ld_', ''))}</div>
             <span style="font-size:10.5px; font-weight:900; color:#fef08a; text-align:center; line-height:1.15;">${lk.name}</span>
           </div>
         </div>
@@ -21106,14 +22173,14 @@
     const b4 = currentTrait4thLv < 5
       ? `<div style="background:rgba(250,204,21,0.1); border:1px solid rgba(250,204,21,0.45); border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#fde047;">현재 4차 레벨이 Lv.${currentTrait4thLv}로 설정되어 슬롯이 잠겨 있습니다. 위 <strong>[4차 Lv]</strong> 입력칸에서 본인 4차 레벨(Lv.5~80)을 먼저 입력해 주세요!</div>`
       : (rep.t4Diff
-        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">4차 소울 링크 추천 변경사항 발생!</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${isReaper ? '장착된 강타 링크 중 추천과 다른 항목이 있습니다.' : '연결된 스킬 또는 소울 링크가 현재 추천 조합과 다릅니다.'}</div></div><button type="button" class="diag-goto-btn" onclick="openTraitHelperFromHub(); changeTraitTabStep(4);">4차 소울 링크 도우미로 이동 ➔</button></div>`
+        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">4차 소울 링크 추천 변경사항 발생!</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${isReaper ? '장착된 강타 링크 중 추천과 다른 항목이 있습니다.' : (isLord ? '연결된 영웅 또는 소울 링크가 현재 추천 조합과 다릅니다.' : '연결된 스킬 또는 소울 링크가 현재 추천 조합과 다릅니다.')}</div></div><button type="button" class="diag-goto-btn" onclick="openTraitHelperFromHub(); changeTraitTabStep(4);">4차 소울 링크 도우미로 이동 ➔</button></div>`
         : (rep.t4FilledCnt > 0 ? `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">현재 4차 소울 링크가 추천 조합과 일치합니다.</strong></div>` : ''));
 
     body.innerHTML = `${subTabs}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${mkLvInlineCtrl(4, currentTrait4thLv, 0, 80, 5)}
-          <span style="font-size:12px; color:#cbd5e1;">[${jMeta.c4}] ${isReaper ? '슬롯을 클릭해 장착 강타 링크를 선택하세요.' : '슬롯을 클릭해 연결할 [스킬 + 소울 링크]를 선택하세요.'}</span>
+          <span style="font-size:12px; color:#cbd5e1;">[${jMeta.c4}] ${isReaper ? '슬롯을 클릭해 장착 강타 링크를 선택하세요.' : (isLord ? '슬롯을 클릭해 연결할 [영웅 + 소울 링크]를 선택하세요.' : '슬롯을 클릭해 연결할 [스킬 + 소울 링크]를 선택하세요.')}</span>
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" onclick="copyRecTrait4ToDiag()" style="background:#0284c7; border:1px solid #7dd3fc; color:#fff; padding:5px 10px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">추천 그대로 복사</button>
@@ -21121,7 +22188,7 @@
         </div>
       </div>
       ${b4}
-      <div class="trait4-link-board ${isReaper?'reaper-theme':''}"><div class="trait4-slot-grid">${cards4}</div></div>`;
+      <div class="trait4-link-board ${isReaper?'reaper-theme':''}" style="${isLord?'background:radial-gradient(circle at 20% 20%, #2e1065 0%, #140826 70%, #090612 100%); border-color:#a855f7;':''}"><div class="trait4-slot-grid">${cards4}</div></div>`;
   }
 
   function setDiagTraitLv(step, rawVal) {
@@ -21219,6 +22286,7 @@
 
   function openDiagTrait4Picker(slotIdx) {
     const isReaper = (guideJob === 'reaper');
+    const isLord = (guideJob === 'lord');
     const cur = stageDiagState.trait4[slotIdx] || {};
     diagPickerCtx = {
       type: 'trait4',
@@ -21228,10 +22296,10 @@
     };
     document.getElementById('diag_picker_title').innerText = isReaper
       ? `[강타 슬롯 ${slotIdx + 1}] 현재 장착 4차 강타 링크 선택`
-      : `[스킬 슬롯 ${slotIdx + 1}] 연결할 스킬 & 소울 링크 선택`;
+      : (isLord ? `[영웅 슬롯 ${slotIdx + 1}] 연결할 영웅 & 소울 링크 선택` : `[스킬 슬롯 ${slotIdx + 1}] 연결할 스킬 & 소울 링크 선택`);
     document.getElementById('diag_picker_subtitle').innerText = isReaper
       ? `현재 4차 Lv.${currentTrait4thLv}에서 해금된 그림리퍼 링크 목록`
-      : `위에서 연결할 스킬을 먼저 고르고, 아래에서 소울 링크를 선택하세요 (4차 Lv.${currentTrait4thLv})`;
+      : `위에서 연결할 ${isLord ? '영웅' : '스킬'}을 먼저 고르고, 아래에서 소울 링크를 선택하세요 (4차 Lv.${currentTrait4thLv})`;
     const inp = document.getElementById('diag_picker_search_input');
     if (inp) inp.value = '';
     document.getElementById('diag_picker_search_wrap').style.display = 'block';
@@ -21311,9 +22379,10 @@
       return;
     }
 
-   if (diagPickerCtx.type === 'trait4') {
+    if (diagPickerCtx.type === 'trait4') {
       const isReaper = (guideJob === 'reaper');
-      const src = isReaper ? TRAIT_4TH_REAPER_LINKS_DB : TRAIT_4TH_LINKS_DB;
+      const isLord = (guideJob === 'lord');
+      const src = isReaper ? TRAIT_4TH_REAPER_LINKS_DB : (isLord ? TRAIT_4TH_LORD_LINKS_DB : TRAIT_4TH_LINKS_DB);
       const list = src.filter(lk => currentTrait4thLv >= lk.reqLv && (!q || `${lk.name} ${lk.desc}`.toLowerCase().includes(q)));
 
       if (isReaper) {
@@ -21330,19 +22399,16 @@
         return;
       }
 
-      // 아크메이지(슈프림): STEP 1 스킬 선택 + STEP 2 소울 링크 선택
-      const mageSkillCandidates = [
-        '블레이즈 이럽션', '플라즈마 이럽션', '어비스 이럽션',
-        '플레어 필라', '볼트 스파이럴', '블랙 베일',
-        '오버드라이브', '지옥불베기', '불벼락', '뇌전검무', '암흑붕괴',
-        '그림자 포효', '환영나비', '엘리멘탈 차지', '크림슨 웨이브', '심판의 인장', '원소돌파'
-      ];
-      const skillBtnsHtml = mageSkillCandidates.map(sk => {
-        const isSelSk = diagPickerCtx.selectedSkill === sk;
-        const fk = SKILL_ICON_MAP[sk];
-        return `<button type="button" onclick="selectDiagTrait4Skill('${sk}')" style="display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid ${isSelSk?'#fde047':'#334155'}; background:${isSelSk?'linear-gradient(135deg,#0284c7,#1d4ed8)':'#0f172a'}; color:${isSelSk?'#ffffff':'#cbd5e1'};">
-          ${fk ? `<img src="images/${fk}.png" alt="" style="width:20px; height:20px; border-radius:4px; object-fit:cover;" onerror="this.style.display='none';">` : ''}
-          <span>${sk}</span>
+      const unitCandidates = isLord
+        ? ['화련', '청운', '자월', '칼리아', '카이렌', '모르반', '백운귀', '나리타', '카엘', '솔라리스', '이그니스', '제논', '다미안', '엘리시아', '플레어', '프레이야', '엘리제']
+        : ['블레이즈 이럽션', '플라즈마 이럽션', '어비스 이럽션', '플레어 필라', '볼트 스파이럴', '블랙 베일', '오버드라이브', '지옥불베기', '불벼락', '뇌전검무', '암흑붕괴', '그림자 포효', '환영나비', '엘리멘탈 차지', '크림슨 웨이브', '심판의 인장', '원소돌파'];
+      const iconMap = isLord ? HERO_ICON_MAP : SKILL_ICON_MAP;
+      const unitBtnsHtml = unitCandidates.map(u => {
+        const isSelU = diagPickerCtx.selectedSkill === u;
+        const fk = iconMap[u];
+        return `<button type="button" onclick="selectDiagTrait4Skill('${u}')" style="display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid ${isSelU?'#fde047':'#334155'}; background:${isSelU?'linear-gradient(135deg,#0284c7,#1d4ed8)':'#0f172a'}; color:${isSelU?'#ffffff':'#cbd5e1'};">
+          ${fk ? `<img src="images/${fk}.png" alt="" style="width:20px; height:20px; border-radius:4px; object-fit:cover;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fk}.jpg';}else{this.style.display='none';}">` : ''}
+          <span>${u}</span>
         </button>`;
       }).join('');
 
@@ -21350,15 +22416,15 @@
       ctrlEl.innerHTML = `
         <div style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:9px 10px; margin-bottom:8px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-            <strong style="font-size:12px; color:#7dd3fc;">STEP 1. 연결할 스킬 선택 <span style="color:#fde047;">(${diagPickerCtx.selectedSkill || '미선택'})</span></strong>
+            <strong style="font-size:12px; color:#7dd3fc;">STEP 1. 연결할 ${isLord?'영웅':'스킬'} 선택 <span style="color:#fde047;">(${diagPickerCtx.selectedSkill || '미선택'})</span></strong>
             <div style="display:flex; gap:5px;">
               ${canApplyNow ? `<button type="button" onclick="confirmDiagTrait4Pair()" style="background:#059669; border:1px solid #6ee7b7; color:#fff; padding:4px 10px; border-radius:7px; font-size:11.5px; font-weight:900; cursor:pointer;">선택 조합 적용</button>` : ''}
               <button type="button" onclick="pickDiagTrait4(null)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:4px 9px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">슬롯 비우기</button>
             </div>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:5px; max-height:112px; overflow-y:auto;">${skillBtnsHtml}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; max-height:112px; overflow-y:auto;">${unitBtnsHtml}</div>
         </div>
-        <div style="font-size:12px; font-weight:800; color:#fde047;">STEP 2. 아래에서 소울 링크 클릭 (스킬 선택 후 링크를 누르면 즉시 저장됩니다)</div>`;
+        <div style="font-size:12px; font-weight:800; color:#fde047;">STEP 2. 아래에서 소울 링크 클릭 (${isLord?'영웅':'스킬'} 선택 후 링크를 누르면 즉시 저장됩니다)</div>`;
 
       wrapEl.innerHTML = `<div class="grid-2" style="gap:8px;">${list.map(lk => {
         const tm = getTraitTierMeta(lk.tier);
@@ -23512,11 +24578,55 @@
       }
   }
 
+  // ==================== ☀️/🌙 다크 · 라이트 모드 (기기 자동 인식 + 수동 전환) ====================
+  const THEME_PREF_KEY = 'shk_theme_pref_v1';
+  let currentThemePref = 'auto'; // 'auto' | 'light' | 'dark'
+
+  function applySiteThemeMode(pref) {
+    currentThemePref = pref || 'auto';
+    const sysLight = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const isLight = (currentThemePref === 'light') || (currentThemePref === 'auto' && sysLight);
+
+    document.documentElement.classList.toggle('theme-light', isLight);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f1f5f9' : '#0b1120');
+
+    ['auto', 'light', 'dark'].forEach(k => {
+      document.getElementById('theme_btn_' + k)?.classList.toggle('active', k === currentThemePref);
+    });
+
+    const hintEl = document.getElementById('theme_mode_status_hint');
+    if (hintEl) {
+      hintEl.innerText = currentThemePref === 'auto'
+        ? `기기 설정 자동 (${isLight ? '라이트' : '다크'})`
+        : (isLight ? '라이트 모드 적용 중' : '다크 모드 적용 중');
+    }
+  }
+
+  function setSiteThemeMode(pref) {
+    try { localStorage.setItem(THEME_PREF_KEY, pref); } catch (e) {}
+    applySiteThemeMode(pref);
+  }
+
+  function initThemeModeUI() {
+    let saved = 'auto';
+    try { saved = localStorage.getItem(THEME_PREF_KEY) || 'auto'; } catch (e) {}
+    applySiteThemeMode(saved);
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      const onSysChange = () => { if (currentThemePref === 'auto') applySiteThemeMode('auto'); };
+      if (mq.addEventListener) mq.addEventListener('change', onSysChange);
+      else if (mq.addListener) mq.addListener(onSysChange);
+    }
+  }
+
   let hasBooted = false;
   function initAllOnStartup() {
     if (hasBooted) return;
     hasBooted = true;
 
+    initThemeModeUI();
     setSeasonTheme(getAutoSeasonByMonth());
     initSynergyReferenceTable();
     initRefineSelects();
