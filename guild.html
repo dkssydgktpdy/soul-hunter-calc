@@ -700,6 +700,136 @@
       color: #cbd5e1;
     }
 
+        /* ==================== ✍️ 기투입(이미 친 인원) 수동 기입 & 구글식 자동완성 ==================== */
+    .manual-hits-box {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.10) 0%, #0b1120 100%);
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .manual-hits-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .manual-hits-form {
+      display: grid;
+      grid-template-columns: 125px minmax(180px, 1fr) 95px auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 700px) {
+      .manual-hits-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .manual-hits-form .manual-ac-wrap {
+        grid-column: 1 / -1;
+      }
+      .manual-hits-form .manual-add-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    .manual-ac-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .manual-ac-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid #475569;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+    .manual-ac-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .manual-ac-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 1500;
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+      display: none;
+    }
+    .manual-ac-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+    }
+    .manual-ac-item:last-child { border-bottom: none; }
+    .manual-ac-item:hover,
+    .manual-ac-item.active {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+    .manual-ac-item.depleted {
+      opacity: 0.45;
+    }
+    .manual-ac-item mark {
+      background: none;
+      color: #fde047;
+      font-weight: 900;
+    }
+    .manual-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(51, 65, 85, 0.8);
+    }
+    .manual-hit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .manual-hit-chip:hover {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.16);
+    }
+    .opt-roster-chip.is-manual {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      cursor: pointer;
+    }
+    .opt-roster-chip.is-manual:hover {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.2);
+    }
+
     /* 깔끔한 접이식 아코디언 공통 스타일 */
     .acc-header-bar {
       display: flex;
@@ -916,9 +1046,16 @@
     powerMode: "entered", // 'entered' | 'proj30' | 'custom'
     customPower: 0,
     updatedAt: "",
-    roster: []
+    roster: [],
+    allRoster: []
   };
   let showOptimalRoster = localStorage.getItem("shk_guild_show_opt_roster") === "true";
+  // 수동 기투입(이미 친 인원) 저장소: manualCommittedHits[zoneKey][nick] = hits (1~3)
+  let manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
+  let manualInputZone = "heaven";
+  let manualInputHits = 3;
+  let manualAcList = [];
+  let manualAcFocusIdx = -1;
   const parsedSheetMemoryCache = new Map(); // 이미 불러온 주차 시트 메모리 캐시 (중복 요청 0회!)
   // 각 구역 목표 등수 설정: 'none' | 'fee' | '50' | '20' | '10' | '5' | '4' | '3' | '2' | '1'
   let zoneTargetPlans = { ice: 'none', fire: 'none', heaven: 'none', abyss: 'none', grass: 'none', dark: 'none' };
@@ -956,7 +1093,8 @@
       powerMode: localStorage.getItem(`shk_planner_power_mode_${OUR_GUILD_KEY}`) || "entered",
       customPower: parseInt(localStorage.getItem(`shk_planner_custom_power_${OUR_GUILD_KEY}`) || "0", 10) || 0,
       updatedAt: "",
-      roster: []
+      roster: [],
+      allRoster: []
     };
 
     // 세션 비밀번호가 이미 있으면 직전 캐시 투력을 즉시 복원(0.05초)해두고 백그라운드 최신화
@@ -973,6 +1111,19 @@
     try {
       const savedPlan = localStorage.getItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`);
       if (savedPlan) zoneTargetPlans = { ...zoneTargetPlans, ...JSON.parse(savedPlan) };
+    } catch (e) {}
+
+    manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
+    try {
+      const savedManual = localStorage.getItem(`shk_guild_manual_hits_${OUR_GUILD_KEY}_v1`);
+      if (savedManual) {
+        const parsedM = JSON.parse(savedManual);
+        ZONE_KEYS.forEach(zk => {
+          if (parsedM && parsedM[zk] && typeof parsedM[zk] === 'object') {
+            manualCommittedHits[zk] = { ...parsedM[zk] };
+          }
+        });
+      }
     } catch (e) {}
 
     ourMemberDelta = parseInt(localStorage.getItem(`shk_guild_member_delta_${OUR_GUILD_KEY}`) || '0', 10) || 0;
@@ -2181,12 +2332,14 @@
     let totalCnt = 0;
     let sum3x = 0;
     const roster = [];
+    const allRoster = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       const nick = String(r[0] || "").trim();
       if (!nick || nick === "총합계" || nick === "합계" || nick === "길드원명") continue;
       totalCnt++;
       const hit = parseInt(String(r[1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
+      allRoster.push({ nick, hitScore: hit });
       if (hit > 0) {
         enteredCnt++;
         sum3x += hit * 3;
@@ -2202,6 +2355,7 @@
     memberPowerStats.enteredSum3x = sum3x;
     memberPowerStats.proj30Sum = projSum;
     memberPowerStats.roster = roster;
+    memberPowerStats.allRoster = allRoster;
     memberPowerStats.updatedAt = isFromCache ? "캐시" : `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   }
 
@@ -2553,19 +2707,341 @@
     renderGuildTargetPlanner();
   }
 
+  // ==================== ✍️ 이미 친 인원(기투입) 수동 기입 & 자동 차감 엔진 ====================
+  function saveManualCommittedHits() {
+    try {
+      localStorage.setItem(`shk_guild_manual_hits_${OUR_GUILD_KEY}_v1`, JSON.stringify(manualCommittedHits));
+    } catch (e) {}
+  }
+
+  function getRosterHitScore(nick) {
+    const all = (memberPowerStats.allRoster && memberPowerStats.allRoster.length > 0)
+      ? memberPowerStats.allRoster
+      : (memberPowerStats.roster || []);
+    const found = all.find(m => m.nick.toLowerCase() === String(nick || "").trim().toLowerCase());
+    return found ? found.hitScore : 0;
+  }
+
+  function findMemberNickExact(raw) {
+    const q = String(raw || "").trim().toLowerCase();
+    if (!q) return null;
+    const all = (memberPowerStats.allRoster && memberPowerStats.allRoster.length > 0)
+      ? memberPowerStats.allRoster
+      : (memberPowerStats.roster || []);
+    const found = all.find(m => m.nick.toLowerCase() === q);
+    return found ? found.nick : null;
+  }
+
+  function getManualUsedHits(nick) {
+    let sum = 0;
+    ZONE_KEYS.forEach(zk => {
+      const m = manualCommittedHits[zk] || {};
+      sum += Number(m[nick]) || 0;
+    });
+    return sum;
+  }
+
+  function getManualZoneSummary() {
+    const byZone = {};
+    let totalHits = 0;
+    let totalScore = 0;
+    ZONE_KEYS.forEach(zk => {
+      const entries = [];
+      let zHits = 0;
+      let zScore = 0;
+      const map = manualCommittedHits[zk] || {};
+      Object.keys(map).forEach(nick => {
+        const h = Number(map[nick]) || 0;
+        if (h > 0) {
+          const hitScore = getRosterHitScore(nick);
+          const sc = hitScore * h;
+          entries.push({ nick, hits: h, hitScore, score: sc });
+          zHits += h;
+          zScore += sc;
+          totalHits += h;
+          totalScore += sc;
+        }
+      });
+      entries.sort((a, b) => b.score - a.score || a.nick.localeCompare(b.nick, "ko"));
+      byZone[zk] = { hits: zHits, score: zScore, entries };
+    });
+    return { byZone, totalHits, totalScore };
+  }
+
+  function onManualZoneSelectChange(zk) {
+    manualInputZone = zk;
+  }
+
+  function onManualHitsSelectChange(val) {
+    manualInputHits = Math.max(1, Math.min(3, parseInt(val, 10) || 1));
+  }
+
+  function renderManualAcDropdown(query) {
+    const dd = document.getElementById("manual_ac_dropdown");
+    if (!dd) return;
+    const q = String(query || "").trim().toLowerCase();
+    const pool = (memberPowerStats.allRoster && memberPowerStats.allRoster.length > 0)
+      ? memberPowerStats.allRoster
+      : (memberPowerStats.roster || []);
+
+    const filtered = pool
+      .map(m => {
+        const used = getManualUsedHits(m.nick);
+        const rem = Math.max(0, 3 - used);
+        return { ...m, used, rem };
+      })
+      .filter(m => !q || m.nick.toLowerCase().includes(q))
+      .sort((a, b) => (b.rem > 0 ? 1 : 0) - (a.rem > 0 ? 1 : 0) || (b.hitScore - a.hitScore) || a.nick.localeCompare(b.nick, "ko"));
+
+    manualAcList = filtered;
+    manualAcFocusIdx = -1;
+
+    if (filtered.length === 0) {
+      dd.innerHTML = `<div style="padding:10px 12px; color:#fda4af; font-size:12.5px;">일치하는 길드원이 없습니다.</div>`;
+      dd.style.display = "block";
+      return;
+    }
+
+    dd.innerHTML = filtered.map((m, idx) => {
+      let label = escHtml(m.nick);
+      if (q) {
+        const pos = m.nick.toLowerCase().indexOf(q);
+        if (pos >= 0) {
+          label = escHtml(m.nick.slice(0, pos)) + `<mark>${escHtml(m.nick.slice(pos, pos + q.length))}</mark>` + escHtml(m.nick.slice(pos + q.length));
+        }
+      }
+      const scoreTxt = m.hitScore > 0 ? `1타 ${m.hitScore.toLocaleString()}` : "점수 미기입";
+      const remTxt = m.rem > 0
+        ? `<span style="color:#6ee7b7; font-weight:800;">잔여 ${m.rem}타</span>`
+        : `<span style="color:#fda4af; font-weight:800;">3/3타 완료</span>`;
+      return `
+        <div class="manual-ac-item ${m.rem === 0 ? 'depleted' : ''}" data-idx="${idx}" onmousedown="pickManualAcNick('${escHtml(m.nick)}')">
+          <span>${label}</span>
+          <span style="font-size:11.5px; color:#94a3b8; display:inline-flex; gap:8px; align-items:center;">
+            <span>${scoreTxt}</span>
+            ${remTxt}
+          </span>
+        </div>
+      `;
+    }).join("");
+    dd.style.display = "block";
+  }
+
+  function pickManualAcNick(nick) {
+    const inp = document.getElementById("manual_nick_input");
+    const dd = document.getElementById("manual_ac_dropdown");
+    if (inp) inp.value = nick;
+    if (dd) dd.style.display = "none";
+
+    // 선택한 길드원의 잔여 타수로 타수 드롭다운 자동 맞춤
+    const rem = Math.max(0, 3 - getManualUsedHits(nick));
+    const hitSel = document.getElementById("manual_hits_select");
+    if (rem > 0) {
+      manualInputHits = rem;
+      if (hitSel) hitSel.value = String(rem);
+    }
+    if (inp) inp.focus();
+  }
+
+  function onManualAcKeyDown(e) {
+    const dd = document.getElementById("manual_ac_dropdown");
+    if (e.key === "ArrowDown" && dd && dd.style.display === "block" && manualAcList.length > 0) {
+      e.preventDefault();
+      manualAcFocusIdx = (manualAcFocusIdx + 1) % manualAcList.length;
+      highlightManualAc();
+    } else if (e.key === "ArrowUp" && dd && dd.style.display === "block" && manualAcList.length > 0) {
+      e.preventDefault();
+      manualAcFocusIdx = (manualAcFocusIdx - 1 + manualAcList.length) % manualAcList.length;
+      highlightManualAc();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (dd && dd.style.display === "block" && manualAcFocusIdx >= 0 && manualAcList[manualAcFocusIdx]) {
+        pickManualAcNick(manualAcList[manualAcFocusIdx].nick);
+        addManualCommittedHit();
+      } else if (dd && dd.style.display === "block" && manualAcList.length === 1) {
+        pickManualAcNick(manualAcList[0].nick);
+        addManualCommittedHit();
+      } else {
+        addManualCommittedHit();
+      }
+    } else if (e.key === "Escape" && dd) {
+      dd.style.display = "none";
+    }
+  }
+
+  function highlightManualAc() {
+    document.querySelectorAll("#manual_ac_dropdown .manual-ac-item").forEach((el, i) => {
+      el.classList.toggle("active", i === manualAcFocusIdx);
+      if (i === manualAcFocusIdx) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".manual-ac-wrap")) {
+      const dd = document.getElementById("manual_ac_dropdown");
+      if (dd) dd.style.display = "none";
+    }
+  });
+
+  function addManualCommittedHit() {
+    const zoneSel = document.getElementById("manual_zone_select");
+    const nickInp = document.getElementById("manual_nick_input");
+    const hitsSel = document.getElementById("manual_hits_select");
+    const zk = zoneSel ? zoneSel.value : manualInputZone;
+    const rawNick = nickInp ? nickInp.value.trim() : "";
+    const reqHits = hitsSel ? (parseInt(hitsSel.value, 10) || 1) : manualInputHits;
+
+    if (!rawNick) {
+      alert("길드원 닉네임을 입력하거나 목록에서 선택해 주세요.");
+      if (nickInp) nickInp.focus();
+      return;
+    }
+
+    let matchedNick = findMemberNickExact(rawNick);
+    if (!matchedNick) {
+      const pool = (memberPowerStats.allRoster && memberPowerStats.allRoster.length > 0)
+        ? memberPowerStats.allRoster
+        : (memberPowerStats.roster || []);
+      const partial = pool.filter(m => m.nick.toLowerCase().includes(rawNick.toLowerCase()));
+      if (partial.length === 1) matchedNick = partial[0].nick;
+    }
+
+    if (!matchedNick) {
+      alert("member.html 시트에 등록된 길드원 닉네임을 선택해 주세요.");
+      if (nickInp) nickInp.focus();
+      return;
+    }
+
+    const usedTotal = getManualUsedHits(matchedNick);
+    const remHits = Math.max(0, 3 - usedTotal);
+    if (remHits <= 0) {
+      alert(`[${matchedNick}] 길드원은 이미 3타를 모두 기투입했습니다.`);
+      return;
+    }
+
+    const addH = Math.min(reqHits, remHits);
+    if (!manualCommittedHits[zk]) manualCommittedHits[zk] = {};
+    manualCommittedHits[zk][matchedNick] = (Number(manualCommittedHits[zk][matchedNick]) || 0) + addH;
+
+    manualInputZone = zk;
+    manualInputHits = 3;
+    // 기투입을 추가하면 최적화 편성표도 바로 볼 수 있게 자동으로 켜줌
+    if (!showOptimalRoster) {
+      showOptimalRoster = true;
+      localStorage.setItem("shk_guild_show_opt_roster", "true");
+    }
+
+    saveManualCommittedHits();
+    renderGuildTargetPlanner();
+
+    setTimeout(() => {
+      const nextInp = document.getElementById("manual_nick_input");
+      if (nextInp) nextInp.focus();
+    }, 30);
+  }
+
+  function removeManualCommittedHit(zk, nick) {
+    if (manualCommittedHits[zk] && manualCommittedHits[zk][nick]) {
+      delete manualCommittedHits[zk][nick];
+      saveManualCommittedHits();
+      renderGuildTargetPlanner();
+    }
+  }
+
+  function clearAllManualCommittedHits() {
+    if (!confirm("수동 기입한 이미 친 인원 기록을 모두 비울까요?")) return;
+    manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
+    saveManualCommittedHits();
+    renderGuildTargetPlanner();
+  }
+
+  function renderManualCommittedBarHtml() {
+    const manualSummary = getManualZoneSummary();
+    const zoneOptsHtml = ZONE_KEYS.map(zk => {
+      const cfg = ZONE_CONFIG[zk];
+      return `<option value="${zk}" ${zk === manualInputZone ? 'selected' : ''}>${cfg.name}구역</option>`;
+    }).join('');
+
+    const hitOptsHtml = [3, 2, 1].map(h =>
+      `<option value="${h}" ${h === manualInputHits ? 'selected' : ''}>${h}타 완료</option>`
+    ).join('');
+
+    const allChips = [];
+    ZONE_KEYS.forEach(zk => {
+      const cfg = ZONE_CONFIG[zk];
+      const zInfo = manualSummary.byZone[zk];
+      zInfo.entries.forEach(e => {
+        allChips.push(
+          `<span class="manual-hit-chip" style="border-color:${cfg.color};" title="클릭하면 기투입 기록 삭제" onclick="removeManualCommittedHit('${zk}', '${escHtml(e.nick)}')">
+            <strong style="color:${cfg.color};">[${cfg.name}]</strong>
+            <span>${escHtml(e.nick)}</span>
+            <strong style="color:#fde047;">${e.hits}타</strong>
+            <span style="color:#94a3b8; font-size:11px;">(${e.score > 0 ? e.score.toLocaleString() : '미기입'})</span>
+            <span style="color:#fda4af;">✕</span>
+          </span>`
+        );
+      });
+    });
+
+    const chipsSectionHtml = allChips.length > 0
+      ? `<div class="manual-chips-wrap">${allChips.join('')}</div>`
+      : `<div style="margin-top:8px; font-size:11.5px; color:#94a3b8;">* 이미 각 구역에 친 길드원을 수동 기입하면 해당 타수를 차감하고 나머지 인원으로 자동 최적화 계산합니다.</div>`;
+
+    return `
+      <div class="manual-hits-box">
+        <div class="manual-hits-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:13.5px; color:#6ee7b7;">✍️ 이미 친 인원 수동 기입 (자동 차감 · 잔여 최적화)</strong>
+            ${manualSummary.totalHits > 0
+              ? `<span style="font-size:12px; color:#fde047; font-weight:800;">기투입 합계: ${manualSummary.totalHits}타 (${manualSummary.totalScore.toLocaleString()}점)</span>`
+              : ''}
+          </div>
+          ${manualSummary.totalHits > 0
+            ? `<button type="button" onclick="clearAllManualCommittedHits()" class="action-btn" style="background:rgba(244,63,94,0.18); border:1px solid #f43f5e; color:#fda4af; padding:4px 9px; font-size:11.5px;">🗑️ 기투입 초기화</button>`
+            : ''}
+        </div>
+        <div class="manual-hits-form">
+          <select id="manual_zone_select" class="planner-select" style="padding:8px 10px; font-size:13px;" onchange="onManualZoneSelectChange(this.value)">
+            ${zoneOptsHtml}
+          </select>
+          <div class="manual-ac-wrap">
+            <input type="text" id="manual_nick_input" class="manual-ac-input" placeholder="🔍 길드원 닉네임 검색 후 선택..." autocomplete="off"
+              oninput="renderManualAcDropdown(this.value)" onfocus="renderManualAcDropdown(this.value)" onkeydown="onManualAcKeyDown(event)">
+            <div id="manual_ac_dropdown" class="manual-ac-dropdown"></div>
+          </div>
+          <select id="manual_hits_select" class="planner-select" style="padding:8px 8px; font-size:13px; color:#6ee7b7;" onchange="onManualHitsSelectChange(this.value)">
+            ${hitOptsHtml}
+          </select>
+          <button type="button" class="action-btn manual-add-btn" style="background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:8px 14px; font-size:13px;" onclick="addManualCommittedHit()">+ 기투입 추가</button>
+        </div>
+        ${chipsSectionHtml}
+      </div>
+    `;
+  }
+
   // mode: 'maxStones' (순수 각성석 최대화) | 'topBuff' (최소 1곳 1~2위 점령 버프 확보 + 각성석 최대화)
   function runAutoOptimizePlan(mode) {
     const { power: budget } = getOurAvailableGuildPower();
+    const manualSummary = getManualZoneSummary();
     const models = {};
     ZONE_KEYS.forEach(zk => { models[zk] = computeZonePredictionModel(zk); });
 
+    // 각 구역에 이미 수동 기투입된 점수는 예산에서 이미 지출된 상태이므로,
+    // 해당 구역의 총 소요 점수는 max(목표 필요 점수, 이미 기투입한 점수)로 정확히 계산!
     const zoneChoices = ZONE_KEYS.map(zk => {
-      return PLAN_OPTIONS.map(opt => ({
-        code: opt.code,
-        cost: models[zk].getNeededScoreForRank(opt.code),
-        stones: opt.stones,
-        buff: opt.buff
-      }));
+      const alreadyScore = manualSummary.byZone[zk].score;
+      const alreadyHits = manualSummary.byZone[zk].hits;
+      return PLAN_OPTIONS.map(opt => {
+        const rawNeed = (opt.code === 'fee' && alreadyHits > 0)
+          ? alreadyScore
+          : models[zk].getNeededScoreForRank(opt.code);
+        return {
+          code: opt.code,
+          cost: Math.max(rawNeed, alreadyScore),
+          stones: opt.stones,
+          buff: opt.buff
+        };
+      });
     });
 
     let bestScore = -1;
@@ -2711,6 +3187,7 @@
 
   function buildOptimalRosterPlan() {
     const roster = (memberPowerStats.roster || []).filter(m => m.hitScore > 0);
+    const manualSummary = getManualZoneSummary();
     const rem = {};
     const scoreMap = {};
     roster.forEach(m => { rem[m.nick] = 3; scoreMap[m.nick] = m.hitScore; });
@@ -2719,23 +3196,45 @@
     const targetZones = [];
     const zonePlanMap = {};
 
+    // 0단계: 수동 기투입(이미 친 인원) 먼저 고정 반영 & 잔여 타수(rem)에서 차감!
     ZONE_KEYS.forEach(zk => {
       const code = zoneTargetPlans[zk] || 'none';
       const opt = PLAN_OPTIONS.find(o => o.code === code) || PLAN_OPTIONS[0];
       const model = computeZonePredictionModel(zk);
       const need = model.getNeededScoreForRank(code);
-      zonePlanMap[zk] = { zk, code, opt, need, score: 0, hits: 0, members: [] };
-      if (code === 'fee') feeZones.push(zk);
-      else if (code !== 'none' && need > 0) targetZones.push({ zk, need });
+      const mInfo = manualSummary.byZone[zk];
+
+      const manualMembers = mInfo.entries.map(e => {
+        if (rem[e.nick] !== undefined) {
+          rem[e.nick] = Math.max(0, rem[e.nick] - e.hits);
+        }
+        return { nick: e.nick, hits: e.hits, score: e.score, isManual: true };
+      });
+
+      zonePlanMap[zk] = {
+        zk, code, opt, need,
+        manualScore: mInfo.score,
+        manualHits: mInfo.hits,
+        score: mInfo.score,
+        hits: mInfo.hits,
+        members: manualMembers
+      };
+
+      // 참가비 1타 구역인데 이미 누가 쳤으면 추가 배정 불필요!
+      if (code === 'fee' && mInfo.hits === 0) {
+        feeZones.push(zk);
+      } else if (code !== 'none' && code !== 'fee' && need > mInfo.score) {
+        targetZones.push({ zk, remainNeed: need - mInfo.score });
+      }
     });
 
-    // 1단계: 참가비 1타 구역 -> 최저 투력 길드원부터 1타 배정
+    // 1단계: 아직 아무도 안 친 참가비 1타 구역 -> 최저 투력 잔여 인원 1타 배정
     const ascNicks = roster.slice().sort((a, b) => a.hitScore - b.hitScore).map(m => m.nick);
     feeZones.forEach(zk => {
       for (const nick of ascNicks) {
         if (rem[nick] > 0) {
           const sc = scoreMap[nick];
-          zonePlanMap[zk].members.push({ nick, hits: 1, score: sc });
+          zonePlanMap[zk].members.push({ nick, hits: 1, score: sc, isManual: false });
           zonePlanMap[zk].hits += 1;
           zonePlanMap[zk].score += sc;
           rem[nick] -= 1;
@@ -2744,23 +3243,27 @@
       }
     });
 
-    // 2단계: 목표 등수 구역 -> 필요 점수 높은 순으로 정밀 DP 배분
-    targetZones.sort((a, b) => b.need - a.need);
+    // 2단계: 목표 등수 구역의 '잔여 부족 점수(remainNeed)'만 남은 타수로 정밀 DP 자동 배분!
+    targetZones.sort((a, b) => b.remainNeed - a.remainNeed);
     targetZones.forEach(tz => {
       const cands = Object.keys(rem).filter(n => rem[n] > 0);
       if (cands.length === 0) return;
-      const picks = solveGuildPlanExactDP(cands, scoreMap, rem, tz.need);
+      const picks = solveGuildPlanExactDP(cands, scoreMap, rem, tz.remainNeed);
       Object.keys(picks).forEach(nick => {
         const h = picks[nick];
         if (h > 0) {
           const sc = scoreMap[nick] * h;
-          zonePlanMap[tz.zk].members.push({ nick, hits: h, score: sc });
+          zonePlanMap[tz.zk].members.push({ nick, hits: h, score: sc, isManual: false });
           zonePlanMap[tz.zk].hits += h;
           zonePlanMap[tz.zk].score += sc;
           rem[nick] -= h;
         }
       });
-      zonePlanMap[tz.zk].members.sort((a, b) => b.score - a.score);
+    });
+
+    // 구역별 정렬: 기투입(isManual) 먼저, 그다음 추가 추천 인원 점수 높은 순
+    ZONE_KEYS.forEach(zk => {
+      zonePlanMap[zk].members.sort((a, b) => (b.isManual ? 1 : 0) - (a.isManual ? 1 : 0) || (b.score - a.score));
     });
 
     const leftovers = Object.keys(rem)
@@ -2768,13 +3271,13 @@
       .map(n => ({ nick: n, hits: rem[n], score: scoreMap[n] * rem[n] }))
       .sort((a, b) => b.score - a.score);
 
-    return { rosterCount: roster.length, zonePlanMap, leftovers };
+    return { rosterCount: roster.length, zonePlanMap, leftovers, manualSummary };
   }
 
   function renderOptimalRosterHtml() {
     if (!showOptimalRoster) return '';
-    const { rosterCount, zonePlanMap, leftovers } = buildOptimalRosterPlan();
-    if (rosterCount === 0) {
+    const { rosterCount, zonePlanMap, leftovers, manualSummary } = buildOptimalRosterPlan();
+    if (rosterCount === 0 && manualSummary.totalHits === 0) {
       return `
         <div class="opt-roster-section">
           <div style="text-align:center; padding:16px; color:#94a3b8; font-size:12.5px; background:#0f172a; border-radius:10px;">
@@ -2784,7 +3287,7 @@
       `;
     }
 
-    const activeZones = ZONE_KEYS.filter(zk => zonePlanMap[zk].code !== 'none');
+    const activeZones = ZONE_KEYS.filter(zk => zonePlanMap[zk].code !== 'none' || zonePlanMap[zk].manualHits > 0);
     if (activeZones.length === 0) {
       return `
         <div class="opt-roster-section">
@@ -2804,17 +3307,29 @@
       totalScore += zp.score;
 
       const diff = zp.score - zp.need;
-      const statusHtml = zp.code === 'fee'
-        ? `<span style="color:#d8b4fe; font-size:11px; font-weight:800;">참가비 1타</span>`
-        : (diff >= 0
-            ? `<span style="color:#34d399; font-size:11px; font-weight:800;">달성 (+${(diff/10000).toFixed(1)}만)</span>`
-            : `<span style="color:#fda4af; font-size:11px; font-weight:800;">부족 (${(diff/10000).toFixed(1)}만)</span>`);
+      let statusHtml = '';
+      if (zp.code === 'none') {
+        statusHtml = `<span style="color:#6ee7b7; font-size:11px; font-weight:800;">기투입만</span>`;
+      } else if (zp.code === 'fee') {
+        statusHtml = `<span style="color:#d8b4fe; font-size:11px; font-weight:800;">참가비 1타</span>`;
+      } else if (diff >= 0) {
+        statusHtml = `<span style="color:#34d399; font-size:11px; font-weight:800;">달성 (+${(diff/10000).toFixed(1)}만)</span>`;
+      } else {
+        statusHtml = `<span style="color:#fda4af; font-size:11px; font-weight:800;">부족 (${(diff/10000).toFixed(1)}만)</span>`;
+      }
 
       const chipsHtml = zp.members.length > 0
-        ? zp.members.map(m =>
-            `<span class="opt-roster-chip">${escHtml(m.nick)} <strong style="color:${cfg.color};">${m.hits}타</strong> <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span></span>`
-          ).join('')
+        ? zp.members.map(m => {
+            if (m.isManual) {
+              return `<span class="opt-roster-chip is-manual" title="기투입 완료 (클릭 시 삭제)" onclick="removeManualCommittedHit('${zk}', '${escHtml(m.nick)}')">🔒 ${escHtml(m.nick)} <strong style="color:#6ee7b7;">${m.hits}타</strong> <span style="color:#a7f3d0; font-size:11px;">(${m.score > 0 ? m.score.toLocaleString() : '미기입'})</span> ✕</span>`;
+            }
+            return `<span class="opt-roster-chip">${escHtml(m.nick)} <strong style="color:${cfg.color};">${m.hits}타</strong> <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span></span>`;
+          }).join('')
         : `<span style="color:#64748b; font-size:12px;">배정 인원 없음</span>`;
+
+      const manualSub = zp.manualHits > 0
+        ? `<span style="color:#6ee7b7; font-size:11px; font-weight:700; margin-left:6px;">(기투입 ${zp.manualHits}타 포함)</span>`
+        : '';
 
       return `
         <div class="opt-roster-card" style="border-top:3px solid ${cfg.color};">
@@ -2823,7 +3338,7 @@
             ${statusHtml}
           </div>
           <div style="font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">
-            편성 ${zp.score.toLocaleString()}점 <span style="color:#94a3b8; font-weight:700;">(${zp.members.length}명 · ${zp.hits}타)</span>
+            편성 ${zp.score.toLocaleString()}점 <span style="color:#94a3b8; font-weight:700;">(${zp.members.length}명 · ${zp.hits}타)</span>${manualSub}
           </div>
           <div>${chipsHtml}</div>
         </div>
@@ -2859,11 +3374,14 @@
     const lines = [`[${OUR_GUILD_NAME} 이계 쟁탈전 최적화 편성표]`];
     ZONE_KEYS.forEach(zk => {
       const zp = zonePlanMap[zk];
-      if (zp.code === 'none') return;
-      const tag = zp.opt.label.split(' ')[0];
-      const detail = zp.members.length > 0
-        ? zp.members.map(m => `${m.nick}(${m.hits}타)`).join(', ')
-        : '미배정';
+      if (zp.code === 'none' && zp.manualHits === 0) return;
+      const tag = zp.code === 'none' ? '기투입' : zp.opt.label.split(' ')[0];
+      const manualList = zp.members.filter(m => m.isManual).map(m => `${m.nick}(${m.hits}타·완료)`);
+      const autoList = zp.members.filter(m => !m.isManual).map(m => `${m.nick}(${m.hits}타)`);
+      const parts = [];
+      if (manualList.length > 0) parts.push(`완료: ${manualList.join(', ')}`);
+      if (autoList.length > 0) parts.push(`추가: ${autoList.join(', ')}`);
+      const detail = parts.length > 0 ? parts.join(' / ') : '미배정';
       lines.push(`▪ ${ZONE_CONFIG[zk].name}(${tag}) [${zp.score.toLocaleString()}점]: ${detail}`);
     });
     if (leftovers.length > 0) {
@@ -2914,11 +3432,12 @@
       const selCode = zoneTargetPlans[zk] || 'none';
       const opt = PLAN_OPTIONS.find(o => o.code === selCode) || PLAN_OPTIONS[0];
       const needScore = model.getNeededScoreForRank(selCode);
-      const ourZoneCur = ourCur?.zoneMap?.[zk]?.score || 0;
+      const manualZoneScore = (getManualZoneSummary().byZone[zk] || {}).score || 0;
+      const ourZoneCur = Math.max(ourCur?.zoneMap?.[zk]?.score || 0, manualZoneScore);
       const ourZoneRank = ourCur?.zoneMap?.[zk]?.rank || null;
       const moreNeed = Math.max(0, needScore - ourZoneCur);
 
-      totalNeed += needScore;
+      totalNeed += Math.max(needScore, manualZoneScore);
       totalStones += opt.stones;
       maxBuff = Math.max(maxBuff, opt.buff);
 
@@ -3037,6 +3556,7 @@
             <button onclick="copyGuildTargetPlan()" class="action-btn" style="background:#1e293b; border:1px solid #475569; padding:5px 10px; font-size:12px;">📋 배분표 복사</button>
           </div>
         </div>
+        ${renderManualCommittedBarHtml()}
         ${renderOptimalRosterHtml()}
       </div>
     `;
