@@ -830,6 +830,49 @@
       background: rgba(244, 63, 94, 0.2);
     }
 
+        .zone-tier-pill {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .zone-tier-pill.premium {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde047;
+      border: 1px solid #eab308;
+    }
+    .zone-tier-pill.normal {
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+      border: 1px solid #475569;
+    }
+    .btn-zone-pin {
+      background: #131d33;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      border-radius: 5px;
+      padding: 1.5px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-zone-pin:hover {
+      border-color: #fbbf24;
+      color: #fde047;
+    }
+    .btn-zone-pin.pinned {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+    }
+    .planner-zone-card.is-pinned {
+      box-shadow: inset 0 0 0 1.5px #fbbf24, 0 0 14px rgba(251, 191, 36, 0.22);
+    }
+
     /* 깔끔한 접이식 아코디언 공통 스타일 */
     .acc-header-bar {
       display: flex;
@@ -1059,6 +1102,7 @@
   const parsedSheetMemoryCache = new Map(); // 이미 불러온 주차 시트 메모리 캐시 (중복 요청 0회!)
   // 각 구역 목표 등수 설정: 'none' | 'fee' | '50' | '20' | '10' | '5' | '4' | '3' | '2' | '1'
   let zoneTargetPlans = { ice: 'none', fire: 'none', heaven: 'none', abyss: 'none', grass: 'none', dark: 'none' };
+  let zonePlanPinned = { ice: false, fire: false, heaven: false, abyss: false, grass: false, dark: false };
 
   function applyGuildProfile(profile) {
     OUR_GUILD_KEY = profile.guildKey || "gbg";
@@ -1111,6 +1155,12 @@
     try {
       const savedPlan = localStorage.getItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`);
       if (savedPlan) zoneTargetPlans = { ...zoneTargetPlans, ...JSON.parse(savedPlan) };
+    } catch (e) {}
+
+    zonePlanPinned = { ice: false, fire: false, heaven: false, abyss: false, grass: false, dark: false };
+    try {
+      const savedPins = localStorage.getItem(`shk_guild_plan_pins_${OUR_GUILD_KEY}_v1`);
+      if (savedPins) zonePlanPinned = { ...zonePlanPinned, ...JSON.parse(savedPins) };
     } catch (e) {}
 
     manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
@@ -1419,6 +1469,21 @@
     if (rank <= 100) return 20000;
     if (rank <= 1000) return 10000;
     return 0;
+  }
+
+  // 상위 점령 버프 구역: 천상(heaven), 절대(abyss) -> 50/40/30/25/20%
+  // 일반 점령 버프 구역: 빙하/불꽃/초원/암흑 -> 30/25/20/15/10%
+  function isPremiumBuffZone(zk) {
+    return zk === 'heaven' || zk === 'abyss';
+  }
+
+  function getZoneBuffByRank(zk, rankCodeOrNum) {
+    const r = parseInt(String(rankCodeOrNum || ''), 10);
+    if (!r || r < 1 || r > 5) return 0;
+    if (isPremiumBuffZone(zk)) {
+      return [0, 50, 40, 30, 25, 20][r] || 0;
+    }
+    return [0, 30, 25, 20, 15, 10][r] || 0;
   }
 
   // ==================== 🚀 1. CSV/JSON 시트 파서 엔진 (복구 완료) ====================
@@ -1932,6 +1997,9 @@
 
     const curStones = ourCur ? ourCur.totalStones : 0;
     const prevStones = ourPrev ? ourPrev.totalStones : 0;
+    const curMaxBuff = ourCur
+      ? ourCur.records.reduce((mx, r) => Math.max(mx, getZoneBuffByRank(r.zoneKey, r.rank)), 0)
+      : 0;
     const curScore = ourCur ? ourCur.totalScore : 0;
     const progPct = (ourPrev && ourPrev.totalScore > 0) ? Math.round((curScore / ourPrev.totalScore) * 100) : null;
 
@@ -1961,7 +2029,7 @@
             ${ourCur ? ourCur.tags.filter(t=>t.key!=='our').map(t => `<span class="tac-tag ${t.cls}">${t.label}</span>`).join('') : ''}
           </div>
           <div style="font-size:13px; font-weight:800; color:#ffffff;">
-            예상 각성석: <strong style="color:#34d399; font-size:15px;">${curStones.toLocaleString()}개</strong>
+            예상 각성석: <strong style="color:#34d399; font-size:15px;">${curStones.toLocaleString()}개</strong>${curMaxBuff > 0 ? ` <strong style="color:#fde047;">(+${curMaxBuff}% 버프)</strong>` : ''}
             ${ourPrev ? `<span style="color:#94a3b8; font-size:12px;">(전주 ${prevStones.toLocaleString()}개 / 화력 진행률 <strong style="color:#38bdf8;">${progPct}%</strong>)</span>` : ''}
           </div>
         </div>
@@ -2050,7 +2118,7 @@
 
     const optionsHtml = cutRanks.map(rNum => {
       const rewardStone = getStoneRewardByRank(rNum).toLocaleString();
-      const bonusMap = { 1: '+50% 버프', 2: '+40% 버프', 3: '+30% 버프', 4: '+25% 버프', 5: '+20% 버프' };
+      const bonusMap = { 1: '천상·절대 +50% / 외 +30%', 2: '천상·절대 +40% / 외 +25%', 3: '천상·절대 +30% / 외 +20%', 4: '천상·절대 +25% / 외 +15%', 5: '천상·절대 +20% / 외 +10%' };
       const bonusTxt = bonusMap[rNum] ? ` · ${bonusMap[rNum]}` : '';
       return `<option value="${rNum}" ${selectedTargetCutRank === rNum ? 'selected' : ''}>🎯 ${rNum}위 컷 비교 (보상 ${rewardStone}개${bonusTxt})</option>`;
     }).join('');
@@ -2161,7 +2229,8 @@
       const cfg = ZONE_CONFIG[tabKey];
       mainCard.style.borderLeftColor = cfg.color;
       document.getElementById("view_title").innerHTML = cfg.title;
-      document.getElementById("view_subtitle").innerHTML = `<span style="color:#f43f5e; font-weight:bold;">1~5위 점령 보너스(50%~20%) 획득 구간</span> · 지난주 Top 5 길드의 이번 주 이동/존버 여부 실시간 추적`;
+      const tierTxt = isPremiumBuffZone(tabKey) ? "상위 50%/40%/30%/25%/20%" : "일반 30%/25%/20%/15%/10%";
+      document.getElementById("view_subtitle").innerHTML = `<span style="color:#f43f5e; font-weight:bold;">1~5위 점령 보너스(${tierTxt}) 획득 구간</span> · 지난주 Top 5 길드의 이번 주 이동/존버 여부 실시간 추적`;
       searchBox.style.display = "none";
       chipsBar.style.display = "none";
       cardContainer.style.display = "none";
@@ -2683,17 +2752,28 @@
 
   // ==================== 🎯 목표 등수 배분 & 각성석 최적화 플래너 ====================
   const PLAN_OPTIONS = [
-    { code: 'none', label: '미투입 (0점)',        stones: 0,      buff: 0 },
-    { code: 'fee',  label: '참가비 1타 (1~2만)',   stones: 15000,  buff: 0 },
-    { code: '50',   label: '50위컷 (4만개)',       stones: 40000,  buff: 0 },
-    { code: '20',   label: '20위컷 (6만개)',       stones: 60000,  buff: 0 },
-    { code: '10',   label: '10위컷 (8만개)',       stones: 80000,  buff: 0 },
-    { code: '5',    label: '5위 (+20% · 10만)',    stones: 100000, buff: 20 },
-    { code: '4',    label: '4위 (+25% · 15만)',    stones: 150000, buff: 25 },
-    { code: '3',    label: '3위 (+30% · 20만)',    stones: 200000, buff: 30 },
-    { code: '2',    label: '2위 (+40% · 25만)',    stones: 250000, buff: 40 },
-    { code: '1',    label: '1위 (+50% · 30만)',    stones: 300000, buff: 50 }
+    { code: 'none', label: '미투입 (0점)',        stones: 0,      rankNum: 0 },
+    { code: 'fee',  label: '참가비 1타 (1~2만)',   stones: 15000,  rankNum: 0 },
+    { code: '50',   label: '50위컷 (4만개)',       stones: 40000,  rankNum: 50 },
+    { code: '20',   label: '20위컷 (6만개)',       stones: 60000,  rankNum: 20 },
+    { code: '10',   label: '10위컷 (8만개)',       stones: 80000,  rankNum: 10 },
+    { code: '5',    label: '5위 (10만)',           stones: 100000, rankNum: 5 },
+    { code: '4',    label: '4위 (15만)',           stones: 150000, rankNum: 4 },
+    { code: '3',    label: '3위 (20만)',           stones: 200000, rankNum: 3 },
+    { code: '2',    label: '2위 (25만)',           stones: 250000, rankNum: 2 },
+    { code: '1',    label: '1위 (30만)',           stones: 300000, rankNum: 1 }
   ];
+
+  function getPlanOptionForZone(zk, code) {
+    const base = PLAN_OPTIONS.find(o => o.code === code) || PLAN_OPTIONS[0];
+    const buff = getZoneBuffByRank(zk, base.code);
+    let label = base.label;
+    if (base.rankNum >= 1 && base.rankNum <= 5) {
+      const stoneMan = Math.round(base.stones / 10000);
+      label = `${base.rankNum}위 (+${buff}% · ${stoneMan}만)`;
+    }
+    return { code: base.code, stones: base.stones, buff, label };
+  }
 
   function onZonePlanSelectChange(zk, val) {
     zoneTargetPlans[zk] = val;
@@ -2701,9 +2781,21 @@
     renderGuildTargetPlanner();
   }
 
+  function toggleZonePlanPin(zk) {
+    zonePlanPinned[zk] = !zonePlanPinned[zk];
+    try { localStorage.setItem(`shk_guild_plan_pins_${OUR_GUILD_KEY}_v1`, JSON.stringify(zonePlanPinned)); } catch (e) {}
+    renderGuildTargetPlanner();
+  }
+
   function resetAllZonePlans() {
-    ZONE_KEYS.forEach(zk => { zoneTargetPlans[zk] = 'none'; });
-    try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
+    ZONE_KEYS.forEach(zk => {
+      zoneTargetPlans[zk] = 'none';
+      zonePlanPinned[zk] = false;
+    });
+    try {
+      localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans));
+      localStorage.setItem(`shk_guild_plan_pins_${OUR_GUILD_KEY}_v1`, JSON.stringify(zonePlanPinned));
+    } catch (e) {}
     renderGuildTargetPlanner();
   }
 
@@ -3019,43 +3111,64 @@
     `;
   }
 
-  // mode: 'maxStones' (순수 각성석 최대화) | 'topBuff' (최소 1곳 1~2위 점령 버프 확보 + 각성석 최대화)
+  function isTupleBetter(cand, best) {
+    if (!best) return true;
+    for (let i = 0; i < cand.length; i++) {
+      if (cand[i] !== best[i]) return cand[i] > best[i];
+    }
+    return false;
+  }
+
+  // mode: 'maxStones' (순수 각성석 최대화) | 'topBuff' (최고 점령버프 우선[천상·절대 1위 +50% > 2위 +40% > +30%...] + 남은 화력 각성석 최대화)
   function runAutoOptimizePlan(mode) {
     const { power: budget } = getOurAvailableGuildPower();
+    const ourCur = guildDatabase.find(g => isOurGuild(g.name));
     const manualSummary = getManualZoneSummary();
     const models = {};
     ZONE_KEYS.forEach(zk => { models[zk] = computeZonePredictionModel(zk); });
 
-    // 각 구역에 이미 수동 기투입된 점수는 예산에서 이미 지출된 상태이므로,
-    // 해당 구역의 총 소요 점수는 max(목표 필요 점수, 이미 기투입한 점수)로 정확히 계산!
+    // 구역별 후보 생성:
+    // - 📌 고정(zonePlanPinned[zk])된 구역은 현재 선택된 목표만 후보로 고정!
+    // - 버프는 실제 구역별 티어(천상·절대 50~20% vs 일반 30~10%) 적용!
     const zoneChoices = ZONE_KEYS.map(zk => {
       const alreadyScore = manualSummary.byZone[zk].score;
       const alreadyHits = manualSummary.byZone[zk].hits;
-      return PLAN_OPTIONS.map(opt => {
+      const hasEntered = Boolean((ourCur?.zoneMap?.[zk]?.score || 0) > 0 || alreadyHits > 0);
+      const pinned = Boolean(zonePlanPinned[zk]);
+      const pinnedCode = zoneTargetPlans[zk] || 'none';
+      const optsToTry = pinned
+        ? [getPlanOptionForZone(zk, pinnedCode)]
+        : PLAN_OPTIONS.map(o => getPlanOptionForZone(zk, o.code));
+
+      return optsToTry.map(opt => {
         const rawNeed = (opt.code === 'fee' && alreadyHits > 0)
           ? alreadyScore
           : models[zk].getNeededScoreForRank(opt.code);
+        // 이미 진입/기투입한 구역(예: 천사길드의 천상)에서 상위 버프를 먹는 경우 동점 시 우선 가산
+        const affinity = (hasEntered && opt.buff >= 30) ? (zk === 'heaven' ? 2 : 1) : 0;
         return {
           code: opt.code,
           cost: Math.max(rawNeed, alreadyScore),
           stones: opt.stones,
-          buff: opt.buff
+          buff: opt.buff,
+          affinity
         };
       });
     });
 
-    let bestScore = -1;
+    let bestTuple = null;
     let bestPlan = null;
     const curPick = new Array(6);
 
-    function dfs(idx, usedCost, sumStones, maxBuff) {
+    function dfs(idx, usedCost, sumStones, maxBuff, sumAffinity) {
       if (usedCost > budget) return;
       if (idx === 6) {
-        if (mode === 'topBuff' && maxBuff < 40) return; // 1~2위(+40%~+50%) 미달 제외
-        // 점수 기준: 각성석 합계 최우선, 동점이면 점령 버프 높은 쪽, 그다음 여유 화력 많은 쪽
-        const metric = sumStones * 1000 + maxBuff * 500 + Math.floor((budget - usedCost) / 10000);
-        if (metric > bestScore) {
-          bestScore = metric;
+        const rem = budget - usedCost;
+        const tuple = (mode === 'topBuff')
+          ? [maxBuff, sumStones, sumAffinity, rem]
+          : [sumStones, maxBuff, sumAffinity, rem];
+        if (isTupleBetter(tuple, bestTuple)) {
+          bestTuple = tuple;
           bestPlan = curPick.slice();
         }
         return;
@@ -3065,40 +3178,39 @@
         const c = choices[i];
         if (usedCost + c.cost <= budget) {
           curPick[idx] = c.code;
-          dfs(idx + 1, usedCost + c.cost, sumStones + c.stones, Math.max(maxBuff, c.buff));
+          dfs(idx + 1, usedCost + c.cost, sumStones + c.stones, Math.max(maxBuff, c.buff), sumAffinity + c.affinity);
         }
       }
     }
 
-    dfs(0, 0, 0, 0);
-
-    // 만약 1~2위 확보가 불가능하면 3위 이상으로 완화 재시도
-    if (!bestPlan && mode === 'topBuff') {
-      mode = 'maxStones';
-      dfs(0, 0, 0, 0);
-    }
+    dfs(0, 0, 0, 0, 0);
 
     if (bestPlan) {
       ZONE_KEYS.forEach((zk, i) => { zoneTargetPlans[zk] = bestPlan[i]; });
       try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
       renderGuildTargetPlanner();
     } else {
-      alert("가용 투력이 부족하여 추천 조합을 찾지 못했습니다.");
+      const hasPins = ZONE_KEYS.some(zk => zonePlanPinned[zk]);
+      alert(hasPins
+        ? "고정(📌)한 구역의 필요 점수가 현재 가용 투력을 초과합니다. 투력 기준을 확인하거나 일부 고정을 해제해 주세요."
+        : "가용 투력이 부족하여 추천 조합을 찾지 못했습니다.");
     }
   }
 
   function copyGuildTargetPlan() {
     const { power: budget, source } = getOurAvailableGuildPower();
+    const manualSummary = getManualZoneSummary();
     let totalNeed = 0;
     let totalStones = 0;
     let maxBuff = 0;
     const lines = [`[${OUR_GUILD_NAME} 이계 쟁탈전 목표 배분표 | 가용 투력 ${(budget/10000).toFixed(1)}만 (${source})]`];
     ZONE_KEYS.forEach(zk => {
       const code = zoneTargetPlans[zk] || 'none';
-      if (code === 'none') return;
-      const opt = PLAN_OPTIONS.find(o => o.code === code) || PLAN_OPTIONS[0];
+      const manualScore = (manualSummary.byZone[zk] || {}).score || 0;
+      if (code === 'none' && manualScore === 0) return;
+      const opt = getPlanOptionForZone(zk, code);
       const model = computeZonePredictionModel(zk);
-      const need = model.getNeededScoreForRank(code);
+      const need = Math.max(model.getNeededScoreForRank(code), manualScore);
       totalNeed += need;
       totalStones += opt.stones;
       maxBuff = Math.max(maxBuff, opt.buff);
@@ -3199,7 +3311,7 @@
     // 0단계: 수동 기투입(이미 친 인원) 먼저 고정 반영 & 잔여 타수(rem)에서 차감!
     ZONE_KEYS.forEach(zk => {
       const code = zoneTargetPlans[zk] || 'none';
-      const opt = PLAN_OPTIONS.find(o => o.code === code) || PLAN_OPTIONS[0];
+      const opt = getPlanOptionForZone(zk, code);
       const model = computeZonePredictionModel(zk);
       const need = model.getNeededScoreForRank(code);
       const mInfo = manualSummary.byZone[zk];
@@ -3430,7 +3542,9 @@
       const cfg = ZONE_CONFIG[zk];
       const model = computeZonePredictionModel(zk);
       const selCode = zoneTargetPlans[zk] || 'none';
-      const opt = PLAN_OPTIONS.find(o => o.code === selCode) || PLAN_OPTIONS[0];
+      const opt = getPlanOptionForZone(zk, selCode);
+      const isPrem = isPremiumBuffZone(zk);
+      const isPinned = Boolean(zonePlanPinned[zk]);
       const needScore = model.getNeededScoreForRank(selCode);
       const manualZoneScore = (getManualZoneSummary().byZone[zk] || {}).score || 0;
       const ourZoneCur = Math.max(ourCur?.zoneMap?.[zk]?.score || 0, manualZoneScore);
@@ -3445,17 +3559,27 @@
       if (selCode === '1' || selCode === '2' || selCode === '3') cardCls = "active-top";
       else if (selCode === 'fee') cardCls = "active-fee";
       else if (selCode !== 'none') cardCls = "active-target";
+      if (isPinned) cardCls += " is-pinned";
 
-      const optsHtml = PLAN_OPTIONS.map(o =>
-        `<option value="${o.code}" ${o.code === selCode ? 'selected' : ''}>${o.label}</option>`
-      ).join('');
+      const optsHtml = PLAN_OPTIONS.map(o => {
+        const zOpt = getPlanOptionForZone(zk, o.code);
+        return `<option value="${zOpt.code}" ${zOpt.code === selCode ? 'selected' : ''}>${zOpt.label}</option>`;
+      }).join('');
+
+      const tierBadgeHtml = isPrem
+        ? `<span class="zone-tier-pill premium" title="천상·절대 구역은 1~5위 점령 버프 +50%/40%/30%/25%/20%">최대+50%</span>`
+        : `<span class="zone-tier-pill normal" title="일반 구역은 1~5위 점령 버프 +30%/25%/20%/15%/10%">최대+30%</span>`;
 
       return `
         <div class="planner-zone-card ${cardCls}">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:13.5px; color:#fff; cursor:pointer;" onclick="switchZoneView('${zk}')">${cfg.icon} ${cfg.name}</strong>
-            <span style="font-size:11px; color:#94a3b8;">${ourZoneRank ? `현재 ${ourZoneRank}위` : '미진입'}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <strong style="font-size:13.5px; color:#fff; cursor:pointer;" onclick="switchZoneView('${zk}')">${cfg.icon} ${cfg.name}</strong>
+              ${tierBadgeHtml}
+            </div>
+            <button type="button" class="btn-zone-pin ${isPinned ? 'pinned' : ''}" title="고정 시 자동 추천을 눌러도 이 구역 목표를 유지합니다." onclick="toggleZonePlanPin('${zk}')">${isPinned ? '📌 고정됨' : '📌 고정'}</button>
           </div>
+          <div style="font-size:10.5px; color:#94a3b8; margin-top:-2px;">${ourZoneRank ? `현재 ${ourZoneRank}위` : '미진입'}</div>
           <select class="planner-select" onchange="onZonePlanSelectChange('${zk}', this.value)">
             ${optsHtml}
           </select>
@@ -3528,7 +3652,7 @@
           <span style="font-size:12px; color:#94a3b8;">구역별 목표 등수 선택 · 분산 50위컷 예측 반영 · 각성석 최대화 자동 추천</span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation();">
-          <button onclick="runAutoOptimizePlan('topBuff')" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:6px 11px; font-size:12px;">👑 1~2위 점령 + 각성석 최적 추천</button>
+          <button onclick="runAutoOptimizePlan('topBuff')" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:6px 11px; font-size:12px;" title="천상·절대 1위(+50%) 등 최고 점령버프를 최우선 확보한 뒤 남은 화력으로 각성석을 최대화합니다.">👑 최고 버프(+50% 우선) + 각성석 최적</button>
           <button onclick="runAutoOptimizePlan('maxStones')" class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); padding:6px 11px; font-size:12px;">⚡ 각성석 최대화 추천</button>
           <button onclick="resetAllZonePlans()" class="action-btn" style="background:#334155; padding:6px 10px; font-size:11.5px;">초기화</button>
           <span class="acc-arrow-pill" id="planner_acc_btn" onclick="toggleGuildSectionAccordion('guild_target_planner_box', 'planner_acc_btn')">${isCollapsed ? '펴기 ▼' : '접기 ▲'}</span>
@@ -3843,7 +3967,7 @@
           </td>
           <td>${prevColHtml}</td>
           <td style="color:${isTop5 ? '#34d399' : '#94a3b8'};">${item.stones.toLocaleString()}개</td>
-          <td style="font-size:12px;">${isTop5 ? '<span style="color:#fde047; border:1px solid #eab308; padding:2px 6px; border-radius:4px;">보너스 획득</span>' : '-'}</td>
+          <td style="font-size:12px;">${isTop5 ? `<span style="color:${isPremiumBuffZone(tabKey) ? '#fde047' : '#7dd3fc'}; border:1px solid ${isPremiumBuffZone(tabKey) ? '#eab308' : '#0284c7'}; padding:2px 6px; border-radius:4px; font-weight:800;">+${getZoneBuffByRank(tabKey, item.rank)}% 버프</span>` : '-'}</td>
         </tr>
       `;
     }).join('');
