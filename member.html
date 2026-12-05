@@ -442,9 +442,12 @@
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
       <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">길드원 예상 투력 분석</h3>
       <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">소속 길드 비밀번호를 입력하면<br>해당 길드의 투력 시트로 자동 연동됩니다.</p>
-      <input type="password" id="gate_pw_input" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') verifyPw()"
-        style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
-      <button id="gate_submit_btn" onclick="verifyPw()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
+      <form onsubmit="event.preventDefault(); verifyPw();">
+        <input type="text" name="username" value="soul-hunter-member" autocomplete="username" style="display:none;" aria-hidden="true">
+        <input type="password" id="gate_pw_input" name="password" autocomplete="current-password" placeholder="비밀번호 입력"
+          style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
+        <button type="submit" id="gate_submit_btn" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
+      </form>
     </div>
   </div>
 
@@ -455,12 +458,15 @@
       <div style="font-size:30px; margin-bottom:8px;">⚙️</div>
       <h3 style="color:#fde047; font-size:18px; font-weight:900; margin-bottom:6px;">관리자 모드 인증</h3>
       <p style="color:#cbd5e1; font-size:12.5px; margin-bottom:14px;">길드원 이름 수정 · 삭제 · 빈칸 추가를 위해<br>관리자 비밀번호를 입력해 주세요.</p>
-      <input type="password" id="admin_pw_input" placeholder="관리자 비밀번호" onkeydown="if(event.key==='Enter') verifyAdminPw()"
-        style="width:100%; text-align:center; padding:11px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:10px; outline:none;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button onclick="closeAdminModal()" style="background:#334155; border:1px solid #475569; padding:11px; border-radius:10px; color:#e2e8f0; font-size:14px; font-weight:800; cursor:pointer;">취소</button>
-        <button id="admin_submit_btn" onclick="verifyAdminPw()" style="background:linear-gradient(135deg,#f59e0b,#d97706); border:1px solid #fde047; padding:11px; border-radius:10px; color:#1c1917; font-size:14px; font-weight:900; cursor:pointer;">확인</button>
-      </div>
+      <form onsubmit="event.preventDefault(); verifyAdminPw();">
+        <input type="text" name="username" value="soul-hunter-member-admin" autocomplete="username" style="display:none;" aria-hidden="true">
+        <input type="password" id="admin_pw_input" name="password" autocomplete="current-password" placeholder="관리자 비밀번호"
+          style="width:100%; text-align:center; padding:11px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:10px; outline:none;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" onclick="closeAdminModal()" style="background:#334155; border:1px solid #475569; padding:11px; border-radius:10px; color:#e2e8f0; font-size:14px; font-weight:800; cursor:pointer;">취소</button>
+          <button type="submit" id="admin_submit_btn" style="background:linear-gradient(135deg,#f59e0b,#d97706); border:1px solid #fde047; padding:11px; border-radius:10px; color:#1c1917; font-size:14px; font-weight:900; cursor:pointer;">확인</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -471,6 +477,8 @@
         <div class="header-sub">1타 점수 → 3타 예상(×3) 자동 계산 · 모바일 최적화 타수 배분 시뮬레이터</div>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <a href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; border-color:#38bdf8; color:#7dd3fc;">⚔️ 전략 분석실</a>
+        <a href="index.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center;">🏠 공략툴</a>
         <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 전환</button>
         <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
         <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
@@ -738,7 +746,11 @@
 
   function switchGuildAccount() {
     sessionStorage.removeItem("unified_member_auth_pw");
-    if (CURRENT_GUILD_KEY) sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
+    sessionStorage.removeItem("unified_member_profile");
+    if (CURRENT_GUILD_KEY) {
+      sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
+      sessionStorage.removeItem(`member_auth_pw_${CURRENT_GUILD_KEY}`);
+    }
     activePw = "";
     adminPw = "";
     isAdminMode = false;
@@ -1140,7 +1152,18 @@
     return dynamicRoster.find(n => n.toLowerCase() === q) || null;
   }
 
-  function applySheetJson(json) {
+  function saveLocalMemberCache(json) {
+    if (!CURRENT_GUILD_KEY || !json || !Array.isArray(json.rows)) return;
+    try {
+      localStorage.setItem(`shk_member_rows_cache_${CURRENT_GUILD_KEY}`, JSON.stringify({
+        ts: Date.now(),
+        rows: json.rows,
+        prevTotal: json.prevTotal || 0
+      }));
+    } catch (e) {}
+  }
+
+  function applySheetJson(json, isFromCache = false) {
     sheetSlots = [];
     dynamicRoster = [];
     memberData = {};
@@ -1174,8 +1197,10 @@
       prevWeekClosingTotal = Number(json.prevTotal);
     }
     const now = new Date();
-    document.getElementById("sync_status_badge").innerText =
-      `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
+    document.getElementById("sync_status_badge").innerText = isFromCache
+      ? "⚡ 캐시 즉시 표시 · 최신화 중..."
+      : `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
+    if (!isFromCache) saveLocalMemberCache(json);
     updateAdminUI();
     renderAll();
   }
@@ -1185,13 +1210,25 @@
     const btnEl = document.getElementById("gate_submit_btn");
     const val = overridePw !== null ? String(overridePw).trim() : (inputEl?.value || "").trim();
     if (!val) return;
-    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "길드 시트 연결 중..."; }
+    if (btnEl && !isSilent) { btnEl.disabled = true; btnEl.innerText = "길드 시트 연결 중..."; }
     try {
-      // 1단계: 중앙 라우터에서 비밀번호 검증 & 소속 길드 웹앱 URL 수신
-      const routeRes = await fetch(`${CENTRAL_ROUTER_URL}?action=member_route&pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+      // ★ 최적화 1: 이미 세션에 같은 비밀번호의 길드 프로필이 있으면 중앙 라우터 왕복을 생략하고 바로 시트 직행! (속도 2배!)
+      if (isSilent && MEMBER_WEBHOOK_URL && val === activePw) {
+        const directRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+        const directJson = await directRes.json();
+        if (directJson && directJson.ok) {
+          document.getElementById("gate_lock_overlay").style.display = "none";
+          applySheetJson(directJson, false);
+          return;
+        }
+      }
+
+      // ★ 최적화 2: 최초 로그인 시 withData=1로 요청 -> 중앙 Apps Script가 구글 내부망으로 멤버 시트까지 1번에 프록시 반환!
+      const routeRes = await fetch(`${CENTRAL_ROUTER_URL}?action=member_route&withData=1&pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
       const routeJson = await routeRes.json();
       if (!routeJson || !routeJson.ok || !routeJson.memberWebhookUrl) {
         sessionStorage.removeItem("unified_member_auth_pw");
+        sessionStorage.removeItem("unified_member_profile");
         activePw = "";
         document.getElementById("gate_lock_overlay").style.display = "flex";
         if (!isSilent) alert("비밀번호가 일치하지 않습니다.");
@@ -1201,17 +1238,32 @@
 
       applyMemberGuildProfile(routeJson);
 
-      // 2단계: 배정된 소속 길드 멤버 시트 데이터 로드
-      const sheetRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
-      const sheetJson = await sheetRes.json();
+      // 서버가 1-Hop으로 sheetData를 함께 내려줬으면 2번째 요청 생략!
+      let sheetJson = (routeJson.sheetData && routeJson.sheetData.ok) ? routeJson.sheetData : null;
+      if (!sheetJson) {
+        // 구버전 Apps Script 폴백: 배정된 소속 길드 멤버 시트 직접 호출
+        const sheetRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
+        sheetJson = await sheetRes.json();
+      }
+
       if (sheetJson && sheetJson.ok) {
         activePw = val;
         sessionStorage.setItem("unified_member_auth_pw", val);
+        sessionStorage.setItem("unified_member_profile", JSON.stringify({
+          guildKey: CURRENT_GUILD_KEY,
+          guildName: CURRENT_GUILD_NAME,
+          shortName: CURRENT_GUILD_SHORT,
+          memberWebhookUrl: MEMBER_WEBHOOK_URL
+        }));
+        // guild.html 전략 플래너와 자동 세션 공유
+        sessionStorage.setItem(`member_auth_pw_${CURRENT_GUILD_KEY}`, val);
+
         document.getElementById("gate_lock_overlay").style.display = "none";
-        applySheetJson(sheetJson);
+        applySheetJson(sheetJson, false);
         if (!isSilent) showToast(`✅ [${CURRENT_GUILD_SHORT}] 길드 시트 연결 완료!`);
       } else {
         sessionStorage.removeItem("unified_member_auth_pw");
+        sessionStorage.removeItem("unified_member_profile");
         activePw = "";
         document.getElementById("gate_lock_overlay").style.display = "flex";
         if (!isSilent) alert(`[${CURRENT_GUILD_SHORT}] 멤버 시트 비밀번호(SERVER_PW)가 라우터 설정과 일치하지 않습니다. 해당 길드 Apps Script를 확인해 주세요.`);
@@ -1226,6 +1278,18 @@
 
   function checkAuth() {
     if (activePw) {
+      // ★ 최적화 3: 세션 프로필 + 로컬 캐시가 있으면 0.05초 만에 즉시 렌더링 후 백그라운드 최신화!
+      try {
+        const cachedProf = JSON.parse(sessionStorage.getItem("unified_member_profile") || "null");
+        if (cachedProf && cachedProf.memberWebhookUrl) {
+          applyMemberGuildProfile(cachedProf);
+          const cachedData = JSON.parse(localStorage.getItem(`shk_member_rows_cache_${CURRENT_GUILD_KEY}`) || "null");
+          if (cachedData && Array.isArray(cachedData.rows)) {
+            document.getElementById("gate_lock_overlay").style.display = "none";
+            applySheetJson(cachedData, true);
+          }
+        }
+      } catch (e) {}
       verifyPw(activePw, true);
     } else {
       setTimeout(() => document.getElementById("gate_pw_input")?.focus(), 80);
@@ -1342,7 +1406,7 @@
         return;
       }
       document.getElementById("gate_lock_overlay").style.display = "none";
-      applySheetJson(json);
+      applySheetJson(json, false);
       if (isManual) showToast(`☁️ [${CURRENT_GUILD_SHORT}] 시트 동기화 완료!`);
     } catch (err) {
       badge.innerText = "⚠️ 시트 연동 실패";
