@@ -427,6 +427,50 @@
     html.theme-light .ord-hit-btn.sel-plan { background: #0284c7 !important; color: #ffffff !important; }
     html.theme-light .ord-hit-btn.sel-done { background: #059669 !important; color: #ffffff !important; }
 
+    /* ==================== 📸 한 화면 스샷 최적화 컴팩트 레이아웃 ==================== */
+    /* 1) 길드원 30명 2단 컴팩트 그리드 (세로 길이 50% 단축!) */
+    .m-roster-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .m-roster-2col { grid-template-columns: 1fr; } }
+    .m-compact-table th { padding: 6px 6px !important; font-size: 11.5px !important; }
+    .m-compact-table td { padding: 4px 6px !important; font-size: 12px !important; line-height: 1.3 !important; }
+
+    /* 2) 전 구역 편성표 / 현황판 3열 고정(6구역 = 딱 2줄) + 슬림 칩 */
+    .opt-roster-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    @media (max-width: 900px) { .opt-roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+    @media (max-width: 560px) { .opt-roster-grid { grid-template-columns: 1fr !important; } }
+    .opt-roster-card { padding: 8px 10px !important; }
+    .opt-roster-chip {
+      padding: 2.5px 6px !important;
+      font-size: 11px !important;
+      margin: 2.5px 3px 0 0 !important;
+      border-radius: 5px !important;
+    }
+
+    /* 3) 이미 친 인원 기투입 칩 영역 최대 높이 제한 + 컴팩트 */
+    .manual-chips-wrap {
+      gap: 4px !important;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .manual-hit-chip {
+      padding: 2.5px 7px !important;
+      font-size: 11px !important;
+      border-radius: 6px !important;
+    }
+
+    /* 4) 타수 배분 오더 테이블 슬림화 (한 눈에 더 많이 들어오게) */
+    .ord-compact-table th { padding: 7px 6px !important; font-size: 12px !important; }
+    .ord-compact-table td { padding: 5px 6px !important; font-size: 12px !important; }
+    .ord-compact-table .ord-hit-btn { padding: 3.5px 7px !important; font-size: 11px !important; }
+    .ord-compact-table .ord-tag { padding: 1px 5px !important; font-size: 10.5px !important; margin: 1px !important; }
+    
     #guild_toast_bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #064e3b; border: 1.5px solid #34d399; color: #ecfdf5;
@@ -3486,74 +3530,81 @@
       </div>`;
     }).join('');
 
+    const isOrderTableCollapsed = Boolean(window._ordTableCollapsed);
     box.innerHTML = `
-      <div class="card" style="border-left:4px solid #f59e0b;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <div class="card" style="border-left:4px solid #f59e0b; padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h2 style="font-size:16.5px; font-weight:900; color:#fde047;">🎯 실시간 컷 연동 · 길드원 타수 배분 오더</h2>
-            <span style="font-size:12px; color:#94a3b8;">여기서 배분한 🔒완료(기투입) · 🎯예정 타수와 목표 등수는 [⚔️ 쟁탈전 실시간 분석] 탭에 실시간 동기화됩니다.</span>
+            <h2 style="font-size:16px; font-weight:900; color:#fde047;">🎯 실시간 컷 연동 · 길드원 타수 배분 오더</h2>
+            <span style="font-size:11.5px; color:#94a3b8;">🔒완료(기투입) · 🎯예정 타수와 목표 등수는 [⚔️ 쟁탈전 실시간 분석] 탭과 실시간 동기화됩니다.</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="runAutoOptimizePlan('topBuff'); runOrderAutoAllocateToTargets();" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309);">👑 버프최적+자동배분</button>
-            <button type="button" onclick="runOrderAutoAllocateToTargets()" class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb);">🚀 현재 목표컷 자동 배분</button>
-            <button type="button" onclick="copyUnifiedOrderText()" class="action-btn" style="background:#059669;">📋 오더 복사</button>
-            <button type="button" onclick="clearAllOrderPlanned()" class="action-btn" style="background:#334155;">예정 초기화</button>
-            <button type="button" onclick="clearOrderCustomTargets()" class="action-btn" style="background:#475569;">직접목표 비우기</button>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" onclick="runAutoOptimizePlan('topBuff'); runOrderAutoAllocateToTargets();" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:6px 10px; font-size:11.5px;">👑 버프최적+자동배분</button>
+            <button type="button" onclick="runOrderAutoAllocateToTargets()" class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); padding:6px 10px; font-size:11.5px;">🚀 목표컷 자동배분</button>
+            <button type="button" onclick="copyUnifiedOrderText()" class="action-btn" style="background:#059669; padding:6px 10px; font-size:11.5px;">📋 오더 복사</button>
+            <button type="button" onclick="clearAllOrderPlanned()" class="action-btn" style="background:#334155; padding:6px 9px; font-size:11.5px;">예정 초기화</button>
+            <button type="button" onclick="clearOrderCustomTargets()" class="action-btn" style="background:#475569; padding:6px 9px; font-size:11.5px;">직접목표 비우기</button>
           </div>
         </div>
 
         <div class="ord-dock">
           <div class="ord-zone-grid">${goalCardsHtml}</div>
-          <div class="ord-mode-bar" style="border-color:${curCfg.color};">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <strong style="font-size:14.5px; color:#fff;">${curCfg.icon} ${curCfg.name}구역</strong>
-              <span style="font-size:12.5px; color:#fde047; font-weight:800;">합계 ${curSt.totalScore.toLocaleString()}점 (${curSt.totalHits}타)</span>
-              ${curSt.need > 0 ? `<span style="font-size:12px; font-weight:800; color:${curDiff>=0?'#34d399':'#fda4af'};">목표 대비 ${curDiff>=0?'+':''}${curDiff.toLocaleString()}점</span>` : ''}
-            </div>
+          <div class="ord-mode-bar" style="border-color:${curCfg.color}; padding:8px 12px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:14px; color:#fff;">${curCfg.icon} ${curCfg.name}구역</strong>
+              <span style="font-size:12px; color:#fde047; font-weight:800;">합계 ${curSt.totalScore.toLocaleString()}점 (${curSt.totalHits}타)</span>
+              ${curSt.need > 0 ? `<span style="font-size:11.5px; font-weight:800; color:${curDiff>=0?'#34d399':'#fda4af'};">목표 대비 ${curDiff>=0?'+':''}${curDiff.toLocaleString()}점</span>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <div class="ord-mode-switch">
-                <button type="button" class="ord-mode-btn ${orderInputMode==='plan'?'act-plan':''}" onclick="orderInputMode='plan'; renderOrderTabView();">🎯 배정 예정 입력</button>
-                <button type="button" class="ord-mode-btn ${orderInputMode==='done'?'act-done':''}" onclick="orderInputMode='done'; renderOrderTabView();">🔒 이미 침(완료) 입력</button>
+                <button type="button" class="ord-mode-btn ${orderInputMode==='plan'?'act-plan':''}" onclick="orderInputMode='plan'; renderOrderTabView();">🎯 배정 예정</button>
+                <button type="button" class="ord-mode-btn ${orderInputMode==='done'?'act-done':''}" onclick="orderInputMode='done'; renderOrderTabView();">🔒 이미 침(완료)</button>
               </div>
-              <button type="button" onclick="dumpOrderRemainingToZone()" class="action-btn" style="background:#b45309; padding:6px 10px; font-size:11.5px;">🔥 잔여 몰빵</button>
-              <button type="button" onclick="clearOrderCurrentZone()" class="action-btn" style="background:#334155; padding:6px 10px; font-size:11.5px;">현재 구역 비우기</button>
+              <button type="button" onclick="dumpOrderRemainingToZone()" class="action-btn" style="background:#b45309; padding:5px 9px; font-size:11px;">🔥 잔여 몰빵</button>
+              <button type="button" onclick="clearOrderCurrentZone()" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11px;">구역 비우기</button>
             </div>
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <!-- 📸 스샷 찍기 좋게 6구역 투입 현황판을 바로 아래 3열(2줄)로 압축 배치! -->
+        <div style="background:#0b1120; border:1.5px solid #334155; border-radius:11px; padding:10px 12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <strong style="font-size:13.5px; color:#fff;">🗺️ 전 구역 투입 현황판 (예상 각성석 ${totalStones.toLocaleString()}개${maxBuff > 0 ? ` + 버프 +${maxBuff}%` : ''})</strong>
+            <span style="font-size:12px; color:#6ee7b7; font-weight:800;">🔒완료 ${grandDoneScore.toLocaleString()}점 + 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)</span>
+          </div>
+          <div class="opt-roster-grid">${boardCardsHtml}</div>
+        </div>
+
+        <!-- 길드원 개별 타수 배분표 (접기/펴기 토글로 스샷 시 깔끔하게 숨기기 가능) -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div class="filter-chips-bar" style="margin-bottom:0;">
             <div class="filter-chip ${orderFilterMode==='all'?'active':''}" onclick="orderFilterMode='all'; renderOrderTabView();">전체 (${roster.length})</div>
             <div class="filter-chip ${orderFilterMode==='rem'?'active':''}" onclick="orderFilterMode='rem'; renderOrderTabView();">잔여 타수 있음</div>
             <div class="filter-chip ${orderFilterMode==='cur'?'active':''}" onclick="orderFilterMode='cur'; renderOrderTabView();">현재 구역 투입</div>
           </div>
-          <input type="text" value="${escHtml(orderSearchQuery)}" placeholder="🔍 길드원 검색..." oninput="orderSearchQuery=this.value; renderOrderTabView();" style="padding:6px 10px; font-size:12.5px; min-width:170px;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" value="${escHtml(orderSearchQuery)}" placeholder="🔍 길드원 검색..." oninput="orderSearchQuery=this.value; renderOrderTabView();" style="padding:5px 9px; font-size:12px; width:150px;">
+            <button type="button" onclick="window._ordTableCollapsed=!window._ordTableCollapsed; renderOrderTabView();" class="acc-arrow-pill" style="cursor:pointer;">${isOrderTableCollapsed ? '배분표 펴기 ▼' : '배분표 접기 ▲'}</button>
+          </div>
         </div>
 
+        ${isOrderTableCollapsed ? '' : `
         <div class="table-container">
-          <table class="custom-table">
+          <table class="custom-table ord-compact-table">
             <thead>
               <tr>
-                <th style="width:58px;">순위</th>
+                <th style="width:48px;">순위</th>
                 <th style="text-align:left;">길드원</th>
                 <th>1타 점수</th>
-                <th>[${curCfg.name}] ${orderInputMode==='done' ? '🔒 완료 타수' : '🎯 예정 타수'}</th>
-                <th style="text-align:left;">전체 배분 현황</th>
-                <th>사용 / 잔여</th>
-                <th>남은 화력</th>
+                <th>[${curCfg.name}] ${orderInputMode==='done' ? '🔒 완료' : '🎯 예정'}</th>
+                <th style="text-align:left;">배분 현황</th>
+                <th>사용/잔여</th>
+                <th>남은화력</th>
               </tr>
             </thead>
             <tbody>${tableRowsHtml}</tbody>
           </table>
-        </div>
-      </div>
-
-      <div class="card" style="border-left:4px solid #38bdf8;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong style="font-size:15px; color:#fff;">🗺️ 전 구역 투입 현황판 (예상 각성석 ${totalStones.toLocaleString()}개${maxBuff > 0 ? ` + 버프 +${maxBuff}%` : ''})</strong>
-          <span style="font-size:12.5px; color:#6ee7b7; font-weight:800;">🔒완료 ${grandDoneScore.toLocaleString()}점 + 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)</span>
-        </div>
-        <div class="opt-roster-grid">${boardCardsHtml}</div>
+        </div>`}
       </div>`;
   }
 
@@ -3871,73 +3922,83 @@
           ...needFri.map(m => `<span class="manual-hit-chip" style="border-color:#f59e0b; color:#fde68a;" onclick="pickMemTabNick('${escHtml(m.nick)}')">🔄 ${escHtml(m.nick)} (금요 재갱신)</span>`)
         ].join('');
 
-    const tbodyHtml = list.map((m, idx) => {
+    const makeRowHtml = (m, idx) => {
       const done = m.hitScore > 0;
       return `<tr>
-        <td style="font-weight:800; color:${idx < 3 && done ? '#fde047' : '#94a3b8'};">${done ? (idx + 1) + '위' : '-'}</td>
-        <td style="text-align:left; font-weight:800; color:${done ? '#fff' : '#94a3b8'}; cursor:pointer;" onclick="pickMemTabNick('${escHtml(m.nick)}')">${escHtml(m.nick)}</td>
-        <td style="color:#38bdf8; font-weight:700;">${done ? m.hitScore.toLocaleString() + '점' : '-'}</td>
-        <td style="color:#fde047; font-weight:900;">${done ? m.est3x.toLocaleString() + '점' : '-'}</td>
-        <td>${getMemFreshBadge(m)}</td>
-        <td style="font-size:12px; color:#94a3b8;">${escHtml(done ? formatMemDate(m.updatedAt) : '-')}</td>
+        <td style="font-weight:800; color:${idx < 3 && done ? '#fde047' : '#94a3b8'};">${done ? (idx + 1) : '-'}</td>
+        <td style="text-align:left; font-weight:800; color:${done ? '#fff' : '#94a3b8'}; cursor:pointer; white-space:nowrap;" onclick="pickMemTabNick('${escHtml(m.nick)}')">${escHtml(m.nick)}</td>
+        <td style="color:#38bdf8; font-weight:700; white-space:nowrap;">${done ? m.hitScore.toLocaleString() : '-'}</td>
+        <td style="color:#fde047; font-weight:900; white-space:nowrap;">${done ? m.est3x.toLocaleString() : '-'}</td>
+        <td style="white-space:nowrap;">${getMemFreshBadge(m)}</td>
       </tr>`;
-    }).join('');
+    };
+    const halfIdx = Math.ceil(list.length / 2);
+    const leftRowsHtml = list.slice(0, halfIdx).map((m, i) => makeRowHtml(m, i)).join('');
+    const rightRowsHtml = list.slice(halfIdx).map((m, i) => makeRowHtml(m, i + halfIdx)).join('');
 
     box.innerHTML = `
       ${adminPanelHtml}
 
-      <div class="m-stat-grid">
-        <div class="m-stat-box" style="border-color:#10b981;"><div style="font-size:11.5px; color:#94a3b8; font-weight:700;">기입 완료</div><div style="font-size:20px; font-weight:900; color:#6ee7b7;">${entered.length} / ${list.length}명</div><div style="font-size:11px; color:#94a3b8;">미기입 ${missing.length}명</div></div>
-        <div class="m-stat-box" style="border-color:#38bdf8;"><div style="font-size:11.5px; color:#94a3b8; font-weight:700;">입력 3타 합계</div><div style="font-size:20px; font-weight:900; color:#38bdf8;">${memberPowerStats.enteredSum3x.toLocaleString()}점</div><div style="font-size:11px; color:#94a3b8;">1인 평균 ${avg3x.toLocaleString()}점</div></div>
-        <div class="m-stat-box" style="border-color:#fbbf24;"><div style="font-size:11.5px; color:#94a3b8; font-weight:700;">전원 환산 총점</div><div style="font-size:20px; font-weight:900; color:#fde047;">${memberPowerStats.proj30Sum.toLocaleString()}점</div><div style="font-size:11px; color:#94a3b8;">미기입 평균 추산</div></div>
-        <div class="m-stat-box" style="border-color:#a855f7;">
-          <div style="font-size:11.5px; color:#94a3b8; font-weight:700;">관리자 · 시트 동기화</div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">
-            <button type="button" onclick="onGuildAdminBtnClick()" class="action-btn" style="background:${isGuildAdminMode?'#b45309':'#334155'}; border:1px solid ${isGuildAdminMode?'#fde047':'#64748b'}; padding:5px 9px; font-size:11.5px;">${isGuildAdminMode?'⚙️ 관리자 ON':'⚙️ 관리자'}</button>
-            <button type="button" onclick="syncMemberPowerSheet()" class="action-btn" style="background:#059669; padding:5px 9px; font-size:11.5px;">🔄 갱신</button>
+      <div class="m-stat-grid" style="margin-bottom:10px;">
+        <div class="m-stat-box" style="border-color:#10b981; padding:9px 12px;"><div style="font-size:11px; color:#94a3b8; font-weight:700;">기입 완료</div><div style="font-size:18px; font-weight:900; color:#6ee7b7;">${entered.length} / ${list.length}명</div><div style="font-size:10.5px; color:#94a3b8;">미기입 ${missing.length}명</div></div>
+        <div class="m-stat-box" style="border-color:#38bdf8; padding:9px 12px;"><div style="font-size:11px; color:#94a3b8; font-weight:700;">입력 3타 합계</div><div style="font-size:18px; font-weight:900; color:#38bdf8;">${memberPowerStats.enteredSum3x.toLocaleString()}점</div><div style="font-size:10.5px; color:#94a3b8;">1인 평균 ${avg3x.toLocaleString()}점</div></div>
+        <div class="m-stat-box" style="border-color:#fbbf24; padding:9px 12px;"><div style="font-size:11px; color:#94a3b8; font-weight:700;">전원 환산 총점</div><div style="font-size:18px; font-weight:900; color:#fde047;">${memberPowerStats.proj30Sum.toLocaleString()}점</div><div style="font-size:10.5px; color:#94a3b8;">미기입 평균 추산</div></div>
+        <div class="m-stat-box" style="border-color:#a855f7; padding:9px 12px;">
+          <div style="font-size:11px; color:#94a3b8; font-weight:700;">관리자 · 시트 동기화</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;">
+            <button type="button" onclick="onGuildAdminBtnClick()" class="action-btn" style="background:${isGuildAdminMode?'#b45309':'#334155'}; border:1px solid ${isGuildAdminMode?'#fde047':'#64748b'}; padding:4px 8px; font-size:11px;">${isGuildAdminMode?'⚙️ 관리자 ON':'⚙️ 관리자'}</button>
+            <button type="button" onclick="syncMemberPowerSheet()" class="action-btn" style="background:#059669; padding:4px 8px; font-size:11px;">🔄 갱신</button>
           </div>
         </div>
       </div>
 
-      <div class="card" style="border-left:4px solid #10b981;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h2 style="font-size:16px; color:#fff;">✍️ 내 1타 점수 입력 / 수정 (구글 시트 실시간 반영)</h2>
-            <span style="font-size:12px; color:#94a3b8;">입력 즉시 [⚔️ 쟁탈전 실시간 분석]과 [🎯 타수 배분 오더]에 실시간 반영됩니다.</span>
-          </div>
-          <button type="button" onclick="downloadMemTabCsv()" class="action-btn" style="background:#334155; font-size:12px;">📥 CSV 저장</button>
+      <div class="card" style="border-left:4px solid #10b981; padding:12px 15px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <strong style="font-size:14.5px; color:#fff;">✍️ 내 1타 점수 입력 / 수정 <small style="color:#94a3b8; font-weight:normal;">(실시간 시트 저장 · 전 탭 연동)</small></strong>
+          <button type="button" onclick="downloadMemTabCsv()" class="action-btn" style="background:#334155; padding:4px 9px; font-size:11px;">📥 CSV</button>
         </div>
         <div class="m-input-row">
           <div class="manual-ac-wrap">
-            <input type="text" id="mem_tab_nick_inp" class="manual-ac-input" placeholder="🔍 닉네임 검색 후 선택" autocomplete="off" oninput="renderMemTabAc(this.value)" onfocus="renderMemTabAc(this.value)">
+            <input type="text" id="mem_tab_nick_inp" class="manual-ac-input" placeholder="🔍 닉네임 검색 후 선택" autocomplete="off" oninput="renderMemTabAc(this.value)" onfocus="renderMemTabAc(this.value)" style="padding:7px 10px; font-size:13px;">
             <div id="mem_tab_ac_dd" class="manual-ac-dropdown"></div>
           </div>
           <div>
-            <input type="number" inputmode="numeric" id="mem_tab_score_inp" class="manual-ac-input" placeholder="1타 점수 (예: 60000)" oninput="updateMemTab3xPreview()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitMemTabScore(); }">
-            <div id="mem_tab_3x_prev" style="font-size:11.5px; color:#fde047; margin-top:3px; padding-left:4px;">3타 예상(×3): 0점</div>
+            <input type="number" inputmode="numeric" id="mem_tab_score_inp" class="manual-ac-input" placeholder="1타 점수 (예: 60000)" oninput="updateMemTab3xPreview()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitMemTabScore(); }" style="padding:7px 10px; font-size:13px;">
+            <div id="mem_tab_3x_prev" style="font-size:11px; color:#fde047; margin-top:2px; padding-left:4px;">3타 예상(×3): 0점</div>
           </div>
-          <button type="button" onclick="submitMemTabScore()" class="action-btn" style="background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:11px 18px; font-size:14px;">💾 등록 / 저장</button>
+          <button type="button" onclick="submitMemTabScore()" class="action-btn" style="background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:8px 15px; font-size:13px;">💾 등록 / 저장</button>
         </div>
       </div>
 
-      <div class="card" style="border-left:4px solid #f43f5e;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <strong style="font-size:14.5px; color:#fda4af;">🚨 미기입 · 미갱신 길드원 (${totalOutdated}명) <small style="color:#94a3b8; font-weight:normal;">* 이름 클릭 시 위 입력창 자동 채움</small></strong>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="copyMemTabOutdated()" class="action-btn" style="background:#b45309; padding:5px 10px; font-size:11.5px;">📋 미갱신 전체 복사</button>
-            <button type="button" onclick="copyMemTabMissing()" class="action-btn" style="background:#334155; padding:5px 10px; font-size:11.5px;">📋 0점만 복사</button>
+      <div class="card" style="border-left:4px solid #f43f5e; padding:10px 14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <strong style="font-size:13.5px; color:#fda4af;">🚨 미기입 · 미갱신 (${totalOutdated}명)</strong>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" onclick="copyMemTabOutdated()" class="action-btn" style="background:#b45309; padding:4px 8px; font-size:11px;">📋 미갱신 복사</button>
+            <button type="button" onclick="copyMemTabMissing()" class="action-btn" style="background:#334155; padding:4px 8px; font-size:11px;">📋 0점 복사</button>
           </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">${outdatedChips}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px;">${outdatedChips}</div>
       </div>
 
-      <div class="card" style="border-left:4px solid #38bdf8;">
-        <strong style="display:block; font-size:15px; color:#fff; margin-bottom:10px;">📋 길드원 전체 현황 (${list.length}명)</strong>
-        <div class="table-container">
-          <table class="custom-table">
-            <thead><tr><th style="width:60px;">순위</th><th style="text-align:left;">닉네임</th><th>1타 점수</th><th>3타 예상(×3)</th><th>상태</th><th>업데이트</th></tr></thead>
-            <tbody>${tbodyHtml}</tbody>
-          </table>
+      <div class="card" style="border-left:4px solid #38bdf8; padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14.5px; color:#fff;">📋 길드원 전체 현황 (${list.length}명 · 2단 컴팩트)</strong>
+          <span style="font-size:11px; color:#94a3b8;">* 닉네임 클릭 시 위 입력창에 자동 입력</span>
+        </div>
+        <div class="m-roster-2col">
+          <div class="table-container">
+            <table class="custom-table m-compact-table">
+              <thead><tr><th style="width:36px;">#</th><th style="text-align:left;">닉네임</th><th>1타</th><th>3타(×3)</th><th>상태</th></tr></thead>
+              <tbody>${leftRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="table-container">
+            <table class="custom-table m-compact-table">
+              <thead><tr><th style="width:36px;">#</th><th style="text-align:left;">닉네임</th><th>1타</th><th>3타(×3)</th><th>상태</th></tr></thead>
+              <tbody>${rightRowsHtml}</tbody>
+            </table>
+          </div>
         </div>
       </div>`;
   }
