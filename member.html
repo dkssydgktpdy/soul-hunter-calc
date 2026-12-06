@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>길드원 예상 투력 분석 (통합 버전)</title>
+
+  <script>
+    (function(){
+      try {
+        var p = localStorage.getItem('shk_theme_pref_v1') || 'auto';
+        if (p === 'light' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.classList.add('theme-light');
+        }
+      } catch(e){}
+    })();
+  </script>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -432,9 +443,133 @@
       opacity: 0; pointer-events: none; transition: all 0.25s ease; white-space: nowrap;
     }
     #toast_bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 좌측 상단 테마 서랍 & 은은한 쿨그레이 라이트 모드 (눈부심 없는 고대비 톤) */
+    .sub-theme-drawer {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; z-index: 99990;
+      background: rgba(15, 23, 42, 0.96); border: 1.5px solid #334155; border-left: none;
+      border-radius: 0 11px 11px 0; padding: 7px 9px; display: flex; align-items: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      transform: translate3d(0,0,0); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sub-theme-drawer.folded { transform: translate3d(-100%, 0, 0); }
+    .sub-theme-pills { display: flex; gap: 3px; background: #090d16; padding: 3px; border-radius: 7px; border: 1px solid #334155; }
+    .sub-theme-btn { background: transparent; border: none; color: #94a3b8; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+    .sub-theme-btn.active { background: #0284c7; color: #fff; }
+    .sub-theme-tab {
+      position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
+      background: #0f172a; border: 1.5px solid #38bdf8; border-left: none; border-radius: 0 8px 8px 0;
+      padding: 6px 8px; color: #7dd3fc; font-size: 11px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; writing-mode: horizontal-tb;
+    }
+
+    /* ☁️ 눈 편한 쿨그레이 라이트 팔레트 (#e2e8f0 캔버스 / #f4f7fb 카드 / #e9eff7 내부박스) */
+    html.theme-light { --bg-main: #e2e8f0; --bg-card: #f4f7fb; --bg-inner: #e9eff7; --border: #cbd5e1; --text-primary: #0f172a; --text-secondary: #475569; }
+    html.theme-light body { background: #e2e8f0; color: #0f172a; }
+    html.theme-light .sub-theme-drawer, html.theme-light .sub-theme-tab { background: #f8fafc; border-color: #94a3b8; color: #0369a1; }
+    html.theme-light .sub-theme-pills { background: #e2e8f0; border-color: #cbd5e1; }
+    html.theme-light .sub-theme-btn { color: #475569; }
+    html.theme-light .sub-theme-btn.active { color: #ffffff; }
+
+    html.theme-light .header-bar { background: linear-gradient(135deg, #dbeafe 0%, #dcfce7 100%); border-color: #38bdf8; box-shadow: 0 4px 14px rgba(15,23,42,0.08); }
+    html.theme-light .header-title { color: #047857 !important; }
+    html.theme-light .header-sub { color: #334155 !important; }
+
+    html.theme-light .card, html.theme-light .planner-card, html.theme-light .auto-panel-card,
+    html.theme-light .compare-control-bar, html.theme-light .sync-status-bar, html.theme-light .our-guild-banner,
+    html.theme-light .table-wrap, html.theme-light .table-container {
+      background: #f4f7fb !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+      box-shadow: 0 3px 12px rgba(15,23,42,0.06);
+    }
+    html.theme-light .our-guild-banner { background: linear-gradient(135deg, #ecfdf5 0%, #f4f7fb 60%, #fef9c3 100%) !important; border-color: #10b981 !important; }
+    html.theme-light .our-guild-card { background: linear-gradient(145deg, #fef9c3 0%, #ecfdf5 55%, #f4f7fb 100%) !important; border-color: #d97706 !important; }
+    html.theme-light .stat-box, html.theme-light .zone-tab-btn, html.theme-light .main-tab-btn, html.theme-light .zone-pill,
+    html.theme-light .goal-card, html.theme-light .planner-zone-card, html.theme-light .planner-budget-bar,
+    html.theme-light .member-sync-bar, html.theme-light .manual-hits-box, html.theme-light .opt-roster-card,
+    html.theme-light .prev-tracker-box, html.theme-light .prev-tracker-item, html.theme-light .zone-sort-toolbar,
+    html.theme-light .m-roster-card, html.theme-light .m-alloc-card, html.theme-light .zone-board-card,
+    html.theme-light .cut50-pred-banner, html.theme-light .friday-banner {
+      background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    }
+    html.theme-light .sticky-zone-dock { background: rgba(226, 232, 240, 0.96); border-bottom-color: #cbd5e1; }
+    html.theme-light th { background: #dbeafe !important; color: #0c4a6e !important; border-bottom-color: #7dd3fc !important; }
+    html.theme-light td { color: #1e293b !important; border-bottom-color: #cbd5e1 !important; }
+    html.theme-light input, html.theme-light select { background: #ffffff !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+
+    /* 모든 어두운 인라인 div / span / label / 버튼 라이트화 (5초 자동갱신 · 우리길드 구역칩 · 대형업뎃 버튼 포함) */
+    html.theme-light .container :is(div, span, label)[style*="background:#0f172a"],
+    html.theme-light .container :is(div, span, label)[style*="background:#131d33"],
+    html.theme-light .container :is(div, span, label)[style*="background:#0b1120"],
+    html.theme-light .container :is(div, span, label)[style*="background:#1e293b"],
+    html.theme-light .container :is(div, span, label)[style*="background:rgba(15, 23, 42"],
+    html.theme-light .container :is(div, span, label)[style*="background:rgba(15,23,42"] {
+      background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    }
+    html.theme-light #btn_major_update_boost { background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #1e293b !important; }
+    html.theme-light .compare-toggle-label { background: #dbeafe !important; border-color: #38bdf8 !important; color: #0c4a6e !important; }
+
+    /* 예측치 노란 뱃지 · 진행률 바 · 전략 태그(.tac-tag) · 네온 SVG 아이콘 고대비 보정 */
+    html.theme-light .pred-yellow-badge {
+      background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important;
+    }
+    html.theme-light .pred-yellow-badge strong, html.theme-light .pred-yellow-badge small { color: #78350f !important; }
+    html.theme-light .guild-prog-track { background: #cbd5e1 !important; border-color: #94a3b8 !important; }
+    html.theme-light .guild-prog-marker-prev { background: #0f172a !important; }
+    html.theme-light .container svg { filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.55)) contrast(1.18) saturate(1.25) !important; }
+
+    html.theme-light .tag-lurk   { background: #ede9fe !important; color: #5b21b6 !important; border-color: #a78bfa !important; }
+    html.theme-light .tag-prep   { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .tag-allin  { background: #ffe4e6 !important; color: #be123c !important; border-color: #fb7185 !important; }
+    html.theme-light .tag-spread { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .tag-scout  { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
+    html.theme-light .tag-move   { background: #fce7f3 !important; color: #9d174d !important; border-color: #f472b6 !important; }
+    html.theme-light .tag-surge  { background: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; }
+    html.theme-light .tag-drop   { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    html.theme-light .tag-king   { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; }
+    html.theme-light .inflow-warn-badge { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .inflow-warn-badge.mid { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .inflow-warn-badge.low { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+    html.theme-light .est-rank-pill { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #60a5fa !important; }
+    html.theme-light .est-rank-pill.jump-up { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .est-rank-pill.top3 { background: #fef3c7 !important; color: #92400e !important; border-color: #eab308 !important; }
+    html.theme-light .badge-done { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+    html.theme-light .badge-miss { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .badge-mid  { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .badge-old  { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .missing-chip { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fb7185 !important; }
+    html.theme-light .old-chip { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+
+    html.theme-light .btn-home, html.theme-light .btn-sub, html.theme-light .btn-admin, html.theme-light .filter-chip,
+    html.theme-light .f-chip, html.theme-light .zsort-pill, html.theme-light .hit-btn, html.theme-light .m-hit-btn,
+    html.theme-light .acc-arrow-pill, html.theme-light .opt-roster-chip, html.theme-light .zone-member-chip {
+      background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #0f172a !important;
+    }
+    html.theme-light .zone-tab-btn.active, html.theme-light .main-tab-btn.active, html.theme-light .filter-chip.active,
+    html.theme-light .f-chip.active, html.theme-light .zsort-pill.active, html.theme-light .hit-btn.selected, html.theme-light .m-hit-btn.selected {
+      background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important;
+    }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .badge-done, .badge-miss, .badge-mid, .badge-old, .alloc-tag, .active, .active *)[style*="color:#fff"],
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#e2e8f0"],
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#cbd5e1"] { color: #1e293b !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fde047"] { color: #b45309 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#38bdf8"] { color: #0369a1 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#6ee7b7"],
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#34d399"] { color: #047857 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fda4af"],
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fecdd3"] { color: #be123c !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#d8b4fe"] { color: #6d28d9 !important; }
   </style>
 </head>
 <body>
+
+  <div class="sub-theme-drawer folded" id="sub_theme_drawer">
+    <div class="sub-theme-pills">
+      <button type="button" class="sub-theme-btn" id="st_btn_auto" onclick="setSubTheme('auto')">자동</button>
+      <button type="button" class="sub-theme-btn" id="st_btn_light" onclick="setSubTheme('light')">라이트</button>
+      <button type="button" class="sub-theme-btn" id="st_btn_dark" onclick="setSubTheme('dark')">다크</button>
+    </div>
+    <button type="button" class="sub-theme-tab" onclick="event.stopPropagation(); document.getElementById('sub_theme_drawer').classList.toggle('folded');">테마</button>
+  </div>
 
   <!-- 서버 인증 잠금 화면 -->
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
@@ -444,7 +579,8 @@
       <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">소속 길드 비밀번호를 입력하면<br>해당 길드의 투력 시트로 자동 연동됩니다.</p>
       <form onsubmit="event.preventDefault(); verifyPw();">
         <input type="text" name="username" value="soul-hunter-member" autocomplete="username" style="display:none;" aria-hidden="true">
-        <input type="password" id="gate_pw_input" name="password" autocomplete="current-password" placeholder="비밀번호 입력"
+        <input type="password" id="gate_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="비밀번호 입력"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyPw(); }"
           style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
         <button type="submit" id="gate_submit_btn" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
       </form>
@@ -460,7 +596,8 @@
       <p style="color:#cbd5e1; font-size:12.5px; margin-bottom:14px;">길드원 이름 수정 · 삭제 · 빈칸 추가를 위해<br>관리자 비밀번호를 입력해 주세요.</p>
       <form onsubmit="event.preventDefault(); verifyAdminPw();">
         <input type="text" name="username" value="soul-hunter-member-admin" autocomplete="username" style="display:none;" aria-hidden="true">
-        <input type="password" id="admin_pw_input" name="password" autocomplete="current-password" placeholder="관리자 비밀번호"
+        <input type="password" id="admin_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="관리자 비밀번호"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyAdminPw(); }"
           style="width:100%; text-align:center; padding:11px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:10px; outline:none;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" onclick="closeAdminModal()" style="background:#334155; border:1px solid #475569; padding:11px; border-radius:10px; color:#e2e8f0; font-size:14px; font-weight:800; cursor:pointer;">취소</button>
@@ -1205,7 +1342,10 @@
     renderAll();
   }
 
+  let isVerifyingMemberPw = false;
   async function verifyPw(overridePw = null, isSilent = false) {
+    if (isVerifyingMemberPw) return;
+    isVerifyingMemberPw = true;
     const inputEl = document.getElementById("gate_pw_input");
     const btnEl = document.getElementById("gate_submit_btn");
     const val = overridePw !== null ? String(overridePw).trim() : (inputEl?.value || "").trim();
@@ -1273,6 +1413,7 @@
       if (!isSilent) alert("서버 연결에 실패했습니다. Apps Script 새 버전 배포 상태를 확인해 주세요.");
     } finally {
       if (btnEl) { btnEl.disabled = false; btnEl.innerText = "🔓 입장하기"; }
+      isVerifyingMemberPw = false;
     }
   }
 
@@ -1605,7 +1746,7 @@
     const inputEl = document.getElementById("admin_pw_input");
     const btnEl = document.getElementById("admin_submit_btn");
     const val = (inputEl?.value || "").trim();
-    if (!val) return;
+    if (!val) { isVerifyingMemberPw = false; return; }
     btnEl.disabled = true;
     btnEl.innerText = "확인 중...";
     try {
@@ -2192,6 +2333,32 @@
     a.download = `${CURRENT_GUILD_SHORT}_길드원_예상투력.csv`;
     a.click();
   }
+
+  let _subThemeTimer = null, _subLastY = 0;
+  function setSubTheme(pref) {
+    try { localStorage.setItem('shk_theme_pref_v1', pref); } catch (e) {}
+    const sysL = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const isL = pref === 'light' || (pref === 'auto' && sysL);
+    document.documentElement.classList.toggle('theme-light', isL);
+    ['auto','light','dark'].forEach(k => document.getElementById('st_btn_' + k)?.classList.toggle('active', k === pref));
+  }
+  (function initSubTheme() {
+    let saved = 'auto';
+    try { saved = localStorage.getItem('shk_theme_pref_v1') || 'auto'; } catch (e) {}
+    setSubTheme(saved);
+    const fold = () => document.getElementById('sub_theme_drawer')?.classList.add('folded');
+    const sched = () => { clearTimeout(_subThemeTimer); _subThemeTimer = setTimeout(fold, 2200); };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY || 0;
+      if (y - _subLastY < -16) document.getElementById('sub_theme_drawer')?.classList.remove('folded');
+      else if (y - _subLastY > 16) fold();
+      _subLastY = y; sched();
+    }, { passive: true });
+    document.addEventListener('click', (e) => { if (!e.target.closest('#sub_theme_drawer')) fold(); });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
+      if ((localStorage.getItem('shk_theme_pref_v1') || 'auto') === 'auto') setSubTheme('auto');
+    });
+  })();
 
   window.addEventListener("DOMContentLoaded", () => {
     checkAuth();

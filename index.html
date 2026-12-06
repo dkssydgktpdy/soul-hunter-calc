@@ -5501,6 +5501,131 @@
     html.theme-light #awk_1st_warn_modal_overlay .help-modal-box * {
       color: revert !important;
     }
+
+    /* ==================== 16. 좌측 상단 컴팩트 테마 서랍 & 우측 하단 폴더형 되돌아가기 ==================== */
+    .top-left-theme-widget {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 0;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #334155;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 8px 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .top-left-theme-widget.folded {
+      transform: translate3d(-100%, 0, 0);
+    }
+    .theme-drawer-pills {
+      display: flex;
+      gap: 4px;
+      background: #090d16;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .theme-drawer-pills .theme-sw-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .theme-drawer-tab {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border: 1.5px solid #38bdf8;
+      border-left: none;
+      border-radius: 0 9px 9px 0;
+      padding: 7px 5px;
+      color: #7dd3fc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 3px 2px 12px rgba(0, 0, 0, 0.45);
+    }
+    .theme-drawer-vtxt {
+      font-size: 9.5px;
+      font-weight: 800;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    html.theme-light .top-left-theme-widget {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    }
+    html.theme-light .theme-drawer-pills {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    html.theme-light .theme-drawer-tab {
+      background: #ffffff;
+      border-color: #0284c7;
+      color: #0369a1;
+      box-shadow: 3px 2px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 우측 하단 폴더형 되돌아가기 & 사용법 서랍 (모바일 끊김 0%) */
+    .floating-btn-group {
+      position: fixed !important;
+      right: 0 !important;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+      z-index: 9998;
+      display: none;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding-right: 12px;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .floating-btn-group.folded {
+      transform: translate3d(calc(100% - 28px), 0, 0);
+    }
+    .floating-back-inner-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .floating-back-fold-tab {
+      width: 28px;
+      height: 46px;
+      border-radius: 10px 0 0 10px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      border: 1.5px solid #818cf8;
+      border-right: none;
+      color: #e0e7ff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 6px;
+      box-shadow: -3px 2px 12px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+    html.theme-light .floating-back-fold-tab {
+      background: #ffffff;
+      border-color: #4f46e5;
+      color: #4338ca;
+      box-shadow: -3px 2px 10px rgba(15, 23, 42, 0.14);
+    }
   </style>
 </head>
 
@@ -5513,6 +5638,42 @@
   <div class="neon-snap-guide-bar right-line" id="neon_snap_right"></div>
   <div id="ios_swipe_back_indicator">‹ <span>뒤로</span></div>
 
+  <!-- 좌측 상단 컴팩트 테마 서랍 (기기 자동 · 라이트 · 다크 / 이모티콘 없음) -->
+  <div class="top-left-theme-widget folded" id="floating_theme_widget">
+    <div class="theme-drawer-body">
+      <div style="font-size:10.5px; font-weight:800; color:#94a3b8; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
+        <span>화면 테마</span>
+        <span id="theme_mode_status_hint" style="font-size:9.5px; color:#38bdf8;">자동</span>
+      </div>
+      <div class="theme-drawer-pills">
+        <button type="button" class="theme-sw-btn active" id="theme_btn_auto" onclick="setSiteThemeMode('auto')">자동</button>
+        <button type="button" class="theme-sw-btn" id="theme_btn_light" onclick="setSiteThemeMode('light')">라이트</button>
+        <button type="button" class="theme-sw-btn" id="theme_btn_dark" onclick="setSiteThemeMode('dark')">다크</button>
+      </div>
+    </div>
+    <button type="button" class="theme-drawer-tab" id="theme_drawer_tab_btn" onclick="toggleThemeDrawerManual(event)" title="테마 서랍 열기/접기">
+      <span id="theme_drawer_arrow">›</span>
+      <span class="theme-drawer-vtxt">테마</span>
+    </button>
+  </div>
+
+  <!-- 우측 하단 폴더형 되돌아가기 & 사용법 서랍 (body 직속 · 모바일 60fps 고정) -->
+  <div class="floating-btn-group" id="floating_back_btn">
+    <button type="button" class="floating-back-fold-tab" id="floating_back_fold_tab" onclick="toggleBackDrawerManual(event)" title="버튼 가리기 / 펼치기">
+      <span id="back_drawer_arrow">›</span>
+    </button>
+    <div class="floating-back-inner-stack">
+      <button type="button" class="floating-guide-btn" id="floating_guide_btn" onclick="openHelpModal()">
+        <span>💡</span>
+        <span id="floating_guide_text">사용법 보기</span>
+      </button>
+      <button type="button" class="floating-back-btn-inner" onclick="handleFloatingBack()">
+        <span>🔙</span>
+        <span id="floating_back_text">이전 메뉴로 돌아가기</span>
+      </button>
+    </div>
+  </div>
+  
   <div class="top-right-floating-widget dock-right folded" id="floating_save_widget">
     <div class="float-widget-drag-bar" id="float_widget_drag_bar" title="꾹 눌러서 위아래로 이동하거나, 반대쪽 끝으로 끌어서 위치를 바꾸세요!">
       <span>✥ 위아래 이동 · 좌우 도킹</span>
@@ -5547,16 +5708,6 @@
   </div>
 
   <div class="container">
-
-    <!-- 테마 모드 전환 바 (기본: 기기 자동 인식 / 수동 라이트·다크 전환) -->
-    <div class="theme-switch-topbar">
-      <span class="theme-switch-hint" id="theme_mode_status_hint">화면 테마</span>
-      <div class="theme-switch-group" role="group" aria-label="화면 테마 선택">
-        <button type="button" class="theme-sw-btn active" id="theme_btn_auto" onclick="setSiteThemeMode('auto')">자동</button>
-        <button type="button" class="theme-sw-btn" id="theme_btn_light" onclick="setSiteThemeMode('light')">라이트 모드</button>
-        <button type="button" class="theme-sw-btn" id="theme_btn_dark" onclick="setSiteThemeMode('dark')">다크 모드</button>
-      </div>
-    </div>
 
     <!-- ==================== 2. 메인 헤더 (눈송이 · 아바타 · 후원 · Special Thanks) ==================== -->
     <header onclick="resetToHome()" style="cursor: pointer;" title="클릭 시 메인 홈으로 이동">
@@ -5685,7 +5836,7 @@
               <div class="thanks-title" style="color:#c084fc; font-size:9px; line-height:1.3; text-align:center; min-height:24px; display:flex; align-items:center; justify-content:center;">
                 다크로드 전직<br>데이터 제공
               </div>
-              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 둡둡 다크로드 화이팅!">
+              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 닭은 귀족이다.">
                 <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:38px; height:38px; border-color:#c084fc;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/chunbae.JPG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/chunbae.png';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/chunbae.jpeg';}else{this.onerror=null;this.outerHTML='<div style=\'width:38px;height:38px;border-radius:50%;border:2px solid #c084fc;background:#2e1065;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:11px;\'>춘배</div>';}">
                 <span style="font-size:10px; white-space:nowrap;">냐한춘배(둡둡)</span>
               </div>
@@ -5863,18 +6014,6 @@
           <line x1="14" y1="8.5" x2="17" y2="8.5" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
         <span>종합 공략</span>
-      </button>
-    </div>
-
-    <!-- 우측 하단 플로팅 사용법 & 뒤로가기 버튼 그룹 -->
-    <div class="floating-btn-group" id="floating_back_btn">
-      <button type="button" class="floating-guide-btn" id="floating_guide_btn" onclick="openHelpModal()">
-        <span>💡</span>
-        <span id="floating_guide_text">사용법 보기</span>
-      </button>
-      <button type="button" class="floating-back-btn-inner" onclick="handleFloatingBack()">
-        <span>🔙</span>
-        <span id="floating_back_text">이전 메뉴로 돌아가기</span>
       </button>
     </div>
 
@@ -18706,9 +18845,9 @@
     } else if (lv < 25) {
       slots = [
         { hero: mainHr, linkId: 'ld_awk_proof', note: '메인딜 +1,000% 곱연산' },
-        { hero: '백운귀', linkId: 'ld_goyang2', note: '4차 영스피 +500%' }
+        { hero: newElemHr, linkId: 'ld_limit_brk', note: '주속성 신영웅 돌파 효과 +50%' }
       ];
-      tip = 'Lv.20~24 (2슬롯 · 3차 3-3-3-3): 2슬롯 개방! 메인딜 [각성의 증명] + 2번 슬롯 [고양 II]를 장착합니다.';
+      tip = `Lv.20~24 (2슬롯 · 3차 3-3-3-3): 2슬롯 개방! 고양 II 대신 주속성 신영웅(${newElemHr})에 [한계 돌파]를 장착합니다.`;
     } else if (lv < 35) {
       slots = [
         { hero: mainHr, linkId: 'ld_awk_proof', note: '메인딜 +1,000% 곱연산' },
@@ -24625,6 +24764,93 @@
     }
   }
 
+  // ==================== 📂 스마트 서랍 자동 숨김/펼침 (되돌아가기 · 테마 · 자동저장) ====================
+  let drawerIdleTimer = null;
+  let lastDrawerScrollY = 0;
+
+  function setBackDrawerFolded(folded) {
+    const el = document.getElementById('floating_back_btn');
+    const arr = document.getElementById('back_drawer_arrow');
+    if (!el) return;
+    el.classList.toggle('folded', Boolean(folded));
+    if (arr) arr.innerText = folded ? '‹' : '›';
+  }
+
+  function setThemeDrawerFolded(folded) {
+    const el = document.getElementById('floating_theme_widget');
+    const arr = document.getElementById('theme_drawer_arrow');
+    if (!el) return;
+    el.classList.toggle('folded', Boolean(folded));
+    if (arr) arr.innerText = folded ? '›' : '‹';
+  }
+
+  function setSaveDrawerFolded(folded) {
+    const w = document.getElementById('floating_save_widget');
+    const arr = document.getElementById('drawer_arrow_icon');
+    if (!w) return;
+    w.classList.toggle('folded', Boolean(folded));
+    const isRight = w.classList.contains('dock-right');
+    if (arr) arr.innerText = isRight ? (folded ? '←' : '→') : (folded ? '→' : '←');
+  }
+
+  function toggleBackDrawerManual(e) {
+    if (e) e.stopPropagation();
+    const el = document.getElementById('floating_back_btn');
+    if (!el) return;
+    const nextFold = !el.classList.contains('folded');
+    setBackDrawerFolded(nextFold);
+    if (!nextFold) scheduleDrawerAutoFold();
+  }
+
+  function toggleThemeDrawerManual(e) {
+    if (e) e.stopPropagation();
+    const el = document.getElementById('floating_theme_widget');
+    if (!el) return;
+    const nextFold = !el.classList.contains('folded');
+    setThemeDrawerFolded(nextFold);
+    if (!nextFold) scheduleDrawerAutoFold();
+  }
+
+  function scheduleDrawerAutoFold() {
+    if (drawerIdleTimer) clearTimeout(drawerIdleTimer);
+    drawerIdleTimer = setTimeout(() => {
+      setBackDrawerFolded(true);
+      setThemeDrawerFolded(true);
+      setSaveDrawerFolded(true);
+    }, 2200); // 스크롤 멈추거나 가만히 2.2초 지나면 자동으로 쏙 들어감
+  }
+
+  function initSmartFloatingDrawers() {
+    lastDrawerScrollY = window.scrollY || 0;
+
+    // 1) 스크롤 감지: 위쪽 스크롤 ➔ 되돌아가기 & 테마만 쏙 튀어나옴 (자동저장은 안 튀어나옴!) / 아래쪽 스크롤 & 멈춤 ➔ 쏙 들어감
+    window.addEventListener('scroll', () => {
+      const curY = window.scrollY || 0;
+      const dy = curY - lastDrawerScrollY;
+      if (dy < -16) {
+        // 위로 스크롤: 되돌아가기(표시 중일 때) & 테마 서랍만 펼침 (자동저장 제외!)
+        const backBtn = document.getElementById('floating_back_btn');
+        if (backBtn && backBtn.style.display !== 'none') setBackDrawerFolded(false);
+        setThemeDrawerFolded(false);
+      } else if (dy > 16) {
+        // 아래로 스크롤: 3개 서랍 모두 쏙 접힘
+        setBackDrawerFolded(true);
+        setThemeDrawerFolded(true);
+        setSaveDrawerFolded(true);
+      }
+      lastDrawerScrollY = curY;
+      scheduleDrawerAutoFold();
+    }, { passive: true });
+
+    // 2) 메인창 아무 곳이나 한 번 터치/클릭하면 열려있는 서랍 즉시 쏙 접힘
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t.closest('#floating_back_btn')) setBackDrawerFolded(true);
+      if (!t.closest('#floating_theme_widget')) setThemeDrawerFolded(true);
+      if (!t.closest('#floating_save_widget')) setSaveDrawerFolded(true);
+    });
+  }
+
   let hasBooted = false;
   function initAllOnStartup() {
     if (hasBooted) return;
@@ -24655,6 +24881,7 @@
     switchMainMode('helpers');
     initPwaInstallPrompt();
     initMobileSwipeBackGesture();
+    initSmartFloatingDrawers();
   }
 
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initAllOnStartup);

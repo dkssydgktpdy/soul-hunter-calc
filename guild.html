@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>이계 쟁탈전 길드 전략 분석실 - 겨울눈사람</title>
+
+  <script>
+    (function(){
+      try {
+        var p = localStorage.getItem('shk_theme_pref_v1') || 'auto';
+        if (p === 'light' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.classList.add('theme-light');
+        }
+      } catch(e){}
+    })();
+  </script>
   <style>
     :root {
       --bg-main: #0b1120;
@@ -905,9 +916,133 @@
     .acc-collapsed .acc-body-wrap {
       display: none !important;
     }
+
+    /* 좌측 상단 테마 서랍 & 은은한 쿨그레이 라이트 모드 (눈부심 없는 고대비 톤) */
+    .sub-theme-drawer {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; z-index: 99990;
+      background: rgba(15, 23, 42, 0.96); border: 1.5px solid #334155; border-left: none;
+      border-radius: 0 11px 11px 0; padding: 7px 9px; display: flex; align-items: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      transform: translate3d(0,0,0); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sub-theme-drawer.folded { transform: translate3d(-100%, 0, 0); }
+    .sub-theme-pills { display: flex; gap: 3px; background: #090d16; padding: 3px; border-radius: 7px; border: 1px solid #334155; }
+    .sub-theme-btn { background: transparent; border: none; color: #94a3b8; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+    .sub-theme-btn.active { background: #0284c7; color: #fff; }
+    .sub-theme-tab {
+      position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
+      background: #0f172a; border: 1.5px solid #38bdf8; border-left: none; border-radius: 0 8px 8px 0;
+      padding: 6px 8px; color: #7dd3fc; font-size: 11px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; writing-mode: horizontal-tb;
+    }
+
+    /* ☁️ 눈 편한 쿨그레이 라이트 팔레트 (#e2e8f0 캔버스 / #f4f7fb 카드 / #e9eff7 내부박스) */
+    html.theme-light { --bg-main: #e2e8f0; --bg-card: #f4f7fb; --bg-inner: #e9eff7; --border: #cbd5e1; --text-primary: #0f172a; --text-secondary: #475569; }
+    html.theme-light body { background: #e2e8f0; color: #0f172a; }
+    html.theme-light .sub-theme-drawer, html.theme-light .sub-theme-tab { background: #f8fafc; border-color: #94a3b8; color: #0369a1; }
+    html.theme-light .sub-theme-pills { background: #e2e8f0; border-color: #cbd5e1; }
+    html.theme-light .sub-theme-btn { color: #475569; }
+    html.theme-light .sub-theme-btn.active { color: #ffffff; }
+
+    html.theme-light .header-bar { background: linear-gradient(135deg, #dbeafe 0%, #dcfce7 100%); border-color: #38bdf8; box-shadow: 0 4px 14px rgba(15,23,42,0.08); }
+    html.theme-light .header-title { color: #047857 !important; }
+    html.theme-light .header-sub { color: #334155 !important; }
+
+    html.theme-light .card, html.theme-light .planner-card, html.theme-light .auto-panel-card,
+    html.theme-light .compare-control-bar, html.theme-light .sync-status-bar, html.theme-light .our-guild-banner,
+    html.theme-light .table-wrap, html.theme-light .table-container {
+      background: #f4f7fb !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+      box-shadow: 0 3px 12px rgba(15,23,42,0.06);
+    }
+    html.theme-light .our-guild-banner { background: linear-gradient(135deg, #ecfdf5 0%, #f4f7fb 60%, #fef9c3 100%) !important; border-color: #10b981 !important; }
+    html.theme-light .our-guild-card { background: linear-gradient(145deg, #fef9c3 0%, #ecfdf5 55%, #f4f7fb 100%) !important; border-color: #d97706 !important; }
+    html.theme-light .stat-box, html.theme-light .zone-tab-btn, html.theme-light .main-tab-btn, html.theme-light .zone-pill,
+    html.theme-light .goal-card, html.theme-light .planner-zone-card, html.theme-light .planner-budget-bar,
+    html.theme-light .member-sync-bar, html.theme-light .manual-hits-box, html.theme-light .opt-roster-card,
+    html.theme-light .prev-tracker-box, html.theme-light .prev-tracker-item, html.theme-light .zone-sort-toolbar,
+    html.theme-light .m-roster-card, html.theme-light .m-alloc-card, html.theme-light .zone-board-card,
+    html.theme-light .cut50-pred-banner, html.theme-light .friday-banner {
+      background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    }
+    html.theme-light .sticky-zone-dock { background: rgba(226, 232, 240, 0.96); border-bottom-color: #cbd5e1; }
+    html.theme-light th { background: #dbeafe !important; color: #0c4a6e !important; border-bottom-color: #7dd3fc !important; }
+    html.theme-light td { color: #1e293b !important; border-bottom-color: #cbd5e1 !important; }
+    html.theme-light input, html.theme-light select { background: #ffffff !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+
+    /* 모든 어두운 인라인 div / span / label / 버튼 라이트화 (5초 자동갱신 · 우리길드 구역칩 · 대형업뎃 버튼 포함) */
+    html.theme-light .container :is(div, span, label)[style*="background:#0f172a"],
+    html.theme-light .container :is(div, span, label)[style*="background:#131d33"],
+    html.theme-light .container :is(div, span, label)[style*="background:#0b1120"],
+    html.theme-light .container :is(div, span, label)[style*="background:#1e293b"],
+    html.theme-light .container :is(div, span, label)[style*="background:rgba(15, 23, 42"],
+    html.theme-light .container :is(div, span, label)[style*="background:rgba(15,23,42"] {
+      background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    }
+    html.theme-light #btn_major_update_boost { background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #1e293b !important; }
+    html.theme-light .compare-toggle-label { background: #dbeafe !important; border-color: #38bdf8 !important; color: #0c4a6e !important; }
+
+    /* 예측치 노란 뱃지 · 진행률 바 · 전략 태그(.tac-tag) · 네온 SVG 아이콘 고대비 보정 */
+    html.theme-light .pred-yellow-badge {
+      background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important;
+    }
+    html.theme-light .pred-yellow-badge strong, html.theme-light .pred-yellow-badge small { color: #78350f !important; }
+    html.theme-light .guild-prog-track { background: #cbd5e1 !important; border-color: #94a3b8 !important; }
+    html.theme-light .guild-prog-marker-prev { background: #0f172a !important; }
+    html.theme-light .container svg { filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.55)) contrast(1.18) saturate(1.25) !important; }
+
+    html.theme-light .tag-lurk   { background: #ede9fe !important; color: #5b21b6 !important; border-color: #a78bfa !important; }
+    html.theme-light .tag-prep   { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .tag-allin  { background: #ffe4e6 !important; color: #be123c !important; border-color: #fb7185 !important; }
+    html.theme-light .tag-spread { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .tag-scout  { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
+    html.theme-light .tag-move   { background: #fce7f3 !important; color: #9d174d !important; border-color: #f472b6 !important; }
+    html.theme-light .tag-surge  { background: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; }
+    html.theme-light .tag-drop   { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    html.theme-light .tag-king   { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; }
+    html.theme-light .inflow-warn-badge { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .inflow-warn-badge.mid { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .inflow-warn-badge.low { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+    html.theme-light .est-rank-pill { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #60a5fa !important; }
+    html.theme-light .est-rank-pill.jump-up { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .est-rank-pill.top3 { background: #fef3c7 !important; color: #92400e !important; border-color: #eab308 !important; }
+    html.theme-light .badge-done { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+    html.theme-light .badge-miss { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .badge-mid  { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .badge-old  { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .missing-chip { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fb7185 !important; }
+    html.theme-light .old-chip { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+
+    html.theme-light .btn-home, html.theme-light .btn-sub, html.theme-light .btn-admin, html.theme-light .filter-chip,
+    html.theme-light .f-chip, html.theme-light .zsort-pill, html.theme-light .hit-btn, html.theme-light .m-hit-btn,
+    html.theme-light .acc-arrow-pill, html.theme-light .opt-roster-chip, html.theme-light .zone-member-chip {
+      background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #0f172a !important;
+    }
+    html.theme-light .zone-tab-btn.active, html.theme-light .main-tab-btn.active, html.theme-light .filter-chip.active,
+    html.theme-light .f-chip.active, html.theme-light .zsort-pill.active, html.theme-light .hit-btn.selected, html.theme-light .m-hit-btn.selected {
+      background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important;
+    }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .badge-done, .badge-miss, .badge-mid, .badge-old, .alloc-tag, .active, .active *)[style*="color:#fff"],
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#e2e8f0"],
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#cbd5e1"] { color: #1e293b !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fde047"] { color: #b45309 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#38bdf8"] { color: #0369a1 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#6ee7b7"],
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#34d399"] { color: #047857 !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fda4af"],
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fecdd3"] { color: #be123c !important; }
+    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#d8b4fe"] { color: #6d28d9 !important; }
   </style>
 </head>
 <body>
+
+  <div class="sub-theme-drawer folded" id="sub_theme_drawer">
+    <div class="sub-theme-pills">
+      <button type="button" class="sub-theme-btn" id="st_btn_auto" onclick="setSubTheme('auto')">자동</button>
+      <button type="button" class="sub-theme-btn" id="st_btn_light" onclick="setSubTheme('light')">라이트</button>
+      <button type="button" class="sub-theme-btn" id="st_btn_dark" onclick="setSubTheme('dark')">다크</button>
+    </div>
+    <button type="button" class="sub-theme-tab" onclick="event.stopPropagation(); document.getElementById('sub_theme_drawer').classList.toggle('folded');">테마</button>
+  </div>
 
   <!-- guild.html 자체 보안 잠금 화면 -->
   <div id="gate_lock_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11, 17, 32, 0.96); backdrop-filter:blur(8px); z-index:999999; display:flex; align-items:center; justify-content:center; padding:16px;">
@@ -1022,6 +1157,9 @@
 
     <!-- 3. 미출현(0점) 존버 감시 배너 -->
     <div id="missing_lurkers_container"></div>
+
+    <!-- 3.5 전 구역 강자 유입 예상 길드 목록 (450만+ · 전전주 습관 + 20위/50위 유기적 시뮬레이션) -->
+    <div id="predicted_inflow_overview_container"></div>
 
     <!-- 구역 선택 탭 -->
     <div class="zone-tabs-bar">
@@ -1212,6 +1350,10 @@
   let zoneRankings = { fire: [], ice: [], heaven: [], grass: [], dark: [], abyss: [] };
 
   let prevGuildDatabase = [];
+  let prev2CompareSheet = "";
+  let prev2GuildDatabase = [];
+  let prev2GuildMap = new Map();
+  let prev2ZoneRankings = { fire: [], ice: [], heaven: [], grass: [], dark: [], abyss: [] };
   let prevGuildMap = new Map();
   let prevZoneRankings = { fire: [], ice: [], heaven: [], grass: [], dark: [], abyss: [] };
   let missingLurkersList = [];
@@ -1275,7 +1417,7 @@
     return norm === target;
   }
 
-  function applyLoadedPairAndRender(curParsed, prevParsed, isFromCache = false) {
+  function applyLoadedPairAndRender(curParsed, prevParsed, isFromCache = false, prev2Parsed = null) {
     zoneRankings = curParsed.zoneRankings;
     guildMap = curParsed.guildMap;
     guildDatabase = curParsed.guildList;
@@ -1288,6 +1430,16 @@
       prevZoneRankings = { fire: [], ice: [], heaven: [], grass: [], dark: [], abyss: [] };
       prevGuildMap = new Map();
       prevGuildDatabase = [];
+    }
+
+    if (prev2Parsed) {
+      prev2ZoneRankings = prev2Parsed.zoneRankings;
+      prev2GuildMap = prev2Parsed.guildMap;
+      prev2GuildDatabase = prev2Parsed.guildList;
+    } else {
+      prev2ZoneRankings = { fire: [], ice: [], heaven: [], grass: [], dark: [], abyss: [] };
+      prev2GuildMap = new Map();
+      prev2GuildDatabase = [];
     }
 
     analyzeGuildStrategies();
@@ -1310,6 +1462,7 @@
     renderGuildTargetPlanner();
     renderZoneCutlineSummary();
     renderMissingLurkersBanner();
+    renderPredictedInflowOverview();
     renderTagFilterChips();
     renderCurrentView();
   }
@@ -1435,6 +1588,12 @@
           }
           saveGuildBootstrapCache(json.seasons, currentSelectedSheet, prevCompareSheet, json.curRows, json.prevRows);
           applyLoadedPairAndRender(curParsed, prevParsed, false);
+          if (availableSeasons[2]) {
+            prev2CompareSheet = availableSeasons[2].sheetName;
+            loadSingleSheetParsed(prev2CompareSheet, false).then(p2 => {
+              if (p2) applyLoadedPairAndRender(curParsed, prevParsed, false, p2);
+            }).catch(() => {});
+          }
         } else {
           // 구버전 Apps Script 폴백: 빠른 병렬 탐색 (탐색 결과 데이터 재사용!)
           autoDetectSheetSeasons();
@@ -1686,6 +1845,12 @@
       return true;
     }
     return false;
+  }
+
+  function isPredictionFrozenWeek(sheetName) {
+    if (!sheetName) return false;
+    if (latestActiveSheetName && sheetName === latestActiveSheetName) return false; // 최신 주차는 마감 후에도 예측 오차 검증용으로 배율 유지!
+    return isSeasonEnded(sheetName);
   }
 
   // 섹션별 아코디언 접기/펴기 상태 저장소
@@ -1951,13 +2116,18 @@
       prevCompareSheet = defaultPrev;
     }
 
+    const prevIdx = availableSeasons.findIndex(s => s.sheetName === prevCompareSheet);
+    prev2CompareSheet = (prevIdx >= 0 && prevIdx + 1 < availableSeasons.length)
+      ? availableSeasons[prevIdx + 1].sheetName
+      : "";
+
     try {
-      const [curParsed, prevParsed] = await Promise.all([
+      const [curParsed, prevParsed, prev2Parsed] = await Promise.all([
         loadSingleSheetParsed(currentSelectedSheet, isManual),
-        prevCompareSheet ? loadSingleSheetParsed(prevCompareSheet, false).catch(() => null) : Promise.resolve(null)
+        prevCompareSheet ? loadSingleSheetParsed(prevCompareSheet, false).catch(() => null) : Promise.resolve(null),
+        prev2CompareSheet ? loadSingleSheetParsed(prev2CompareSheet, false).catch(() => null) : Promise.resolve(null)
       ]);
 
-      // 최신 주차 rawRows가 있으면 로컬 캐시도 갱신
       const curCached = parsedSheetMemoryCache.get(currentSelectedSheet);
       const prevCached = prevCompareSheet ? parsedSheetMemoryCache.get(prevCompareSheet) : null;
       if (curCached && Array.isArray(curCached.rawRows)) {
@@ -1970,7 +2140,7 @@
         );
       }
 
-      applyLoadedPairAndRender(curParsed, prevParsed, false);
+      applyLoadedPairAndRender(curParsed, prevParsed, false, prev2Parsed);
     } catch (err) {
       console.error("Sheet Sync Error:", err);
       if (statusText) statusText.innerText = "시트 데이터 로드 실패 (공유 권한 또는 시트명 확인)";
@@ -2182,6 +2352,58 @@
     `;
   }
 
+  function renderPredictedInflowOverview() {
+    const box = document.getElementById("predicted_inflow_overview_container");
+    if (!box) return;
+    if (isPredictionFrozenWeek(currentSelectedSheet) || prevGuildDatabase.length === 0) {
+      box.innerHTML = '';
+      return;
+    }
+
+    let totalInflows = 0;
+    const cardsHtml = ZONE_KEYS.map(zk => {
+      const cfg = ZONE_CONFIG[zk];
+      const sim = virtualSpilloverMap[zk] || { inflows: [], sim50Cut: 0, base50Cut: 0, riskLevel: "low" };
+      totalInflows += sim.inflows.length;
+
+      const listHtml = sim.inflows.length > 0
+        ? sim.inflows.map(inf => {
+            const is20 = inf.targetTier === '20위권';
+            const badgeStyle = is20
+              ? 'background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde047;'
+              : 'background:#0f172a; border-color:#475569; color:#e2e8f0;';
+            return `<span style="display:inline-flex; align-items:center; gap:4px; border:1px solid; border-radius:7px; padding:3px 7px; font-size:11px; font-weight:800; ${badgeStyle}">
+              <span>${escHtml(inf.name)}</span>
+              <small style="opacity:0.85;">(${inf.targetTier}·${inf.reason} +${(inf.drop/10000).toFixed(0)}만)</small>
+            </span>`;
+          }).join('')
+        : `<span style="font-size:11.5px; color:#64748b;">추가 유입 예상 강자 없음</span>`;
+
+      const riskBorder = sim.riskLevel === 'high' ? '#f43f5e' : (sim.riskLevel === 'mid' ? '#f59e0b' : '#334155');
+      return `
+        <div onclick="switchZoneView('${zk}')" style="background:#0f172a; border:1.5px solid ${riskBorder}; border-radius:10px; padding:9px 11px; cursor:pointer;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:13px; color:#fff;">${cfg.icon} ${cfg.name}구역</strong>
+            <span class="inflow-warn-badge ${sim.riskLevel==='high'?'':(sim.riskLevel==='mid'?'mid':'low')}">유입 ${sim.inflows.length}개</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px;">${listHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    box.innerHTML = `
+      <div style="background:rgba(15, 23, 42, 0.85); border:1.5px solid #f43f5e; border-radius:12px; padding:12px 15px; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
+          <strong style="font-size:13.5px; color:#fda4af;">🔥 구역별 유입 예상 길드 목록 (450만+ 강자 · 전전주 습관 &amp; 20위/50위 시뮬레이션 · 총 ${totalInflows}건)</strong>
+          <span style="font-size:11px; color:#94a3b8;">* 클릭 시 해당 구역 상세로 이동 (정확한 순위가 아닌 예상 유입 후보 나열)</span>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">
+          ${cardsHtml}
+        </div>
+      </div>
+    `;
+  }
+
   function renderTagFilterChips() {
     const bar = document.getElementById("tag_filter_chips_bar");
     if (!bar) return;
@@ -2344,8 +2566,9 @@
       `;
     }
 
-    const ended = isSeasonEnded(currentSelectedSheet);
-    const specUpMult = getGuildSpecUpMultiplier(guildPrevTotal, ended);
+    const isFrozen = isPredictionFrozenWeek(currentSelectedSheet);
+    const isLatestEnded = !isFrozen && isSeasonEnded(currentSelectedSheet);
+    const specUpMult = getGuildSpecUpMultiplier(guildPrevTotal, isFrozen);
 
     // 1) 길드 전체 예상 총 화력 = 전주 총점 × 스펙업 배율 (단, 이미 이번 주 전체 총점이 이를 넘었으면 현재 전체 총점)
     const curTotalAllZones = curScore + otherZonesCurSum;
@@ -2367,6 +2590,11 @@
     const predWidthPct = Math.min(100, (netPredForZone / maxBarRef) * 100).toFixed(1);
 
     const growthPctText = Math.round((specUpMult - 1) * 100);
+    const rawPredVal = Math.max(0, Math.round(guildPrevTotal * specUpMult) - otherZonesCurSum);
+    const accDiffPct = (isLatestEnded && rawPredVal > 0) ? (((curScore - rawPredVal) / rawPredVal) * 100).toFixed(1) : null;
+    const accTagTxt = accDiffPct !== null
+      ? ` · 실측 ${Number(accDiffPct) >= 0 ? '+' : ''}${accDiffPct}%`
+      : ` (${vsNetPredPct.toFixed(0)}%)`;
     const curBarColor = vsNetPrevPct >= 100
       ? 'linear-gradient(90deg, #10b981 0%, #34d399 100%)'
       : 'linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)';
@@ -2383,7 +2611,7 @@
             ${spreadInfoHtml}
           </span>
           <span class="pred-yellow-badge" title="전주 총점(${guildPrevTotal.toLocaleString()}) × 스펙업 - 타구역 분산(${otherZonesCurSum.toLocaleString()}) 차감 후 이 구역 최대 예상치">
-            ⚡ 분산제외 예상치${growthPctText > 0 ? '(+' + growthPctText + '%)' : '(마감)'}: <strong>${netPredForZone.toLocaleString()}점</strong> <small>(${vsNetPredPct.toFixed(0)}%)</small>
+            ⚡ 분산제외 예상치${growthPctText > 0 ? '(+' + growthPctText + '%)' : '(과거마감)'}: <strong>${(isLatestEnded ? rawPredVal : netPredForZone).toLocaleString()}점</strong> <small>${accTagTxt}</small>
           </span>
         </div>
         <div class="guild-prog-track" title="파란/초록 바: 현재 이 구역 점수 | 흰색 선: 타구역 분산 차감 전주 실질 기준선 | 노란 빗금: 타구역 분산 차감 후 이 구역 최대 예상치">
@@ -2519,79 +2747,135 @@
   // ==================== 🧠 구역별 정밀 예측 & 50위컷 분산 압력(Spillover) 모델 ====================
   // ==================== 🔥 실시간 강자 잔여화력 가상투입(Spillover) 시뮬레이션 ====================
   function runGlobalSpilloverSimulation() {
-    const ended = isSeasonEnded(currentSelectedSheet);
+    const isFrozen = isPredictionFrozenWeek(currentSelectedSheet);
     const result = {};
     const simScores = {};
 
     ZONE_KEYS.forEach(zk => {
       const curList = zoneRankings[zk] || [];
       const base50 = curList[49] ? curList[49].score : (curList.length > 0 ? curList[curList.length - 1].score : 0);
+      const base20 = curList[19] ? curList[19].score : 0;
       simScores[zk] = curList.map(x => x.score).sort((a, b) => b - a);
-      result[zk] = { inflows: [], base50Cut: base50, sim50Cut: base50, riskLevel: "low" };
+      result[zk] = { inflows: [], base50Cut: base50, sim50Cut: base50, base20Cut: base20, sim20Cut: base20, riskLevel: "low" };
     });
 
-    if (ended || prevGuildDatabase.length === 0) {
+    if (isFrozen || prevGuildDatabase.length === 0) {
       virtualSpilloverMap = result;
       return result;
     }
 
-    // 1) 전주 300만+ 강자 중 잔여 화력(25만 이상)이 남아 분산 유입 가능한 길드 추출
     const strongCands = [];
     prevGuildDatabase.forEach(pg => {
       if (isOurGuild(pg.name)) return;
-      if (pg.totalScore < 3000000) return;
+      if (pg.totalScore < 4500000) return; // ★ 450만 이상 강자 기준
 
       const curG = guildMap.get(pg.name);
+      const prev2G = prev2GuildMap.get(pg.name) || null;
       const curTotal = curG ? curG.totalScore : 0;
       const mult = getGuildSpecUpMultiplier(pg.totalScore, false);
       const expectedTotal = Math.round(pg.totalScore * mult);
       const remPower = expectedTotal - curTotal;
       if (remPower < 250000) return;
 
-      // 이미 주력 구역을 어느 정도 쳤거나(30%+), 전주 4개 이상 다구역 분산형인 강자
       const hasMainHit = curG && curG.maxZoneScore >= pg.totalScore * 0.25;
-      const isSpreader = pg.count >= 4;
+      const isSpreader = pg.count >= 3 || (prev2G && prev2G.count >= 3); // ★ 3구역 이상 분산형
       if (!hasMainHit && !isSpreader) return;
 
-      // 주력 구역을 아직 덜 쳤다면 주력 마감용 화력(전주 최대구역의 80%)을 일부 유보하고 나머지만 분산 화력으로 산정
-      let usableSpill = remPower;
-      if (!hasMainHit && pg.maxZoneScore > 0) {
-        usableSpill = Math.max(0, remPower - Math.round(pg.maxZoneScore * 0.75));
+      // ★ 75% 주력 유보 기준 + 75% 초과 시에도 급격히 몰빵 처리하지 않고 부드럽게 분산치 축소!
+      const prevMainRatio = pg.totalScore > 0 ? (pg.maxZoneScore / pg.totalScore) : 0.75;
+      let targetMainShare = 0.75;
+      if (prevMainRatio > 0.75) {
+        // 75%~95% 구간을 부드럽게 테이퍼링 (예: 85% ➔ 주력 80% 유보 / 분산 20%, 95% ➔ 주력 86% 유보 / 분산 14%)
+        targetMainShare = Math.min(0.89, 0.75 + (prevMainRatio - 0.75) * 0.55);
+      } else {
+        targetMainShare = Math.max(0.66, prevMainRatio);
       }
+
+      const mainReserveTarget = Math.round(expectedTotal * targetMainShare);
+      const curMainScore = curG ? curG.maxZoneScore : 0;
+      const needMoreForMain = Math.max(0, mainReserveTarget - curMainScore);
+      const usableSpill = Math.max(0, remPower - needMoreForMain);
       if (usableSpill < 250000) return;
+
+      // ★ 전주 + 전전주 습관 분석: 계속 똑같은 서브 구역에 분산했는지 & 20위권 서브 성향 여부
+      const prevSideZones = pg.records.filter(r => r.zoneKey !== pg.maxZoneKey && r.score >= 150000).map(r => r.zoneKey);
+      const prev2SideSet = new Set(
+        prev2G ? prev2G.records.filter(r => r.zoneKey !== prev2G.maxZoneKey && r.score >= 150000).map(r => r.zoneKey) : []
+      );
+      const habitZones = prev2G ? prevSideZones.filter(zk => prev2SideSet.has(zk)) : [];
+
+      const prev20Rec = pg.records.find(r => r.zoneKey !== pg.maxZoneKey && r.rank <= 20 && r.score >= 480000);
+      const prev2_20Rec = prev2G ? prev2G.records.find(r => r.zoneKey !== prev2G.maxZoneKey && r.rank <= 20 && r.score >= 480000) : null;
+      const wants20 = Boolean(prev20Rec || prev2_20Rec || usableSpill >= 1600000);
+      const habit20Zone = (prev20Rec && prev2_20Rec && prev20Rec.zoneKey === prev2_20Rec.zoneKey) ? prev20Rec.zoneKey : null;
 
       strongCands.push({
         name: pg.name,
         prevTotal: pg.totalScore,
-        curG,
         remSpill: usableSpill,
+        habitZones,
+        wants20,
+        habit20Zone,
         enteredZones: new Set(curG ? curG.records.filter(r => r.score >= 150000).map(r => r.zoneKey) : [])
       });
     });
 
-    // 잔여 분산 화력이 큰 길드부터 시뮬레이션
     strongCands.sort((a, b) => b.remSpill - a.remSpill);
 
-    const getSim50 = (zk) => {
+    const getSimCut = (zk, idx) => {
       const arr = simScores[zk];
       if (!arr || arr.length === 0) return 0;
-      return arr.length >= 50 ? arr[49] : arr[arr.length - 1];
+      return arr.length > idx ? arr[idx] : arr[arr.length - 1];
     };
 
-    // 2) 각 강자의 잔여 화력을 '현재 50위컷이 가장 낮은 미진입 구역'부터 가상 투입
     strongCands.forEach(cand => {
+      // 1) 유기적 20위권 서브 1곳 시뮬레이션 (습관 20위 구역 우선 ➔ 없으면 최저 20위컷 구역)
+      if (cand.wants20 && cand.remSpill >= 650000) {
+        const avail20 = ZONE_KEYS.filter(zk => !cand.enteredZones.has(zk));
+        if (avail20.length > 0) {
+          let target20 = null;
+          let reason20 = '저컷20위';
+          if (cand.habit20Zone && avail20.includes(cand.habit20Zone)) {
+            target20 = cand.habit20Zone;
+            reason20 = '고정20위';
+          } else {
+            avail20.sort((a, b) => getSimCut(a, 19) - getSimCut(b, 19));
+            target20 = avail20[0];
+          }
+          const cur20 = getSimCut(target20, 19);
+          const drop20 = Math.max(550000, Math.min(1050000, cur20 + 45000));
+          if (cand.remSpill >= drop20) {
+            simScores[target20].push(drop20);
+            simScores[target20].sort((a, b) => b - a);
+            result[target20].inflows.push({
+              name: cand.name,
+              drop: drop20,
+              prevTotal: cand.prevTotal,
+              targetTier: '20위권',
+              reason: reason20
+            });
+            cand.enteredZones.add(target20);
+            cand.remSpill -= drop20;
+          }
+        }
+      }
+
+      // 2) 나머지 분산 화력을 [전주·전전주 고정분산 구역 ➔ 최저 50위컷 구역] 순으로 유기적 배분
       let guard = 0;
       while (cand.remSpill >= 250000 && guard++ < 5) {
         const availZones = ZONE_KEYS.filter(zk => !cand.enteredZones.has(zk));
         if (availZones.length === 0) break;
 
-        // 현재 가상 50위컷이 가장 낮은 구역 우선 선택 (가장 적은 점수로 4만~6만 각성석 챙기기 좋은 곳)
-        availZones.sort((a, b) => getSim50(a) - getSim50(b));
-        const targetZk = availZones[0];
-        const cur50 = getSim50(targetZk);
+        const habitPick = cand.habitZones.find(zk => availZones.includes(zk));
+        let targetZk = habitPick || null;
+        let reasonTag = habitPick ? '고정분산' : '저컷유입';
+        if (!targetZk) {
+          availZones.sort((a, b) => getSimCut(a, 49) - getSimCut(b, 49));
+          targetZk = availZones[0];
+        }
 
-        // 50위컷을 안정적으로 넘기는 최소 효율 투입치 (cur50 + 3.5만, 최소 25만 ~ 최대 38만)
-        const desiredDrop = Math.max(250000, Math.min(380000, cur50 + 35000));
+        const cur50 = getSimCut(targetZk, 49);
+        const desiredDrop = Math.max(250000, Math.min(390000, cur50 + 35000));
         if (cand.remSpill < cur50 + 15000) break;
 
         const actualDrop = Math.min(cand.remSpill, desiredDrop);
@@ -2601,18 +2885,19 @@
         result[targetZk].inflows.push({
           name: cand.name,
           drop: actualDrop,
-          prevTotal: cand.prevTotal
+          prevTotal: cand.prevTotal,
+          targetTier: '50위권',
+          reason: reasonTag
         });
-
         cand.enteredZones.add(targetZk);
         cand.remSpill -= actualDrop;
       }
     });
 
-    // 3) 구역별 가상투입 반영 최종 50위컷 & 위험도 확정
     ZONE_KEYS.forEach(zk => {
-      result[zk].sim50Cut = getSim50(zk);
-      result[zk].inflows.sort((a, b) => b.prevTotal - a.prevTotal);
+      result[zk].sim50Cut = getSimCut(zk, 49);
+      result[zk].sim20Cut = getSimCut(zk, 19);
+      result[zk].inflows.sort((a, b) => (b.targetTier === '20위권' ? 1 : 0) - (a.targetTier === '20위권' ? 1 : 0) || (b.prevTotal - a.prevTotal));
       const cnt = result[zk].inflows.length;
       result[zk].riskLevel = cnt >= 4 ? "high" : (cnt >= 2 ? "mid" : "low");
     });
@@ -2622,7 +2907,7 @@
   }
 
   function computeZonePredictionModel(tabKey) {
-    const ended = isSeasonEnded(currentSelectedSheet);
+    const ended = isPredictionFrozenWeek(currentSelectedSheet);
     const curList = zoneRankings[tabKey] || [];
     const prevList = prevZoneRankings[tabKey] || [];
 
@@ -3827,14 +4112,14 @@
     }
 
     // 2) 실시간 가상투입 시뮬레이션 기반 50위컷 분산 유입 경고 배너 (비밀번호 연동 후에만 표시)
-    const simInflowNames = model.simInflows.slice(0, 6).map(x => `${x.name}(+${(x.drop/10000).toFixed(0)}만)`).join(', ');
+    const simInflowNames = model.simInflows.map(x => `${x.name}[${x.targetTier}·${x.reason} +${(x.drop/10000).toFixed(0)}만]`).join(', ');
     const inflowBadgeHtml = model.simInflows.length > 0
-      ? `<span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 강자 잔여화력 유입 주의 (+${model.simInflows.length}개 길드 예상)</span>`
+      ? `<span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 강자 잔여화력 유입 예상 (${model.simInflows.length}개 길드)</span>`
       : `<span class="inflow-warn-badge low">✅ 잔여화력 유입 위험 낮음</span>`;
-    const cut50BannerHtml = !memberPowerStats.linked ? '' : `
+    const cut50BannerHtml = `
       <div class="cut50-pred-banner">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="color:#fda4af;">🛡️ [${zName}구역] 50위컷 가상투입 예측:</strong>
+          <strong style="color:#fda4af;">🛡️ [${zName}구역] 50위컷 &amp; 유입 예상 길드:</strong>
           ${inflowBadgeHtml}
           <span style="color:#cbd5e1;">현재 50위 <strong>${model.cur50.toLocaleString()}점</strong></span>
           <span style="color:#94a3b8;">| 전주 50위 ${model.prev50.toLocaleString()}점</span>
@@ -3842,8 +4127,8 @@
         </div>
         <div style="font-size:11.5px; color:#cbd5e1; width:100%;">
           ${model.simInflows.length > 0
-            ? `💡 <strong>최저 50위컷 가상투입 예상 길드:</strong> <span style="color:#fecdd3;">${escHtml(simInflowNames)}${model.simInflows.length > 6 ? ` 외 ${model.simInflows.length - 6}개` : ''}</span>`
-            : `<span style="color:#6ee7b7;">현재 잔여 화력이 남은 강자들의 추가 유입 가능성이 낮은 구역입니다.</span>`}
+            ? `💡 <strong>유입 예상 길드 목록:</strong> <span style="color:#fecdd3;">${escHtml(simInflowNames)}</span>`
+            : `<span style="color:#6ee7b7;">현재 450만+ 강자들의 추가 유입 가능성이 낮은 구역입니다.</span>`}
         </div>
       </div>
     `;
@@ -4005,6 +4290,32 @@
       }, 5000);
     }
   }
+
+  let _subThemeTimer = null, _subLastY = 0;
+  function setSubTheme(pref) {
+    try { localStorage.setItem('shk_theme_pref_v1', pref); } catch (e) {}
+    const sysL = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const isL = pref === 'light' || (pref === 'auto' && sysL);
+    document.documentElement.classList.toggle('theme-light', isL);
+    ['auto','light','dark'].forEach(k => document.getElementById('st_btn_' + k)?.classList.toggle('active', k === pref));
+  }
+  (function initSubTheme() {
+    let saved = 'auto';
+    try { saved = localStorage.getItem('shk_theme_pref_v1') || 'auto'; } catch (e) {}
+    setSubTheme(saved);
+    const fold = () => document.getElementById('sub_theme_drawer')?.classList.add('folded');
+    const sched = () => { clearTimeout(_subThemeTimer); _subThemeTimer = setTimeout(fold, 2200); };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY || 0;
+      if (y - _subLastY < -16) document.getElementById('sub_theme_drawer')?.classList.remove('folded');
+      else if (y - _subLastY > 16) fold();
+      _subLastY = y; sched();
+    }, { passive: true });
+    document.addEventListener('click', (e) => { if (!e.target.closest('#sub_theme_drawer')) fold(); });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => {
+      if ((localStorage.getItem('shk_theme_pref_v1') || 'auto') === 'auto') setSubTheme('auto');
+    });
+  })();
 
   window.addEventListener("DOMContentLoaded", () => {
     ZONE_KEYS.forEach(zk => {
