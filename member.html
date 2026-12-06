@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>길드원 예상 투력 분석 (통합 버전)</title>
-
   <script>
     (function(){
       try {
@@ -39,7 +38,6 @@
     }
     .container { max-width: 1080px; margin: 0 auto; }
 
-    /* 헤더 */
     .header-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
@@ -49,33 +47,24 @@
     .header-title { font-size: 19px; color: #6ee7b7; font-weight: 900; margin-bottom: 2px; }
     .header-sub { font-size: 12px; color: #cbd5e1; }
 
-    /* 메인 탭 */
-    .main-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
-    }
+    .main-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .main-tab-btn {
       background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-secondary);
       padding: 13px 10px; border-radius: 12px; font-size: 14px; font-weight: 800;
-      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 46px;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
     }
     .main-tab-btn:hover { border-color: var(--accent); color: #fff; }
     .main-tab-btn.active {
       background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-      border-color: var(--accent); color: #fff;
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+      border-color: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
     }
 
     .card {
       background: var(--bg-card); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
 
-    /* 요약 그리드: PC 4칸, 모바일 2x2 컴팩트 */
-    .summary-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
-    }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 760px) {
       .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .stat-box { padding: 11px 12px !important; }
@@ -83,38 +72,25 @@
       .stat-label { font-size: 11px !important; }
       .stat-sub { font-size: 10.5px !important; }
     }
-    .stat-box {
-      background: var(--bg-inner); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 13px 15px;
-    }
+    .stat-box { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 15px; }
     .stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
     .stat-val { font-size: 21px; font-weight: 900; margin-top: 3px; color: #fff; word-break: keep-all; }
     .stat-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
 
-    /* 입력 폼 (iOS 줌 방지 16px) */
-    .input-row {
-      display: grid; grid-template-columns: 1.3fr 1.2fr auto; gap: 10px; align-items: start;
-    }
-    @media (max-width: 680px) {
-      .input-row { grid-template-columns: 1fr; }
-    }
+    .input-row { display: grid; grid-template-columns: 1.3fr 1.2fr auto; gap: 10px; align-items: start; }
+    @media (max-width: 680px) { .input-row { grid-template-columns: 1fr; } }
     .ac-wrap { position: relative; }
     .ac-input {
       width: 100%; background: var(--bg-inner); border: 1.5px solid #475569;
-      color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 16px; font-weight: 700; outline: none;
-      min-height: 46px;
+      color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 16px; font-weight: 700; outline: none; min-height: 46px;
     }
     .ac-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
     .ac-dropdown {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1000;
       background: #0f172a; border: 1.5px solid var(--accent); border-radius: 10px;
-      max-height: 240px; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.75);
-      display: none;
+      max-height: 240px; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.75); display: none;
     }
-    .ac-item {
-      padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
+    .ac-item { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .ac-item:last-child { border-bottom: none; }
     .ac-item:hover, .ac-item.active { background: #1e3a8a; color: #fff; }
     .ac-item mark { background: none; color: #fde047; font-weight: 900; }
@@ -128,31 +104,23 @@
     .btn-submit:active { transform: scale(0.98); }
     .btn-sub {
       background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
-      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      min-height: 36px;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 36px;
     }
     .btn-sub:hover { border-color: var(--accent); color: #fff; }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14); border: 1px solid #f43f5e; color: #fda4af;
-      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      min-height: 36px;
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 36px;
     }
     .btn-danger:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
 
-    .msg-box {
-      margin-top: 10px; padding: 10px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none;
-    }
+    .msg-box { margin-top: 10px; padding: 10px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none; }
     .msg-err { background: rgba(244, 63, 94, 0.16); border: 1px solid #f43f5e; color: #fda4af; }
     .msg-ok  { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #6ee7b7; }
 
     .missing-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .missing-chip {
-      background: #0f172a; border: 1px solid #f43f5e; color: #fecdd3;
-      padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .missing-chip { background: #0f172a; border: 1px solid #f43f5e; color: #fecdd3; padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .missing-chip:active { background: rgba(244, 63, 94, 0.3); }
 
-    /* 데스크톱 테이블 */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-inner); }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: center; }
     th { background: #131d33; color: #93c5fd; font-weight: 800; padding: 11px 10px; border-bottom: 2px solid #1e3a8a; white-space: nowrap; }
@@ -161,7 +129,6 @@
     .badge-done { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
     .badge-miss { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid #f43f5e; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
 
-    /* PC / 모바일 반응형 분기 (중복 노출 방지) */
     .desktop-only { display: block; }
     .mobile-only { display: none !important; }
     @media (max-width: 720px) {
@@ -173,268 +140,97 @@
       .header-title { font-size: 17px; }
     }
 
-    /* 탭1 모바일 카드 */
     .m-roster-list { display: flex; flex-direction: column; gap: 8px; }
-    .m-roster-card {
-      background: var(--bg-inner); border: 1px solid var(--border); border-radius: 11px;
-      padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      cursor: pointer;
-    }
+    .m-roster-card { background: var(--bg-inner); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
     .m-roster-card:active { border-color: var(--accent); background: #162033; }
 
-    /* 탭2 스티키 상단 영역 바 (모바일에서 스크롤해도 항상 영역 전환 & 총점 확인 가능) */
     .sticky-zone-dock {
       position: sticky; top: 0; z-index: 500;
       background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(8px);
-      padding: 10px 0 8px; margin: -10px 0 12px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+      padding: 10px 0 8px; margin: -10px 0 12px; border-bottom: 1px solid rgba(51, 65, 85, 0.8);
     }
-    .zone-selector-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 10px;
-    }
-    @media (max-width: 720px) {
-      .zone-selector-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    }
-    .zone-pill {
-      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 8px 6px; text-align: center; cursor: pointer; transition: all 0.15s;
-    }
-    .zone-pill.active {
-      border-width: 2px;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
-    }
+    .zone-selector-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 10px; }
+    @media (max-width: 720px) { .zone-selector-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
+    .zone-pill { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer; transition: all 0.15s; }
+    .zone-pill.active { border-width: 2px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45); }
     .zone-pill-name { font-size: 13.5px; font-weight: 900; }
     .zone-pill-score { font-size: 11.5px; font-weight: 800; color: #fde047; margin-top: 1px; }
     .zone-pill-cnt { font-size: 10.5px; color: #94a3b8; }
 
-    /* 필터 & 검색 바 (분석 탭) */
-    .filter-toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      margin-bottom: 12px;
-    }
+    .filter-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .f-chip {
-      background: var(--bg-inner); border: 1px solid #475569; color: #cbd5e1;
-      padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .f-chip.active {
-      background: #1e3a8a; border-color: var(--accent); color: #fff;
-    }
-    .mini-search {
-      background: var(--bg-inner); border: 1px solid #475569; color: #fff;
-      padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 700; outline: none;
-      min-width: 160px; flex: 1; max-width: 240px;
-    }
+    .f-chip { background: var(--bg-inner); border: 1px solid #475569; color: #cbd5e1; padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .f-chip.active { background: #1e3a8a; border-color: var(--accent); color: #fff; }
+    .mini-search { background: var(--bg-inner); border: 1px solid #475569; color: #fff; padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 700; outline: none; min-width: 160px; flex: 1; max-width: 240px; }
     .mini-search:focus { border-color: var(--accent); }
 
-    /* 타수 버튼 */
     .hit-btn-group { display: inline-flex; gap: 5px; justify-content: center; }
-    .hit-btn {
-      background: #1e293b; border: 1.5px solid #475569; color: #cbd5e1;
-      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; transition: all 0.15s;
-    }
+    .hit-btn { background: #1e293b; border: 1.5px solid #475569; color: #cbd5e1; padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: all 0.15s; }
     .hit-btn:hover:not(:disabled) { border-color: var(--accent); color: #fff; background: #1e3a8a; }
-    .hit-btn.selected {
-      background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900;
-    }
+    .hit-btn.selected { background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900; }
     .hit-btn:disabled { opacity: 0.28; cursor: not-allowed; }
 
-    /* 탭2 모바일 전용 길드원 배분 카드 */
     .m-alloc-list { display: flex; flex-direction: column; gap: 10px; }
-    .m-alloc-card {
-      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 12px 13px;
-    }
+    .m-alloc-card { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 13px; }
     .m-alloc-card.depleted { opacity: 0.55; border-style: dashed; }
-    .m-alloc-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
-    }
-    .m-alloc-btns {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px;
-    }
-    .m-hit-btn {
-      background: #1e293b; border: 1.5px solid #475569; color: #e2e8f0;
-      padding: 10px 0; border-radius: 9px; font-size: 13.5px; font-weight: 800;
-      cursor: pointer; min-height: 42px; text-align: center;
-    }
-    .m-hit-btn.selected {
-      background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900;
-    }
-    .m-hit-btn.btn-zero.selected {
-      background: #334155; border-color: #94a3b8; color: #fff;
-    }
+    .m-alloc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .m-alloc-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .m-hit-btn { background: #1e293b; border: 1.5px solid #475569; color: #e2e8f0; padding: 10px 0; border-radius: 9px; font-size: 13.5px; font-weight: 800; cursor: pointer; min-height: 42px; text-align: center; }
+    .m-hit-btn.selected { background: #10b981; border-color: #34d399; color: #052e16; font-weight: 900; }
+    .m-hit-btn.btn-zero.selected { background: #334155; border-color: #94a3b8; color: #fff; }
     .m-hit-btn:disabled { opacity: 0.25; cursor: not-allowed; }
-    .m-alloc-bottom {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      font-size: 12px; color: #94a3b8;
-    }
+    .m-alloc-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #94a3b8; }
 
-    .alloc-tag {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800;
-      margin: 2px; border: 1px solid rgba(255,255,255,0.15);
-    }
-    .zone-board-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px;
-    }
-    .zone-board-card {
-      background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 13px;
-    }
-    .zone-member-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: #1e293b; border: 1px solid #475569; color: #f8fafc;
-      padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
-      cursor: pointer; margin: 4px 4px 0 0;
-    }
+    .alloc-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800; margin: 2px; border: 1px solid rgba(255,255,255,0.15); }
+    .zone-board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
+    .zone-board-card { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 13px; }
+    .zone-member-chip { display: inline-flex; align-items: center; gap: 5px; background: #1e293b; border: 1px solid #475569; color: #f8fafc; padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; margin: 4px 4px 0 0; }
     .zone-member-chip:hover { border-color: #f43f5e; background: rgba(244, 63, 94, 0.15); }
     tr.row-depleted { opacity: 0.48; }
-    .nick-click-btn {
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 7px; border-radius: 6px; transition: background 0.15s;
-    }
+    .nick-click-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: 6px; transition: background 0.15s; }
     .nick-click-btn:hover { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
 
-    
-    /* 🤖 자동 최적 배분 패널 */
-    .auto-panel-card {
-      background: linear-gradient(145deg, #162238 0%, #0f172a 100%);
-      border: 1.5px solid #38bdf8;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.14);
-    }
-    .auto-panel-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none;
-    }
-    .auto-goal-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }
-    @media (max-width: 720px) {
-      .auto-goal-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
-    }
-    .goal-card {
-      background: #0b1120; border: 1.5px solid #334155; border-radius: 10px; padding: 9px 10px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .goal-card.mode-fee {
-      border-color: #a855f7; background: rgba(168, 85, 247, 0.1);
-    }
-    .goal-card.mode-target {
-      border-color: #38bdf8; background: rgba(56, 189, 248, 0.07);
-    }
-    .goal-card-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 4px;
-    }
+    /* 자동 최적 배분 패널 */
+    .auto-panel-card { background: linear-gradient(145deg, #162238 0%, #0f172a 100%); border: 1.5px solid #38bdf8; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 18px rgba(56, 189, 248, 0.14); }
+    .auto-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .auto-goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 720px) { .auto-goal-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; } }
+    .goal-card { background: #0b1120; border: 1.5px solid #334155; border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .goal-card.mode-fee { border-color: #a855f7; background: rgba(168, 85, 247, 0.1); }
+    .goal-card.mode-target { border-color: #38bdf8; background: rgba(56, 189, 248, 0.07); }
+    .goal-card.mode-allin { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .goal-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .goal-zone-label { font-size: 13.5px; font-weight: 900; }
-    .btn-fee-toggle {
-      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
-      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-fee-toggle.active {
-      background: #9333ea; border-color: #c084fc; color: #fff;
-    }
-    .goal-card.mode-allin {
-      border-color: #f59e0b; background: rgba(245, 158, 11, 0.14);
-    }
-    .btn-allin-toggle {
-      background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
-      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-allin-toggle.active {
-      background: #d97706; border-color: #fde047; color: #fff;
-    }
-    .goal-input {
-      width: 100%; background: #131d33; border: 1px solid #475569; color: #fde047;
-      padding: 7px 9px; border-radius: 8px; font-size: 15px; font-weight: 800; outline: none;
-    }
+    .btn-fee-toggle, .btn-allin-toggle { background: #1e293b; border: 1px solid #475569; color: #cbd5e1; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-fee-toggle.active { background: #9333ea; border-color: #c084fc; color: #fff; }
+    .btn-allin-toggle.active { background: #d97706; border-color: #fde047; color: #fff; }
+    .goal-input { width: 100%; background: #131d33; border: 1px solid #475569; color: #fde047; padding: 7px 9px; border-radius: 8px; font-size: 15px; font-weight: 800; outline: none; }
     .goal-input:focus { border-color: #38bdf8; }
     .goal-input:disabled { opacity: 0.4; color: #94a3b8; }
     .goal-hint { font-size: 11px; color: #94a3b8; min-height: 15px; }
-    .auto-action-bar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(51, 65, 85, 0.7);
-    }
-    .btn-auto-run {
-      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
-      border: 1.5px solid #38bdf8; color: #fff; padding: 11px 18px; border-radius: 10px;
-      font-size: 14px; font-weight: 900; cursor: pointer; min-height: 44px;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); flex: 1; min-width: 180px;
-    }
-    .btn-auto-run:active { transform: scale(0.98); }
-    .goal-status-badge {
-      display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-top: 2px;
-    }
+    .auto-action-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(51, 65, 85, 0.7); }
+    .btn-auto-run { background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); border: 1.5px solid #38bdf8; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 900; cursor: pointer; min-height: 44px; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); flex: 1; min-width: 180px; }
+    .goal-status-badge { display: inline-block; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-top: 2px; }
     .gs-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid #10b981; }
     .gs-short { background: rgba(244,63,94,0.22); color: #fda4af; border: 1px solid #f43f5e; }
     .gs-fee { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
     .gs-allin { background: rgba(245,158,11,0.22); color: #fde047; border: 1px solid #f59e0b; }
 
-    
-    /* ⚙️ 관리자 모드 (아이폰 스타일 편집/삭제 & 빈칸 슬롯) */
-    .btn-admin {
-      background: #1e293b; border: 1.5px solid #64748b; color: #cbd5e1;
-      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
-      min-height: 36px; transition: all 0.2s;
-    }
-    .btn-admin.active {
-      background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
-      border-color: #fbbf24; color: #fef3c7;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-    }
-    .admin-bar {
-      background: linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, #0f172a 100%);
-      border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
-      display: none;
-    }
+    /* 관리자 모드 & 금요일 알림 */
+    .btn-admin { background: #1e293b; border: 1.5px solid #64748b; color: #cbd5e1; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; min-height: 36px; transition: all 0.2s; }
+    .btn-admin.active { background: linear-gradient(135deg, #b45309 0%, #92400e 100%); border-color: #fbbf24; color: #fef3c7; box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+    .admin-bar { background: linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, #0f172a 100%); border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: none; }
     .admin-bar.show { display: block; }
-    .admin-slot-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px;
-    }
-    .admin-slot-item {
-      position: relative; background: #0f172a; border: 1.5px solid #475569; border-radius: 11px;
-      padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 5px;
-    }
-    .admin-slot-item.empty-slot {
-      border: 1.5px dashed #38bdf8; background: rgba(56, 189, 248, 0.08);
-      align-items: center; justify-content: center; min-height: 68px; cursor: pointer;
-    }
-    .admin-slot-item.empty-slot:hover { background: rgba(56, 189, 248, 0.16); }
-    .ios-del-btn {
-      position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%;
-      background: #ef4444; border: 2px solid #0b1120; color: #fff; font-size: 13px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    }
-    .ios-del-btn:hover { background: #dc2626; transform: scale(1.1); }
-    .admin-edit-btn {
-      background: #1e293b; border: 1px solid #475569; color: #7dd3fc;
-      padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .admin-edit-btn:hover { border-color: #38bdf8; color: #fff; }
+    .admin-slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .admin-slot-item { position: relative; background: #0f172a; border: 1.5px solid #475569; border-radius: 11px; padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 5px; }
+    .admin-slot-item.empty-slot { border: 1.5px dashed #38bdf8; background: rgba(56, 189, 248, 0.08); align-items: center; justify-content: center; min-height: 68px; cursor: pointer; }
+    .ios-del-btn { position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%; background: #ef4444; border: 2px solid #0b1120; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1; }
+    .admin-edit-btn { background: #1e293b; border: 1px solid #475569; color: #7dd3fc; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .friday-banner { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, #1e293b 100%); border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 15px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .badge-mid { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #38bdf8; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .badge-old { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .old-chip { background: #0f172a; border: 1px solid #f59e0b; color: #fde68a; padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
-    /* ⏰ 금요일 00시 기준 오래된 점수(Outdated) 배너 & 뱃지 */
-    .friday-banner {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, #1e293b 100%);
-      border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px 15px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .badge-mid {
-      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #38bdf8;
-      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
-    .badge-old {
-      background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b;
-      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
-    .old-chip {
-      background: #0f172a; border: 1px solid #f59e0b; color: #fde68a;
-      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .old-chip:active { background: rgba(245, 158, 11, 0.25); }
-
-    /* 하단 토스트 알림 */
     #toast_bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #064e3b; border: 1.5px solid #34d399; color: #ecfdf5;
@@ -444,7 +240,7 @@
     }
     #toast_bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* 좌측 상단 테마 서랍 & 은은한 쿨그레이 라이트 모드 (눈부심 없는 고대비 톤) */
+    /* ==================== 좌측 상단 테마 서랍 & 은은한 쿨그레이 라이트 모드 ==================== */
     .sub-theme-drawer {
       position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; z-index: 99990;
       background: rgba(15, 23, 42, 0.96); border: 1.5px solid #334155; border-left: none;
@@ -463,7 +259,6 @@
       white-space: nowrap; writing-mode: horizontal-tb;
     }
 
-    /* ☁️ 눈 편한 쿨그레이 라이트 팔레트 (#e2e8f0 캔버스 / #f4f7fb 카드 / #e9eff7 내부박스) */
     html.theme-light { --bg-main: #e2e8f0; --bg-card: #f4f7fb; --bg-inner: #e9eff7; --border: #cbd5e1; --text-primary: #0f172a; --text-secondary: #475569; }
     html.theme-light body { background: #e2e8f0; color: #0f172a; }
     html.theme-light .sub-theme-drawer, html.theme-light .sub-theme-tab { background: #f8fafc; border-color: #94a3b8; color: #0369a1; }
@@ -473,91 +268,47 @@
 
     html.theme-light .header-bar { background: linear-gradient(135deg, #dbeafe 0%, #dcfce7 100%); border-color: #38bdf8; box-shadow: 0 4px 14px rgba(15,23,42,0.08); }
     html.theme-light .header-title { color: #047857 !important; }
+    html.theme-light #header_guild_badge { color: #9a3412 !important; }
     html.theme-light .header-sub { color: #334155 !important; }
 
-    html.theme-light .card, html.theme-light .planner-card, html.theme-light .auto-panel-card,
-    html.theme-light .compare-control-bar, html.theme-light .sync-status-bar, html.theme-light .our-guild-banner,
-    html.theme-light .table-wrap, html.theme-light .table-container {
-      background: #f4f7fb !important; border-color: #cbd5e1 !important; color: #0f172a !important;
-      box-shadow: 0 3px 12px rgba(15,23,42,0.06);
+    html.theme-light .card, html.theme-light .auto-panel-card, html.theme-light .table-wrap {
+      background: #f4f7fb !important; border-color: #cbd5e1 !important; color: #0f172a !important; box-shadow: 0 3px 12px rgba(15,23,42,0.06);
     }
-    html.theme-light .our-guild-banner { background: linear-gradient(135deg, #ecfdf5 0%, #f4f7fb 60%, #fef9c3 100%) !important; border-color: #10b981 !important; }
-    html.theme-light .our-guild-card { background: linear-gradient(145deg, #fef9c3 0%, #ecfdf5 55%, #f4f7fb 100%) !important; border-color: #d97706 !important; }
-    html.theme-light .stat-box, html.theme-light .zone-tab-btn, html.theme-light .main-tab-btn, html.theme-light .zone-pill,
-    html.theme-light .goal-card, html.theme-light .planner-zone-card, html.theme-light .planner-budget-bar,
-    html.theme-light .member-sync-bar, html.theme-light .manual-hits-box, html.theme-light .opt-roster-card,
-    html.theme-light .prev-tracker-box, html.theme-light .prev-tracker-item, html.theme-light .zone-sort-toolbar,
+    html.theme-light .stat-box, html.theme-light .main-tab-btn, html.theme-light .zone-pill, html.theme-light .goal-card,
     html.theme-light .m-roster-card, html.theme-light .m-alloc-card, html.theme-light .zone-board-card,
-    html.theme-light .cut50-pred-banner, html.theme-light .friday-banner {
+    html.theme-light .friday-banner, html.theme-light .admin-bar, html.theme-light .admin-slot-item {
       background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
     }
     html.theme-light .sticky-zone-dock { background: rgba(226, 232, 240, 0.96); border-bottom-color: #cbd5e1; }
+    html.theme-light #active_zone_banner { background: #f4f7fb !important; }
     html.theme-light th { background: #dbeafe !important; color: #0c4a6e !important; border-bottom-color: #7dd3fc !important; }
     html.theme-light td { color: #1e293b !important; border-bottom-color: #cbd5e1 !important; }
     html.theme-light input, html.theme-light select { background: #ffffff !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+    html.theme-light .ac-dropdown { background: #ffffff; border-color: #0284c7; }
+    html.theme-light .ac-item { color: #0f172a; border-bottom-color: #e2e8f0; }
+    html.theme-light .ac-item:hover, html.theme-light .ac-item.active { background: #dbeafe; color: #0f172a; }
+    html.theme-light .ac-item mark { color: #b45309; }
 
-    /* 모든 어두운 인라인 div / span / label / 버튼 라이트화 (5초 자동갱신 · 우리길드 구역칩 · 대형업뎃 버튼 포함) */
-    html.theme-light .container :is(div, span, label)[style*="background:#0f172a"],
-    html.theme-light .container :is(div, span, label)[style*="background:#131d33"],
-    html.theme-light .container :is(div, span, label)[style*="background:#0b1120"],
-    html.theme-light .container :is(div, span, label)[style*="background:#1e293b"],
-    html.theme-light .container :is(div, span, label)[style*="background:rgba(15, 23, 42"],
-    html.theme-light .container :is(div, span, label)[style*="background:rgba(15,23,42"] {
-      background: #e9eff7 !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+    html.theme-light .btn-sub, html.theme-light .btn-admin, html.theme-light .f-chip, html.theme-light .hit-btn,
+    html.theme-light .m-hit-btn, html.theme-light .zone-member-chip, html.theme-light .btn-fee-toggle, html.theme-light .btn-allin-toggle {
+      background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #0f172a !important;
     }
-    html.theme-light #btn_major_update_boost { background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #1e293b !important; }
-    html.theme-light .compare-toggle-label { background: #dbeafe !important; border-color: #38bdf8 !important; color: #0c4a6e !important; }
-
-    /* 예측치 노란 뱃지 · 진행률 바 · 전략 태그(.tac-tag) · 네온 SVG 아이콘 고대비 보정 */
-    html.theme-light .pred-yellow-badge {
-      background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important;
-    }
-    html.theme-light .pred-yellow-badge strong, html.theme-light .pred-yellow-badge small { color: #78350f !important; }
-    html.theme-light .guild-prog-track { background: #cbd5e1 !important; border-color: #94a3b8 !important; }
-    html.theme-light .guild-prog-marker-prev { background: #0f172a !important; }
-    html.theme-light .container svg { filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.55)) contrast(1.18) saturate(1.25) !important; }
-
-    html.theme-light .tag-lurk   { background: #ede9fe !important; color: #5b21b6 !important; border-color: #a78bfa !important; }
-    html.theme-light .tag-prep   { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
-    html.theme-light .tag-allin  { background: #ffe4e6 !important; color: #be123c !important; border-color: #fb7185 !important; }
-    html.theme-light .tag-spread { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
-    html.theme-light .tag-scout  { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
-    html.theme-light .tag-move   { background: #fce7f3 !important; color: #9d174d !important; border-color: #f472b6 !important; }
-    html.theme-light .tag-surge  { background: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; }
-    html.theme-light .tag-drop   { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
-    html.theme-light .tag-king   { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; }
-    html.theme-light .inflow-warn-badge { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
-    html.theme-light .inflow-warn-badge.mid { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
-    html.theme-light .inflow-warn-badge.low { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
-    html.theme-light .est-rank-pill { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #60a5fa !important; }
-    html.theme-light .est-rank-pill.jump-up { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
-    html.theme-light .est-rank-pill.top3 { background: #fef3c7 !important; color: #92400e !important; border-color: #eab308 !important; }
+    html.theme-light .main-tab-btn.active, html.theme-light .f-chip.active { background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important; }
+    html.theme-light .hit-btn.selected, html.theme-light .m-hit-btn.selected { background: #059669 !important; color: #ffffff !important; border-color: #10b981 !important; }
+    html.theme-light .btn-fee-toggle.active { background: #7c3aed !important; color: #fff !important; }
+    html.theme-light .btn-allin-toggle.active { background: #d97706 !important; color: #fff !important; }
     html.theme-light .badge-done { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
     html.theme-light .badge-miss { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
     html.theme-light .badge-mid  { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
     html.theme-light .badge-old  { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
     html.theme-light .missing-chip { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fb7185 !important; }
     html.theme-light .old-chip { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
-
-    html.theme-light .btn-home, html.theme-light .btn-sub, html.theme-light .btn-admin, html.theme-light .filter-chip,
-    html.theme-light .f-chip, html.theme-light .zsort-pill, html.theme-light .hit-btn, html.theme-light .m-hit-btn,
-    html.theme-light .acc-arrow-pill, html.theme-light .opt-roster-chip, html.theme-light .zone-member-chip {
-      background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #0f172a !important;
-    }
-    html.theme-light .zone-tab-btn.active, html.theme-light .main-tab-btn.active, html.theme-light .filter-chip.active,
-    html.theme-light .f-chip.active, html.theme-light .zsort-pill.active, html.theme-light .hit-btn.selected, html.theme-light .m-hit-btn.selected {
-      background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important;
-    }
-    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .badge-done, .badge-miss, .badge-mid, .badge-old, .alloc-tag, .active, .active *)[style*="color:#fff"],
-    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#e2e8f0"],
-    html.theme-light .container :is(div, span, strong, small, p, h1, h2):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *)[style*="color:#cbd5e1"] { color: #1e293b !important; }
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fde047"] { color: #b45309 !important; }
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#38bdf8"] { color: #0369a1 !important; }
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#6ee7b7"],
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#34d399"] { color: #047857 !important; }
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fda4af"],
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#fecdd3"] { color: #be123c !important; }
-    html.theme-light .container :is(div, span, strong, small):not(button, button *, .tac-tag)[style*="color:#d8b4fe"] { color: #6d28d9 !important; }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, td):not(button, button *, a, .badge-done, .badge-miss, .badge-mid, .badge-old, .alloc-tag, .active, .active *):is([style*="#fff" i], [style*="#e2e8f0" i], [style*="#cbd5e1" i]) { color: #1e293b !important; }
+    html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .active, .active *):is([style*="#fde047" i], [style*="#fef08a" i], [style*="#fbbf24" i]) { color: #9a3412 !important; }
+    html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .active, .active *):is([style*="#38bdf8" i], [style*="#7dd3fc" i]) { color: #0369a1 !important; }
+    html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .active, .active *):is([style*="#6ee7b7" i], [style*="#34d399" i]) { color: #047857 !important; }
+    html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .active, .active *):is([style*="#fda4af" i], [style*="#fecdd3" i]) { color: #be123c !important; }
+    html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .active, .active *):is([style*="#d8b4fe" i], [style*="#c084fc" i]) { color: #6b21a8 !important; }
   </style>
 </head>
 <body>
@@ -576,28 +327,41 @@
     <div style="background:#1e293b; border:2px solid #10b981; border-radius:18px; max-width:390px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:36px; margin-bottom:10px;">🔒</div>
       <h3 style="color:#6ee7b7; font-size:19px; font-weight:800; margin-bottom:8px;">길드원 예상 투력 분석</h3>
-      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px;">소속 길드 비밀번호를 입력하면<br>해당 길드의 투력 시트로 자동 연동됩니다.</p>
+      <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:16px;">소속 길드 비밀번호를 입력하면<br>해당 길드의 투력 시트로 자동 연동됩니다.</p>
+
+      <div id="m_gate_saved_wrap" style="display:none; margin-bottom:14px; text-align:left; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:800; color:#6ee7b7; margin-bottom:6px;">⚡ 저장된 길드 바로 입장</div>
+        <div id="m_gate_saved_chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
       <form onsubmit="event.preventDefault(); verifyPw();">
-        <input type="text" name="username" value="soul-hunter-member" autocomplete="username" style="display:none;" aria-hidden="true">
-        <input type="password" id="gate_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="비밀번호 입력"
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyPw(); }"
+        <input type="password" id="gate_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="길드 비밀번호 입력"
+          onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); verifyPw(); }"
           style="width:100%; text-align:center; padding:12px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:12px; outline:none;">
-        <button type="submit" id="gate_submit_btn" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">🔓 입장하기</button>
+        <button type="submit" id="gate_submit_btn" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:13px; border-radius:10px; color:#fff; font-size:15px; font-weight:800; cursor:pointer; margin-bottom:10px;">🔓 입장하기</button>
       </form>
+
+      <button type="button" id="m_gate_cancel_btn" onclick="cancelMemberGuildSwitch()"
+        style="display:none; width:100%; background:#334155; border:1.5px solid #94a3b8; padding:10px; border-radius:10px; color:#f8fafc; font-size:13.5px; font-weight:800; cursor:pointer; margin-bottom:10px;">
+        ↩️ 취소 (현재 길드로 돌아가기)
+      </button>
+
+      <button type="button" onclick="location.href='index.html'"
+        style="width:100%; background:#0f172a; border:1px solid #38bdf8; padding:10px; border-radius:10px; color:#7dd3fc; font-size:13px; font-weight:800; cursor:pointer;">
+        🔙 메인 공략툴로 돌아가기
+      </button>
     </div>
   </div>
 
-
-  <!-- 관리자 인증 모달 (비밀번호는 Apps Script 서버에서 검증) -->
+  <!-- 관리자 인증 모달 -->
   <div id="admin_modal_overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.88); backdrop-filter:blur(6px); z-index:999998; display:none; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#1e293b; border:2px solid #f59e0b; border-radius:16px; max-width:360px; width:100%; padding:24px 20px; text-align:center; box-shadow:0 15px 45px rgba(0,0,0,0.85);">
       <div style="font-size:30px; margin-bottom:8px;">⚙️</div>
       <h3 style="color:#fde047; font-size:18px; font-weight:900; margin-bottom:6px;">관리자 모드 인증</h3>
       <p style="color:#cbd5e1; font-size:12.5px; margin-bottom:14px;">길드원 이름 수정 · 삭제 · 빈칸 추가를 위해<br>관리자 비밀번호를 입력해 주세요.</p>
       <form onsubmit="event.preventDefault(); verifyAdminPw();">
-        <input type="text" name="username" value="soul-hunter-member-admin" autocomplete="username" style="display:none;" aria-hidden="true">
         <input type="password" id="admin_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="관리자 비밀번호"
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyAdminPw(); }"
+          onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); verifyAdminPw(); }"
           style="width:100%; text-align:center; padding:11px; font-size:16px; font-weight:bold; background:#0f172a; border:1.5px solid #475569; border-radius:10px; color:#fff; margin-bottom:10px; outline:none;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" onclick="closeAdminModal()" style="background:#334155; border:1px solid #475569; padding:11px; border-radius:10px; color:#e2e8f0; font-size:14px; font-weight:800; cursor:pointer;">취소</button>
@@ -614,15 +378,15 @@
         <div class="header-sub">1타 점수 → 3타 예상(×3) 자동 계산 · 모바일 최적화 타수 배분 시뮬레이터</div>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <div id="m_header_saved_pills" style="display:none; align-items:center; gap:5px; flex-wrap:wrap;"></div>
         <a href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; border-color:#38bdf8; color:#7dd3fc;">⚔️ 전략 분석실</a>
         <a href="index.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center;">🏠 공략툴</a>
-        <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 전환</button>
+        <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 추가/전환</button>
         <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
         <button class="btn-sub" onclick="loadFromSheet(true)">🔄 동기화</button>
       </div>
     </div>
 
-    <!-- ⏰ 금요일 00시 기준 점수 갱신 알림 배너 -->
     <div id="friday_renewal_banner" class="friday-banner" style="display:none;">
       <div>
         <div id="friday_banner_title" style="font-size:14px; font-weight:900; color:#fde047;">📢 이번 주 쟁탈전 점수 기입 기간입니다!</div>
@@ -631,7 +395,6 @@
       <button class="btn-sub" style="border-color:#f59e0b; color:#fde047;" onclick="copyOutdatedList()">📋 미갱신 명단 복사</button>
     </div>
 
-    <!-- ⚙️ 관리자 전용 길드원 명단 편집 패널 (아이폰 스타일 삭제/빈칸 추가/수정) -->
     <div id="admin_manager_panel" class="admin-bar">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
@@ -646,13 +409,11 @@
       <div id="admin_slot_grid" class="admin-slot-grid"></div>
     </div>
 
-    <!-- 상단 탭 메뉴 -->
     <div class="main-tabs">
       <button class="main-tab-btn active" id="tab_btn_input" onclick="switchMainTab('input')">✍️ 점수 입력 · 현황</button>
       <button class="main-tab-btn" id="tab_btn_analysis" onclick="switchMainTab('analysis')">🎯 영역별 타수 배분</button>
     </div>
 
-    <!-- 핵심 요약 대시보드 (모바일 2x2) -->
     <div class="summary-grid">
       <div class="stat-box" style="border-color:#34d399;">
         <div class="stat-label">기입 완료</div>
@@ -695,7 +456,7 @@
           </div>
           <div>
             <input type="number" inputmode="numeric" id="score_input" class="ac-input" placeholder="1타 점수 (예: 60000)" min="0" step="1000"
-              oninput="updateLivePreview()" onkeydown="if(event.key==='Enter') submitMemberScore()">
+              oninput="updateLivePreview()" onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); submitMemberScore(); }">
             <div id="live_3x_preview" style="font-size:12px; color:#fde047; margin-top:4px; padding-left:4px;">3타 예상(×3): 0점</div>
           </div>
           <button class="btn-submit" id="btn_submit_score" onclick="submitMemberScore()">💾 등록 / 업데이트</button>
@@ -704,7 +465,6 @@
         <div id="form_msg_box" class="msg-box"></div>
       </div>
 
-      <!-- 미기입 & 오래된(금요일 00시 이후 미갱신) 길드원 리스트 -->
       <div class="card" style="border-left:4px solid #f43f5e;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2 style="font-size:15px; color:#fda4af;">🚨 미기입 · 미갱신 길드원 (<span id="missing_cnt_title">0</span>명)</h2>
@@ -713,11 +473,10 @@
             <button class="btn-sub" onclick="copyMissingList()">📋 0점만 복사</button>
           </div>
         </div>
-        <p id="outdated_cutoff_desc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다. (빨강: 미기입 / 노랑: 금요일 00시 이전 오래된 점수)</p>
+        <p id="outdated_cutoff_desc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다.</p>
         <div id="missing_chips_wrap" class="missing-chips"></div>
       </div>
 
-      <!-- 전체 길드원 현황 (PC 테이블 / 모바일 카드) -->
       <div class="card" style="border-left:4px solid #38bdf8;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <h2 style="font-size:15.5px; color:#fff;">📋 길드원 전체 현황 (<span id="roster_cnt_title">0</span>명)</h2>
@@ -726,27 +485,16 @@
 
         <div class="table-wrap desktop-only">
           <table>
-            <thead>
-              <tr>
-                <th style="width:65px;">순위</th>
-                <th style="text-align:left;">길드원 닉네임</th>
-                <th>1타 점수</th>
-                <th>3타 예상 (×3)</th>
-                <th>상태</th>
-                <th>업데이트</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width:65px;">순위</th><th style="text-align:left;">길드원 닉네임</th><th>1타 점수</th><th>3타 예상 (×3)</th><th>상태</th><th>업데이트</th></tr></thead>
             <tbody id="member_tbody"></tbody>
           </table>
         </div>
-
         <div id="member_mobile_list" class="m-roster-list mobile-only"></div>
       </div>
     </div>
 
-    <!-- [TAB 2] 영역별 타수 배분 분석 (모바일 스티키 + 카드형 UI) -->
+    <!-- [TAB 2] 영역별 타수 배분 분석 -->
     <div id="view_tab_analysis" style="display:none;">
-      <!-- 🤖 자동 최적 배분 설정 카드 -->
       <div class="auto-panel-card">
         <div class="auto-panel-head" onclick="toggleAutoPanel()">
           <div>
@@ -755,7 +503,6 @@
           </div>
           <span id="auto_panel_toggle_txt" style="font-size:12px; font-weight:800; color:#94a3b8; white-space:nowrap;">접기 ▲</span>
         </div>
-
         <div id="auto_panel_body">
           <div class="auto-goal-grid" id="auto_goal_grid"></div>
           <div class="auto-action-bar">
@@ -780,7 +527,6 @@
           </div>
         </div>
 
-        <!-- 스크롤해도 상단에 고정되는 영역 선택 + 현황 바 -->
         <div class="sticky-zone-dock">
           <div class="zone-selector-grid" id="zone_selector_grid"></div>
           <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -792,7 +538,6 @@
           </div>
         </div>
 
-        <!-- 모바일 편의 필터 & 빠른 검색 -->
         <div class="filter-toolbar">
           <div class="filter-chips">
             <button class="f-chip active" id="fchip_all" onclick="setAnalysisFilter('all')">전체</button>
@@ -802,29 +547,15 @@
           <input type="text" id="analysis_search" class="mini-search" placeholder="🔍 길드원 검색..." oninput="renderAnalysisTab()">
         </div>
 
-        <!-- PC용 테이블 -->
         <div class="table-wrap desktop-only">
           <table>
-            <thead>
-              <tr>
-                <th style="width:58px;">순위</th>
-                <th style="text-align:left;">길드원 (클릭 +1타)</th>
-                <th>1타 점수</th>
-                <th id="th_current_zone_invest">현재 영역 투자</th>
-                <th>배분 현황 (총 3타)</th>
-                <th>사용 / 잔여</th>
-                <th>남은 총점수</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width:58px;">순위</th><th style="text-align:left;">길드원 (클릭 +1타)</th><th>1타 점수</th><th id="th_current_zone_invest">현재 영역 투자</th><th>배분 현황 (총 3타)</th><th>사용 / 잔여</th><th>남은 총점수</th></tr></thead>
             <tbody id="analysis_tbody"></tbody>
           </table>
         </div>
-
-        <!-- 모바일용 큼직한 터치 카드 리스트 -->
         <div id="analysis_mobile_list" class="m-alloc-list mobile-only"></div>
       </div>
 
-      <!-- 6개 영역별 투입 현황 한눈에 보기 -->
       <div class="card" style="border-left:4px solid #38bdf8;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <h2 style="font-size:15.5px; color:#fff;">🗺️ 영역별 투자 합산 및 투입 명단</h2>
@@ -838,8 +569,8 @@
   <div id="toast_bar">✅ 완료되었습니다!</div>
 
 <script>
-  // ★ 중앙 라우터 (이계쟁탈전 Apps Script) — 비밀번호에 따라 기보필/천사/둡둡 시트를 서버에서 자동 배정
   const CENTRAL_ROUTER_URL = "https://script.google.com/macros/s/AKfycbxjyf_C3Me9HLimtqH4hQ_FZ5vT6QlymFIA4F1FgRv093rTTUYzhqxEX8KwvRUlJmwB/exec";
+  const SAVED_MEMBERS_KEY = "shk_saved_member_guilds_v1";
   let MEMBER_WEBHOOK_URL = "";
   let CURRENT_GUILD_KEY = "";
   let CURRENT_GUILD_NAME = "";
@@ -848,63 +579,8 @@
   let activePw = sessionStorage.getItem("unified_member_auth_pw") || "";
   let adminPw = "";
   let isAdminMode = false;
+  let isVerifyingMemberPw = false;
 
-  function applyMemberGuildProfile(profile) {
-    CURRENT_GUILD_KEY = profile.guildKey || "gbg";
-    CURRENT_GUILD_NAME = profile.guildName || "길드";
-    CURRENT_GUILD_SHORT = profile.shortName || CURRENT_GUILD_NAME;
-    MEMBER_WEBHOOK_URL = profile.memberWebhookUrl || "";
-
-    document.title = `길드원 예상 투력 분석 (${CURRENT_GUILD_SHORT} 전용)`;
-    const hBadge = document.getElementById("header_guild_badge");
-    if (hBadge) hBadge.innerText = CURRENT_GUILD_SHORT;
-
-    // 길드별 독립 관리자 세션 & 배분/목표 저장소 로드
-    adminPw = sessionStorage.getItem(`member_admin_pw_${CURRENT_GUILD_KEY}`) || "";
-    isAdminMode = Boolean(adminPw);
-
-    zoneGoals = {};
-    try {
-      const savedGoals = localStorage.getItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`)
-        || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_goals_v1") : null);
-      if (savedGoals) {
-        const parsed = JSON.parse(savedGoals);
-        zoneGoals = parsed.goals || {};
-      }
-    } catch (e) { zoneGoals = {}; }
-
-    allocations = {};
-    try {
-      const savedAlloc = localStorage.getItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`)
-        || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_allocations_v1") : null);
-      if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
-    } catch (e) { allocations = {}; }
-  }
-
-  function switchGuildAccount() {
-    sessionStorage.removeItem("unified_member_auth_pw");
-    sessionStorage.removeItem("unified_member_profile");
-    if (CURRENT_GUILD_KEY) {
-      sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
-      sessionStorage.removeItem(`member_auth_pw_${CURRENT_GUILD_KEY}`);
-    }
-    activePw = "";
-    adminPw = "";
-    isAdminMode = false;
-    MEMBER_WEBHOOK_URL = "";
-    CURRENT_GUILD_KEY = "";
-    CURRENT_GUILD_NAME = "";
-    CURRENT_GUILD_SHORT = "길드";
-    sheetSlots = [];
-    dynamicRoster = [];
-    memberData = {};
-    updateAdminUI();
-    document.getElementById("gate_lock_overlay").style.display = "flex";
-    const inp = document.getElementById("gate_pw_input");
-    if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 80); }
-  }
-
-  // sheetSlots: [{ rowNum, nick, hitScore, est3x, status, updatedAt }] (빈칸 포함!)
   let sheetSlots = [];
   let dynamicRoster = [];
   let memberData = {};
@@ -921,22 +597,129 @@
     { key: "암흑", color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" }
   ];
   let selectedZone = "빙하";
-  let analysisFilter = "all"; // 'all' | 'rem' | 'cur'
+  let analysisFilter = "all";
   let autoPanelOpen = true;
-  // zoneGoals[zoneKey] = { mode: 'skip' | 'target' | 'fee' | 'allin', target: 0 }
   let zoneGoals = {};
+  let allocations = {};
 
-  function getZoneGoal(zk) {
-    if (!zoneGoals[zk]) zoneGoals[zk] = { mode: "skip", target: 0 };
-    return zoneGoals[zk];
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   }
 
-  function saveZoneGoals() {
-    if (!CURRENT_GUILD_KEY) return;
+  /* ==================== ⚡ 다중 길드 저장 빠른 전환 & 취소 ==================== */
+  function loadSavedMemberGuilds() {
+    try { return JSON.parse(localStorage.getItem(SAVED_MEMBERS_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveMemberGuildCredential(pw, profile) {
+    if (!pw || !profile || !profile.guildKey) return;
+    const map = loadSavedMemberGuilds();
+    map[profile.guildKey] = {
+      pw,
+      guildKey: profile.guildKey,
+      guildName: profile.guildName,
+      shortName: profile.shortName || profile.guildName,
+      memberWebhookUrl: profile.memberWebhookUrl || ""
+    };
+    try { localStorage.setItem(SAVED_MEMBERS_KEY, JSON.stringify(map)); } catch (e) {}
+    renderSavedMemberSwitchers();
+  }
+  function removeSavedMemberGuild(e, gKey) {
+    if (e) e.stopPropagation();
+    const map = loadSavedMemberGuilds();
+    delete map[gKey];
+    try { localStorage.setItem(SAVED_MEMBERS_KEY, JSON.stringify(map)); } catch (e) {}
+    renderSavedMemberSwitchers();
+  }
+  function quickSwitchSavedMember(gKey) {
+    const entry = loadSavedMemberGuilds()[gKey];
+    if (!entry || !entry.pw) return;
+    if (gKey === CURRENT_GUILD_KEY && activePw === entry.pw) {
+      cancelMemberGuildSwitch();
+      return;
+    }
+    verifyPw(entry.pw, false);
+  }
+  function renderSavedMemberSwitchers() {
+    const entries = Object.values(loadSavedMemberGuilds());
+    const hWrap = document.getElementById("m_header_saved_pills");
+    if (hWrap) {
+      if (entries.length >= 2) {
+        hWrap.style.display = "inline-flex";
+        hWrap.innerHTML = entries.map(ent => {
+          const isCur = (ent.guildKey === CURRENT_GUILD_KEY && Boolean(activePw));
+          return `<button type="button" onclick="quickSwitchSavedMember('${escHtml(ent.guildKey)}')"
+            style="padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; border:1.5px solid ${isCur ? '#34d399' : '#475569'}; background:${isCur ? '#059669' : '#1e293b'}; color:${isCur ? '#fff' : '#cbd5e1'};">
+            ${isCur ? '✓ ' : ''}${escHtml(ent.shortName)}
+          </button>`;
+        }).join("");
+      } else {
+        hWrap.style.display = "none";
+      }
+    }
+    const gWrap = document.getElementById("m_gate_saved_wrap");
+    const gChips = document.getElementById("m_gate_saved_chips");
+    if (gWrap && gChips) {
+      if (entries.length > 0) {
+        gWrap.style.display = "block";
+        gChips.innerHTML = entries.map(ent => {
+          const isCur = (ent.guildKey === CURRENT_GUILD_KEY && Boolean(activePw));
+          return `<span onclick="quickSwitchSavedMember('${escHtml(ent.guildKey)}')"
+            style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer; background:${isCur ? '#059669' : '#1e293b'}; border:1.5px solid ${isCur ? '#6ee7b7' : '#475569'}; color:#ffffff;">
+            <span>${escHtml(ent.shortName)}</span>
+            <span onclick="removeSavedMemberGuild(event,'${escHtml(ent.guildKey)}')" style="color:#fda4af; font-size:11px; padding-left:2px;" title="저장 삭제">✕</span>
+          </span>`;
+        }).join("");
+      } else {
+        gWrap.style.display = "none";
+      }
+    }
+  }
+
+  function applyMemberGuildProfile(profile) {
+    CURRENT_GUILD_KEY = profile.guildKey || "gbg";
+    CURRENT_GUILD_NAME = profile.guildName || "길드";
+    CURRENT_GUILD_SHORT = profile.shortName || CURRENT_GUILD_NAME;
+    MEMBER_WEBHOOK_URL = profile.memberWebhookUrl || "";
+
+    document.title = `길드원 예상 투력 분석 (${CURRENT_GUILD_SHORT} 전용)`;
+    const hBadge = document.getElementById("header_guild_badge");
+    if (hBadge) hBadge.innerText = CURRENT_GUILD_SHORT;
+
+    adminPw = sessionStorage.getItem(`member_admin_pw_${CURRENT_GUILD_KEY}`) || "";
+    isAdminMode = Boolean(adminPw);
+
+    zoneGoals = {};
     try {
-      localStorage.setItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`, JSON.stringify({ goals: zoneGoals }));
-    } catch (e) {}
+      const savedGoals = localStorage.getItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`) || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_goals_v1") : null);
+      if (savedGoals) zoneGoals = (JSON.parse(savedGoals) || {}).goals || {};
+    } catch (e) { zoneGoals = {}; }
+
+    allocations = {};
+    try {
+      const savedAlloc = localStorage.getItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`) || (CURRENT_GUILD_KEY === "dubdub" ? localStorage.getItem("dubdub_zone_allocations_v1") : null);
+      if (savedAlloc) allocations = JSON.parse(savedAlloc) || {};
+    } catch (e) { allocations = {}; }
+
+    renderSavedMemberSwitchers();
   }
+
+  function switchGuildAccount() {
+    renderSavedMemberSwitchers();
+    const cBtn = document.getElementById("m_gate_cancel_btn");
+    if (cBtn) cBtn.style.display = activePw ? "block" : "none";
+    document.getElementById("gate_lock_overlay").style.display = "flex";
+    const inp = document.getElementById("gate_pw_input");
+    if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 80); }
+  }
+
+  function cancelMemberGuildSwitch() {
+    if (!activePw) return;
+    document.getElementById("gate_lock_overlay").style.display = "none";
+  }
+
+  function getZoneGoal(zk) { if (!zoneGoals[zk]) zoneGoals[zk] = { mode: "skip", target: 0 }; return zoneGoals[zk]; }
+  function saveZoneGoals() { if (!CURRENT_GUILD_KEY) return; try { localStorage.setItem(`member_zone_goals_${CURRENT_GUILD_KEY}_v1`, JSON.stringify({ goals: zoneGoals })); } catch (e) {} }
+  function saveAllocations() { if (!CURRENT_GUILD_KEY) return; try { localStorage.setItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`, JSON.stringify(allocations)); } catch (e) {} }
 
   function toggleAutoPanel() {
     autoPanelOpen = !autoPanelOpen;
@@ -947,11 +730,7 @@
   function formatManKorean(num) {
     const n = Number(num) || 0;
     if (n <= 0) return "미투입 (0점)";
-    if (n >= 10000) {
-      const man = Math.floor(n / 10000);
-      const rest = n % 10000;
-      return rest > 0 ? `${man.toLocaleString()}만 ${rest.toLocaleString()}점` : `${man.toLocaleString()}만점`;
-    }
+    if (n >= 10000) { const man = Math.floor(n / 10000), rest = n % 10000; return rest > 0 ? `${man.toLocaleString()}만 ${rest.toLocaleString()}점` : `${man.toLocaleString()}만점`; }
     return `${n.toLocaleString()}점`;
   }
 
@@ -959,155 +738,77 @@
     const val = Math.max(0, parseInt(String(rawVal || "0").replace(/[^0-9]/g, ""), 10) || 0);
     const g = getZoneGoal(zk);
     g.target = val;
-    if (g.mode !== "fee" && g.mode !== "allin") {
-      g.mode = val > 0 ? "target" : "skip";
-    }
+    if (g.mode !== "fee" && g.mode !== "allin") g.mode = val > 0 ? "target" : "skip";
     saveZoneGoals();
     const hintEl = document.getElementById("goal_hint_" + zk);
-    if (hintEl) {
-      hintEl.innerText = g.mode === "allin"
-        ? "타 구역 배정 후 잔여 전원 몰빵"
-        : (g.mode === "fee" ? "최저투력 1타 자동 배정" : formatManKorean(val));
-    }
+    if (hintEl) hintEl.innerText = g.mode === "allin" ? "타 구역 배정 후 잔여 전원 몰빵" : (g.mode === "fee" ? "최저투력 1타 자동 배정" : formatManKorean(val));
     const cardEl = document.getElementById("goal_card_" + zk);
-    if (cardEl) {
-      cardEl.classList.toggle("mode-target", g.mode === "target");
-      cardEl.classList.toggle("mode-fee", g.mode === "fee");
-      cardEl.classList.toggle("mode-allin", g.mode === "allin");
-    }
+    if (cardEl) { cardEl.classList.toggle("mode-target", g.mode === "target"); cardEl.classList.toggle("mode-fee", g.mode === "fee"); cardEl.classList.toggle("mode-allin", g.mode === "allin"); }
   }
 
   function toggleZoneFeeMode(zk) {
     const g = getZoneGoal(zk);
-    if (g.mode === "fee") {
-      g.mode = g.target > 0 ? "target" : "skip";
-    } else {
-      g.mode = "fee";
-    }
-    saveZoneGoals();
-    renderAutoGoalGrid();
+    g.mode = (g.mode === "fee") ? (g.target > 0 ? "target" : "skip") : "fee";
+    saveZoneGoals(); renderAutoGoalGrid();
   }
 
   function toggleZoneAllInMode(zk) {
     const g = getZoneGoal(zk);
-    if (g.mode === "allin") {
-      g.mode = g.target > 0 ? "target" : "skip";
-    } else {
-      // 몰빵 구역은 1곳만 선택되도록 기존 몰빵 구역 해제
-      ZONES.forEach(z => {
-        const og = getZoneGoal(z.key);
-        if (og.mode === "allin") og.mode = og.target > 0 ? "target" : "skip";
-      });
-      g.mode = "allin";
-    }
-    saveZoneGoals();
-    renderAutoGoalGrid();
+    if (g.mode === "allin") g.mode = g.target > 0 ? "target" : "skip";
+    else { ZONES.forEach(z => { const og = getZoneGoal(z.key); if (og.mode === "allin") og.mode = og.target > 0 ? "target" : "skip"; }); g.mode = "allin"; }
+    saveZoneGoals(); renderAutoGoalGrid();
   }
 
   function clearAllZoneGoals() {
     ZONES.forEach(z => { zoneGoals[z.key] = { mode: "skip", target: 0 }; });
-    saveZoneGoals();
-    renderAutoGoalGrid();
+    saveZoneGoals(); renderAutoGoalGrid();
     const resBox = document.getElementById("auto_result_summary");
     if (resBox) resBox.style.display = "none";
-    renderAnalysisTab();
-    showToast("목표 설정을 초기화했습니다.");
+    renderAnalysisTab(); showToast("목표 설정을 초기화했습니다.");
   }
 
   function renderAutoGoalGrid() {
     const grid = document.getElementById("auto_goal_grid");
     if (!grid) return;
-
     grid.innerHTML = ZONES.map(z => {
-      const g = getZoneGoal(z.key);
-      const isFee = g.mode === "fee";
-      const isAllIn = g.mode === "allin";
-      const isTgt = g.mode === "target" && g.target > 0;
+      const g = getZoneGoal(z.key), isFee = g.mode === "fee", isAllIn = g.mode === "allin", isTgt = g.mode === "target" && g.target > 0;
       const cls = isAllIn ? "mode-allin" : (isFee ? "mode-fee" : (isTgt ? "mode-target" : ""));
-      const disabled = isFee || isAllIn;
-      return `
-        <div id="goal_card_${z.key}" class="goal-card ${cls}">
-          <div class="goal-card-top">
-            <span class="goal-zone-label" style="color:${z.color};">${z.key}</span>
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">
-                ${isFee ? '✓ 참가만' : '참가만'}
-              </button>
-              <button type="button" class="btn-allin-toggle ${isAllIn ? 'active' : ''}" onclick="toggleZoneAllInMode('${z.key}')">
-                ${isAllIn ? '🔥 몰빵' : '몰빵'}
-              </button>
-            </div>
-          </div>
-          <input type="number" inputmode="numeric" class="goal-input"
-            value="${g.target > 0 ? g.target : ''}"
-            placeholder="${isAllIn ? '남은 타수 전부 몰빵' : (isFee ? '참가비 1타 전용' : '목표 점수 (예: 1500000)')}"
-            ${disabled ? 'disabled' : ''}
-            oninput="onGoalScoreInput('${z.key}', this.value)">
-          <div id="goal_hint_${z.key}" class="goal-hint" style="color:${isAllIn ? '#fde047' : (isFee ? '#d8b4fe' : (isTgt ? '#7dd3fc' : '#64748b'))};">
-            ${isAllIn ? '타 구역 배정 후 잔여 전원 몰빵' : (isFee ? '최저투력 1타 자동 배정' : formatManKorean(g.target))}
+      return `<div id="goal_card_${z.key}" class="goal-card ${cls}">
+        <div class="goal-card-top">
+          <span class="goal-zone-label" style="color:${z.color};">${z.key}</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">${isFee ? '✓ 참가만' : '참가만'}</button>
+            <button type="button" class="btn-allin-toggle ${isAllIn ? 'active' : ''}" onclick="toggleZoneAllInMode('${z.key}')">${isAllIn ? '🔥 몰빵' : '몰빵'}</button>
           </div>
         </div>
-      `;
+        <input type="number" inputmode="numeric" class="goal-input" value="${g.target > 0 ? g.target : ''}" placeholder="${isAllIn ? '남은 타수 전부 몰빵' : (isFee ? '참가비 1타 전용' : '목표 점수 (예: 1500000)')}" ${(isFee || isAllIn) ? 'disabled' : ''} oninput="onGoalScoreInput('${z.key}', this.value)">
+        <div id="goal_hint_${z.key}" class="goal-hint" style="color:${isAllIn ? '#fde047' : (isFee ? '#d8b4fe' : (isTgt ? '#7dd3fc' : '#64748b'))};">${isAllIn ? '타 구역 배정 후 잔여 전원 몰빵' : (isFee ? '최저투력 1타 자동 배정' : formatManKorean(g.target))}</div>
+      </div>`;
     }).join("");
   }
 
   function solveZoneExactDP(cands, scoreMap, remMap, target) {
     const totalAvail = cands.reduce((acc, n) => acc + scoreMap[n] * remMap[n], 0);
-    if (totalAvail <= target) {
-      const all = {};
-      cands.forEach(n => { if (remMap[n] > 0) all[n] = remMap[n]; });
-      return all;
-    }
-
-    const picks = {};
-    const rem = { ...remMap };
-    let cur = 0;
+    if (totalAvail <= target) { const all = {}; cands.forEach(n => { if (remMap[n] > 0) all[n] = remMap[n]; }); return all; }
+    const picks = {}, rem = { ...remMap }; let cur = 0;
     const ordered = cands.slice().sort((a, b) => (scoreMap[b] - scoreMap[a]) || (rem[b] - rem[a]));
-
-    // 목표가 매우 클 때는 잔여 필요 점수가 약 45만 이하가 될 때까지 고투력 풀타로 선채움
-    for (const n of ordered) {
-      const block = scoreMap[n] * rem[n];
-      if (target - cur - block >= 450000) {
-        picks[n] = rem[n];
-        cur += block;
-        rem[n] = 0;
-      }
-    }
-
-    const need = target - cur;
-    if (need <= 0) return picks;
-
-    const dpCands = ordered.filter(n => rem[n] > 0);
-    // 버킷 DP (50점 단위): 목표 이상(>= need) 중 초과 점수가 가장 작은 조합 탐색
-    const BUCKET = 50;
-    let states = new Map();
-    states.set(0, { val: 0, part: 0, hits: 0, list: [] });
-    let bestSol = null; // { over, part, hits, list }
-
+    for (const n of ordered) { const block = scoreMap[n] * rem[n]; if (target - cur - block >= 450000) { picks[n] = rem[n]; cur += block; rem[n] = 0; } }
+    const need = target - cur; if (need <= 0) return picks;
+    const dpCands = ordered.filter(n => rem[n] > 0), BUCKET = 50;
+    let states = new Map(); states.set(0, { val: 0, part: 0, hits: 0, list: [] }); let bestSol = null;
     for (const n of dpCands) {
-      const s = scoreMap[n];
-      const maxH = rem[n];
-      const nextStates = new Map(states);
+      const s = scoreMap[n], maxH = rem[n], nextStates = new Map(states);
       for (const st of states.values()) {
         for (let h = 1; h <= maxH; h++) {
-          const nv = st.val + s * h;
-          const npart = st.part + (h < maxH ? 1 : 0);
-          const nhits = st.hits + h;
+          const nv = st.val + s * h, npart = st.part + (h < maxH ? 1 : 0), nhits = st.hits + h;
           if (nv >= need) {
             const over = nv - need;
-            if (!bestSol ||
-                over < bestSol.over ||
-                (over === bestSol.over && npart < bestSol.part) ||
-                (over === bestSol.over && npart === bestSol.part && nhits < bestSol.hits)) {
+            if (!bestSol || over < bestSol.over || (over === bestSol.over && npart < bestSol.part) || (over === bestSol.over && npart === bestSol.part && nhits < bestSol.hits)) {
               bestSol = { over, part: npart, hits: nhits, list: st.list.concat([[n, h]]) };
             }
           } else {
-            const b = Math.floor(nv / BUCKET);
-            const prev = nextStates.get(b);
-            if (!prev ||
-                npart < prev.part ||
-                (npart === prev.part && nhits < prev.hits) ||
-                (npart === prev.part && nhits === prev.hits && nv > prev.val)) {
+            const b = Math.floor(nv / BUCKET), prev = nextStates.get(b);
+            if (!prev || npart < prev.part || (npart === prev.part && nhits < prev.hits) || (npart === prev.part && nhits === prev.hits && nv > prev.val)) {
               nextStates.set(b, { val: nv, part: npart, hits: nhits, list: st.list.concat([[n, h]]) });
             }
           }
@@ -1115,155 +816,68 @@
       }
       states = nextStates;
     }
-
-    if (bestSol) {
-      bestSol.list.forEach(([n, h]) => {
-        picks[n] = (picks[n] || 0) + h;
-      });
-    }
+    if (bestSol) bestSol.list.forEach(([n, h]) => { picks[n] = (picks[n] || 0) + h; });
     return picks;
   }
 
   function runOptimalAutoAllocate() {
-    const enteredMembers = dynamicRoster
-      .map(nick => ({ nick, score: memberData[nick]?.hitScore || 0 }))
-      .filter(m => m.score > 0);
-
-    if (enteredMembers.length === 0) {
-      showToast("⚠️ 1타 점수가 입력된 길드원이 없습니다.");
-      return;
-    }
-
+    const enteredMembers = dynamicRoster.map(nick => ({ nick, score: memberData[nick]?.hitScore || 0 })).filter(m => m.score > 0);
+    if (enteredMembers.length === 0) { showToast("⚠️ 1타 점수가 입력된 길드원이 없습니다."); return; }
     const allInZone = (ZONES.find(z => getZoneGoal(z.key).mode === "allin") || {}).key || null;
     const feeZones = ZONES.filter(z => getZoneGoal(z.key).mode === "fee").map(z => z.key);
-    const targetZones = ZONES
-      .filter(z => getZoneGoal(z.key).mode === "target" && getZoneGoal(z.key).target > 0)
-      .map(z => ({ key: z.key, target: getZoneGoal(z.key).target }))
-      .sort((a, b) => b.target - a.target);
+    const targetZones = ZONES.filter(z => getZoneGoal(z.key).mode === "target" && getZoneGoal(z.key).target > 0).map(z => ({ key: z.key, target: getZoneGoal(z.key).target })).sort((a, b) => b.target - a.target);
+    if (feeZones.length === 0 && targetZones.length === 0 && !allInZone) { showToast("⚠️ 최소 1개 영역의 목표를 설정해 주세요."); return; }
 
-    if (feeZones.length === 0 && targetZones.length === 0 && !allInZone) {
-      showToast("⚠️ 최소 1개 영역의 목표 점수, [참가만], 또는 [몰빵]을 설정해 주세요.");
-      return;
-    }
+    const rem = {}, scoreMap = {}, newAlloc = {};
+    enteredMembers.forEach(m => { rem[m.nick] = 3; scoreMap[m.nick] = m.score; newAlloc[m.nick] = {}; });
 
-    const rem = {};
-    const scoreMap = {};
-    const newAlloc = {};
-    enteredMembers.forEach(m => {
-      rem[m.nick] = 3;
-      scoreMap[m.nick] = m.score;
-      newAlloc[m.nick] = {};
-    });
-
-    // 1단계: [참가만] 영역은 최저 투력 길드원부터 1타씩 배정
     const ascNicks = enteredMembers.slice().sort((a, b) => a.score - b.score).map(m => m.nick);
-    feeZones.forEach(zk => {
-      for (const nick of ascNicks) {
-        if (rem[nick] > 0) {
-          newAlloc[nick][zk] = (newAlloc[nick][zk] || 0) + 1;
-          rem[nick] -= 1;
-          break;
-        }
-      }
-    });
+    feeZones.forEach(zk => { for (const nick of ascNicks) { if (rem[nick] > 0) { newAlloc[nick][zk] = (newAlloc[nick][zk] || 0) + 1; rem[nick] -= 1; break; } } });
 
-    // 2단계: [목표 점수] 영역 정밀 DP 배분 (목표 이상 중 최소 초과 조합)
     targetZones.forEach(tz => {
       const cands = Object.keys(rem).filter(n => rem[n] > 0);
       if (cands.length === 0) return;
       const picks = solveZoneExactDP(cands, scoreMap, rem, tz.target);
-      Object.keys(picks).forEach(n => {
-        const h = picks[n];
-        if (h > 0) {
-          newAlloc[n][tz.key] = (newAlloc[n][tz.key] || 0) + h;
-          rem[n] -= h;
-        }
-      });
+      Object.keys(picks).forEach(n => { const h = picks[n]; if (h > 0) { newAlloc[n][tz.key] = (newAlloc[n][tz.key] || 0) + h; rem[n] -= h; } });
     });
 
-    // 3단계: [몰빵] 지정 구역에 남은 타수 전부 투입
-    if (allInZone) {
-      Object.keys(rem).forEach(n => {
-        if (rem[n] > 0) {
-          newAlloc[n][allInZone] = (newAlloc[n][allInZone] || 0) + rem[n];
-          rem[n] = 0;
-        }
-      });
-    }
+    if (allInZone) Object.keys(rem).forEach(n => { if (rem[n] > 0) { newAlloc[n][allInZone] = (newAlloc[n][allInZone] || 0) + rem[n]; rem[n] = 0; } });
 
-    allocations = newAlloc;
-    saveAllocations();
-
-    let hitOk = 0;
-    let shortList = [];
+    allocations = newAlloc; saveAllocations();
+    let hitOk = 0, shortList = [];
     targetZones.forEach(tz => {
-      let sum = 0;
-      Object.keys(allocations).forEach(n => { sum += (allocations[n][tz.key] || 0) * scoreMap[n]; });
-      if (sum >= tz.target) hitOk++;
-      else shortList.push(`${tz.key}(-${(tz.target - sum).toLocaleString()}점)`);
+      let sum = 0; Object.keys(allocations).forEach(n => { sum += (allocations[n][tz.key] || 0) * scoreMap[n]; });
+      if (sum >= tz.target) hitOk++; else shortList.push(`${tz.key}(-${(tz.target - sum).toLocaleString()}점)`);
     });
     const leftHits = Object.values(rem).reduce((a, b) => a + b, 0);
     const leftScore = Object.keys(rem).reduce((a, n) => a + rem[n] * scoreMap[n], 0);
-
     const resBox = document.getElementById("auto_result_summary");
     const allInTag = allInZone ? ` · 🔥${allInZone} 몰빵` : "";
-    if (shortList.length > 0) {
-      resBox.className = "msg-box msg-err";
-      resBox.innerText = `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳${allInTag}`;
-    } else {
-      resBox.className = "msg-box msg-ok";
-      resBox.innerText = `✅ 정밀 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳${allInTag} · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
-    }
+    resBox.className = "msg-box " + (shortList.length > 0 ? "msg-err" : "msg-ok");
+    resBox.innerText = shortList.length > 0
+      ? `⚠️ 목표 미달 구역: ${shortList.join(", ")} | 달성 ${hitOk}/${targetZones.length} · 참가비 ${feeZones.length}곳${allInTag}`
+      : `✅ 정밀 최적 배분 완료! 목표 ${hitOk}/${targetZones.length} 달성 · 참가비 ${feeZones.length}곳${allInTag} · 잔여 ${leftHits}타(${leftScore.toLocaleString()}점)`;
     resBox.style.display = "block";
-
-    if (allInZone) selectedZone = allInZone;
-    else if (targetZones.length > 0) selectedZone = targetZones[0].key;
-    else if (feeZones.length > 0) selectedZone = feeZones[0];
-
-    renderAnalysisTab();
-    showToast("🚀 정밀 최적 배분이 완료되었습니다!");
+    if (allInZone) selectedZone = allInZone; else if (targetZones.length > 0) selectedZone = targetZones[0].key; else if (feeZones.length > 0) selectedZone = feeZones[0];
+    renderAnalysisTab(); showToast("🚀 정밀 최적 배분이 완료되었습니다!");
   }
 
   function dumpRemainingToCurrentZone() {
-    let addedHits = 0;
-    let addedScore = 0;
+    let addedHits = 0, addedScore = 0;
     dynamicRoster.forEach(nick => {
       const hitScore = memberData[nick]?.hitScore || 0;
       if (hitScore <= 0) return;
       const remHits = Math.max(0, 3 - getUsedHits(nick));
-      if (remHits > 0) {
-        const m = getMemberAllocMap(nick);
-        m[selectedZone] = (Number(m[selectedZone]) || 0) + remHits;
-        addedHits += remHits;
-        addedScore += hitScore * remHits;
-      }
+      if (remHits > 0) { const m = getMemberAllocMap(nick); m[selectedZone] = (Number(m[selectedZone]) || 0) + remHits; addedHits += remHits; addedScore += hitScore * remHits; }
     });
-    if (addedHits === 0) {
-      showToast("⚠️ 남은 타수가 없습니다.");
-      return;
-    }
-    saveAllocations();
-    renderAnalysisTab();
-    showToast(`🔥 [${selectedZone}]에 남은 ${addedHits}타(+${addedScore.toLocaleString()}점) 몰빵 완료!`);
-  }
-  let allocations = {};
-
-  function saveAllocations() {
-    if (!CURRENT_GUILD_KEY) return;
-    try { localStorage.setItem(`member_alloc_${CURRENT_GUILD_KEY}_v1`, JSON.stringify(allocations)); } catch (e) {}
+    if (addedHits === 0) { showToast("⚠️ 남은 타수가 없습니다."); return; }
+    saveAllocations(); renderAnalysisTab(); showToast(`🔥 [${selectedZone}]에 남은 ${addedHits}타(+${addedScore.toLocaleString()}점) 몰빵 완료!`);
   }
 
   let toastTimer = null;
   function showToast(msg) {
-    const t = document.getElementById("toast_bar");
-    t.innerText = msg;
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
-  }
-
-  function escHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const t = document.getElementById("toast_bar"); t.innerText = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
   }
 
   function switchMainTab(tab) {
@@ -1277,11 +891,8 @@
 
   function setAnalysisFilter(f) {
     analysisFilter = f;
-    ["all", "rem", "cur"].forEach(k => {
-      document.getElementById("fchip_" + k).classList.toggle("active", k === f);
-    });
-    updateAdminUI();
-    renderAnalysisTab();
+    ["all", "rem", "cur"].forEach(k => document.getElementById("fchip_" + k).classList.toggle("active", k === f));
+    updateAdminUI(); renderAnalysisTab();
   }
 
   function findRosterMatch(raw) {
@@ -1291,68 +902,40 @@
 
   function saveLocalMemberCache(json) {
     if (!CURRENT_GUILD_KEY || !json || !Array.isArray(json.rows)) return;
-    try {
-      localStorage.setItem(`shk_member_rows_cache_${CURRENT_GUILD_KEY}`, JSON.stringify({
-        ts: Date.now(),
-        rows: json.rows,
-        prevTotal: json.prevTotal || 0
-      }));
-    } catch (e) {}
+    try { localStorage.setItem(`shk_member_rows_cache_${CURRENT_GUILD_KEY}`, JSON.stringify({ ts: Date.now(), rows: json.rows, prevTotal: json.prevTotal || 0 })); } catch (e) {}
   }
 
   function applySheetJson(json, isFromCache = false) {
-    sheetSlots = [];
-    dynamicRoster = [];
-    memberData = {};
-
+    sheetSlots = []; dynamicRoster = []; memberData = {};
     if (Array.isArray(json.rows)) {
       for (let i = 1; i < json.rows.length; i++) {
-        const r = json.rows[i];
-        const nick = String(r[0] || "").trim();
+        const r = json.rows[i], nick = String(r[0] || "").trim();
         if (nick === "총합계" || nick === "합계" || nick === "길드원명") continue;
-        const rowNum = i + 1; // 시트 실제 행 번호 (2행부터 시작)
-        if (!nick) {
-          sheetSlots.push({ rowNum, nick: "", hitScore: 0, est3x: 0, status: "빈칸", updatedAt: "" });
-          continue;
-        }
+        const rowNum = i + 1;
+        if (!nick) { sheetSlots.push({ rowNum, nick: "", hitScore: 0, est3x: 0, status: "빈칸", updatedAt: "" }); continue; }
         const hit = parseInt(String(r[1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
-        const entry = {
-          rowNum,
-          nick,
-          hitScore: hit,
-          est3x: hit * 3,
-          status: hit > 0 ? "입력완료" : "미기입",
-          updatedAt: String(r[4] || "")
-        };
+        const entry = { rowNum, nick, hitScore: hit, est3x: hit * 3, status: hit > 0 ? "입력완료" : "미기입", updatedAt: String(r[4] || "") };
         sheetSlots.push(entry);
         if (!memberData[nick]) dynamicRoster.push(nick);
         memberData[nick] = entry;
       }
     }
-
-    if (json.prevTotal && Number(json.prevTotal) > 0) {
-      prevWeekClosingTotal = Number(json.prevTotal);
-    }
+    if (json.prevTotal && Number(json.prevTotal) > 0) prevWeekClosingTotal = Number(json.prevTotal);
     const now = new Date();
-    document.getElementById("sync_status_badge").innerText = isFromCache
-      ? "⚡ 캐시 즉시 표시 · 최신화 중..."
-      : `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
+    document.getElementById("sync_status_badge").innerText = isFromCache ? "⚡ 캐시 즉시 표시 · 최신화 중..." : `☁️ 동기화 (${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")})`;
     if (!isFromCache) saveLocalMemberCache(json);
-    updateAdminUI();
-    renderAll();
+    updateAdminUI(); renderAll();
   }
 
-  let isVerifyingMemberPw = false;
   async function verifyPw(overridePw = null, isSilent = false) {
     if (isVerifyingMemberPw) return;
-    isVerifyingMemberPw = true;
     const inputEl = document.getElementById("gate_pw_input");
     const btnEl = document.getElementById("gate_submit_btn");
     const val = overridePw !== null ? String(overridePw).trim() : (inputEl?.value || "").trim();
     if (!val) return;
+    isVerifyingMemberPw = true;
     if (btnEl && !isSilent) { btnEl.disabled = true; btnEl.innerText = "길드 시트 연결 중..."; }
     try {
-      // ★ 최적화 1: 이미 세션에 같은 비밀번호의 길드 프로필이 있으면 중앙 라우터 왕복을 생략하고 바로 시트 직행! (속도 2배!)
       if (isSilent && MEMBER_WEBHOOK_URL && val === activePw) {
         const directRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
         const directJson = await directRes.json();
@@ -1363,25 +946,25 @@
         }
       }
 
-      // ★ 최적화 2: 최초 로그인 시 withData=1로 요청 -> 중앙 Apps Script가 구글 내부망으로 멤버 시트까지 1번에 프록시 반환!
       const routeRes = await fetch(`${CENTRAL_ROUTER_URL}?action=member_route&withData=1&pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
       const routeJson = await routeRes.json();
       if (!routeJson || !routeJson.ok || !routeJson.memberWebhookUrl) {
-        sessionStorage.removeItem("unified_member_auth_pw");
-        sessionStorage.removeItem("unified_member_profile");
-        activePw = "";
-        document.getElementById("gate_lock_overlay").style.display = "flex";
-        if (!isSilent) alert("비밀번호가 일치하지 않습니다.");
+        if (isSilent) {
+          sessionStorage.removeItem("unified_member_auth_pw");
+          sessionStorage.removeItem("unified_member_profile");
+          activePw = "";
+          document.getElementById("gate_lock_overlay").style.display = "flex";
+        } else {
+          alert("비밀번호가 일치하지 않습니다.");
+        }
         if (inputEl) { inputEl.value = ""; inputEl.focus(); }
         return;
       }
 
       applyMemberGuildProfile(routeJson);
 
-      // 서버가 1-Hop으로 sheetData를 함께 내려줬으면 2번째 요청 생략!
       let sheetJson = (routeJson.sheetData && routeJson.sheetData.ok) ? routeJson.sheetData : null;
       if (!sheetJson) {
-        // 구버전 Apps Script 폴백: 배정된 소속 길드 멤버 시트 직접 호출
         const sheetRes = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(val)}&_t=${Date.now()}`);
         sheetJson = await sheetRes.json();
       }
@@ -1390,27 +973,27 @@
         activePw = val;
         sessionStorage.setItem("unified_member_auth_pw", val);
         sessionStorage.setItem("unified_member_profile", JSON.stringify({
-          guildKey: CURRENT_GUILD_KEY,
-          guildName: CURRENT_GUILD_NAME,
-          shortName: CURRENT_GUILD_SHORT,
-          memberWebhookUrl: MEMBER_WEBHOOK_URL
+          guildKey: CURRENT_GUILD_KEY, guildName: CURRENT_GUILD_NAME, shortName: CURRENT_GUILD_SHORT, memberWebhookUrl: MEMBER_WEBHOOK_URL
         }));
-        // guild.html 전략 플래너와 자동 세션 공유
         sessionStorage.setItem(`member_auth_pw_${CURRENT_GUILD_KEY}`, val);
+        saveMemberGuildCredential(val, routeJson);
 
         document.getElementById("gate_lock_overlay").style.display = "none";
         applySheetJson(sheetJson, false);
         if (!isSilent) showToast(`✅ [${CURRENT_GUILD_SHORT}] 길드 시트 연결 완료!`);
       } else {
-        sessionStorage.removeItem("unified_member_auth_pw");
-        sessionStorage.removeItem("unified_member_profile");
-        activePw = "";
-        document.getElementById("gate_lock_overlay").style.display = "flex";
-        if (!isSilent) alert(`[${CURRENT_GUILD_SHORT}] 멤버 시트 비밀번호(SERVER_PW)가 라우터 설정과 일치하지 않습니다. 해당 길드 Apps Script를 확인해 주세요.`);
+        if (isSilent) {
+          sessionStorage.removeItem("unified_member_auth_pw");
+          sessionStorage.removeItem("unified_member_profile");
+          activePw = "";
+          document.getElementById("gate_lock_overlay").style.display = "flex";
+        } else {
+          alert(`[${CURRENT_GUILD_SHORT}] 멤버 시트 비밀번호(SERVER_PW)가 라우터 설정과 일치하지 않습니다.`);
+        }
         if (inputEl) { inputEl.value = ""; inputEl.focus(); }
       }
     } catch (e) {
-      if (!isSilent) alert("서버 연결에 실패했습니다. Apps Script 새 버전 배포 상태를 확인해 주세요.");
+      if (!isSilent) alert("서버 연결에 실패했습니다. Apps Script 배포 상태를 확인해 주세요.");
     } finally {
       if (btnEl) { btnEl.disabled = false; btnEl.innerText = "🔓 입장하기"; }
       isVerifyingMemberPw = false;
@@ -1418,8 +1001,10 @@
   }
 
   function checkAuth() {
+    renderSavedMemberSwitchers();
+    const cBtn = document.getElementById("m_gate_cancel_btn");
+    if (cBtn) cBtn.style.display = "none";
     if (activePw) {
-      // ★ 최적화 3: 세션 프로필 + 로컬 캐시가 있으면 0.05초 만에 즉시 렌더링 후 백그라운드 최신화!
       try {
         const cachedProf = JSON.parse(sessionStorage.getItem("unified_member_profile") || "null");
         if (cachedProf && cachedProf.memberWebhookUrl) {
@@ -1440,8 +1025,7 @@
   function showFormMsg(text, isErr) {
     const box = document.getElementById("form_msg_box");
     box.className = "msg-box " + (isErr ? "msg-err" : "msg-ok");
-    box.innerText = text;
-    box.style.display = "block";
+    box.innerText = text; box.style.display = "block";
   }
 
   function updateLivePreview() {
@@ -1454,25 +1038,12 @@
     const q = String(query || "").trim().toLowerCase();
     currentAcList = dynamicRoster.filter(n => !q || n.toLowerCase().includes(q));
     acFocusIdx = -1;
-
-    if (currentAcList.length === 0) {
-      dd.innerHTML = `<div style="padding:11px 14px; color:#fda4af; font-size:13.5px;">⚠️ 시트에 등록된 닉네임이 아닙니다.</div>`;
-      dd.style.display = "block";
-      return;
-    }
-
+    if (currentAcList.length === 0) { dd.innerHTML = `<div style="padding:11px 14px; color:#fda4af; font-size:13.5px;">⚠️ 시트에 등록된 닉네임이 아닙니다.</div>`; dd.style.display = "block"; return; }
     dd.innerHTML = currentAcList.map((name, idx) => {
-      const info = memberData[name] || { hitScore: 0, status: "미기입" };
+      const info = memberData[name] || { hitScore: 0 };
       let label = escHtml(name);
-      if (q) {
-        const i = name.toLowerCase().indexOf(q);
-        if (i >= 0) {
-          label = escHtml(name.slice(0, i)) + `<mark>${escHtml(name.slice(i, i + q.length))}</mark>` + escHtml(name.slice(i + q.length));
-        }
-      }
-      const badge = info.hitScore > 0
-        ? `<span style="font-size:12px; color:#6ee7b7;">${info.hitScore.toLocaleString()}점</span>`
-        : `<span style="font-size:12px; color:#fda4af;">미기입</span>`;
+      if (q) { const i = name.toLowerCase().indexOf(q); if (i >= 0) label = escHtml(name.slice(0, i)) + `<mark>${escHtml(name.slice(i, i + q.length))}</mark>` + escHtml(name.slice(i + q.length)); }
+      const badge = info.hitScore > 0 ? `<span style="font-size:12px; color:#6ee7b7;">${info.hitScore.toLocaleString()}점</span>` : `<span style="font-size:12px; color:#fda4af;">미기입</span>`;
       return `<div class="ac-item" data-idx="${idx}" onmousedown="pickAcName('${escHtml(name)}')"><span>${label}</span>${badge}</div>`;
     }).join("");
     dd.style.display = "block";
@@ -1482,13 +1053,8 @@
     document.getElementById("nick_input").value = name;
     document.getElementById("ac_dropdown").style.display = "none";
     const info = memberData[name];
-    if (info && info.hitScore > 0) {
-      document.getElementById("score_input").value = info.hitScore;
-      updateLivePreview();
-    } else {
-      document.getElementById("score_input").value = "";
-      updateLivePreview();
-    }
+    document.getElementById("score_input").value = (info && info.hitScore > 0) ? info.hitScore : "";
+    updateLivePreview();
     document.getElementById("score_input").focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1496,22 +1062,10 @@
   function onAcKeyDown(e) {
     const dd = document.getElementById("ac_dropdown");
     if (dd.style.display !== "block" || currentAcList.length === 0) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      acFocusIdx = (acFocusIdx + 1) % currentAcList.length;
-      highlightAc();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      acFocusIdx = (acFocusIdx - 1 + currentAcList.length) % currentAcList.length;
-      highlightAc();
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (acFocusIdx >= 0 && currentAcList[acFocusIdx]) pickAcName(currentAcList[acFocusIdx]);
-      else if (currentAcList.length === 1) pickAcName(currentAcList[0]);
-      else { dd.style.display = "none"; document.getElementById("score_input").focus(); }
-    } else if (e.key === "Escape") {
-      dd.style.display = "none";
-    }
+    if (e.key === "ArrowDown") { e.preventDefault(); acFocusIdx = (acFocusIdx + 1) % currentAcList.length; highlightAc(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); acFocusIdx = (acFocusIdx - 1 + currentAcList.length) % currentAcList.length; highlightAc(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (acFocusIdx >= 0 && currentAcList[acFocusIdx]) pickAcName(currentAcList[acFocusIdx]); else if (currentAcList.length === 1) pickAcName(currentAcList[0]); else { dd.style.display = "none"; document.getElementById("score_input").focus(); } }
+    else if (e.key === "Escape") dd.style.display = "none";
   }
 
   function highlightAc() {
@@ -1521,56 +1075,30 @@
     });
   }
 
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".ac-wrap")) {
-      document.getElementById("ac_dropdown").style.display = "none";
-    }
-  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".ac-wrap")) document.getElementById("ac_dropdown").style.display = "none"; });
 
   async function loadFromSheet(isManual) {
     const badge = document.getElementById("sync_status_badge");
-    if (!activePw) {
-      document.getElementById("gate_lock_overlay").style.display = "flex";
-      return;
-    }
-    if (!MEMBER_WEBHOOK_URL) {
-      return verifyPw(activePw, true);
-    }
+    if (!activePw) { document.getElementById("gate_lock_overlay").style.display = "flex"; return; }
+    if (!MEMBER_WEBHOOK_URL) return verifyPw(activePw, true);
     if (isManual) badge.innerText = "🔄 불러오는 중...";
     try {
       const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(activePw)}&_t=${Date.now()}`);
       const json = await res.json();
-      if (!json || !json.ok) {
-        sessionStorage.removeItem("unified_member_auth_pw");
-        activePw = "";
-        document.getElementById("gate_lock_overlay").style.display = "flex";
-        return;
-      }
+      if (!json || !json.ok) { sessionStorage.removeItem("unified_member_auth_pw"); activePw = ""; document.getElementById("gate_lock_overlay").style.display = "flex"; return; }
       document.getElementById("gate_lock_overlay").style.display = "none";
       applySheetJson(json, false);
       if (isManual) showToast(`☁️ [${CURRENT_GUILD_SHORT}] 시트 동기화 완료!`);
-    } catch (err) {
-      badge.innerText = "⚠️ 시트 연동 실패";
-    }
+    } catch (err) { badge.innerText = "⚠️ 시트 연동 실패"; }
   }
 
   async function submitMemberScore() {
-    if (!activePw) {
-      document.getElementById("gate_lock_overlay").style.display = "flex";
-      return;
-    }
+    if (!activePw) { document.getElementById("gate_lock_overlay").style.display = "flex"; return; }
     const rawNick = document.getElementById("nick_input").value.trim();
     const hitScore = parseInt(document.getElementById("score_input").value || "0", 10) || 0;
-
     const matchedNick = findRosterMatch(rawNick);
-    if (!matchedNick) {
-      showFormMsg("⚠️ 시트에 등록된 닉네임이 아닙니다. 목록에서 선택해 주세요.", true);
-      return;
-    }
-    if (hitScore <= 0) {
-      showFormMsg("⚠️ 1타 점수를 0보다 큰 숫자로 입력해 주세요.", true);
-      return;
-    }
+    if (!matchedNick) { showFormMsg("⚠️ 시트에 등록된 닉네임이 아닙니다. 목록에서 선택해 주세요.", true); return; }
+    if (hitScore <= 0) { showFormMsg("⚠️ 1타 점수를 0보다 큰 숫자로 입력해 주세요.", true); return; }
 
     const now = new Date();
     const nowStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
@@ -1578,317 +1106,151 @@
     renderAll();
 
     const btn = document.getElementById("btn_submit_score");
-    btn.disabled = true;
-    btn.innerText = "전송 중...";
+    btn.disabled = true; btn.innerText = "전송 중...";
     try {
       await fetch(MEMBER_WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ pw: activePw, nickname: matchedNick, hitScore })
       });
       showFormMsg(`✅ [${matchedNick}] 1타 ${hitScore.toLocaleString()}점 (3타 ${(hitScore*3).toLocaleString()}점) 반영 완료!`, false);
       showToast(`✅ ${matchedNick} 점수 저장 완료!`);
       setTimeout(() => loadFromSheet(false), 1200);
-    } catch (e) {
-      showFormMsg("⚠️ 시트 전송 중 오류가 발생했습니다.", true);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "💾 등록 / 업데이트";
-    }
+    } catch (e) { showFormMsg("⚠️ 시트 전송 중 오류가 발생했습니다.", true); }
+    finally { btn.disabled = false; btn.innerText = "💾 등록 / 업데이트"; }
 
     document.getElementById("nick_input").value = "";
     document.getElementById("score_input").value = "";
     updateLivePreview();
   }
 
-
-  /* ================= ⏰ 시간 포맷 정리 & 요일별 최신/재갱신 판정 ================= */
+  /* ==================== 시간 포맷 & 최신/재갱신 판정 ==================== */
   const DAY_NAMES_KO = ["일", "월", "화", "수", "목", "금", "토"];
-
-  function getLatestMondayMidnight() {
-    const now = new Date();
-    const day = now.getDay(); // 0:일, 1:월, ..., 5:금, 6:토
-    const diffToMon = (day === 0) ? 6 : (day - 1);
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMon, 0, 0, 0, 0);
-  }
-
-  function getThisWeekFridayMidnight() {
-    const mon = getLatestMondayMidnight();
-    return new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 0, 0, 0, 0);
-  }
-
-  function isFridayUrgentWindow() {
-    const day = new Date().getDay();
-    return day === 5 || day === 6 || day === 0; // 금(5), 토(6), 일(0)
-  }
+  function getLatestMondayMidnight() { const now = new Date(), day = now.getDay(), diff = (day === 0) ? 6 : (day - 1); return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff, 0, 0, 0, 0); }
+  function getThisWeekFridayMidnight() { const mon = getLatestMondayMidnight(); return new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4, 0, 0, 0, 0); }
+  function isFridayUrgentWindow() { const d = new Date().getDay(); return d === 5 || d === 6 || d === 0; }
 
   function parseUpdatedAtDate(str) {
     if (!str) return null;
     const s = String(str).trim();
-    // 1) ISO 형식 (예: 2026-11-29T14:31:00.000Z) -> 브라우저 로컬(KST) 시간으로 자동 변환
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-      const d = new Date(s);
-      return isNaN(d.getTime()) ? null : d;
-    }
-    // 2) yyyy-MM-dd HH:mm 또는 yyyy/MM/dd HH:mm
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { const d = new Date(s); return isNaN(d.getTime()) ? null : d; }
     let m = s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\s+(\d{1,2}):(\d{2})/);
     if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
-    // 3) MM/dd HH:mm (기존 포맷 호환)
     m = s.match(/(\d{1,2})[-\/.](\d{1,2})\s+(\d{1,2}):(\d{2})/);
-    if (m) {
-      const now = new Date();
-      let yr = now.getFullYear();
-      const mo = Number(m[1]);
-      if (now.getMonth() === 0 && mo === 12) yr -= 1;
-      return new Date(yr, mo - 1, Number(m[2]), Number(m[3]), Number(m[4]));
-    }
-    const d = new Date(s);
-    return isNaN(d.getTime()) ? null : d;
+    if (m) { const now = new Date(); let yr = now.getFullYear(); if (now.getMonth() === 0 && Number(m[1]) === 12) yr -= 1; return new Date(yr, Number(m[1]) - 1, Number(m[2]), Number(m[3]), Number(m[4])); }
+    const d = new Date(s); return isNaN(d.getTime()) ? null : d;
   }
 
-  // "2026-11-29T14:31:00.000Z" -> "11/29(일) 23:31" 형태로 깔끔하게 변환
   function formatPrettyDate(str) {
     const dt = parseUpdatedAtDate(str);
     if (!dt) return str ? String(str) : "-";
-    const mm = dt.getMonth() + 1;
-    const dd = dt.getDate();
-    const dow = DAY_NAMES_KO[dt.getDay()];
-    const hh = String(dt.getHours()).padStart(2, "0");
-    const mi = String(dt.getMinutes()).padStart(2, "0");
-    return `${mm}/${dd}(${dow}) ${hh}:${mi}`;
+    return `${dt.getMonth()+1}/${dt.getDate()}(${DAY_NAMES_KO[dt.getDay()]}) ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
   }
 
-  /**
-   * 길드원 상태 분류:
-   * - 'missing'    : 점수 0 (미기입)
-   * - 'stale_prev' : 이번 주 월요일 00:00 이전 기록 (이번 주 한 번도 갱신 안 함)
-   * - 'need_fri'   : 월~목에 갱신했으나, 현재 금~일(재갱신 기간)이라 다시 업데이트 필요
-   * - 'mid_fresh'  : 월~목에 갱신했고, 현재 월~목 (예: '월요일 기준 최신' - 하늘색)
-   * - 'final_fresh': 금~일에 갱신함 (예: '금요일 기준 최신', '토요일 기준 최신' - 초록색)
-   */
   function getMemberFreshness(m) {
-    if (!m || m.hitScore <= 0) {
-      return { code: "missing", label: "미기입", dayKo: "" };
-    }
+    if (!m || m.hitScore <= 0) return { code: "missing", label: "미기입", dayKo: "" };
     const dt = parseUpdatedAtDate(m.updatedAt);
-    if (!dt) {
-      return { code: "stale_prev", label: "미갱신", dayKo: "" };
-    }
-    const monTs = getLatestMondayMidnight().getTime();
-    const friTs = getThisWeekFridayMidnight().getTime();
-    const t = dt.getTime();
-    const dayKo = DAY_NAMES_KO[dt.getDay()];
-
-    if (t < monTs) {
-      return { code: "stale_prev", label: "미갱신", dayKo };
-    }
-    if (t >= friTs) {
-      return { code: "final_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
-    }
-    // 월~목 사이에 갱신된 경우
-    if (isFridayUrgentWindow()) {
-      return { code: "need_fri", label: `재갱신 필요 (${dayKo})`, dayKo };
-    }
-    return { code: "mid_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
-  }
-
-  function isScoreOutdated(m) {
-    const f = getMemberFreshness(m);
-    return f.code === "stale_prev" || f.code === "need_fri";
+    if (!dt) return { code: "stale_prev", label: "미갱신", dayKo: "" };
+    const t = dt.getTime(), dayKo = DAY_NAMES_KO[dt.getDay()];
+    if (t < getLatestMondayMidnight().getTime()) return { code: "stale_prev", label: "미갱신", dayKo };
+    if (t >= getThisWeekFridayMidnight().getTime()) return { code: "final_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
+    return isFridayUrgentWindow() ? { code: "need_fri", label: `재갱신 필요 (${dayKo})`, dayKo } : { code: "mid_fresh", label: `${dayKo}요일 기준 최신`, dayKo };
   }
 
   function renderStatusBadgeHtml(m) {
-    const f = getMemberFreshness(m);
-    const isUrgent = isFridayUrgentWindow();
+    const f = getMemberFreshness(m), isUrgent = isFridayUrgentWindow();
     if (f.code === "missing") return '<span class="badge-miss">미기입</span>';
-    if (f.code === "stale_prev") {
-      return isUrgent
-        ? '<span class="badge-miss">🚨 미갱신</span>'
-        : '<span class="badge-old">⏰ 미갱신</span>';
-    }
-    if (f.code === "need_fri") {
-      return `<span class="badge-old">⏰ ${f.label}</span>`;
-    }
-    if (f.code === "mid_fresh") {
-      return `<span class="badge-mid">${f.label}</span>`;
-    }
+    if (f.code === "stale_prev") return isUrgent ? '<span class="badge-miss">🚨 미갱신</span>' : '<span class="badge-old">⏰ 미갱신</span>';
+    if (f.code === "need_fri") return `<span class="badge-old">⏰ ${f.label}</span>`;
+    if (f.code === "mid_fresh") return `<span class="badge-mid">${f.label}</span>`;
     return `<span class="badge-done">✓ ${f.label}</span>`;
   }
 
-  /* ================= ⚙️ 관리자 모드 (비밀번호 서버 검증 + 시트 연동) ================= */
+  /* ==================== 관리자 모드 ==================== */
   function updateAdminUI() {
-    const btn = document.getElementById("btn_admin_toggle");
-    const panel = document.getElementById("admin_manager_panel");
-    if (btn) {
-      btn.classList.toggle("active", isAdminMode);
-      btn.innerText = isAdminMode ? "⚙️ 관리자 ON" : "⚙️ 관리자";
-    }
+    const btn = document.getElementById("btn_admin_toggle"), panel = document.getElementById("admin_manager_panel");
+    if (btn) { btn.classList.toggle("active", isAdminMode); btn.innerText = isAdminMode ? "⚙️ 관리자 ON" : "⚙️ 관리자"; }
     if (panel) panel.classList.toggle("show", isAdminMode);
     if (isAdminMode) renderAdminSlotGrid();
   }
-
   function onAdminBtnClick() {
-    if (isAdminMode) {
-      logoutAdminMode();
-    } else {
-      document.getElementById("admin_modal_overlay").style.display = "flex";
-      setTimeout(() => document.getElementById("admin_pw_input")?.focus(), 60);
-    }
+    if (isAdminMode) logoutAdminMode();
+    else { document.getElementById("admin_modal_overlay").style.display = "flex"; setTimeout(() => document.getElementById("admin_pw_input")?.focus(), 60); }
   }
-
-  function closeAdminModal() {
-    document.getElementById("admin_modal_overlay").style.display = "none";
-    document.getElementById("admin_pw_input").value = "";
-  }
+  function closeAdminModal() { document.getElementById("admin_modal_overlay").style.display = "none"; document.getElementById("admin_pw_input").value = ""; }
 
   async function verifyAdminPw() {
-    const inputEl = document.getElementById("admin_pw_input");
-    const btnEl = document.getElementById("admin_submit_btn");
-    const val = (inputEl?.value || "").trim();
-    if (!val) { isVerifyingMemberPw = false; return; }
-    btnEl.disabled = true;
-    btnEl.innerText = "확인 중...";
+    const inputEl = document.getElementById("admin_pw_input"), btnEl = document.getElementById("admin_submit_btn");
+    const val = (inputEl?.value || "").trim(); if (!val) return;
+    btnEl.disabled = true; btnEl.innerText = "확인 중...";
     try {
       const res = await fetch(`${MEMBER_WEBHOOK_URL}?pw=${encodeURIComponent(activePw)}&action=admin_auth&adminPw=${encodeURIComponent(val)}&_t=${Date.now()}`);
       const json = await res.json();
       if (json && json.ok && json.adminOk) {
-        adminPw = val;
-        isAdminMode = true;
-        sessionStorage.setItem(`member_admin_pw_${CURRENT_GUILD_KEY}`, val);
-        closeAdminModal();
-        updateAdminUI();
-        showToast("⚙️ 관리자 모드가 활성화되었습니다!");
-      } else {
-        alert("관리자 비밀번호가 일치하지 않습니다.");
-        inputEl.value = "";
-        inputEl.focus();
-      }
-    } catch (e) {
-      alert("관리자 인증에 실패했습니다. Apps Script가 새 버전으로 배포되었는지 확인해 주세요.");
-    } finally {
-      btnEl.disabled = false;
-      btnEl.innerText = "확인";
-    }
+        adminPw = val; isAdminMode = true; sessionStorage.setItem(`member_admin_pw_${CURRENT_GUILD_KEY}`, val);
+        closeAdminModal(); updateAdminUI(); showToast("⚙️ 관리자 모드가 활성화되었습니다!");
+      } else { alert("관리자 비밀번호가 일치하지 않습니다."); inputEl.value = ""; inputEl.focus(); }
+    } catch (e) { alert("관리자 인증에 실패했습니다."); }
+    finally { btnEl.disabled = false; btnEl.innerText = "확인"; }
   }
 
   function logoutAdminMode() {
-    isAdminMode = false;
-    adminPw = "";
+    isAdminMode = false; adminPw = "";
     if (CURRENT_GUILD_KEY) sessionStorage.removeItem(`member_admin_pw_${CURRENT_GUILD_KEY}`);
-    updateAdminUI();
-    showToast("관리자 모드를 종료했습니다.");
+    updateAdminUI(); showToast("관리자 모드를 종료했습니다.");
   }
 
   function renderAdminSlotGrid() {
-    const grid = document.getElementById("admin_slot_grid");
-    if (!grid) return;
+    const grid = document.getElementById("admin_slot_grid"); if (!grid) return;
     grid.innerHTML = sheetSlots.map(slot => {
-      if (!slot.nick) {
-        return `
-          <div class="admin-slot-item empty-slot" onclick="adminAddMember(${slot.rowNum})">
-            <div style="font-size:20px; color:#38bdf8; font-weight:900;">＋</div>
-            <div style="font-size:12px; color:#7dd3fc; font-weight:800;">빈칸 (${slot.rowNum}행) 추가</div>
-          </div>
-        `;
-      }
-      return `
-        <div class="admin-slot-item">
-          <button type="button" class="ios-del-btn" title="길드원 삭제 (빈칸으로 비우기)" onclick="adminDeleteMember(${slot.rowNum}, '${escHtml(slot.nick)}')">✕</button>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; padding-left:8px;">
-            <span style="font-size:13.5px; font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(slot.nick)}</span>
-            <button type="button" class="admin-edit-btn" onclick="adminRenameMember(${slot.rowNum}, '${escHtml(slot.nick)}')">수정</button>
-          </div>
-          <div style="font-size:11px; color:#94a3b8; padding-left:8px;">
-            ${slot.hitScore > 0 ? `1타 ${slot.hitScore.toLocaleString()}점` : '미기입'} · ${slot.rowNum}행
-          </div>
-        </div>
-      `;
+      if (!slot.nick) return `<div class="admin-slot-item empty-slot" onclick="adminAddMember(${slot.rowNum})"><div style="font-size:20px; color:#38bdf8; font-weight:900;">＋</div><div style="font-size:12px; color:#7dd3fc; font-weight:800;">빈칸 (${slot.rowNum}행) 추가</div></div>`;
+      return `<div class="admin-slot-item"><button type="button" class="ios-del-btn" onclick="adminDeleteMember(${slot.rowNum}, '${escHtml(slot.nick)}')">✕</button><div style="display:flex; justify-content:space-between; align-items:center; gap:4px; padding-left:8px;"><span style="font-size:13.5px; font-weight:900; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(slot.nick)}</span><button type="button" class="admin-edit-btn" onclick="adminRenameMember(${slot.rowNum}, '${escHtml(slot.nick)}')">수정</button></div><div style="font-size:11px; color:#94a3b8; padding-left:8px;">${slot.hitScore > 0 ? `1타 ${slot.hitScore.toLocaleString()}점` : '미기입'} · ${slot.rowNum}행</div></div>`;
     }).join("");
   }
 
   async function sendAdminAction(payload, successMsg) {
     try {
-      await fetch(MEMBER_WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ pw: activePw, adminPw, ...payload })
-      });
-      showToast(successMsg);
-      setTimeout(() => loadFromSheet(false), 1200);
-    } catch (e) {
-      alert("시트 반영 중 오류가 발생했습니다.");
-    }
+      await fetch(MEMBER_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pw: activePw, adminPw, ...payload }) });
+      showToast(successMsg); setTimeout(() => loadFromSheet(false), 1200);
+    } catch (e) { alert("시트 반영 중 오류가 발생했습니다."); }
   }
 
   function adminDeleteMember(rowNum, nick) {
     if (!confirm(`[${nick}] 길드원을 삭제하고 빈칸(${rowNum}행)으로 비울까요?`)) return;
     const slot = sheetSlots.find(s => s.rowNum === rowNum);
     if (slot) { slot.nick = ""; slot.hitScore = 0; slot.est3x = 0; slot.status = "빈칸"; slot.updatedAt = ""; }
-    delete memberData[nick];
-    dynamicRoster = dynamicRoster.filter(n => n !== nick);
-    renderAll();
-    sendAdminAction({ action: "admin_delete", rowNum, oldNick: nick }, `🗑️ [${nick}] 삭제 완료 (빈칸 생성)`);
+    delete memberData[nick]; dynamicRoster = dynamicRoster.filter(n => n !== nick); renderAll();
+    sendAdminAction({ action: "admin_delete", rowNum, oldNick: nick }, `🗑️ [${nick}] 삭제 완료`);
   }
 
   function adminRenameMember(rowNum, oldNick) {
     const newNick = prompt(`[${oldNick}] 길드원의 새 닉네임을 입력하세요:`, oldNick);
     if (!newNick) return;
-    const trimmed = newNick.trim();
-    if (!trimmed || trimmed === oldNick) return;
-    if (findRosterMatch(trimmed)) {
-      alert("이미 등록된 닉네임입니다.");
-      return;
-    }
-    const slot = sheetSlots.find(s => s.rowNum === rowNum);
-    if (slot) slot.nick = trimmed;
-    memberData[trimmed] = { ...memberData[oldNick], nick: trimmed };
-    delete memberData[oldNick];
-    dynamicRoster = dynamicRoster.map(n => n === oldNick ? trimmed : n);
-    renderAll();
+    const trimmed = newNick.trim(); if (!trimmed || trimmed === oldNick) return;
+    if (findRosterMatch(trimmed)) { alert("이미 등록된 닉네임입니다."); return; }
+    const slot = sheetSlots.find(s => s.rowNum === rowNum); if (slot) slot.nick = trimmed;
+    memberData[trimmed] = { ...memberData[oldNick], nick: trimmed }; delete memberData[oldNick];
+    dynamicRoster = dynamicRoster.map(n => n === oldNick ? trimmed : n); renderAll();
     sendAdminAction({ action: "admin_rename", rowNum, oldNick, newNick: trimmed }, `✏️ [${oldNick} → ${trimmed}] 변경 완료!`);
   }
 
   function adminAddMember(rowNum) {
-    const label = rowNum ? `${rowNum}행 빈칸에 추가할` : "맨 아래에 추가할";
-    const newNick = prompt(`${label} 새 길드원 닉네임을 입력하세요:`);
+    const newNick = prompt(`${rowNum ? `${rowNum}행 빈칸에 추가할` : "맨 아래에 추가할"} 새 길드원 닉네임을 입력하세요:`);
     if (!newNick) return;
-    const trimmed = newNick.trim();
-    if (!trimmed) return;
-    if (findRosterMatch(trimmed)) {
-      alert("이미 등록된 닉네임입니다.");
-      return;
-    }
-    if (rowNum) {
-      const slot = sheetSlots.find(s => s.rowNum === rowNum);
-      if (slot) { slot.nick = trimmed; slot.hitScore = 0; slot.est3x = 0; slot.status = "미기입"; slot.updatedAt = ""; }
-    } else {
-      const nextRow = sheetSlots.length > 0 ? Math.max(...sheetSlots.map(s => s.rowNum)) + 1 : 2;
-      sheetSlots.push({ rowNum: nextRow, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" });
-    }
-    dynamicRoster.push(trimmed);
-    memberData[trimmed] = { rowNum: rowNum || 0, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" };
-    renderAll();
+    const trimmed = newNick.trim(); if (!trimmed) return;
+    if (findRosterMatch(trimmed)) { alert("이미 등록된 닉네임입니다."); return; }
+    if (rowNum) { const slot = sheetSlots.find(s => s.rowNum === rowNum); if (slot) { slot.nick = trimmed; slot.hitScore = 0; slot.est3x = 0; slot.status = "미기입"; slot.updatedAt = ""; } }
+    else { const nextRow = sheetSlots.length > 0 ? Math.max(...sheetSlots.map(s => s.rowNum)) + 1 : 2; sheetSlots.push({ rowNum: nextRow, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" }); }
+    dynamicRoster.push(trimmed); memberData[trimmed] = { rowNum: rowNum || 0, nick: trimmed, hitScore: 0, est3x: 0, status: "미기입", updatedAt: "" }; renderAll();
     sendAdminAction({ action: "admin_add", rowNum: rowNum || 0, newNick: trimmed }, `✅ [${trimmed}] 길드원 추가 완료!`);
   }
 
   function copyOutdatedList() {
-    const missing = [];
-    const stalePrev = [];
-    const needFri = [];
-    dynamicRoster.forEach(n => {
-      const f = getMemberFreshness(memberData[n]);
-      if (f.code === "missing") missing.push(n);
-      else if (f.code === "stale_prev") stalePrev.push(n);
-      else if (f.code === "need_fri") needFri.push(n);
-    });
+    const missing = [], stalePrev = [], needFri = [];
+    dynamicRoster.forEach(n => { const f = getMemberFreshness(memberData[n]); if (f.code === "missing") missing.push(n); else if (f.code === "stale_prev") stalePrev.push(n); else if (f.code === "need_fri") needFri.push(n); });
     const totalNeed = missing.length + stalePrev.length + needFri.length;
     if (totalNeed === 0) { showToast("🎉 전원 최신 점수 갱신 완료!"); return; }
-    const isUrgent = isFridayUrgentWindow();
-    const baseDt = isUrgent ? getThisWeekFridayMidnight() : getLatestMondayMidnight();
-    const baseStr = `${baseDt.getMonth()+1}/${baseDt.getDate()}(${isUrgent ? "금" : "월"}) 00:00`;
-    const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 점수 갱신 필요 명단 (${baseStr} 기준 · 총 ${totalNeed}명)]`];
+    const isUrgent = isFridayUrgentWindow(), baseDt = isUrgent ? getThisWeekFridayMidnight() : getLatestMondayMidnight();
+    const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 점수 갱신 필요 명단 (${baseDt.getMonth()+1}/${baseDt.getDate()}(${isUrgent?"금":"월"}) 00:00 기준 · 총 ${totalNeed}명)]`];
     if (missing.length > 0) lines.push(`▪ 미기입 (${missing.length}명): ${missing.join(", ")}`);
     if (stalePrev.length > 0) lines.push(`▪ 이번주 미갱신 (${stalePrev.length}명): ${stalePrev.join(", ")}`);
     if (needFri.length > 0) lines.push(`▪ 금요 재갱신 필요 (${needFri.length}명): ${needFri.join(", ")}`);
@@ -1897,12 +1259,8 @@
 
   function renderAll() {
     const totalMembers = dynamicRoster.length;
-    const list = dynamicRoster.map(name => ({ name, ...memberData[name] }));
-    list.sort((a, b) => (b.est3x - a.est3x) || a.name.localeCompare(b.name, "ko"));
-
-    const entered = list.filter(x => x.hitScore > 0);
-    const missing = list.filter(x => x.hitScore <= 0);
-
+    const list = dynamicRoster.map(name => ({ name, ...memberData[name] })).sort((a, b) => (b.est3x - a.est3x) || a.name.localeCompare(b.name, "ko"));
+    const entered = list.filter(x => x.hitScore > 0), missing = list.filter(x => x.hitScore <= 0);
     const sum3x = entered.reduce((acc, x) => acc + x.est3x, 0);
     const avg3x = entered.length > 0 ? Math.round(sum3x / entered.length) : 0;
     const projAll = entered.length > 0 ? Math.round(avg3x * totalMembers) : 0;
@@ -1917,397 +1275,181 @@
     document.getElementById("stat_prev_total").innerText = `${prevWeekClosingTotal.toLocaleString()}점`;
 
     if (projAll > 0 && prevWeekClosingTotal > 0) {
-      const diff = projAll - prevWeekClosingTotal;
-      const pct = ((diff / prevWeekClosingTotal) * 100).toFixed(1);
-      document.getElementById("stat_vs_prev").innerHTML = diff >= 0
-        ? `<span style="color:#6ee7b7;">+${diff.toLocaleString()} (+${pct}%)</span>`
-        : `<span style="color:#fda4af;">${diff.toLocaleString()} (${pct}%)</span>`;
-    } else {
-      document.getElementById("stat_vs_prev").innerText = "전주 비교 대기";
-    }
+      const diff = projAll - prevWeekClosingTotal, pct = ((diff / prevWeekClosingTotal) * 100).toFixed(1);
+      document.getElementById("stat_vs_prev").innerHTML = diff >= 0 ? `<span style="color:#6ee7b7;">+${diff.toLocaleString()} (+${pct}%)</span>` : `<span style="color:#fda4af;">${diff.toLocaleString()} (${pct}%)</span>`;
+    } else document.getElementById("stat_vs_prev").innerText = "전주 비교 대기";
 
     const stalePrev = entered.filter(x => getMemberFreshness(x).code === "stale_prev");
     const needFri = entered.filter(x => getMemberFreshness(x).code === "need_fri");
-    const totalNeedUpdate = missing.length + stalePrev.length + needFri.length;
-    const isUrgent = isFridayUrgentWindow();
-    const mon = getLatestMondayMidnight();
-    const fri = getThisWeekFridayMidnight();
-    const monLabel = `${mon.getMonth()+1}/${mon.getDate()}(월) 00:00`;
-    const friLabel = `${fri.getMonth()+1}/${fri.getDate()}(금) 00:00`;
+    const totalNeedUpdate = missing.length + stalePrev.length + needFri.length, isUrgent = isFridayUrgentWindow();
+    const mon = getLatestMondayMidnight(), fri = getThisWeekFridayMidnight();
+    const monLabel = `${mon.getMonth()+1}/${mon.getDate()}(월) 00:00`, friLabel = `${fri.getMonth()+1}/${fri.getDate()}(금) 00:00`;
 
     const fBanner = document.getElementById("friday_renewal_banner");
     if (fBanner) {
       if (totalNeedUpdate > 0) {
         fBanner.style.display = "flex";
         fBanner.style.borderColor = isUrgent ? "#f43f5e" : "#f59e0b";
-        fBanner.style.background = isUrgent
-          ? "linear-gradient(135deg, rgba(244, 63, 94, 0.24) 0%, #1e293b 100%)"
-          : "linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, #1e293b 100%)";
         document.getElementById("friday_banner_title").style.color = isUrgent ? "#fda4af" : "#fde047";
-        document.getElementById("friday_banner_title").innerText = isUrgent
-          ? `🚨 금요일 이후 재갱신 기간! 미갱신 ${totalNeedUpdate}명`
-          : `📢 이번 주 쟁탈전 점수 기입 기간! (미갱신 ${totalNeedUpdate}명)`;
-        document.getElementById("friday_banner_sub").innerText = isUrgent
-          ? `${friLabel} 기준: 미기입 ${missing.length}명 · 이번주 미갱신 ${stalePrev.length}명 · 주중 입력(재갱신 필요) ${needFri.length}명`
-          : `${monLabel} 기준: 미기입 ${missing.length}명 · 지난주 기록 ${stalePrev.length}명 (금요일에 최종 재갱신 진행)`;
-      } else {
-        fBanner.style.display = "none";
-      }
+        document.getElementById("friday_banner_title").innerText = isUrgent ? `🚨 금요일 이후 재갱신 기간! 미갱신 ${totalNeedUpdate}명` : `📢 이번 주 쟁탈전 점수 기입 기간! (미갱신 ${totalNeedUpdate}명)`;
+        document.getElementById("friday_banner_sub").innerText = isUrgent ? `${friLabel} 기준: 미기입 ${missing.length}명 · 이번주 미갱신 ${stalePrev.length}명 · 주중 입력 ${needFri.length}명` : `${monLabel} 기준: 미기입 ${missing.length}명 · 지난주 기록 ${stalePrev.length}명`;
+      } else fBanner.style.display = "none";
     }
 
-    document.getElementById("outdated_cutoff_desc").innerText = isUrgent
-      ? `* 기준 시각: ${friLabel} 이후 최종 갱신 여부 (빨강: 이번주 미갱신 ${missing.length + stalePrev.length}명 / 노랑: 주중 입력·재갱신 필요 ${needFri.length}명)`
-      : `* 기준 시각: ${monLabel} 이후 갱신 여부 (미기입 ${missing.length}명 / 지난주 기록 ${stalePrev.length}명 · 이름 터치 시 바로 입력)`;
-
+    document.getElementById("outdated_cutoff_desc").innerText = isUrgent ? `* 기준 시각: ${friLabel} 이후 최종 갱신 여부` : `* 기준 시각: ${monLabel} 이후 갱신 여부 (이름 터치 시 바로 입력)`;
     document.getElementById("missing_cnt_title").innerText = totalNeedUpdate;
     const mWrap = document.getElementById("missing_chips_wrap");
-    if (totalMembers === 0) {
-      mWrap.innerHTML = `<span style="color:#94a3b8; font-size:13px;">시트에서 명단을 불러오는 중...</span>`;
-    } else if (totalNeedUpdate === 0) {
-      mWrap.innerHTML = `<span style="color:#6ee7b7; font-size:13px; font-weight:800;">🎉 ${totalMembers}명 전원 ${isUrgent ? "금요일 이후 최종" : "이번 주"} 갱신 완료!</span>`;
-    } else {
-      const missChips = missing.map(m =>
-        `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)} (미기입)</span>`
-      );
-      const staleChips = stalePrev.map(m =>
-        `<span class="${isUrgent ? 'missing-chip' : 'old-chip'}" onclick="pickAcName('${escHtml(m.name)}')">${isUrgent ? "🚨" : "⏰"} ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))})</span>`
-      );
-      const friChips = needFri.map(m =>
-        `<span class="old-chip" onclick="pickAcName('${escHtml(m.name)}')">🔄 ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))} · 재갱신)</span>`
-      );
-      mWrap.innerHTML = missChips.concat(staleChips, friChips).join("");
+    if (totalMembers === 0) mWrap.innerHTML = `<span style="color:#94a3b8; font-size:13px;">시트에서 명단을 불러오는 중...</span>`;
+    else if (totalNeedUpdate === 0) mWrap.innerHTML = `<span style="color:#6ee7b7; font-size:13px; font-weight:800;">🎉 ${totalMembers}명 전원 최신 갱신 완료!</span>`;
+    else {
+      mWrap.innerHTML = [
+        ...missing.map(m => `<span class="missing-chip" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)} (미기입)</span>`),
+        ...stalePrev.map(m => `<span class="${isUrgent ? 'missing-chip' : 'old-chip'}" onclick="pickAcName('${escHtml(m.name)}')">${isUrgent ? "🚨" : "⏰"} ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))})</span>`),
+        ...needFri.map(m => `<span class="old-chip" onclick="pickAcName('${escHtml(m.name)}')">🔄 ${escHtml(m.name)} (${escHtml(formatPrettyDate(m.updatedAt))} · 재갱신)</span>`)
+      ].join("");
     }
 
-    // PC 테이블
     document.getElementById("member_tbody").innerHTML = list.map((m, idx) => {
       const isDone = m.hitScore > 0;
-      const prettyTime = isDone ? formatPrettyDate(m.updatedAt) : "-";
-      return `
-        <tr>
-          <td style="font-weight:800; color:${idx < 3 && isDone ? '#fde047' : '#cbd5e1'};">${isDone ? (idx + 1) + "위" : "-"}</td>
-          <td style="text-align:left; font-weight:800; color:${isDone ? '#ffffff' : '#94a3b8'}; cursor:pointer;" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)}</td>
-          <td style="color:#38bdf8; font-weight:700;">${isDone ? m.hitScore.toLocaleString() + "점" : "-"}</td>
-          <td style="color:#fde047; font-weight:900;">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</td>
-          <td>${renderStatusBadgeHtml(m)}</td>
-          <td style="font-size:12px; color:#94a3b8;">${escHtml(prettyTime)}</td>
-        </tr>
-      `;
+      return `<tr>
+        <td style="font-weight:800; color:${idx < 3 && isDone ? '#fde047' : '#cbd5e1'};">${isDone ? (idx + 1) + "위" : "-"}</td>
+        <td style="text-align:left; font-weight:800; color:${isDone ? '#ffffff' : '#94a3b8'}; cursor:pointer;" onclick="pickAcName('${escHtml(m.name)}')">${escHtml(m.name)}</td>
+        <td style="color:#38bdf8; font-weight:700;">${isDone ? m.hitScore.toLocaleString() + "점" : "-"}</td>
+        <td style="color:#fde047; font-weight:900;">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</td>
+        <td>${renderStatusBadgeHtml(m)}</td>
+        <td style="font-size:12px; color:#94a3b8;">${escHtml(isDone ? formatPrettyDate(m.updatedAt) : "-")}</td>
+      </tr>`;
     }).join("");
 
-    // 모바일 카드 리스트
     document.getElementById("member_mobile_list").innerHTML = list.map((m, idx) => {
       const isDone = m.hitScore > 0;
-      const prettyTime = isDone ? formatPrettyDate(m.updatedAt) : "";
-      return `
-        <div class="m-roster-card" onclick="pickAcName('${escHtml(m.name)}')">
-          <div>
-            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <span style="font-size:12px; font-weight:900; color:${idx < 3 && isDone ? '#fde047' : '#94a3b8'}; min-width:28px;">${isDone ? (idx + 1) + "위" : "-"}</span>
-              <span style="font-size:15px; font-weight:800; color:${isDone ? '#fff' : '#94a3b8'};">${escHtml(m.name)}</span>
-              ${renderStatusBadgeHtml(m)}
-            </div>
-            <div style="font-size:11.5px; color:#94a3b8; margin-top:3px; padding-left:35px;">
-              ${isDone ? `1타 <span style="color:#38bdf8; font-weight:700;">${m.hitScore.toLocaleString()}</span> · ${escHtml(prettyTime)}` : "터치해서 1타 점수 입력"}
-            </div>
+      return `<div class="m-roster-card" onclick="pickAcName('${escHtml(m.name)}')">
+        <div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:900; color:${idx < 3 && isDone ? '#fde047' : '#94a3b8'}; min-width:28px;">${isDone ? (idx + 1) + "위" : "-"}</span>
+            <span style="font-size:15px; font-weight:800; color:${isDone ? '#fff' : '#94a3b8'};">${escHtml(m.name)}</span>
+            ${renderStatusBadgeHtml(m)}
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:15px; font-weight:900; color:${isDone ? '#fde047' : '#475569'};">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</div>
-            <div style="font-size:10.5px; color:#94a3b8;">3타 예상</div>
-          </div>
+          <div style="font-size:11.5px; color:#94a3b8; margin-top:3px; padding-left:35px;">${isDone ? `1타 <span style="color:#38bdf8; font-weight:700;">${m.hitScore.toLocaleString()}</span> · ${escHtml(formatPrettyDate(m.updatedAt))}` : "터치해서 1타 점수 입력"}</div>
         </div>
-      `;
+        <div style="text-align:right;"><div style="font-size:15px; font-weight:900; color:${isDone ? '#fde047' : '#475569'};">${isDone ? m.est3x.toLocaleString() + "점" : "-"}</div><div style="font-size:10.5px; color:#94a3b8;">3타 예상</div></div>
+      </div>`;
     }).join("");
 
     renderAnalysisTab();
   }
 
-  /* ================= 영역별 타수 배분 분석 로직 ================= */
-  function getMemberAllocMap(nick) {
-    if (!allocations[nick] || typeof allocations[nick] !== "object") allocations[nick] = {};
-    return allocations[nick];
-  }
-
-  function getUsedHits(nick) {
-    const m = getMemberAllocMap(nick);
-    return ZONES.reduce((sum, z) => sum + (Number(m[z.key]) || 0), 0);
-  }
-
-  function selectZone(zoneKey) {
-    selectedZone = zoneKey;
-    renderAnalysisTab();
-  }
+  /* ==================== 영역별 타수 배분 ==================== */
+  function getMemberAllocMap(nick) { if (!allocations[nick] || typeof allocations[nick] !== "object") allocations[nick] = {}; return allocations[nick]; }
+  function getUsedHits(nick) { const m = getMemberAllocMap(nick); return ZONES.reduce((sum, z) => sum + (Number(m[z.key]) || 0), 0); }
+  function selectZone(zoneKey) { selectedZone = zoneKey; renderAnalysisTab(); }
 
   function setZoneHits(nick, targetHits) {
-    const m = getMemberAllocMap(nick);
-    const curInZone = Number(m[selectedZone]) || 0;
-    const otherUsed = getUsedHits(nick) - curInZone;
-    const maxAllowed = Math.max(0, 3 - otherUsed);
-
-    if (targetHits === 0 || curInZone === targetHits) {
-      delete m[selectedZone];
-    } else {
-      const nextVal = Math.min(targetHits, maxAllowed);
-      if (nextVal <= 0) delete m[selectedZone];
-      else m[selectedZone] = nextVal;
-    }
-    saveAllocations();
-    renderAnalysisTab();
+    const m = getMemberAllocMap(nick), curInZone = Number(m[selectedZone]) || 0, maxAllowed = Math.max(0, 3 - (getUsedHits(nick) - curInZone));
+    if (targetHits === 0 || curInZone === targetHits) delete m[selectedZone];
+    else { const nextVal = Math.min(targetHits, maxAllowed); if (nextVal <= 0) delete m[selectedZone]; else m[selectedZone] = nextVal; }
+    saveAllocations(); renderAnalysisTab();
   }
 
   function cycleZoneHits(nick) {
-    const m = getMemberAllocMap(nick);
-    const curInZone = Number(m[selectedZone]) || 0;
-    const otherUsed = getUsedHits(nick) - curInZone;
-    const maxAllowed = Math.max(0, 3 - otherUsed);
+    const m = getMemberAllocMap(nick), curInZone = Number(m[selectedZone]) || 0, maxAllowed = Math.max(0, 3 - (getUsedHits(nick) - curInZone));
     if (maxAllowed === 0 && curInZone === 0) return;
-
     const nextVal = curInZone >= maxAllowed ? 0 : curInZone + 1;
-    if (nextVal <= 0) delete m[selectedZone];
-    else m[selectedZone] = nextVal;
-    saveAllocations();
-    renderAnalysisTab();
+    if (nextVal <= 0) delete m[selectedZone]; else m[selectedZone] = nextVal;
+    saveAllocations(); renderAnalysisTab();
   }
 
-  function removeZoneMember(zoneKey, nick) {
-    const m = getMemberAllocMap(nick);
-    delete m[zoneKey];
-    saveAllocations();
-    renderAnalysisTab();
-  }
-
-  function resetCurrentZone() {
-    dynamicRoster.forEach(nick => {
-      if (allocations[nick]) delete allocations[nick][selectedZone];
-    });
-    saveAllocations();
-    renderAnalysisTab();
-    showToast(`🗑️ [${selectedZone}] 영역 배분을 비웠습니다.`);
-  }
-
-  function resetAllAllocations() {
-    if (!confirm("모든 영역의 타수 배분을 초기화할까요?")) return;
-    allocations = {};
-    saveAllocations();
-    renderAnalysisTab();
-    showToast("🗑️ 전체 타수 배분이 초기화되었습니다.");
-  }
+  function removeZoneMember(zoneKey, nick) { delete getMemberAllocMap(nick)[zoneKey]; saveAllocations(); renderAnalysisTab(); }
+  function resetCurrentZone() { dynamicRoster.forEach(nick => { if (allocations[nick]) delete allocations[nick][selectedZone]; }); saveAllocations(); renderAnalysisTab(); showToast(`🗑️ [${selectedZone}] 영역 배분을 비웠습니다.`); }
+  function resetAllAllocations() { if (!confirm("모든 영역의 타수 배분을 초기화할까요?")) return; allocations = {}; saveAllocations(); renderAnalysisTab(); showToast("🗑️ 전체 타수 배분이 초기화되었습니다."); }
 
   function renderAnalysisTab() {
     renderAutoGoalGrid();
     const zoneStats = {};
     ZONES.forEach(z => { zoneStats[z.key] = { hits: 0, score: 0, members: [] }; });
-
     dynamicRoster.forEach(nick => {
-      const hitScore = memberData[nick]?.hitScore || 0;
-      const m = getMemberAllocMap(nick);
-      ZONES.forEach(z => {
-        const h = Number(m[z.key]) || 0;
-        if (h > 0) {
-          zoneStats[z.key].hits += h;
-          zoneStats[z.key].score += hitScore * h;
-          zoneStats[z.key].members.push({ nick, hits: h, score: hitScore * h });
-        }
-      });
+      const hitScore = memberData[nick]?.hitScore || 0, m = getMemberAllocMap(nick);
+      ZONES.forEach(z => { const h = Number(m[z.key]) || 0; if (h > 0) { zoneStats[z.key].hits += h; zoneStats[z.key].score += hitScore * h; zoneStats[z.key].members.push({ nick, hits: h, score: hitScore * h }); } });
     });
 
-    // 1. 상단 6개 영역 선택 바
     document.getElementById("zone_selector_grid").innerHTML = ZONES.map(z => {
-      const st = zoneStats[z.key];
-      const isActive = z.key === selectedZone;
-      const g = getZoneGoal(z.key);
+      const st = zoneStats[z.key], isActive = z.key === selectedZone, g = getZoneGoal(z.key);
       let gBadge = "";
-      if (g.mode === "allin") {
-        gBadge = `<div class="goal-status-badge gs-allin">🔥 몰빵</div>`;
-      } else if (g.mode === "fee") {
-        gBadge = `<div class="goal-status-badge gs-fee">참가만</div>`;
-      } else if (g.mode === "target" && g.target > 0) {
-        const diff = st.score - g.target;
-        gBadge = diff >= 0
-          ? `<div class="goal-status-badge gs-ok">달성 +${(diff/10000).toFixed(1)}만</div>`
-          : `<div class="goal-status-badge gs-short">부족 ${(diff/10000).toFixed(1)}만</div>`;
-      }
-      return `
-        <div class="zone-pill ${isActive ? 'active' : ''}"
-          style="border-color:${isActive ? z.color : '#334155'}; background:${isActive ? z.bg : '#0f172a'};"
-          onclick="selectZone('${z.key}')">
-          <div class="zone-pill-name" style="color:${z.color};">${z.key}</div>
-          <div class="zone-pill-score">${st.score.toLocaleString()}</div>
-          <div class="zone-pill-cnt">${st.members.length}명 · ${st.hits}타</div>
-          ${gBadge}
-        </div>
-      `;
+      if (g.mode === "allin") gBadge = `<div class="goal-status-badge gs-allin">🔥 몰빵</div>`;
+      else if (g.mode === "fee") gBadge = `<div class="goal-status-badge gs-fee">참가만</div>`;
+      else if (g.mode === "target" && g.target > 0) { const diff = st.score - g.target; gBadge = diff >= 0 ? `<div class="goal-status-badge gs-ok">달성 +${(diff/10000).toFixed(1)}만</div>` : `<div class="goal-status-badge gs-short">부족 ${(diff/10000).toFixed(1)}만</div>`; }
+      return `<div class="zone-pill ${isActive ? 'active' : ''}" style="border-color:${isActive ? z.color : '#334155'}; background:${isActive ? z.bg : '#0f172a'};" onclick="selectZone('${z.key}')">
+        <div class="zone-pill-name" style="color:${z.color};">${z.key}</div>
+        <div class="zone-pill-score">${st.score.toLocaleString()}</div>
+        <div class="zone-pill-cnt">${st.members.length}명 · ${st.hits}타</div>${gBadge}
+      </div>`;
     }).join("");
 
-    // 2. 선택 영역 배너
-    const curZoneObj = ZONES.find(z => z.key === selectedZone) || ZONES[0];
-    const curSt = zoneStats[selectedZone];
+    const curZoneObj = ZONES.find(z => z.key === selectedZone) || ZONES[0], curSt = zoneStats[selectedZone];
     document.getElementById("active_zone_banner").style.borderColor = curZoneObj.color;
-    document.getElementById("active_zone_info").innerHTML = `
-      <span style="color:${curZoneObj.color}; font-size:14.5px;">[${curZoneObj.key}]</span>
-      <span style="color:#6ee7b7; margin-left:6px;">${curSt.members.length}명(${curSt.hits}타)</span>
-      <span style="color:#fde047; margin-left:6px;">${curSt.score.toLocaleString()}점</span>
-    `;
+    document.getElementById("active_zone_info").innerHTML = `<span style="color:${curZoneObj.color}; font-size:14.5px;">[${curZoneObj.key}]</span> <span style="color:#6ee7b7; margin-left:6px;">${curSt.members.length}명(${curSt.hits}타)</span> <span style="color:#fde047; margin-left:6px;">${curSt.score.toLocaleString()}점</span>`;
     document.getElementById("th_current_zone_invest").innerHTML = `<span style="color:${curZoneObj.color};">[${curZoneObj.key}] 투자 타수</span>`;
 
-    // 3. 정렬 및 필터링
     const searchQ = (document.getElementById("analysis_search")?.value || "").trim().toLowerCase();
     let rowsData = dynamicRoster.map(nick => {
-      const hitScore = memberData[nick]?.hitScore || 0;
-      const total3x = hitScore * 3;
-      const usedHits = getUsedHits(nick);
-      const remHits = Math.max(0, 3 - usedHits);
-      const remScore = hitScore * remHits;
-      const m = getMemberAllocMap(nick);
-      const curZoneHits = Number(m[selectedZone]) || 0;
-      return { nick, hitScore, total3x, usedHits, remHits, remScore, m, curZoneHits };
-    });
-
-    rowsData.sort((a, b) =>
-      (b.remScore - a.remScore) ||
-      (b.remHits - a.remHits) ||
-      (b.hitScore - a.hitScore) ||
-      a.nick.localeCompare(b.nick, "ko")
-    );
+      const hitScore = memberData[nick]?.hitScore || 0, usedHits = getUsedHits(nick), remHits = Math.max(0, 3 - usedHits), m = getMemberAllocMap(nick);
+      return { nick, hitScore, usedHits, remHits, remScore: hitScore * remHits, m, curZoneHits: Number(m[selectedZone]) || 0 };
+    }).sort((a, b) => (b.remScore - a.remScore) || (b.remHits - a.remHits) || (b.hitScore - a.hitScore) || a.nick.localeCompare(b.nick, "ko"));
 
     if (analysisFilter === "rem") rowsData = rowsData.filter(r => r.hitScore > 0 && r.remHits > 0);
     else if (analysisFilter === "cur") rowsData = rowsData.filter(r => r.curZoneHits > 0);
     if (searchQ) rowsData = rowsData.filter(r => r.nick.toLowerCase().includes(searchQ));
 
-    // PC 테이블 렌더링
     document.getElementById("analysis_tbody").innerHTML = rowsData.map((row, idx) => {
-      const isEntered = row.hitScore > 0;
-      const isDepleted = isEntered && row.remHits === 0;
-      const otherUsed = row.usedHits - row.curZoneHits;
-      const maxForCurZone = 3 - otherUsed;
-
-      const hitBtns = [1, 2, 3].map(h => {
-        const isSelected = row.curZoneHits === h;
-        const disabled = !isEntered || h > maxForCurZone;
-        return `<button class="hit-btn ${isSelected ? 'selected' : ''}" ${disabled ? 'disabled' : ''}
-          onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}타</button>`;
-      }).join("");
-
-      const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
-        const h = Number(row.m[z.key]);
-        return `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${h}타</span>`;
-      }).join("");
-
-      return `
-        <tr class="${isDepleted ? 'row-depleted' : ''}">
-          <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</td>
-          <td style="text-align:left; font-weight:800;">
-            <span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}">${escHtml(row.nick)}</span>
-          </td>
-          <td style="color:#38bdf8; font-weight:700;">${isEntered ? row.hitScore.toLocaleString() + "점" : "<span style='color:#64748b;'>미기입</span>"}</td>
-          <td><div class="hit-btn-group">${hitBtns}</div></td>
-          <td>${tags || "<span style='color:#64748b; font-size:12px;'>미배정</span>"}</td>
-          <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits}/3 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
-          <td style="font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">
-            ${isEntered ? row.remScore.toLocaleString() + "점" : "-"}
-          </td>
-        </tr>
-      `;
+      const isEntered = row.hitScore > 0, isDepleted = isEntered && row.remHits === 0, maxForCurZone = 3 - (row.usedHits - row.curZoneHits);
+      const hitBtns = [1, 2, 3].map(h => `<button class="hit-btn ${row.curZoneHits === h ? 'selected' : ''}" ${(!isEntered || h > maxForCurZone) ? 'disabled' : ''} onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}타</button>`).join("");
+      const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${Number(row.m[z.key])}타</span>`).join("");
+      return `<tr class="${isDepleted ? 'row-depleted' : ''}">
+        <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</td>
+        <td style="text-align:left; font-weight:800;"><span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}">${escHtml(row.nick)}</span></td>
+        <td style="color:#38bdf8; font-weight:700;">${isEntered ? row.hitScore.toLocaleString() + "점" : "<span style='color:#64748b;'>미기입</span>"}</td>
+        <td><div class="hit-btn-group">${hitBtns}</div></td>
+        <td>${tags || "<span style='color:#64748b; font-size:12px;'>미배정</span>"}</td>
+        <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits}/3 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
+        <td style="font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() + "점" : "-"}</td>
+      </tr>`;
     }).join("");
 
-    // 모바일 카드 렌더링 (큰 터치 버튼 0타/1타/2타/3타)
     const mList = document.getElementById("analysis_mobile_list");
-    if (rowsData.length === 0) {
-      mList.innerHTML = `<div style="text-align:center; padding:24px; color:#94a3b8; font-size:13px;">해당 조건에 맞는 길드원이 없습니다.</div>`;
-    } else {
-      mList.innerHTML = rowsData.map((row, idx) => {
-        const isEntered = row.hitScore > 0;
-        const isDepleted = isEntered && row.remHits === 0;
-        const otherUsed = row.usedHits - row.curZoneHits;
-        const maxForCurZone = 3 - otherUsed;
-
-        const mBtns = [0, 1, 2, 3].map(h => {
-          const isSelected = row.curZoneHits === h;
-          const disabled = !isEntered || (h > 0 && h > maxForCurZone);
-          const label = h === 0 ? "해제" : `${h}타`;
-          return `<button class="m-hit-btn ${h === 0 ? 'btn-zero' : ''} ${isSelected ? 'selected' : ''}" ${disabled ? 'disabled' : ''}
-            onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${label}</button>`;
-        }).join("");
-
-        const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
-          const h = Number(row.m[z.key]);
-          return `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${h}타</span>`;
-        }).join("");
-
-        return `
-          <div class="m-alloc-card ${isDepleted ? 'depleted' : ''}">
+    mList.innerHTML = rowsData.length === 0
+      ? `<div style="text-align:center; padding:24px; color:#94a3b8; font-size:13px;">해당 조건에 맞는 길드원이 없습니다.</div>`
+      : rowsData.map((row, idx) => {
+          const isEntered = row.hitScore > 0, isDepleted = isEntered && row.remHits === 0, maxForCurZone = 3 - (row.usedHits - row.curZoneHits);
+          const mBtns = [0, 1, 2, 3].map(h => `<button class="m-hit-btn ${h === 0 ? 'btn-zero' : ''} ${row.curZoneHits === h ? 'selected' : ''}" ${(!isEntered || (h > 0 && h > maxForCurZone)) ? 'disabled' : ''} onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h === 0 ? "해제" : `${h}타`}</button>`).join("");
+          const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => `<span class="alloc-tag" style="color:${z.color}; background:${z.bg}; border-color:${z.color};">${z.key} ${Number(row.m[z.key])}타</span>`).join("");
+          return `<div class="m-alloc-card ${isDepleted ? 'depleted' : ''}">
             <div class="m-alloc-top">
-              <div style="display:flex; align-items:center; gap:7px;">
-                <span style="font-size:12px; font-weight:900; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</span>
-                <span style="font-size:15.5px; font-weight:900; color:#fff;">${escHtml(row.nick)}</span>
-                <span style="font-size:12px; color:#38bdf8; font-weight:700;">${isEntered ? `1타 ${row.hitScore.toLocaleString()}` : "미기입"}</span>
-              </div>
-              <div style="text-align:right;">
-                <span style="font-size:14.5px; font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() + "점" : "-"}</span>
-                <span style="font-size:11px; color:#94a3b8; display:block;">남은 총점 (${row.remHits}타)</span>
-              </div>
+              <div style="display:flex; align-items:center; gap:7px;"><span style="font-size:12px; font-weight:900; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</span><span style="font-size:15.5px; font-weight:900; color:#fff;">${escHtml(row.nick)}</span><span style="font-size:12px; color:#38bdf8; font-weight:700;">${isEntered ? `1타 ${row.hitScore.toLocaleString()}` : "미기입"}</span></div>
+              <div style="text-align:right;"><span style="font-size:14.5px; font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() + "점" : "-"}</span><span style="font-size:11px; color:#94a3b8; display:block;">남은 총점 (${row.remHits}타)</span></div>
             </div>
             <div class="m-alloc-btns">${mBtns}</div>
-            <div class="m-alloc-bottom">
-              <div>${tags || "<span style='color:#64748b;'>미배정</span>"}</div>
-              <div style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">사용 ${row.usedHits} / 3타</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+            <div class="m-alloc-bottom"><div>${tags || "<span style='color:#64748b;'>미배정</span>"}</div><div style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">사용 ${row.usedHits} / 3타</div></div>
+          </div>`;
+        }).join("");
 
-    // 4. 하단 6개 영역별 요약 보드
-    let grandTotalScore = 0;
-    let grandTotalHits = 0;
+    let grandTotalScore = 0, grandTotalHits = 0;
     document.getElementById("zone_board_grid").innerHTML = ZONES.map(z => {
-      const st = zoneStats[z.key];
-      grandTotalScore += st.score;
-      grandTotalHits += st.hits;
+      const st = zoneStats[z.key]; grandTotalScore += st.score; grandTotalHits += st.hits;
       st.members.sort((a, b) => b.score - a.score);
-      const chips = st.members.length > 0
-        ? st.members.map(m =>
-            `<span class="zone-member-chip" onclick="removeZoneMember('${z.key}', '${escHtml(m.nick)}')">
-              ${escHtml(m.nick)} <span style="color:${z.color}; font-weight:900;">${m.hits}타</span>
-              <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span> ✕
-            </span>`
-          ).join("")
-        : `<span style="color:#64748b; font-size:12px;">배정된 길드원 없음</span>`;
-
-      return `
-        <div class="zone-board-card" style="border-top:3px solid ${z.color};">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:14.5px; font-weight:900; color:${z.color};">${z.key} 영역</span>
-            <span style="font-size:13.5px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11.5px; color:#94a3b8;">(${st.hits}타)</span></span>
-          </div>
-          <div>${chips}</div>
-        </div>
-      `;
+      const chips = st.members.length > 0 ? st.members.map(m => `<span class="zone-member-chip" onclick="removeZoneMember('${z.key}', '${escHtml(m.nick)}')">${escHtml(m.nick)} <span style="color:${z.color}; font-weight:900;">${m.hits}타</span> <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span> ✕</span>`).join("") : `<span style="color:#64748b; font-size:12px;">배정된 길드원 없음</span>`;
+      return `<div class="zone-board-card" style="border-top:3px solid ${z.color};"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:14.5px; font-weight:900; color:${z.color};">${z.key} 영역</span><span style="font-size:13.5px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11.5px; color:#94a3b8;">(${st.hits}타)</span></span></div><div>${chips}</div></div>`;
     }).join("");
-
-    document.getElementById("total_allocated_summary").innerText =
-      `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
+    document.getElementById("total_allocated_summary").innerText = `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
   }
 
   function copyZonePlanText() {
     const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 영역별 타수 배분표]`];
     ZONES.forEach(z => {
-      const list = [];
-      let sum = 0;
-      dynamicRoster.forEach(nick => {
-        const h = Number(getMemberAllocMap(nick)[z.key]) || 0;
-        if (h > 0) {
-          const sc = (memberData[nick]?.hitScore || 0) * h;
-          sum += sc;
-          list.push({ nick, h, sc });
-        }
-      });
+      const list = []; let sum = 0;
+      dynamicRoster.forEach(nick => { const h = Number(getMemberAllocMap(nick)[z.key]) || 0; if (h > 0) { const sc = (memberData[nick]?.hitScore || 0) * h; sum += sc; list.push({ nick, h, sc }); } });
       list.sort((a, b) => b.sc - a.sc);
-      const detail = list.length > 0
-        ? list.map(x => `${x.nick}(${x.h}타)`).join(", ")
-        : "미배정";
-      const g = getZoneGoal(z.key);
-      const tag = g.mode === "allin" ? " (🔥몰빵)" : (g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : ""));
-      lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${detail}`);
+      const g = getZoneGoal(z.key), tag = g.mode === "allin" ? " (🔥몰빵)" : (g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : ""));
+      lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${list.length > 0 ? list.map(x => `${x.nick}(${x.h}타)`).join(", ") : "미배정"}`);
     });
     navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 영역별 오더가 복사되었습니다!"));
   }
@@ -2315,23 +1457,16 @@
   function copyMissingList() {
     const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0);
     if (missing.length === 0) { showToast("🎉 미기입 길드원이 없습니다!"); return; }
-    const txt = `[${CURRENT_GUILD_SHORT} 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ");
-    navigator.clipboard.writeText(txt).then(() => showToast("📋 미기입 명단이 복사되었습니다!"));
+    navigator.clipboard.writeText(`[${CURRENT_GUILD_SHORT} 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ")).then(() => showToast("📋 미기입 명단이 복사되었습니다!"));
   }
 
   function downloadCsv() {
     const rows = [["순위", "길드원명", "1타점수", "3타예상(x3)", "상태", "업데이트시각"]];
-    const list = dynamicRoster.map(name => ({ name, ...memberData[name] }))
-      .sort((a, b) => (b.est3x - a.est3x) || a.name.localeCompare(b.name, "ko"));
-    list.forEach((m, i) => {
-      rows.push([m.hitScore > 0 ? `${i+1}위` : "-", m.name, m.hitScore, m.est3x, m.status, m.updatedAt || ""]);
-    });
-    const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    dynamicRoster.map(name => ({ name, ...memberData[name] })).sort((a, b) => (b.est3x - a.est3x) || a.name.localeCompare(b.name, "ko"))
+      .forEach((m, i) => rows.push([m.hitScore > 0 ? `${i+1}위` : "-", m.name, m.hitScore, m.est3x, m.status, m.updatedAt || ""]));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${CURRENT_GUILD_SHORT}_길드원_예상투력.csv`;
-    a.click();
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
+    a.download = `${CURRENT_GUILD_SHORT}_길드원_예상투력.csv`; a.click();
   }
 
   let _subThemeTimer = null, _subLastY = 0;
@@ -2360,9 +1495,7 @@
     });
   })();
 
-  window.addEventListener("DOMContentLoaded", () => {
-    checkAuth();
-  });
+  window.addEventListener("DOMContentLoaded", () => { checkAuth(); });
 </script>
 </body>
 </html>
