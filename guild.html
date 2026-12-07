@@ -541,6 +541,36 @@
     html.theme-light .org-reason-pill.is-man { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
     html.theme-light .sheet-actual-pill { background: #dcfce7 !important; color: #065f46 !important; border-color: #10b981 !important; }
     
+    /* ==================== 20/50위컷 2단 배너 · 확신도 칩 · 타임라인 배지 ==================== */
+    .inflow-chip-high {
+      display:inline-flex; align-items:center; gap:4px; border:1.5px solid #f43f5e;
+      background:rgba(244,63,94,0.22); color:#ffe4e6; border-radius:7px; padding:2.5px 7px; font-size:11px; font-weight:800;
+    }
+    .inflow-chip-mid {
+      display:inline-flex; align-items:center; gap:4px; border:1px solid #f59e0b;
+      background:rgba(245,158,11,0.14); color:#fde68a; border-radius:7px; padding:2.5px 7px; font-size:11px; font-weight:700;
+    }
+    .phase-prog-pill {
+      display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:900;
+      padding:2px 8px; border-radius:6px; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid #38bdf8;
+    }
+    .tl-vel-pill {
+      display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
+      padding:1.5px 6px; border-radius:5px; background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid #10b981; white-space:nowrap;
+    }
+    .cut-dual-row {
+      display:flex; flex-direction:column; gap:5px; width:100%;
+    }
+    .cut-line-item {
+      display:flex; align-items:center; flex-wrap:wrap; gap:7px; font-size:12px;
+      background:rgba(11,17,32,0.55); border:1px solid rgba(51,65,85,0.75); border-radius:8px; padding:6px 10px;
+    }
+    html.theme-light .inflow-chip-high { background:#ffe4e6 !important; color:#9f1239 !important; border-color:#f43f5e !important; }
+    html.theme-light .inflow-chip-mid  { background:#fef3c7 !important; color:#92400e !important; border-color:#f59e0b !important; }
+    html.theme-light .phase-prog-pill  { background:#dbeafe !important; color:#0369a1 !important; border-color:#38bdf8 !important; }
+    html.theme-light .tl-vel-pill      { background:#dcfce7 !important; color:#065f46 !important; border-color:#10b981 !important; }
+    html.theme-light .cut-line-item    { background:#f4f7fb !important; border-color:#cbd5e1 !important; color:#0f172a !important; }
+    
     #guild_toast_bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #064e3b; border: 1.5px solid #34d399; color: #ecfdf5;
@@ -1217,6 +1247,14 @@
     renderPredictedInflowOverview();
     renderTagFilterChips();
     renderCurrentView();
+    // 직전 동기화 대비 컷 변동 스냅샷 갱신 + 백그라운드 타임라인 로드
+    if (!isFromCache) {
+      ZONE_KEYS.forEach(zk => {
+        const m = computeZonePredictionModel(zk);
+        lastPredCutSnapshot[zk] = { pred20: m.pred20Cut, pred50: m.pred50Cut };
+      });
+      fetchTimelineData(true);
+    }
   }
 
   function saveGuildBootstrapCache(seasons, curSheet, prevSheet, curRows, prevRows) {
@@ -1933,55 +1971,65 @@
       return;
     }
 
-    let totalInflows = 0;
+    const prog = computeLiveSeasonProgress();
+    const liveRefPct = Math.round((1 - prog.prevAnchorWeight) * 100);
+    let totalInflows = 0, totalHigh = 0;
     const highRiskNames = [];
+
     const cardsHtml = ZONE_KEYS.map(zk => {
       const cfg = ZONE_CONFIG[zk];
-      const sim = virtualSpilloverMap[zk] || { inflows: [], sim50Cut: 0, base50Cut: 0, riskLevel: "low" };
-      totalInflows += sim.inflows.length;
-      if (sim.riskLevel === 'high') highRiskNames.push(cfg.name);
+      const m = computeZonePredictionModel(zk);
+      totalInflows += m.simInflows.length;
+      totalHigh += m.highConfCount;
+      if (m.riskLevel === 'high') highRiskNames.push(cfg.name);
 
-      const listHtml = sim.inflows.length > 0
-        ? sim.inflows.map(inf => {
-            const is20 = inf.targetTier === '20위권';
-            const badgeStyle = is20
-              ? 'background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde047;'
-              : 'background:#0f172a; border-color:#475569; color:#e2e8f0;';
-            return `<span style="display:inline-flex; align-items:center; gap:4px; border:1px solid; border-radius:7px; padding:3px 7px; font-size:11px; font-weight:800; ${badgeStyle}">
-              <span>${escHtml(inf.name)}</span>
-              <small style="opacity:0.85;">(${inf.targetTier}·${inf.reason} +${(inf.drop/10000).toFixed(0)}만)</small>
-            </span>`;
+      const listHtml = m.simInflows.length > 0
+        ? m.simInflows.map(inf => {
+            const cls = inf.confidence === 'high' ? 'inflow-chip-high' : 'inflow-chip-mid';
+            const dot = inf.confidence === 'high' ? '🔴' : '🟡';
+            return `<span class="${cls}">${dot} ${escHtml(inf.name)} <small style="opacity:0.88;">(${inf.targetTier.replace('권','')}·${inf.reason} +${(inf.drop/10000).toFixed(0)}만)</small></span>`;
           }).join('')
-        : `<span style="font-size:11.5px; color:#64748b;">추가 유입 예상 강자 없음</span>`;
+        : `<span style="font-size:11.5px; color:#64748b;">추가 유입 예상 길드 없음</span>`;
 
-      const riskBorder = sim.riskLevel === 'high' ? '#f43f5e' : (sim.riskLevel === 'mid' ? '#f59e0b' : '#334155');
+      const tlChips = [];
+      if (m.timelineInfo.hasVel) tlChips.push(`<span class="tl-vel-pill">📈 50위 +${(m.timelineInfo.vel50PerHr/10000).toFixed(1)}만/h</span>`);
+      if (m.timelineInfo.hasSameTime) {
+        const pct = ((m.timelineInfo.sameTimeRatio50 - 1) * 100).toFixed(1);
+        tlChips.push(`<span class="tl-vel-pill">⏱️ 동시간대 ${Number(pct)>=0?'+':''}${pct}%</span>`);
+      }
+
+      const riskBorder = m.riskLevel === 'high' ? '#f43f5e' : (m.riskLevel === 'mid' ? '#f59e0b' : '#334155');
       return `<div onclick="switchZoneView('${zk}')" style="background:#0f172a; border:1.5px solid ${riskBorder}; border-radius:10px; padding:9px 11px; cursor:pointer;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
           <strong style="font-size:13px; color:#fff;">${cfg.icon} ${cfg.name}구역</strong>
-          <span class="inflow-warn-badge ${sim.riskLevel==='high'?'':(sim.riskLevel==='mid'?'mid':'low')}">유입 ${sim.inflows.length}개</span>
+          <span class="inflow-warn-badge ${m.riskLevel==='high'?'':(m.riskLevel==='mid'?'mid':'low')}">유입 ${m.simInflows.length} (확실 ${m.highConfCount})</span>
+        </div>
+        <div style="font-size:11px; color:#cbd5e1; background:#131d33; border:1px solid #26334a; border-radius:7px; padding:5px 8px; margin-bottom:6px; line-height:1.5;">
+          <div>20위컷: ${(m.cur20/10000).toFixed(1)}만 ➔ <strong style="color:#fde047;">${(m.pred20Cut/10000).toFixed(1)}만</strong> <small style="color:#38bdf8;">(+${(m.delta20/10000).toFixed(1)}만)</small></div>
+          <div>50위컷: ${(m.cur50/10000).toFixed(1)}만 ➔ <strong style="color:#fda4af;">${(m.pred50Cut/10000).toFixed(1)}만</strong> <small style="color:#38bdf8;">(+${(m.delta50/10000).toFixed(1)}만)</small></div>
+          ${tlChips.length > 0 ? `<div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:3px;">${tlChips.join('')}</div>` : ''}
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:4px;">${listHtml}</div>
       </div>`;
     }).join('');
 
     const isCol = !!guildAccCollapsed['predicted_inflow_card_box'];
-    const riskSummary = highRiskNames.length > 0 ? ` · 고위험 구역: ${highRiskNames.join(', ')}` : ' · 고위험 구역 없음';
-
+    const riskSummary = highRiskNames.length > 0 ? ` · 고위험: ${highRiskNames.join(', ')}` : '';
     box.innerHTML = `
       <div id="predicted_inflow_card_box" class="${isCol ? 'acc-collapsed' : ''}" style="background:rgba(15, 23, 42, 0.85); border:1.5px solid #f43f5e; border-radius:12px; padding:12px 15px; margin-bottom:16px;">
         <div class="acc-header-bar" onclick="toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:13.5px; color:#fda4af;">🔥 구역별 강자 유입 예상 (총 ${totalInflows}건 유입 예상${riskSummary})</strong>
-            <span style="font-size:11px; color:#94a3b8;">* 450만+ 강자 잔여화력 시뮬레이션 · 카드 클릭 시 해당 구역 이동</span>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <strong style="font-size:13.5px; color:#fda4af;">🔥 구역별 20·50위컷 &amp; 유입 예상 (총 ${totalInflows}건 · 🔴확실 ${totalHigh}${riskSummary})</strong>
+            <span class="phase-prog-pill">📡 진행도 ${Math.round(prog.liveProgress*100)}% · ${prog.phaseLabel} · 실시간반영 ${liveRefPct}%</span>
           </div>
           <span class="acc-arrow-pill" id="inflow_acc_btn" onclick="event.stopPropagation(); toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">${isCol ? '펴기 ▼' : '접기 ▲'}</span>
         </div>
         <div class="acc-body-wrap" style="margin-top:10px; padding-top:10px;">
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">${cardsHtml}</div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap:8px;">${cardsHtml}</div>
         </div>
       </div>`;
   }
-
+  
   function renderTagFilterChips() {
     const bar = document.getElementById("tag_filter_chips_bar");
     if (!bar) return;
@@ -2675,113 +2723,361 @@
     return { power: fallbackCap, source: "전주 체급 추정 (미연동)" };
   }
 
-  /* ==================== 강자 잔여화력 가상투입(Spillover) 시뮬레이션 (450만+ · 3구역+ · 전전주 습관 · 20/50위 유기적) ==================== */
+  /* ==================== ⏱️ 실시간 진행도(Time-Decay) · 주력 과열도(Heat) · 타임라인 속도/동시간대 ==================== */
+  let timelineData = { curSheet: "", prevSheet: "", cur: { ice:[], fire:[], heaven:[], abyss:[], grass:[], dark:[] }, prev: { ice:[], fire:[], heaven:[], abyss:[], grass:[], dark:[] } };
+  let lastPredCutSnapshot = {}; // { [zk]: { pred20, pred50 } }
+  let lastTimelineFetchKey = "";
+  let lastTimelineFetchTs = 0;
+
+  const DAY_TO_MON_IDX = { "월": 0, "화": 1, "수": 2, "목": 3, "금": 4, "토": 5, "일": 6 };
+  function toSeasonMinute(dayKo, minOfDay) {
+    const d = DAY_TO_MON_IDX[dayKo];
+    return (d === undefined ? 0 : d) * 1440 + (Number(minOfDay) || 0);
+  }
+
+  function computeLiveSeasonProgress() {
+    if (isPredictionFrozenWeek(currentSelectedSheet) || isSeasonEnded(currentSelectedSheet)) {
+      return { frozen: true, liveProgress: 1, firepowerRatio: 1, timeProgress: 1, prevAnchorWeight: 0, phaseLabel: '마감 완료', remainHours: 0 };
+    }
+    const curGrandTotal = guildDatabase.reduce((s, g) => s + (g.totalScore || 0), 0);
+    const prevGrandTotal = prevGuildDatabase.reduce((s, g) => s + (g.totalScore || 0), 0);
+    const firepowerRatio = prevGrandTotal > 0 ? Math.min(1, curGrandTotal / prevGrandTotal) : 0;
+
+    // KST 기준 요일/시각 계산
+    const nowUtc = new Date();
+    const kst = new Date(nowUtc.getTime() + (nowUtc.getTimezoneOffset() + 540) * 60000);
+    const day = kst.getDay(); // 0=일, 1=월 ... 6=토
+    const hr = kst.getHours(), mn = kst.getMinutes();
+    const minOfDay = hr * 60 + mn;
+
+    let timeProgress = 0.15;
+    let remainHours = 48;
+    if (day >= 1 && day <= 4) {
+      timeProgress = Math.min(0.20, 0.05 + (day - 1) * 0.04);
+      remainHours = ((7 - day) * 24) - hr - (mn / 60) - (10 / 60);
+    } else if (day === 5) {
+      timeProgress = 0.20 + (hr / 24) * 0.10; // 금: 0.20~0.30
+      remainHours = 48 + (23.833 - (hr + mn / 60));
+    } else if (day === 6) {
+      timeProgress = 0.30 + (hr / 24) * 0.25; // 토: 0.30~0.55
+      remainHours = 24 + (23.833 - (hr + mn / 60));
+    } else {
+      // 일요일
+      remainHours = Math.max(0, (23 * 60 + 50 - minOfDay) / 60);
+      if (minOfDay >= 23 * 60 + 50) timeProgress = 1.0;
+      else if (minOfDay >= 20 * 60) timeProgress = 0.83 + ((minOfDay - 1200) / 230) * 0.16; // 20:00~23:50 -> 0.83~0.99
+      else timeProgress = 0.55 + ((hr + mn / 60) / 20) * 0.28; // 00:00~20:00 -> 0.55~0.83
+    }
+
+    const liveProgress = Math.min(1, Math.max(firepowerRatio * 0.75 + timeProgress * 0.25, firepowerRatio, timeProgress >= 0.83 ? timeProgress : 0));
+    let prevAnchorWeight = 0.55;
+    if (liveProgress >= 0.90) prevAnchorWeight = 0.0;
+    else if (liveProgress >= 0.75) prevAnchorWeight = 0.15 * (1 - (liveProgress - 0.75) / 0.15);
+    else if (liveProgress >= 0.35) prevAnchorWeight = 0.55 - ((liveProgress - 0.35) / 0.40) * 0.40;
+
+    const phaseLabel = liveProgress >= 0.90 ? '🔥마감직전(실시간)' : (liveProgress >= 0.75 ? '후반(접전)' : (liveProgress >= 0.35 ? '중반(전개)' : '초반(탐색)'));
+    return { frozen: false, liveProgress, firepowerRatio, timeProgress, prevAnchorWeight, phaseLabel, remainHours: Math.max(0, remainHours) };
+  }
+
+  function computeMainZoneHeat(guildName, mainZk, curG, prevG) {
+    if (!mainZk) return { status: 'normal', reserveAdj: 0, label: '보통' };
+    const list = zoneRankings[mainZk] || [];
+    const idx = list.findIndex(x => x.guildName === guildName);
+    if (idx < 0) return { status: 'normal', reserveAdj: 0, label: '미진입' };
+    const me = list[idx], r = me.rank, s = me.score;
+
+    // 같은 구역 1~10위권 내 미소화 잠재화력 70만+ 역전 위협 라이벌 체크
+    let hasThreatRival = false;
+    for (let i = 0; i < Math.min(10, list.length); i++) {
+      const other = list[i];
+      if (other.guildName === guildName) continue;
+      const oCur = guildMap.get(other.guildName)?.totalScore || other.score;
+      const oPred = computeOrganicGuildPrediction(other.guildName, false).predictedTotal;
+      if ((oPred - oCur) >= 700000 && (other.score + (oPred - oCur) >= s * 0.92)) {
+        hasThreatRival = true;
+        break;
+      }
+    }
+
+    // 과열(hot): 1~5위권에서 위/아래 격차 35만 이하(또는 8% 이하) OR 역전 위협
+    if (r <= 5) {
+      const aboveGap = idx > 0 ? (list[idx - 1].score - s) : Infinity;
+      const belowGap = idx + 1 < list.length ? (s - list[idx + 1].score) : Infinity;
+      const minGap = Math.min(aboveGap, belowGap);
+      if (minGap <= 350000 || (s > 0 && minGap / s <= 0.08) || hasThreatRival) {
+        return { status: 'hot', reserveAdj: 0.09, label: '주력접전' };
+      }
+      // 독주/안정(safe)
+      if (r === 1 && belowGap >= 800000 && !hasThreatRival) {
+        return { status: 'safe', reserveAdj: -0.10, label: '주력독주' };
+      }
+      const cut5Gap = (list[4] && list[5]) ? (s - list[5].score) : belowGap;
+      if (r >= 2 && r <= 5 && cut5Gap >= 700000 && !hasThreatRival) {
+        return { status: 'safe', reserveAdj: -0.10, label: '주력안정' };
+      }
+    }
+    return { status: 'normal', reserveAdj: 0, label: '보통' };
+  }
+
+  async function fetchTimelineData(force = false) {
+    if (!activeGuildPw || !currentSelectedSheet) return;
+    const key = `${currentSelectedSheet}__${prevCompareSheet}`;
+    if (lastTimelineFetchKey === key && (Date.now() - lastTimelineFetchTs) < 30000) return;
+    lastTimelineFetchKey = key;
+    lastTimelineFetchTs = Date.now();
+    try {
+      const url = `${GOOGLE_WEBHOOK_URL}?action=timeline&pw=${encodeURIComponent(activeGuildPw)}&curSheet=${encodeURIComponent(currentSelectedSheet)}&prevSheet=${encodeURIComponent(prevCompareSheet || '')}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json && json.ok && json.cur) {
+        timelineData = json;
+        renderGuildTargetPlanner();
+        renderPredictedInflowOverview();
+        if (currentActiveTab !== 'all') renderZoneLeaderboard(currentActiveTab);
+        if (currentGuildHubTab === 'order') renderOrderTabView();
+      }
+    } catch (e) {}
+  }
+
+  function computeTimelineVelocity(zk, cur20, cur50, prev20, prev50, prog) {
+    const curLogs = (timelineData.cur && timelineData.cur[zk]) ? timelineData.cur[zk] : [];
+    const prevLogs = (timelineData.prev && timelineData.prev[zk]) ? timelineData.prev[zk] : [];
+    const out = { hasVel: false, vel20PerHr: 0, vel50PerHr: 0, velProj20: 0, velProj50: 0, hasSameTime: false, sameTimeRatio20: 1, sameTimeRatio50: 1, sameTimePred20: 0, sameTimePred50: 0 };
+    if (prog.frozen) return out;
+
+    // ① 최근 상승 속도 (Velocity)
+    if (curLogs.length >= 2) {
+      const latest = curLogs[curLogs.length - 1];
+      const latestM = toSeasonMinute(latest.day, latest.min);
+      let baseRec = curLogs[0];
+      for (let i = curLogs.length - 2; i >= 0; i--) {
+        const diffM = latestM - toSeasonMinute(curLogs[i].day, curLogs[i].min);
+        if (diffM >= 15) {
+          baseRec = curLogs[i];
+          if (diffM >= 90) break; // 최근 ~2시간 창 우선
+        }
+      }
+      const spanMin = latestM - toSeasonMinute(baseRec.day, baseRec.min);
+      if (spanMin >= 15) {
+        const spanHr = spanMin / 60;
+        out.vel20PerHr = Math.max(0, Math.round((Math.max(cur20, latest.c20) - baseRec.c20) / spanHr));
+        out.vel50PerHr = Math.max(0, Math.round((Math.max(cur50, latest.c50) - baseRec.c50) / spanHr));
+        const effRemHr = Math.min(prog.remainHours, 3.5);
+        out.velProj20 = Math.round(cur20 + out.vel20PerHr * effRemHr * 0.75);
+        out.velProj50 = Math.round(cur50 + out.vel50PerHr * effRemHr * 0.75);
+        out.hasVel = true;
+      }
+    }
+
+    // ② 전주 동시간대(±45분 이내) 비율 비교
+    if (prevLogs.length > 0) {
+      const nowUtc = new Date();
+      const kst = new Date(nowUtc.getTime() + (nowUtc.getTimezoneOffset() + 540) * 60000);
+      const curSeasonMin = toSeasonMinute(["일","월","화","수","목","금","토"][kst.getDay()], kst.getHours() * 60 + kst.getMinutes());
+      let bestPrev = null, bestDiff = 9999;
+      prevLogs.forEach(pr => {
+        const d = Math.abs(curSeasonMin - toSeasonMinute(pr.day, pr.min));
+        if (d <= 45 && d < bestDiff) { bestDiff = d; bestPrev = pr; }
+      });
+      if (bestPrev) {
+        if (bestPrev.c50 > 0 && cur50 > 0 && prev50 > 0) {
+          const r50 = Math.max(0.75, Math.min(1.35, cur50 / bestPrev.c50));
+          out.sameTimeRatio50 = r50;
+          out.sameTimePred50 = Math.round(prev50 * r50);
+          out.hasSameTime = true;
+        }
+        if (bestPrev.c20 > 0 && cur20 > 0 && prev20 > 0) {
+          const r20 = Math.max(0.75, Math.min(1.35, cur20 / bestPrev.c20));
+          out.sameTimeRatio20 = r20;
+          out.sameTimePred20 = Math.round(prev20 * r20);
+          out.hasSameTime = true;
+        }
+      }
+    }
+    return out;
+  }
+
+  /* ==================== 통합 가상 리더보드(virtualBoard) 기반 Spillover 시뮬레이션 ==================== */
   function runGlobalSpilloverSimulation() {
-    const isFrozen = isPredictionFrozenWeek(currentSelectedSheet);
-    const result = {}, simScores = {};
+    const prog = computeLiveSeasonProgress();
+    const result = {}, virtualBoard = {}, prev20Map = {}, prev50Map = {}, cur20Map = {}, cur50Map = {};
 
     ZONE_KEYS.forEach(zk => {
       const curList = zoneRankings[zk] || [];
-      const base50 = curList[49] ? curList[49].score : (curList.length > 0 ? curList[curList.length - 1].score : 0);
-      const base20 = curList[19] ? curList[19].score : 0;
-      simScores[zk] = curList.map(x => x.score).sort((a, b) => b - a);
-      result[zk] = { inflows: [], base50Cut: base50, sim50Cut: base50, base20Cut: base20, sim20Cut: base20, riskLevel: "low" };
+      const prevList = prevZoneRankings[zk] || [];
+      const c20 = curList[19] ? curList[19].score : 0;
+      const c50 = curList[49] ? curList[49].score : (curList.length > 0 ? curList[curList.length - 1].score : 0);
+      cur20Map[zk] = c20; cur50Map[zk] = c50;
+      prev20Map[zk] = prevList[19] ? prevList[19].score : 0;
+      prev50Map[zk] = prevList[49] ? prevList[49].score : 0;
+
+      virtualBoard[zk] = new Map();
+      curList.forEach(it => virtualBoard[zk].set(it.guildName, it.score));
+      result[zk] = { inflows: [], inflows20: [], inflows50: [], highConfCount: 0, midConfCount: 0, base20Cut: c20, sim20Cut: c20, base50Cut: c50, sim50Cut: c50, riskLevel: "low" };
     });
 
-    if (isFrozen || prevGuildDatabase.length === 0) { virtualSpilloverMap = result; return result; }
+    if (prog.frozen || prevGuildDatabase.length === 0) { virtualSpilloverMap = result; return result; }
 
-    const strongCands = [];
-    prevGuildDatabase.forEach(pg => {
-      if (isOurGuild(pg.name)) return;
-      if (pg.totalScore < 4500000) return;
+    // Step A: 기존 진입자 현실 보정 (아직 화력이 남은 기존 진입 길드 보수적 반영)
+    const existingTopUpMap = new Map();
+    ZONE_KEYS.forEach(zk => {
+      (zoneRankings[zk] || []).forEach(it => {
+        if (isOurGuild(it.guildName)) return;
+        const curG = guildMap.get(it.guildName), prevG = prevGuildMap.get(it.guildName);
+        if (!prevG || prevG.totalScore <= 0) return;
+        const orgPred = computeOrganicGuildPrediction(it.guildName, false);
+        const curTotal = curG ? curG.totalScore : it.score;
+        const remTotal = Math.max(0, orgPred.predictedTotal - curTotal);
+        if (remTotal < 40000) return;
 
-      const curG = guildMap.get(pg.name);
-      const prev2G = prev2GuildMap.get(pg.name) || null;
-      const curTotal = curG ? curG.totalScore : 0;
-      const orgPred = computeOrganicGuildPrediction(pg.name, false);
-      const expectedTotal = orgPred.predictedTotal || Math.round(pg.totalScore * getBaseUpdateMultiplier(pg.totalScore, false));
-      const remPower = expectedTotal - curTotal;
-      if (remPower < 250000) return;
-
-      const hasMainHit = curG && curG.maxZoneScore >= pg.totalScore * 0.25;
-      const isSpreader = pg.count >= 3 || (prev2G && prev2G.count >= 3);
-      if (!hasMainHit && !isSpreader) return;
-
-      const prevMainRatio = pg.totalScore > 0 ? (pg.maxZoneScore / pg.totalScore) : 0.75;
-      const targetMainShare = prevMainRatio > 0.75
-        ? Math.min(0.89, 0.75 + (prevMainRatio - 0.75) * 0.55)
-        : Math.max(0.66, prevMainRatio);
-
-      const mainReserveTarget = Math.round(expectedTotal * targetMainShare);
-      const curMainScore = curG ? curG.maxZoneScore : 0;
-      const usableSpill = Math.max(0, remPower - Math.max(0, mainReserveTarget - curMainScore));
-      if (usableSpill < 250000) return;
-
-      const prevSideZones = pg.records.filter(r => r.zoneKey !== pg.maxZoneKey && r.score >= 150000).map(r => r.zoneKey);
-      const prev2SideSet = new Set(prev2G ? prev2G.records.filter(r => r.zoneKey !== prev2G.maxZoneKey && r.score >= 150000).map(r => r.zoneKey) : []);
-      const habitZones = prev2G ? prevSideZones.filter(zk => prev2SideSet.has(zk)) : [];
-
-      const prev20Rec = pg.records.find(r => r.zoneKey !== pg.maxZoneKey && r.rank <= 20 && r.score >= 480000);
-      const prev2_20Rec = prev2G ? prev2G.records.find(r => r.zoneKey !== prev2G.maxZoneKey && r.rank <= 20 && r.score >= 480000) : null;
-      const wants20 = Boolean(prev20Rec || prev2_20Rec || usableSpill >= 1600000);
-      const habit20Zone = (prev20Rec && prev2_20Rec && prev20Rec.zoneKey === prev2_20Rec.zoneKey) ? prev20Rec.zoneKey : null;
-
-      strongCands.push({
-        name: pg.name, prevTotal: pg.totalScore, remSpill: usableSpill,
-        habitZones, wants20, habit20Zone,
-        enteredZones: new Set(curG ? curG.records.filter(r => r.score >= 150000).map(r => r.zoneKey) : [])
+        const prevZ = prevG.zoneMap[zk];
+        const isSpreadSub = (prevG.count >= 3 && prevZ && (prevZ.score / prevG.totalScore) < 0.35);
+        let boost = 0;
+        if (isSpreadSub) {
+          const prevSideTarget = Math.round(prevZ.score * orgPred.finalMult);
+          if (prevSideTarget > it.score) boost = Math.min(remTotal, Math.round((prevSideTarget - it.score) * 0.70));
+        } else if (it.rank >= 10 && it.rank <= 50 && (!curG || curG.maxZoneKey === zk || curG.count === 1)) {
+          boost = Math.min(Math.round(remTotal * 0.65), Math.round(orgPred.predictedTotal * 0.35));
+        }
+        if (boost > 0) {
+          virtualBoard[zk].set(it.guildName, it.score + boost);
+          existingTopUpMap.set(`${zk}__${it.guildName}`, boost);
+        }
       });
     });
 
-    strongCands.sort((a, b) => b.remSpill - a.remSpill);
-    const getSimCut = (zk, idx) => { const arr = simScores[zk]; return (!arr || arr.length === 0) ? 0 : (arr.length > idx ? arr[idx] : arr[arr.length - 1]); };
+    const getVirtualCut = (zk, rankIdx) => {
+      const arr = Array.from(virtualBoard[zk].values()).sort((a, b) => b - a);
+      if (arr.length === 0) return 0;
+      return arr.length > rankIdx ? arr[rankIdx] : arr[arr.length - 1];
+    };
+    const cap20 = zk => Math.max(1250000, Math.round(prev20Map[zk] * 1.35), Math.round(cur20Map[zk] * 1.25));
+    const cap50 = zk => Math.max(580000, Math.round(prev50Map[zk] * 1.30), Math.round(cur50Map[zk] * 1.25));
 
-    strongCands.forEach(cand => {
-      if (cand.wants20 && cand.remSpill >= 650000) {
-        const avail20 = ZONE_KEYS.filter(zk => !cand.enteredZones.has(zk));
+    // Step B: 유입 후보군 확장 (강자 잉여형 430만+ + 전문 분산형 180만+)
+    const cands = [];
+    prevGuildDatabase.forEach(pg => {
+      if (isOurGuild(pg.name)) return;
+      const orgPred = computeOrganicGuildPrediction(pg.name, false);
+      const expectedTotal = orgPred.predictedTotal;
+      if (expectedTotal < 1800000) return;
+
+      const curG = guildMap.get(pg.name);
+      const prev2G = prev2GuildMap.get(pg.name) || null;
+      const prev3G = prev3GuildMap.get(pg.name) || null;
+      const isGiant = expectedTotal >= 4300000;
+      const isSpreader = (pg.count >= 3 || (prev2G && prev2G.count >= 3) || (prev3G && prev3G.count >= 3));
+      if (!isGiant && !isSpreader) return;
+
+      const curTotal = curG ? curG.totalScore : 0;
+      const remPower = expectedTotal - curTotal;
+      if (remPower < 180000) return;
+
+      const mainZk = curG?.maxZoneKey || pg.maxZoneKey;
+      const heat = computeMainZoneHeat(pg.name, mainZk, curG, pg);
+      const prevMainRatio = pg.totalScore > 0 ? (pg.maxZoneScore / pg.totalScore) : 0.72;
+
+      let targetMainShare;
+      if (isSpreader && prevMainRatio < 0.55) {
+        targetMainShare = Math.max(0.22, prevMainRatio + (heat.status === 'hot' ? 0.05 : 0));
+      } else {
+        const baseShare = prevMainRatio > 0.75 ? Math.min(0.89, 0.75 + (prevMainRatio - 0.75) * 0.55) : Math.max(0.62, prevMainRatio);
+        targetMainShare = Math.max(0.55, Math.min(0.94, baseShare + heat.reserveAdj));
+      }
+
+      const curMainScore = curG ? (curG.zoneMap[mainZk]?.score || curG.maxZoneScore) : 0;
+      let mainNeed = Math.max(0, Math.round(expectedTotal * targetMainShare) - curMainScore);
+      if (heat.status === 'safe') mainNeed = Math.min(mainNeed, 150000);
+      const usableSpill = Math.max(0, remPower - mainNeed);
+      if (usableSpill < 180000) return;
+
+      // 3주 히스토리 습관 분석
+      const sideCount = {};
+      [pg, prev2G, prev3G].forEach(hg => {
+        if (!hg) return;
+        hg.records.forEach(r => {
+          if (r.zoneKey !== hg.maxZoneKey && r.score >= 150000) sideCount[r.zoneKey] = (sideCount[r.zoneKey] || 0) + 1;
+        });
+      });
+      const habitZones50 = ZONE_KEYS.filter(zk => (sideCount[zk] || 0) >= 2 && zk !== mainZk);
+
+      const p20Rec = pg.records.find(r => r.zoneKey !== pg.maxZoneKey && r.rank <= 20 && r.score >= 450000);
+      const p2_20Rec = prev2G ? prev2G.records.find(r => r.zoneKey !== prev2G.maxZoneKey && r.rank <= 20 && r.score >= 450000) : null;
+      const prev20Cnt = pg.records.filter(r => r.rank <= 20).length;
+      const habit20Zone = (p20Rec && p2_20Rec && p20Rec.zoneKey === p2_20Rec.zoneKey) ? p20Rec.zoneKey : (p20Rec ? p20Rec.zoneKey : (p2_20Rec ? p2_20Rec.zoneKey : null));
+      const wants20 = Boolean(habit20Zone || usableSpill >= 1400000 || (isSpreader && prev20Cnt >= 2));
+
+      cands.push({
+        name: pg.name, type: isGiant ? 'giant' : 'spreader', prevTotal: pg.totalScore,
+        mainZk, curG, heat, remSpill: usableSpill, habitZones50, habit20Zone, wants20,
+        committedZones: new Set(mainZk ? [mainZk] : [])
+      });
+    });
+
+    cands.sort((a, b) => b.remSpill - a.remSpill);
+
+    // Step C: Phase 1 (20위권) -> Phase 2 (50위권) 순차 가상 투입
+    cands.forEach(cand => {
+      const getCurZScore = zk => cand.curG?.zoneMap?.[zk]?.score || 0;
+      const safeTag = cand.heat.status === 'safe' ? '·주력안정' : '';
+      const typeTag = cand.type === 'spreader' ? '분산' : '';
+
+      // Phase 1: 20위권 유입 & 선발대 보강
+      if (cand.wants20 && cand.remSpill >= 350000) {
+        const avail20 = ZONE_KEYS.filter(zk => !cand.committedZones.has(zk) && getCurZScore(zk) < getVirtualCut(zk, 19) * 0.92);
         if (avail20.length > 0) {
-          let target20 = null, reason20 = '저컷20위';
-          if (cand.habit20Zone && avail20.includes(cand.habit20Zone)) { target20 = cand.habit20Zone; reason20 = '고정20위'; }
-          else { avail20.sort((a, b) => getSimCut(a, 19) - getSimCut(b, 19)); target20 = avail20[0]; }
-          const cur20 = getSimCut(target20, 19);
-          const drop20 = Math.max(550000, Math.min(1050000, cur20 + 45000));
-          if (cand.remSpill >= drop20) {
-            simScores[target20].push(drop20);
-            simScores[target20].sort((a, b) => b - a);
-            result[target20].inflows.push({ name: cand.name, drop: drop20, prevTotal: cand.prevTotal, targetTier: '20위권', reason: reason20 });
-            cand.enteredZones.add(target20);
-            cand.remSpill -= drop20;
+          let tZk = (cand.habit20Zone && avail20.includes(cand.habit20Zone)) ? cand.habit20Zone : null;
+          let isHabit = Boolean(tZk);
+          if (!tZk) { avail20.sort((a, b) => (getVirtualCut(a, 19) - getCurZScore(a)) - (getVirtualCut(b, 19) - getCurZScore(b))); tZk = avail20[0]; }
+          const curZ = getCurZScore(tZk);
+          const curV20 = getVirtualCut(tZk, 19);
+          const target20 = Math.max(480000, Math.min(cap20(tZk), curV20 + 40000));
+          const deltaDrop = Math.max(0, target20 - curZ);
+          if (cand.remSpill >= deltaDrop && deltaDrop >= 120000) {
+            virtualBoard[tZk].set(cand.name, Math.max(virtualBoard[tZk].get(cand.name) || 0, target20));
+            const conf = (isHabit || curZ >= 100000) ? 'high' : 'mid';
+            const rsn = curZ >= 100000 ? `보강20위${safeTag}` : (isHabit ? `고정20위${safeTag}` : `저컷20위${typeTag}${safeTag}`);
+            const rec = { name: cand.name, type: cand.type, drop: deltaDrop, targetScore: target20, prevTotal: cand.prevTotal, targetTier: '20위권', reason: rsn, confidence: conf };
+            result[tZk].inflows.push(rec);
+            result[tZk].inflows20.push(rec);
+            cand.committedZones.add(tZk);
+            cand.remSpill -= deltaDrop;
           }
         }
       }
 
+      // Phase 2: 50위권 유입 & 선발대 보강 (최대 5구역)
       let guard = 0;
-      while (cand.remSpill >= 250000 && guard++ < 5) {
-        const availZones = ZONE_KEYS.filter(zk => !cand.enteredZones.has(zk));
-        if (availZones.length === 0) break;
-        const habitPick = cand.habitZones.find(zk => availZones.includes(zk));
-        let targetZk = habitPick || null;
-        let reasonTag = habitPick ? '고정분산' : '저컷유입';
-        if (!targetZk) { availZones.sort((a, b) => getSimCut(a, 49) - getSimCut(b, 49)); targetZk = availZones[0]; }
+      while (cand.remSpill >= 150000 && guard++ < 5) {
+        const avail50 = ZONE_KEYS.filter(zk => !cand.committedZones.has(zk) && getCurZScore(zk) < getVirtualCut(zk, 49) * 0.92);
+        if (avail50.length === 0) break;
+        const hPick = cand.habitZones50.find(zk => avail50.includes(zk));
+        let tZk = hPick || null;
+        if (!tZk) { avail50.sort((a, b) => (getVirtualCut(a, 49) - getCurZScore(a)) - (getVirtualCut(b, 49) - getCurZScore(b))); tZk = avail50[0]; }
+        const curZ = getCurZScore(tZk);
+        const curV50 = getVirtualCut(tZk, 49);
+        const target50 = Math.max(220000, Math.min(cap50(tZk), curV50 + 35000));
+        const deltaDrop = Math.max(0, target50 - curZ);
+        if (cand.remSpill < deltaDrop || deltaDrop < 80000) break;
 
-        const cur50 = getSimCut(targetZk, 49);
-        const desiredDrop = Math.max(250000, Math.min(390000, cur50 + 35000));
-        if (cand.remSpill < cur50 + 15000) break;
-        const actualDrop = Math.min(cand.remSpill, desiredDrop);
-        simScores[targetZk].push(actualDrop);
-        simScores[targetZk].sort((a, b) => b - a);
-        result[targetZk].inflows.push({ name: cand.name, drop: actualDrop, prevTotal: cand.prevTotal, targetTier: '50위권', reason: reasonTag });
-        cand.enteredZones.add(targetZk);
-        cand.remSpill -= actualDrop;
+        virtualBoard[tZk].set(cand.name, Math.max(virtualBoard[tZk].get(cand.name) || 0, target50));
+        const conf = (hPick || curZ >= 80000) ? 'high' : 'mid';
+        const rsn = curZ >= 80000 ? `보강50위${safeTag}` : (hPick ? `고정분산${safeTag}` : `저컷${typeTag || '유입'}${safeTag}`);
+        const rec = { name: cand.name, type: cand.type, drop: deltaDrop, targetScore: target50, prevTotal: cand.prevTotal, targetTier: '50위권', reason: rsn, confidence: conf };
+        result[tZk].inflows.push(rec);
+        result[tZk].inflows50.push(rec);
+        cand.committedZones.add(tZk);
+        cand.remSpill -= deltaDrop;
       }
     });
 
     ZONE_KEYS.forEach(zk => {
-      result[zk].sim50Cut = getSimCut(zk, 49);
-      result[zk].sim20Cut = getSimCut(zk, 19);
-      result[zk].inflows.sort((a, b) => (b.targetTier === '20위권' ? 1 : 0) - (a.targetTier === '20위권' ? 1 : 0) || (b.prevTotal - a.prevTotal));
-      const cnt = result[zk].inflows.length;
-      result[zk].riskLevel = cnt >= 4 ? "high" : (cnt >= 2 ? "mid" : "low");
+      result[zk].sim20Cut = getVirtualCut(zk, 19);
+      result[zk].sim50Cut = getVirtualCut(zk, 49);
+      result[zk].inflows.sort((a, b) => (b.confidence === 'high' ? 1 : 0) - (a.confidence === 'high' ? 1 : 0) || (b.targetTier === '20위권' ? 1 : 0) - (a.targetTier === '20위권' ? 1 : 0) || (b.prevTotal - a.prevTotal));
+      result[zk].highConfCount = result[zk].inflows.filter(x => x.confidence === 'high').length;
+      result[zk].midConfCount = result[zk].inflows.length - result[zk].highConfCount;
+      result[zk].riskLevel = (result[zk].highConfCount >= 3 || result[zk].inflows.length >= 5) ? "high" : ((result[zk].highConfCount >= 1 || result[zk].inflows.length >= 2) ? "mid" : "low");
     });
 
     virtualSpilloverMap = result;
@@ -2789,7 +3085,8 @@
   }
 
   function computeZonePredictionModel(tabKey) {
-    const ended = isPredictionFrozenWeek(currentSelectedSheet);
+    const prog = computeLiveSeasonProgress();
+    const ended = prog.frozen;
     const curList = zoneRankings[tabKey] || [];
     const prevList = prevZoneRankings[tabKey] || [];
 
@@ -2831,49 +3128,85 @@
     byEst.forEach((x, idx) => estRankMap.set(x.guildName, idx + 1));
     enriched.forEach(x => { x.expectedRank = estRankMap.get(x.guildName) || x.rank; });
 
-    let pendingSpilloverGuilds = [];
-    if (!ended && prevGuildDatabase.length > 0) {
-      prevGuildDatabase.forEach(pg => {
-        if (isOurGuild(pg.name) || pg.totalScore < 2500000 || pg.count < 3) return;
-        const prevZ = pg.zoneMap[tabKey];
-        if (!prevZ || prevZ.score < 150000 || prevZ.score > 900000) return;
-        const curZ = guildMap.get(pg.name)?.zoneMap?.[tabKey];
-        if (!curZ || curZ.score < prevZ.score * 0.6) pendingSpilloverGuilds.push({ name: pg.name, prevScore: prevZ.score });
-      });
-    }
-
     const cur50 = curList[49] ? curList[49].score : 0;
     const prev50 = prevList[49] ? prevList[49].score : 0;
     const cur20 = curList[19] ? curList[19].score : 0;
     const prev20 = prevList[19] ? prevList[19].score : 0;
 
-    const simData = virtualSpilloverMap[tabKey] || { inflows: [], sim50Cut: cur50, riskLevel: "low" };
+    const simData = virtualSpilloverMap[tabKey] || { inflows: [], inflows20: [], inflows50: [], highConfCount: 0, sim20Cut: cur20, sim50Cut: cur50, riskLevel: "low" };
     const simInflows = simData.inflows || [];
     const sim50Cut = simData.sim50Cut || cur50;
+    const sim20Cut = simData.sim20Cut || cur20;
+    const rivalEstScores = byEst.filter(x => !isOurGuild(x.guildName)).map(x => x.estZoneFinal);
 
+    const tl = computeTimelineVelocity(tabKey, cur20, cur50, prev20, prev50, prog);
+
+    // 50위컷 블렌딩 (실시간 진행도 감쇠 + 타임라인 속도 & 전주 동시간대)
     let pred50Cut = cur50;
     if (!ended) {
-      const base50 = Math.max(cur50, sim50Cut, Math.round(prev50 * 0.94));
-      const spilloverBump = Math.min(90000, pendingSpilloverGuilds.length * 8000);
-      const mult50 = updateBoostTier === 'major' ? 1.06 : (updateBoostTier === 'minor' ? 1.035 : 1.015);
-      pred50Cut = Math.round(Math.max(sim50Cut, cur50 + spilloverBump, base50 * mult50));
-      if (prev50 > 0) pred50Cut = Math.min(pred50Cut, Math.round(Math.max(cur50, sim50Cut, prev50) * 1.18 + 30000));
+      const updMult50 = updateBoostTier === 'major' ? 1.07 : (updateBoostTier === 'minor' ? 1.04 : 1.015);
+      const prev50Target = prev50 > 0 ? Math.round(prev50 * updMult50) : sim50Cut;
+      const blended50 = Math.round(sim50Cut * (1 - prog.prevAnchorWeight) + prev50Target * prog.prevAnchorWeight);
+      pred50Cut = prog.liveProgress >= 0.85 ? Math.max(cur50, blended50) : Math.max(cur50, sim50Cut, blended50);
+
+      // 타임라인 블렌딩 (데이터 있을 때만)
+      if (tl.hasSameTime && tl.sameTimePred50 > 0) {
+        const wST = 0.28;
+        pred50Cut = Math.round(pred50Cut * (1 - wST) + tl.sameTimePred50 * wST);
+      }
+      if (tl.hasVel && tl.velProj50 > 0) {
+        const wV = prog.timeProgress >= 0.83 ? 0.22 : 0.14;
+        pred50Cut = Math.round(pred50Cut * (1 - wV) + tl.velProj50 * wV);
+      }
+      pred50Cut = Math.max(cur50, pred50Cut);
     }
 
-    const rivalEstScores = byEst.filter(x => !isOurGuild(x.guildName)).map(x => x.estZoneFinal);
+    // 20위컷 블렌딩 (sim20Cut 완벽 반영!)
+    let pred20Cut = cur20;
+    if (!ended) {
+      const updMult20 = updateBoostTier === 'major' ? 1.08 : (updateBoostTier === 'minor' ? 1.045 : 1.02);
+      const prev20Target = prev20 > 0 ? Math.round(prev20 * updMult20) : sim20Cut;
+      const rival20 = rivalEstScores[19] || cur20;
+      const liveSim20 = Math.max(cur20, sim20Cut, rival20);
+      const blended20 = Math.round(liveSim20 * (1 - prog.prevAnchorWeight) + prev20Target * prog.prevAnchorWeight);
+      pred20Cut = Math.max(cur20, blended20);
+
+      if (tl.hasSameTime && tl.sameTimePred20 > 0) {
+        const wST = 0.28;
+        pred20Cut = Math.round(pred20Cut * (1 - wST) + tl.sameTimePred20 * wST);
+      }
+      if (tl.hasVel && tl.velProj20 > 0) {
+        const wV = prog.timeProgress >= 0.83 ? 0.22 : 0.14;
+        pred20Cut = Math.round(pred20Cut * (1 - wV) + tl.velProj20 * wV);
+      }
+      pred20Cut = Math.max(cur20, pred20Cut);
+    }
+
+    // 직전 동기화 대비 변동 추적
+    const prevSnap = lastPredCutSnapshot[tabKey];
+    const diffFromLastSync20 = prevSnap ? (pred20Cut - prevSnap.pred20) : 0;
+    const diffFromLastSync50 = prevSnap ? (pred50Cut - prevSnap.pred50) : 0;
+
     function getNeededScoreForRank(rankCode) {
       if (rankCode === 'none') return 0;
       if (rankCode === 'fee') return 55000;
-      if (rankCode === '50') return Math.max(pred50Cut + 20000, cur50 + 25000, 220000);
+      if (rankCode === '50') return Math.max(pred50Cut + 20000, cur50 + 25000, 200000);
       const rNum = parseInt(rankCode, 10);
-      if (rNum === 20) return Math.round((rivalEstScores[19] || Math.max(cur20, prev20)) + 30000);
+      if (rNum === 20) return Math.max(pred20Cut + 30000, cur20 + 35000);
       if (rNum === 10) return Math.round((rivalEstScores[9] || (curList[9]?.score || 0)) + 50000);
       const targetRival = rivalEstScores[rNum - 1] || (curList[rNum - 1]?.score || 0);
       const margin = rNum === 1 ? 120000 : (rNum <= 3 ? 80000 : 60000);
       return targetRival > 0 ? Math.round(targetRival + margin) : 0;
     }
 
-    return { enriched, byEst, cur50, prev50, pred50Cut, sim50Cut, simInflows, riskLevel: simData.riskLevel || "low", pendingSpilloverGuilds, getNeededScoreForRank };
+    return {
+      enriched, byEst, cur20, prev20, pred20Cut, sim20Cut, delta20: pred20Cut - cur20,
+      cur50, prev50, pred50Cut, sim50Cut, delta50: pred50Cut - cur50,
+      simInflows, inflows20: simData.inflows20 || [], inflows50: simData.inflows50 || [],
+      highConfCount: simData.highConfCount || 0, riskLevel: simData.riskLevel || "low",
+      liveProgressInfo: prog, timelineInfo: tl,
+      diffFromLastSync20, diffFromLastSync50, getNeededScoreForRank
+    };
   }
 
   /* ==================== 플래너 & 기투입 & DP 편성표 ==================== */
@@ -3328,9 +3661,12 @@
         <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45;">
           <div>예상 필요: <strong style="color:#fde047;">${needScore > 0 ? needScore.toLocaleString() + '점' : '-'}</strong></div>
           <div>추가 필요: <strong style="color:${moreNeed > 0 ? '#38bdf8' : '#34d399'};">${selCode === 'none' ? '-' : (moreNeed > 0 ? '+' + moreNeed.toLocaleString() + '점' : '달성 완료 ✓')}</strong></div>
-          <div style="font-size:10.5px; color:#94a3b8; margin-top:2px; display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;">
-            <span>예상 50위컷: <strong style="color:#fda4af;">${(model.pred50Cut/10000).toFixed(1)}만</strong></span>
-            ${model.simInflows.length > 0 ? `<span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 유입+${model.simInflows.length}</span>` : ''}
+          <div style="font-size:10.5px; color:#94a3b8; margin-top:2px; display:flex; flex-direction:column; gap:2px;">
+            <div style="display:flex; justify-content:space-between; gap:4px;">
+              <span>20위컷: <strong style="color:${selCode==='20'?'#fde047':'#cbd5e1'};">${(model.pred20Cut/10000).toFixed(1)}만</strong></span>
+              <span>50위컷: <strong style="color:${selCode==='50'?'#fde047':'#fda4af'};">${(model.pred50Cut/10000).toFixed(1)}만</strong></span>
+            </div>
+            ${model.simInflows.length > 0 ? `<div><span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 유입+${model.simInflows.length} (확실 ${model.highConfCount})</span></div>` : ''}
           </div>
         </div>
       </div>`;
@@ -3465,23 +3801,48 @@
     }
 
     // ★ 유입 예상 배너도 플래너 비밀번호 연동 후에만 표시!
-    const simInflowNames = model.simInflows.map(x => `${x.name}[${x.targetTier}·${x.reason} +${(x.drop/10000).toFixed(0)}만]`).join(', ');
-    const inflowBadgeHtml = model.simInflows.length > 0
-      ? `<span class="inflow-warn-badge ${model.riskLevel === 'high' ? '' : 'mid'}">🔥 강자 잔여화력 유입 예상 (${model.simInflows.length}개 길드)</span>`
-      : `<span class="inflow-warn-badge low">✅ 잔여화력 유입 위험 낮음</span>`;
+    const highInfHtml = model.simInflows.filter(x => x.confidence === 'high')
+      .map(x => `<span class="inflow-chip-high">🔴 ${escHtml(x.name)} (${x.targetTier.replace('권','')}·${x.reason} +${(x.drop/10000).toFixed(0)}만)</span>`).join(' ');
+    const midInfHtml = model.simInflows.filter(x => x.confidence !== 'high')
+      .map(x => `<span class="inflow-chip-mid">🟡 ${escHtml(x.name)} (${x.targetTier.replace('권','')}·${x.reason} +${(x.drop/10000).toFixed(0)}만)</span>`).join(' ');
+    const tl = model.timelineInfo;
+    const tlBadge20 = tl.hasVel ? `<span class="tl-vel-pill">📈 +${(tl.vel20PerHr/10000).toFixed(1)}만/h</span>` : '';
+    const tlBadge50 = tl.hasVel ? `<span class="tl-vel-pill">📈 +${(tl.vel50PerHr/10000).toFixed(1)}만/h</span>` : '';
+    const stBadge50 = tl.hasSameTime ? `<span class="tl-vel-pill">⏱️ 전주 동시간대 대비 ${((tl.sameTimeRatio50-1)*100)>=0?'+':''}${((tl.sameTimeRatio50-1)*100).toFixed(1)}%</span>` : '';
+    const dSync20 = model.diffFromLastSync20 !== 0 ? ` <small style="color:${model.diffFromLastSync20>0?'#fda4af':'#6ee7b7'};">(${model.diffFromLastSync20>0?'▲':'▼'}${Math.abs(Math.round(model.diffFromLastSync20/1000)/10)}만)</small>` : '';
+    const dSync50 = model.diffFromLastSync50 !== 0 ? ` <small style="color:${model.diffFromLastSync50>0?'#fda4af':'#6ee7b7'};">(${model.diffFromLastSync50>0?'▲':'▼'}${Math.abs(Math.round(model.diffFromLastSync50/1000)/10)}만)</small>` : '';
+
     const cut50BannerHtml = !memberPowerStats.linked ? '' : `
       <div class="cut50-pred-banner">
-        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="color:#fda4af;">🛡️ [${zName}구역] 50위컷 &amp; 유입 예상 길드:</strong>
-          ${inflowBadgeHtml}
-          <span style="color:#cbd5e1;">현재 50위 <strong>${model.cur50.toLocaleString()}점</strong></span>
-          <span style="color:#94a3b8;">| 전주 50위 ${model.prev50.toLocaleString()}점</span>
-          <span style="color:#fde047; font-weight:900;">⚡ 유입반영 예상 50위컷: ${model.pred50Cut.toLocaleString()}점 (안전 ${(model.pred50Cut + 20000).toLocaleString()}점)</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:6px;">
+          <strong style="color:#fda4af;">🛡️ [${zName}구역] 실시간 20위컷 &amp; 50위컷 · 유입 예측</strong>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <span class="phase-prog-pill">📡 ${model.liveProgressInfo.phaseLabel} (${Math.round(model.liveProgressInfo.liveProgress*100)}%)</span>
+            ${stBadge50}
+          </div>
         </div>
-        <div style="font-size:11.5px; color:#cbd5e1; width:100%;">
-          ${model.simInflows.length > 0
-            ? `💡 <strong>유입 예상 길드 목록:</strong> <span style="color:#fecdd3;">${escHtml(simInflowNames)}</span>`
-            : `<span style="color:#6ee7b7;">현재 450만+ 강자들의 추가 유입 가능성이 낮은 구역입니다.</span>`}
+        <div class="cut-dual-row">
+          <div class="cut-line-item">
+            <strong style="color:#fde047;">20위컷</strong>
+            <span>현재 <strong>${model.cur20.toLocaleString()}</strong></span>
+            <span style="color:#94a3b8;">| 전주 ${model.prev20.toLocaleString()}</span>
+            <span style="color:#fde047; font-weight:900;">➔ ⚡예상 ${model.pred20Cut.toLocaleString()} (+${(model.delta20/10000).toFixed(1)}만 · 안전 ${(model.pred20Cut+30000).toLocaleString()})${dSync20}</span>
+            <span class="inflow-warn-badge mid">20위 유입 ${model.inflows20.length}</span>
+            ${tlBadge20}
+          </div>
+          <div class="cut-line-item">
+            <strong style="color:#fda4af;">50위컷</strong>
+            <span>현재 <strong>${model.cur50.toLocaleString()}</strong></span>
+            <span style="color:#94a3b8;">| 전주 ${model.prev50.toLocaleString()}</span>
+            <span style="color:#fda4af; font-weight:900;">➔ ⚡예상 ${model.pred50Cut.toLocaleString()} (+${(model.delta50/10000).toFixed(1)}만 · 안전 ${(model.pred50Cut+20000).toLocaleString()})${dSync50}</span>
+            <span class="inflow-warn-badge ${model.riskLevel==='high'?'':(model.riskLevel==='mid'?'mid':'low')}">50위 유입 ${model.inflows50.length}</span>
+            ${tlBadge50}
+          </div>
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1; width:100%; display:flex; flex-direction:column; gap:4px;">
+          ${highInfHtml ? `<div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;"><strong style="color:#fda4af;">🔴 확실:</strong> ${highInfHtml}</div>` : ''}
+          ${midInfHtml ? `<div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;"><strong style="color:#fde68a;">🟡 유력:</strong> ${midInfHtml}</div>` : ''}
+          ${!highInfHtml && !midInfHtml ? `<span style="color:#6ee7b7;">현재 추가 유입 예상 길드가 없는 안정 구역입니다.</span>` : ''}
         </div>
       </div>`;
 
