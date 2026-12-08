@@ -17797,7 +17797,7 @@
     const cls = styleType === 'fix' ? 'core-fix' : (styleType === 'future' ? 'future-4th' : 'flex-pick');
     const tagBg = styleType === 'fix' ? '#e11d48' : (styleType === 'future' ? '#ca8a04' : '#0284c7');
     const imgHtml = fileKey
-      ? `<img src="images/${fileKey}.png" alt="${name}" onerror="this.onerror=null; this.src='images/${fileKey}.PNG'; this.onerror=function(){this.src='images/darmian.png'; this.onerror=function(){this.parentElement.innerHTML='⭐';};};">`
+      ? `<img src="images/${fileKey}.png" alt="${name}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fileKey}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fileKey}.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${fileKey}.JPG';}else{this.onerror=null;this.parentElement.innerHTML='⭐';}">`
       : `<span>${isSkill ? '⚡' : '🦸'}</span>`;
     const awkOverlay = awkNum > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(awkNum)}</div>` : '';
 
@@ -27082,7 +27082,7 @@
       const safeN = item.n.replace(/'/g, "\\'");
       return `<div class="deck-qcard-tip" style="background:#131d33; border:1px solid #334155; border-radius:9px; padding:7px 10px; display:flex; align-items:center; gap:8px; cursor:pointer;"
         onmouseenter="showDeckTooltip(event,'${item.t}','${safeN}',${sp.brk||0},${sp.awk||0})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" onclick="showDeckTooltip(event,'${item.t}','${safeN}',${sp.brk||0},${sp.awk||0})">
-        ${fk ? `<img src="images/${fk}.png" style="width:30px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none';">` : ''}
+        ${fk ? `<img src="images/${fk}.png" style="width:30px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fk}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fk}.PNG';}else{this.style.display='none';}">` : ''}
         <div style="min-width:0; flex:1; line-height:1.3;">
           <div style="display:flex; justify-content:space-between; gap:4px; align-items:center;"><strong style="font-size:12px; color:#fff;">${item.n}</strong><span style="font-size:10.5px; font-weight:800;">${stTxt}</span></div>
           <div style="font-size:10.5px; color:#fde047; font-weight:700;">목표: ${item.req} <span style="color:#94a3b8; font-weight:600;">· ${item.note}</span></div>
