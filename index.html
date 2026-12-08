@@ -5871,40 +5871,351 @@
       box-shadow: -3px 2px 10px rgba(15, 23, 42, 0.14);
     }
 
-    /* ☀️ 라이트 모드 추천 변경 글로우 · 배지 고대비 복구 (유니온 · 룬 · 소울 · 보석 전체) */
+    /* ☀️ 라이트 모드 추천 변경 글로우 (눈 편한 소프트 앰버 · 에메랄드 톤) */
     @keyframes diffPulseGlowLight {
-      0%, 100% { box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.78), 0 0 16px 3px rgba(217, 119, 6, 0.52); }
-      50%      { box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.95), 0 0 24px 6px rgba(245, 158, 11, 0.72); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.36), 0 4px 12px rgba(217, 119, 6, 0.22); }
+      50%      { box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.62), 0 6px 16px rgba(245, 158, 11, 0.34); }
     }
     @keyframes diffGemGlowLight {
-      0%, 100% { box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.78), 0 0 15px 3px rgba(5, 150, 105, 0.5); }
-      50%      { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.95), 0 0 22px 5px rgba(16, 185, 129, 0.72); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.36), 0 4px 12px rgba(5, 150, 105, 0.22); }
+      50%      { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.62), 0 6px 16px rgba(16, 185, 129, 0.34); }
     }
-    html.theme-light :is(.union-slot-card, .rune-slot-block, .connect-slot-card).slot-diff-changed {
-      border: 2.5px solid #ea580c !important;
-      background: linear-gradient(180deg, #fef3c7 0%, #fffbeb 100%) !important;
-      animation: diffPulseGlowLight 1.7s ease-in-out infinite !important;
+    html.theme-light :is(.union-slot-card, .rune-slot-block, .connect-slot-card, .deck-slot-card).slot-diff-changed {
+      border: 2px solid #d97706 !important;
+      background: linear-gradient(180deg, #fef9c3 0%, #fffbeb 100%) !important;
+      animation: diffPulseGlowLight 2s ease-in-out infinite !important;
     }
     html.theme-light :is(.connect-slot-card).slot-diff-gem-only {
-      border: 2.5px solid #059669 !important;
+      border: 2px solid #059669 !important;
       background: linear-gradient(180deg, #d1fae5 0%, #ecfdf5 100%) !important;
-      animation: diffGemGlowLight 1.8s ease-in-out infinite !important;
+      animation: diffGemGlowLight 2s ease-in-out infinite !important;
     }
     html.theme-light .sc-gem-socket.is-gem-changed {
-      border: 2px solid #059669 !important;
-      background: linear-gradient(135deg, #bbf7d0 0%, #ecfdf5 100%) !important;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.55), 0 0 10px rgba(5, 150, 105, 0.45) !important;
+      border: 1.5px solid #059669 !important;
+      background: #dcfce7 !important;
+      box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.45) !important;
     }
     html.theme-light .container .slot-diff-pill {
       background: #fef3c7 !important;
       border: 1.5px solid #d97706 !important;
-      color: #9a3412 !important;
+      color: #92400e !important;
     }
     html.theme-light .container .slot-diff-pill.is-new,
     html.theme-light .container .slot-diff-pill.is-gem {
       background: #d1fae5 !important;
       border: 1.5px solid #059669 !important;
       color: #065f46 !important;
+    }
+
+    /* ==================== 17. 스킬 & 영웅 자동 추천 도우미 (v.2.0.0) ==================== */
+    .deck-board-panel {
+      background: #0b1120;
+      border: 1.5px solid #2d3b54;
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .deck-board-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed #334155;
+    }
+    .deck-action-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .deck-act-btn {
+      background: #131d33;
+      border: 1.5px solid #475569;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .deck-act-btn:hover { border-color: #38bdf8; color: #ffffff; background: #172554; }
+    .deck-act-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .deck-act-btn.active-gold {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .deck-split-stage {
+      display: grid;
+      grid-template-columns: 1.12fr 1px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .deck-split-vline { width: 1px; align-self: stretch; border-left: 1.5px dashed #334155; }
+    .deck-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+    .deck-col-title { font-size: 14px; font-weight: 900; color: #f8fafc; }
+
+    .deck-skill-rows { display: flex; flex-direction: column; gap: 8px; }
+    .deck-skill-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .deck-skill-row-1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .deck-skill-row-1 > .deck-slot-card { grid-column: 2 / 3; }
+    .deck-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    .deck-slot-card {
+      background: #131d33;
+      border: 1.5px solid #334155;
+      border-radius: 11px;
+      padding: 10px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .deck-slot-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .deck-slot-card.is-main { border-color: #f43f5e; background: linear-gradient(155deg, rgba(244,63,94,0.16) 0%, #131d33 100%); }
+    .deck-slot-card.is-ideal { border-color: #eab308; background: linear-gradient(155deg, rgba(234,179,8,0.12) 0%, #131d33 100%); }
+    .deck-slot-card.is-empty { opacity: 0.5; border-style: dashed; cursor: default; min-height: 118px; justify-content: center; }
+
+    .deck-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #e2e8f0;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding-bottom: 8px;
+    }
+
+    .deck-slide-panel { display: none; margin-top: 12px; animation: deckFadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .deck-slide-panel.open { display: block; }
+    @keyframes deckFadeSlide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    #deck_hover_tooltip {
+      position: fixed;
+      z-index: 10060;
+      width: 318px;
+      max-width: 92vw;
+      background: linear-gradient(160deg, #0f172a 0%, #17213a 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 13px;
+      padding: 12px 13px;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      line-height: 1.5;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.3);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #deck_hover_tooltip.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .dtt-sec-title { font-size: 10.5px; font-weight: 900; color: #7dd3fc; margin: 7px 0 3px 0; padding-top: 6px; border-top: 1px dashed #334155; }
+    .dtt-line { font-size: 11px; color: #94a3b8; margin-bottom: 2px; word-break: keep-all; }
+    .dtt-line.is-hit { color: #f8fafc; font-weight: 700; }
+    .dtt-line.is-awk-hit { color: #f0abfc; font-weight: 800; }
+
+    .deck-roster-tabbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .deck-seg-group { display: inline-flex; gap: 4px; background: #090e1a; border: 1px solid #334155; border-radius: 9px; padding: 3px; }
+
+    /* 아이폰식 ON/OFF 슬라이드 토글 */
+    .ios-cond-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 7px; }
+    .ios-sw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #131d33;
+      border: 1.5px solid #2d3b54;
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      user-select: none;
+      margin: 0;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .ios-sw-row.is-on { border-color: #10b981; background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, #131d33 100%); }
+    .ios-sw-label { font-size: 11.5px; font-weight: 800; color: #f1f5f9; line-height: 1.25; min-width: 0; }
+    .ios-sw-label small { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; }
+    .ios-sw-track { width: 42px; height: 24px; border-radius: 24px; background: #334155; border: 1.5px solid #64748b; position: relative; flex-shrink: 0; transition: background 0.22s ease, border-color 0.22s ease; }
+    .ios-sw-thumb { width: 18px; height: 18px; border-radius: 50%; background: #ffffff; position: absolute; top: 1.5px; left: 2px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ios-sw-row.is-on .ios-sw-track { background: #22c55e; border-color: #4ade80; }
+    .ios-sw-row.is-on .ios-sw-thumb { transform: translateX(17px); }
+
+    /* 종결 비교 오버랩 전환 */
+    .deck-overlap-stage { position: relative; border-radius: 12px; transition: background 0.22s ease, border-color 0.22s ease; }
+    .deck-overlap-stage.is-ideal-overlay {
+      background: linear-gradient(155deg, rgba(245, 158, 11, 0.1) 0%, rgba(15, 23, 42, 0.94) 100%);
+      border: 1.5px solid #eab308;
+      padding: 12px;
+      animation: deckOverlapIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes deckOverlapIn { from { opacity: 0.35; transform: scale(0.992); } to { opacity: 1; transform: scale(1); } }
+    .deck-overlap-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid #eab308;
+      border-radius: 9px;
+      padding: 7px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+    }
+
+    @media (max-width: 820px) {
+      .deck-split-stage { grid-template-columns: 1fr; gap: 14px; }
+      .deck-split-vline { width: 100%; height: 1px; border-left: none; border-top: 1.5px dashed #334155; }
+      .deck-skill-row-3, .deck-skill-row-1, .deck-hero-grid { gap: 6px; }
+      .deck-slot-card { padding: 8px 4px; }
+    }
+
+    /* ☀️ 라이트 모드 가시성 · 버튼 · 아이폰 토글 완벽 보정 */
+    html.theme-light .deck-board-panel { background: #e9eff7 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .deck-slot-card:not(.slot-diff-changed) {
+      background: #ffffff !important;
+      border: 1.5px solid #cbd5e1 !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+    }
+    html.theme-light .deck-slot-card.is-main:not(.slot-diff-changed) {
+      background: linear-gradient(155deg, #fff1f2 0%, #ffffff 100%) !important;
+      border: 2px solid #e11d48 !important;
+    }
+    html.theme-light .deck-slot-card.is-ideal:not(.slot-diff-changed) {
+      background: linear-gradient(155deg, #fffbeb 0%, #ffffff 100%) !important;
+      border: 1.5px solid #d97706 !important;
+    }
+    html.theme-light .container .deck-slot-card .build-slot-name { color: #0f172a !important; font-weight: 900 !important; }
+    html.theme-light .container .deck-slot-card .deck-role-txt { color: #b45309 !important; font-weight: 800 !important; }
+    html.theme-light .container .deck-slot-card .deck-mult-txt { color: #334155 !important; font-weight: 700 !important; }
+
+    /* 상단 액션 버튼 (라이트 모드 흰글씨 가림 버그 완전 해결!) */
+    html.theme-light .container .deck-act-btn {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .container .deck-act-btn:hover {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .container .deck-act-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .container .deck-act-btn.active-gold {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      border-color: #92400e !important;
+      color: #ffffff !important;
+    }
+
+    html.theme-light .container .deck-seg-group { background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .container .seg-pill-btn.active,
+    html.theme-light .container .seg-pill-btn.active * {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .container .ios-sw-row { background: #ffffff !important; border: 1.5px solid #cbd5e1 !important; }
+    html.theme-light .container .ios-sw-row.is-on { background: #ecfdf5 !important; border: 1.5px solid #10b981 !important; }
+    html.theme-light .container .ios-sw-label { color: #0f172a !important; }
+    html.theme-light .container .ios-sw-label small { color: #475569 !important; }
+    html.theme-light .container .ios-sw-row.is-on .ios-sw-label small { color: #047857 !important; }
+    html.theme-light .container .ios-sw-track { background: #cbd5e1 !important; border-color: #94a3b8 !important; }
+    html.theme-light .container .ios-sw-row.is-on .ios-sw-track { background: #10b981 !important; border-color: #059669 !important; }
+    html.theme-light .container .ios-sw-thumb { background: #ffffff !important; }
+
+    html.theme-light .container .neon-toggle-track { background: #cbd5e1 !important; border-color: #94a3b8 !important; }
+    html.theme-light .container .neon-toggle-input:checked ~ .neon-toggle-right .neon-toggle-track,
+    html.theme-light .container .neon-toggle-track.is-on,
+    html.theme-light .container .mini-toggle-track.is-on { background: #10b981 !important; border-color: #059669 !important; }
+    html.theme-light .container .neon-toggle-thumb,
+    html.theme-light .container .mini-toggle-thumb { background: #ffffff !important; }
+    html.theme-light .container .neon-toggle-badge-on { background: #dcfce7 !important; color: #065f46 !important; border-color: #10b981 !important; }
+    html.theme-light .container .neon-toggle-badge-off { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fb7185 !important; }
+
+    html.theme-light .deck-overlap-stage.is-ideal-overlay {
+      background: linear-gradient(155deg, #fefce8 0%, #fffbeb 100%) !important;
+      border: 2px solid #d97706 !important;
+    }
+    html.theme-light .container .deck-overlap-banner {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #78350f !important;
+    }
+    html.theme-light #deck_hover_tooltip {
+      background: #ffffff !important;
+      border-color: #0284c7 !important;
+      color: #0f172a !important;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22) !important;
+    }
+    html.theme-light #deck_hover_tooltip .dtt-sec-title { color: #0369a1 !important; border-top-color: #cbd5e1 !important; }
+    html.theme-light #deck_hover_tooltip .dtt-line { color: #64748b !important; }
+    html.theme-light #deck_hover_tooltip .dtt-line.is-hit { color: #0f172a !important; }
+    html.theme-light #deck_hover_tooltip .dtt-line.is-awk-hit { color: #7e22ce !important; }
+
+    /* 상단바 전용 컴팩트 아이폰 슬라이드 토글 (종결 비교 · 육성 목표) */
+    .deck-top-sw {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #131d33;
+      border: 1.5px solid #475569;
+      border-radius: 999px;
+      padding: 4px 5px 4px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .deck-top-sw .ios-sw-track { width: 36px; height: 20px; }
+    .deck-top-sw .ios-sw-thumb { width: 14px; height: 14px; top: 1.5px; left: 2px; }
+    .deck-top-sw.is-on .ios-sw-thumb { transform: translateX(15px); }
+    .deck-top-sw.is-gold.is-on { border-color: #facc15; background: rgba(245, 158, 11, 0.2); color: #fef08a; }
+    .deck-top-sw.is-gold.is-on .ios-sw-track { background: #f59e0b; border-color: #fde047; }
+    .deck-top-sw.is-blue.is-on { border-color: #38bdf8; background: rgba(14, 165, 233, 0.2); color: #e0f2fe; }
+    .deck-top-sw.is-blue.is-on .ios-sw-track { background: #0ea5e9; border-color: #7dd3fc; }
+
+    html.theme-light .container .deck-top-sw {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    html.theme-light .container .deck-top-sw.is-gold.is-on {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+    html.theme-light .container .deck-top-sw.is-gold.is-on .ios-sw-track {
+      background: #d97706 !important;
+      border-color: #b45309 !important;
+    }
+    html.theme-light .container .deck-top-sw.is-blue.is-on {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .container .deck-top-sw.is-blue.is-on .ios-sw-track {
+      background: #0284c7 !important;
+      border-color: #0369a1 !important;
     }
   </style>
 </head>
@@ -6018,7 +6329,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.12.0.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.12.1.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -6112,13 +6423,19 @@
           </div>
 
           <div style="width:100%; border-top:1px dashed rgba(125, 211, 252, 0.3); padding-top:8px; margin-top:2px; display:flex; align-items:stretch; justify-content:space-between; gap:6px;">
-            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
+            <div style="flex:0 0 auto; padding:0 4px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px;">
               <div class="thanks-title" style="color:#c084fc; font-size:9px; line-height:1.3; text-align:center; min-height:24px; display:flex; align-items:center; justify-content:center;">
                 다크로드 전직<br>데이터 제공
               </div>
-              <div class="thanks-person speech-bubble-wrap" data-bubble="💬 닭은 귀족이다.">
-                <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:38px; height:38px; border-color:#c084fc;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/chunbae.JPG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/chunbae.png';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/chunbae.jpeg';}else{this.onerror=null;this.outerHTML='<div style=\'width:38px;height:38px;border-radius:50%;border:2px solid #c084fc;background:#2e1065;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:11px;\'>춘배</div>';}">
-                <span style="font-size:10px; white-space:nowrap;">냐한춘배(둡둡)</span>
+              <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                <div class="thanks-person speech-bubble-wrap" data-bubble="💬 닭은 귀족이다.">
+                  <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:34px; height:34px; border-color:#c084fc;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/chunbae.JPG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/chunbae.png';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/chunbae.jpeg';}else{this.onerror=null;this.outerHTML='<div style=\'width:34px;height:34px;border-radius:50%;border:2px solid #c084fc;background:#2e1065;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:10px;\'>춘배</div>';}">
+                  <span style="font-size:9px; letter-spacing:-0.4px; white-space:nowrap;">냐한춘배(둡둡)</span>
+                </div>
+                <div class="thanks-person speech-bubble-wrap" data-bubble="💬 낭만 닼로">
+                  <img src="images/yan.jpg" alt="lMl얀" style="width:34px; height:34px; border-color:#c084fc;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/yan.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/yan.JPG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/yan.PNG';}else{this.onerror=null;this.outerHTML='<div style=\'width:34px;height:34px;border-radius:50%;border:2px solid #c084fc;background:#2e1065;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e9d5ff;font-size:10px;\'>얀</div>';}">
+                  <span style="font-size:9px; letter-spacing:-0.3px; white-space:nowrap;">lMl얀</span>
+                </div>
               </div>
             </div>
 
@@ -7476,7 +7793,7 @@
                       </svg>
                     </div>
                     <div class="min-hub-text">
-                      <div class="min-hub-title-line"><span class="min-hub-title">스킬 &amp; 영웅 자동 추천 도우미</span><span class="min-hub-ver is-new">v.1.0.0 · 유니온 연동</span></div>
+                      <div class="min-hub-title-line"><span class="min-hub-title">스킬 &amp; 영웅 자동 추천 도우미</span><span class="min-hub-ver is-new">v.2.0.0 · 유니온 연동</span></div>
                       <div class="min-hub-desc">보유 돌파·각성 기반 최적 덱 자동 편성 · 상태이상 3종 추적 · 최고 종결 비교</div>
                     </div>
                   </div>
@@ -9365,19 +9682,16 @@
           </div>
         </div>
 
-        <!-- 10. 스킬 & 영웅 자동 추천 도우미 (v.1.0.0 · 유니온·인벤토리 양방향 연동) -->
+        <!-- 10. 스킬 & 영웅 자동 추천 도우미 (v.2.0.0 · 유니온·인벤토리 양방향 연동) -->
         <div id="tab-deck" class="tab-content" style="display:none;">
           <div class="card" style="border-left: 4px solid #34d399;">
             <div class="card-title">
-              <span>스킬 &amp; 영웅 자동 추천 도우미 (v.1.0.0)</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" id="deck_compare_toggle_btn" onclick="toggleDeckIdealCompare()" style="background:linear-gradient(135deg,#d97706,#b45309); border:1.5px solid #fde047; color:#ffffff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:900; cursor:pointer;">🏆 현재 차수 최고 종결 목표 비교</button>
-                <button type="button" onclick="syncDeckFromAllHelpers(true)" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">🔄 타 도우미 조건 새로고침</button>
-              </div>
+              <span>스킬 &amp; 영웅 자동 추천 도우미 (v.2.0.0)</span>
+              <span id="deck_slot_count_badge" class="grade-badge grade-ancient">스킬 6칸 · 영웅 5칸</span>
             </div>
-            <p class="card-subtitle">유니온·통합 인벤토리의 <strong>실제 보유 돌파·각성</strong>을 그대로 불러와 현재 직업·전직 차수·룬·상태이상(화상/감전/혼돈) 기준 최선의 덱을 자동 추천합니다.</p>
+            <p class="card-subtitle">유니온·통합 인벤토리의 실제 보유 돌파·각성을 연동해 초보 랜덤 신화부터 4차 종결까지 최선의 조합을 자동 추천합니다. 카드에 마우스를 올리면(모바일 탭) 돌파·각성 상세 효과가 표시됩니다.</p>
 
-            <!-- STEP 1: 직업 · 주속성 · 전직 차수 (슬롯 수 자동 결정) -->
+            <!-- 직업 · 주속성 -->
             <div class="grid-2" style="gap:10px; margin-bottom:10px;">
               <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #26334a;">
                 <label style="color:#94a3b8; font-size:11.5px; margin-bottom:6px;">내 직업 선택 (전체 양방향 연동)</label>
@@ -9397,40 +9711,80 @@
               </div>
             </div>
 
-            <!-- 전직 차수 (슬롯 수 자동 증감) -->
-            <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #26334a; margin-bottom:10px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-                <label style="margin:0; color:#7dd3fc; font-size:12px;">전직 단계 선택 (직업·3차 Lv.35 기준 스킬·영웅 슬롯 수 자동 증감)</label>
-                <span id="deck_slot_count_badge" class="grade-badge grade-ancient">스킬 6칸 · 영웅 5칸</span>
-              </div>
+            <!-- 전직 단계 (슬롯 수 자동 증감) -->
+            <div style="background:#0b1120; padding:9px 12px; border-radius:10px; border:1px solid #26334a; margin-bottom:10px;">
+              <label style="color:#7dd3fc; font-size:11.5px; margin-bottom:6px;">전직 단계 선택 (직업·3차 Lv.35 기준 슬롯 수 자동 증감 · 상위 3/4차 보유 시 자동 우선)</label>
               <div class="radio-pill-group" id="deck_stage_pills"></div>
             </div>
 
-            <!-- 조건 토글 바 (타 도우미 자동 연동 + 원클릭 오버라이드) -->
-            <div style="background:#0b1120; padding:11px 13px; border-radius:11px; border:1px solid #334155; margin-bottom:14px;" id="deck_cond_controls_box"></div>
+            <!-- 조건 토글 바 -->
+            <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #334155; margin-bottom:14px;" id="deck_cond_controls_box"></div>
 
-            <!-- 상태이상 3종 실시간 현황 바 & 추천 결과 보드 -->
-            <div id="deck_status_tracker_bar" style="margin-bottom:12px;"></div>
-            <div id="deck_recommended_board"></div>
-            <div id="deck_ideal_compare_panel" style="display:none; margin-top:14px;"></div>
-            <div id="deck_growth_priority_panel" style="margin-top:14px;"></div>
+            <!-- 메인 추천 보드 (상단 액션 버튼 + 변경 글로우 배너 + 상태이상 3종 + PC 좌/우 분할) -->
+            <div class="deck-board-panel">
+              <div class="deck-board-topbar">
+                <div>
+                  <strong style="font-size:14.5px; color:#ffffff;">내 보유 스펙 최적 추천 편성</strong>
+                  <span style="font-size:11.5px; color:#94a3b8; margin-left:6px;">PC 좌·우 분할 / 모바일 상·하 정렬</span>
+                </div>
+                <div class="deck-action-btns">
+                  <div id="deck_compare_toggle_btn" class="deck-top-sw is-gold" onclick="toggleDeckIdealCompare()">
+                    <span>최고 종결 비교</span>
+                    <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+                  </div>
+                  <div id="deck_goal_toggle_btn" class="deck-top-sw is-blue" onclick="toggleDeckStageRoadmap()">
+                    <span>현재 차수 육성 목표</span>
+                    <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+                  </div>
+                  <button type="button" class="deck-act-btn" onclick="syncDeckFromAllHelpers(true)">조건 새로고침</button>
+                </div>
+              </div>
+
+              <!-- 기존 기준 누적 비교 바 + 변경 알림 배너 -->
+              <div id="deck_diff_summary_bar" class="diff-summary-banner"></div>
+
+              <!-- 상태이상 3종 전용 추적 바 -->
+              <div id="deck_status_tracker_bar" style="margin-bottom:12px;"></div>
+
+              <!-- 좌: 스킬 (3-3-1) | 우: 영웅 (2열) — 종결 비교 시 이 영역에 스르륵 오버랩! -->
+              <div id="deck_overlap_stage" class="deck-overlap-stage">
+                <div id="deck_recommended_board"></div>
+              </div>
+
+              <!-- 하단: 스킬 × 영웅 종합 배율 대시보드 -->
+              <div id="deck_mult_dashboard" style="margin-top:14px;"></div>
+
+              <!-- 스르륵 열리는 패널: 현재 차수 육성 목표 -->
+              <div id="deck_stage_roadmap_panel" class="deck-slide-panel"></div>
+            </div>
           </div>
 
-          <!-- 하단 빠른 스킬·영웅 돌파/각성 입력 (유니온 unionUserSpecs 100% 실시간 공유!) -->
+          <!-- 하단 빠른 입력 (아코디언 제거 ➔ 깔끔한 토글 탭 + 오토탭) -->
           <div class="card" style="border-left: 4px solid #38bdf8;">
-            <div class="card-title">
-              <span>보유 스킬 · 영웅 빠른 설정 <small style="color:#6ee7b7; font-weight:700;">(유니온 · 인벤토리 · 스펙코드 양방향 자동 연동)</small></span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" onclick="switchDeckQuickEditTab('skill')" id="dk_qtab_skill" class="seg-pill-btn active" style="padding:6px 12px; font-size:12px;">⚡ 스킬 편집</button>
-                <button type="button" onclick="switchDeckQuickEditTab('hero')" id="dk_qtab_hero" class="seg-pill-btn" style="padding:6px 12px; font-size:12px;">🦸 영웅 편집</button>
-                <button type="button" onclick="openDeepCalculator('tab-union')" style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; padding:6px 10px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">🏛️ 유니온 보기 ➔</button>
+            <div class="deck-roster-tabbar">
+              <div>
+                <strong style="font-size:15.5px; color:#ffffff;">보유 스킬 · 영웅 빠른 설정</strong>
+                <span style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-left:6px;">유니온 · 인벤토리 · 스펙코드 양방향 연동</span>
               </div>
+              <button type="button" class="deck-act-btn" onclick="openDeepCalculator('tab-union')">유니온 보기로 이동</button>
             </div>
-            <div class="search-input-wrapper">
-              <span class="search-icon-prefix">🔍</span>
-              <input type="text" id="deck_quick_search" placeholder="스킬 또는 영웅 이름 검색 (돌파 0~10 입력 또는 1~3각 버튼 클릭 시 즉시 추천 반영!)" oninput="renderDeckQuickRoster()">
+
+            <div class="deck-roster-tabbar" style="margin-bottom:10px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <div class="deck-seg-group">
+                  <button type="button" id="dk_qtab_skill" class="seg-pill-btn active" onclick="switchDeckQuickEditTab('skill')" style="padding:6px 14px; font-size:12px;">스킬 편집</button>
+                  <button type="button" id="dk_qtab_hero" class="seg-pill-btn" onclick="switchDeckQuickEditTab('hero')" style="padding:6px 14px; font-size:12px;">영웅 편집</button>
+                </div>
+                <div class="deck-seg-group">
+                  <button type="button" id="dk_qgr_mythic" class="seg-pill-btn active" onclick="switchDeckQuickGrade('mythic')" style="padding:6px 12px; font-size:12px;">신화</button>
+                  <button type="button" id="dk_qgr_legend" class="seg-pill-btn" onclick="switchDeckQuickGrade('legend')" style="padding:6px 12px; font-size:12px;">전설</button>
+                  <button type="button" id="dk_qgr_unique" class="seg-pill-btn" onclick="switchDeckQuickGrade('unique')" style="padding:6px 12px; font-size:12px;">특급</button>
+                </div>
+              </div>
+              <input type="text" id="deck_quick_search" placeholder="이름 검색 (돌파 0~10 오토탭 · 1~3각 버튼)" oninput="renderDeckQuickRoster()" style="max-width:280px; padding:7px 11px; font-size:12.5px;">
             </div>
-            <div id="deck_quick_roster_container" class="accordion-group"></div>
+
+            <div id="deck_quick_roster_container" class="acc-scroll-box" style="max-height:460px;"></div>
           </div>
         </div>
       </div>
@@ -9851,7 +10205,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.12.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.12.1.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -14620,6 +14974,7 @@
       const cur = JSON.parse(raw);
       if (cur.rune)    HELPER_DIFF_STATE.rune.prev = cur.rune;
       if (cur.connect) HELPER_DIFF_STATE.connect.prev = cur.connect;
+      if (cur.deck)    DECK_DIFF_STATE.prev = cur.deck;
       if (cur.union && (cur.union.skill || cur.union.hero)) {
         HELPER_DIFF_STATE.union.prev = {
           skill: cur.union.skill || null,
@@ -14634,6 +14989,7 @@
     connect: { active: false, baseLog10: 0, snap: null, label: '소울커넥트' },
     union:   { active: false, baseLog10: 0, snap: null, label: '유니온(스킬×영웅)' },
     mcard:   { active: false, baseLog10: 0, snap: null, label: '몬스터 카드' }
+    ,deck:    { active: false, baseLog10: 0, snap: null, label: '스킬·영웅 덱' }
   };
 
   function formatBenchDeltaBadge(curLog10, baseLog10) {
@@ -14676,6 +15032,7 @@
     else if (kind === 'connect') { HELPER_DIFF_STATE.connect.prev = bm.snap; HELPER_DIFF_STATE.connect.diffs = {}; calculateBestConnectLoadout(); }
     else if (kind === 'union') { HELPER_DIFF_STATE.union.prev = bm.snap; HELPER_DIFF_STATE.union.diffs = { skill: {}, hero: {} }; calculateAndRenderUnionBoard(); }
     else if (kind === 'mcard') { calculateBestMcardLoadout(); }
+    else if (kind === 'deck') { DECK_DIFF_STATE.prev = bm.snap; DECK_DIFF_STATE.diffs = {}; persistPinnedLayout('deck', bm.snap); renderDeckHelperAll(); }
     if (!silent) showGlobalCopyToast(`✅ [${bm.label}] 인게임 적용 완료 · 새 기준점 저장!`, '하이라이트가 초기화되었으며, 이후 수정 시 방금 저장한 세팅과 누적 비교됩니다.');
   }
 
@@ -14727,6 +15084,7 @@
     HELPER_DIFF_STATE.rune    = { prev: null, diffs: {} };
     HELPER_DIFF_STATE.connect = { prev: null, diffs: {} };
     HELPER_DIFF_STATE.union   = { prev: { skill: null, hero: null }, diffs: { skill: {}, hero: {} } };
+    if (typeof DECK_DIFF_STATE !== 'undefined') { DECK_DIFF_STATE.prev = null; DECK_DIFF_STATE.diffs = {}; }
     Object.values(HELPER_BENCHMARK).forEach(b => { b.active = false; b.snap = null; });
     ['rune_diff_summary_bar', 'sc_diff_summary_bar', 'union_diff_summary_bar'].forEach(id => {
       const el = document.getElementById(id);
@@ -18526,11 +18884,14 @@
         const isFinal = (guideBuildStep === 5);
         let h4Slots = '', h4Cnt = '', h4Note = '';
         if (guideJob === 'reaper') {
+          const fifthHero = guideElem === 'dark'
+            ? mkBuildSlot('루비','★어둠사신 종결','셀렌(감전)+암흑붕괴(혼돈)+루비(화상) 3상태 충족!',false,'fix')
+            : mkBuildSlot('케인','★화염·번개 종결!','루비 대체! 화상 부여(나비 241배 유지) + 모속피 증폭 최대 +10,000%(101배)!',false,'future');
           h4Cnt = isFinal ? '5슬롯 · 완전 종결 (별·달·해 기준)' : '5슬롯 (그림리퍼 종결)';
-          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 1,012.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), mkBuildSlot('루비','화상+나비 시너지',isFinal?'셀렌(감전)+루비(화상)로 환영나비 241배 상시 발동!':'3상태이상 유지',false,'fix')].join('');
-          h4Note = isFinal
-            ? `👑 <strong>그림리퍼(완전 종결):</strong> 별·달·해 룬으로 격화를 졸업해도 <strong>루비(화상) + 셀렌(감전)</strong>으로 2상태이상이 상시 유지되어 스킬 탭의 <strong>환영나비(241배)</strong>가 100% 풀발동됩니다. (저주 II 룬 또는 어둠 속성 기준 3상태이상 시 루비 21배까지 추가 발동!)`
-            : `💡 <strong>그림리퍼(4차):</strong> 오버드라이브 3각+솔라리스 9돌 달성 시 엘리시아 대신 <strong>솔라리스</strong>를 투입하고, 공통 보유효과로 <strong>현묵</strong>을 챙기세요.`;
+          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 1,012.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), fifthHero].join('');
+          h4Note = guideElem === 'dark'
+            ? `👑 <strong>어둠 그림리퍼 종결:</strong> 어둠 속성만 3상태이상(감전·혼돈·화상)이 자연 충족되므로 <strong>루비</strong>를 최종 고정합니다!`
+            : `👑 <strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 종결 (루비 ➔ 케인 고정!):</strong> 그림자 포효(혼돈)가 빠지는 순간부터 루비(3상태 미달)를 빼고 <strong>[케인]</strong>을 고정합니다! 케인은 <strong>화상 부여(환영나비 241배 유지) + 모속피 증폭(1각 11배 / 2각 41배 / 3각 101배)</strong>으로 세리아(3각 19.5배)보다 압도적으로 강합니다.`;
         } else if (guideJob === 'mage') {
           h4Cnt = isFinal ? '4슬롯 · 완전 종결' : '4슬롯 (슈프림 종결)';
           h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 302.4배',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
@@ -19586,9 +19947,8 @@
 
   function getLord3rdSpecPresetBy4thLv(lv4) {
     const lv = parseInt(lv4, 10) || 0;
-    // Lv.35~39 (각성증폭), Lv.45~64 (각성증폭), Lv.70~80 (한계초월 50스택 10초컷!) => 1-3-3-3 세팅
-    // Lv.0~34, Lv.40~44 (쌓이는힘+임계점), Lv.65~69 (운명전환) => 3-3-3-3 (20스택 압축) 세팅
-    if ((lv >= 35 && lv < 40) || (lv >= 45 && lv < 65) || lv >= 70) return '1333';
+    // Lv.35~39(각증), Lv.45~80(낙인/주기전환/한계초월 50스택) => 1-3-3-(주속성)-3 고정!
+    if ((lv >= 35 && lv < 40) || lv >= 45) return '1333';
     return '3333';
   }
 
@@ -19667,38 +20027,46 @@
       ];
       tip = 'Lv.60~64 (4슬롯 · 3차 1-3-3-3 유지): 60렙 [연쇄 시전]은 딜로스가 심해 미채용하고, 4슬롯에 [2번째 낙인]을 추가해 [각성 증폭 + 찰나의 집중 + 2낙인]으로 운용합니다.';
     } else if (lv < 70) {
+      const subBrand2Hr = elem === 'fire' ? '카엘' : '솔라리스';
+      const subBrand2Id = elem === 'fire' ? 'ld_brand_dark' : 'ld_brand_fire';
       slots = [
-        { hero: mainHr, linkId: 'ld_fate_shift', note: '★운명 전환 +30만%! 3차 3-3-3-3' },
-        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
-        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' },
-        { hero: subBrandHr, linkId: subBrandId, note: '2번째 낙인 +5,000% (51배)' }
+        { hero: mainHr, linkId: 'ld_cycle_shift', note: '★주기 전환 (1초 고정 · 3차 1-3-3-3)' },
+        { hero: '나리타', linkId: 'ld_flash_focus', note: '★찰나의 집중 (나리타 최강 고정!)' },
+        { hero: newElemHr, linkId: brand1Id, note: '주속성 하위 낙인 (+5,000% 곱)' },
+        { hero: subBrand2Hr, linkId: subBrand2Id, note: elem === 'fire' ? '2번째 하위 낙인 (+5,000%)' : '★화상 부여 (3상태이상 완성!)' }
       ];
-      tip = 'Lv.65~69 (4슬롯 · ★3차 3-3-3-3 복귀!): 메인딜을 [운명 전환(10% 고정 · +300,000% = 3,001배)]으로 업그레이드하며, 스택 안정화를 위해 3차 특화를 [3-3-3-3]으로 복귀합니다!';
+      tip = 'Lv.65~69 (4슬롯 · ★3차 1-3-3-3 · 실측: lMl얀님): 메인영웅은 [주기 전환], [찰나의 집중]은 버프 손실이 적고 효율이 가장 높은 [나리타] 고정, 나머지 2칸은 하위 낙인 2개로 구성합니다!';
     } else if (lv < 75) {
+      const lowBrandHr = elem === 'fire' ? '카엘' : '솔라리스';
+      const lowBrandId = elem === 'fire' ? 'ld_brand_dark' : 'ld_brand_fire';
       slots = [
-        { hero: mainHr, linkId: 'ld_trans_limit', note: '★주력딜 필수! 2·3차 50스택 10초컷' },
-        { hero: newElemHr, linkId: brand1Id, note: '주속성 낙인 +5,000% (51배)' },
-        { hero: flashHero, linkId: 'ld_flash_focus', note: '모영스피 +15,000% (151배)' },
-        { hero: subBrandHr, linkId: subBrandId, note: '2번째 낙인 +5,000% (51배)' }
+        { hero: mainHr, linkId: 'ld_cycle_shift', note: '★메인영웅 주기 전환 고정!' },
+        { hero: newElemHr, linkId: 'ld_trans_limit', note: '★신영웅 쿨타임 제거 난사! (2차 표식 5/5)' },
+        { hero: '나리타', linkId: 'ld_flash_focus', note: '★찰나의 집중 (나리타 고정)' },
+        { hero: lowBrandHr, linkId: lowBrandId, note: elem === 'fire' ? '하위 낙인 (+5,000% 곱)' : '★작열의 낙인 (화상 3상태 완성!)' }
       ];
-      tip = 'Lv.70~74 (4슬롯 · ★3차 1-3-3-3 50스택 & 2차 표식확률 5/5 연동!): [한계 초월]은 백운귀가 아니라 반드시 [주력딜러]에 연결하세요! 2·3차 스택이 10초 안에 50스택까지 폭발적으로 차올라 큰 스테이지 2~3개 차이가 나며, 2차 표식 확률도 첫 칸 5/5만 투자하면 됩니다.';
+      tip = `Lv.70~74 (4슬롯 · ★3차 1-3-3-3 & 2차 표식 5/5 연동): [한계 초월]은 100% 주속성 신영웅(${newElemHr})에 넣어 쿨타임을 없애고 스킬을 무한 난사합니다! 덕분에 2차 표식 확률도 첫 칸 5/5만 투자하면 됩니다.`;
     } else if (lv < 80) {
+      const topBrandHr = elem === 'fire' ? '솔라리스' : (elem === 'light' ? '백운귀' : '카엘');
       slots = [
-        { hero: mainHr, linkId: 'ld_trans_limit', note: '★주력딜 필수! 50스택 10초컷' },
-        { hero: '솔라리스', linkId: 'ld_brand2_fire', note: '75렙 열상의 낙인 (화염 곱연산!)' },
-        { hero: '백운귀', linkId: 'ld_brand2_light', note: '75렙 과부하의 낙인 (번개 곱연산!)' },
-        { hero: '카엘', linkId: 'ld_brand2_dark', note: '75렙 공포의 낙인 (어둠 곱연산!)' }
+        { hero: mainHr, linkId: 'ld_cycle_shift', note: '★메인영웅 주기 전환 고정!' },
+        { hero: newElemHr, linkId: 'ld_trans_limit', note: '★신영웅 쿨타임 제거 난사!' },
+        { hero: topBrandHr, linkId: brand2Id, note: '★주속성 75렙 상위 낙인 1개!' },
+        { hero: '나리타', linkId: 'ld_flash_focus', note: '★찰나의 집중 (나리타 고정)' }
       ];
-      tip = 'Lv.75~79 (4슬롯 · ★3차 1-3-3-3 50스택 & 2차 표식 5/5): 주력딜러에 [한계 초월]을 유지하고, 나머지 3칸은 솔라리스(화염)·백운귀(번개)·카엘(어둠)에 75렙 3속성 상위 낙인을 전부 연결해 3중 곱연산을 받는 것이 최강입니다!';
+      tip = `Lv.75~79 (4슬롯 · ★실측: lMl얀님): 상위 낙인(75렙) 2개는 2만% 합연산(중복 미적용)이므로 1개만 사용합니다! 주속성 영웅(${topBrandHr})에 [${getTrait4LordLinkById(brand2Id).name}]을 장착하세요.`;
     } else {
+      const topBrandHr = elem === 'fire' ? '솔라리스' : (elem === 'light' ? '백운귀' : '카엘');
+      const lowBrandHr = elem === 'fire' ? '카엘' : '솔라리스';
+      const lowBrandId = elem === 'fire' ? 'ld_brand_dark' : 'ld_brand_fire';
       slots = [
-        { hero: mainHr, linkId: 'ld_fate_shift2', note: '주력딜 20% 고정 · +5천만%!' },
-        { hero: newElemHr, linkId: 'ld_trans_limit', note: '★신영웅 쿨타임 제거 · 50스택 유지!' },
-        { hero: '솔라리스', linkId: 'ld_brand2_fire', note: '75렙 열상의 낙인 (화염 곱연산)' },
-        { hero: '백운귀', linkId: 'ld_brand2_light', note: '75렙 과부하의 낙인 (번개 곱연산)' },
-        { hero: '카엘', linkId: 'ld_brand2_dark', note: '75렙 공포의 낙인 (어둠 곱연산)' }
+        { hero: mainHr, linkId: 'ld_cycle_shift2', note: '★주기 전환 II (0.5초마다 발동!)' },
+        { hero: newElemHr, linkId: 'ld_trans_limit', note: '★신영웅 쿨타임 제거 난사!' },
+        { hero: topBrandHr, linkId: brand2Id, note: '★주속성 75렙 상위 낙인 (1개만!)' },
+        { hero: '나리타', linkId: 'ld_flash_focus', note: '★찰나의 집중 (나리타 최강 고정!)' },
+        { hero: lowBrandHr, linkId: lowBrandId, note: elem === 'fire' ? '45렙 하위 낙인 (+5,000% 곱!)' : '★작열의 낙인 (화상·3상태 완성!)' }
       ];
-      tip = 'Lv.80 (5슬롯 최종 종결 · ★3차 1-3-3-3 50스택 & 2차 표식 5/5): 주력딜러 [운명 전환 II] · 주속성 신영웅(' + newElemHr + ')에 [한계 초월]을 연결하면 쿨타임이 사실상 사라져 50스택을 10초 안에 유지합니다! 나머지 3칸은 솔라리스·백운귀·카엘에 75렙 상위 낙인 3종을 모두 연결해 최종 완성하세요!';
+      tip = `Lv.80 (5슬롯 최종 종결 · ★3차 1-3-3-3 & 2차 표식 5/5 · 실측: lMl얀님): 메인영웅 [주기 전환 II(0.5초)] · ${newElemHr} [한계 초월(난사)] · ${topBrandHr} [75렙 상위 낙인 1개] · 나리타 [찰나의 집중] · 5슬롯은 상위낙인 합연산을 피해 45렙 하위 낙인(+5,000% 곱연산) 1개를 장착합니다! ${elem === 'fire' ? '(화염은 혼돈/뇌전 자유)' : '(번개·어둠은 솔라리스 작열의 낙인으로 화상을 챙겨야 3상태이상이 전부 켜집니다!)'}`;
     }
     return { unlockedSlots, slots, tip, mainHr, use4th, has4thInInv, hr3, hr4, rec3rdPreset };
   }
@@ -20279,7 +20647,7 @@
       : (isLord
         ? `<span style="display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, rgba(168,85,247,0.28) 0%, rgba(15,23,42,0.95) 100%); border:1.5px solid #c084fc; color:#f3e8ff; padding:3px 10px 3px 5px; border-radius:20px; font-size:11.5px; font-weight:900;">
             <img src="images/chunbae.jpg" alt="냐한춘배(둡둡)" style="width:20px; height:20px; border-radius:50%; border:1.5px solid #fde047; object-fit:cover;" onerror="this.style.display='none';">
-            <span>데이터 제공: <strong style="color:#fde047;">냐한춘배(둡둡)</strong>님</span>
+            <span>데이터 제공: <strong style="color:#fde047;">냐한춘배(둡둡) · lMl얀</strong>님</span>
           </span>`
         : '');
 
@@ -20565,7 +20933,7 @@
               <strong style="font-size:13.5px; color:#fde047;">🔗 [4차 소울이터 Lv.${currentTrait4thLv} 자동 연동] 현재 추천: ${isLord1333 ? '1 - 3 - 3 - (주속성) - 3 (각성증폭 고점!)' : '3 - 3 - 3 - (주속성) - 3 (스택 안정 국룰!)'}</strong>
               <button type="button" onclick="changeTraitTabStep(4)" style="background:#4c1d95; border:1px solid #d8b4fe; color:#fff; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:7px; cursor:pointer;">4차 링크에서 레벨 조정 ➔</button>
             </div>
-            • <strong>자동 전환 기준:</strong> 4차 소울 링크 <strong>Lv.70~80 (한계 초월 50스택 10초 컷!)</strong> 및 <strong>각성 증폭 구간(Lv.35~39 · Lv.45~64)</strong>은 <strong style="color:#fde047;">1-3-3-3 (50스택 고점 운영)</strong>, <strong>그 외 구간(Lv.0~34 · Lv.40~44 · Lv.65~69)</strong>은 <strong style="color:#d8b4fe;">3-3-3-3 (20스택 압축 운영)</strong>으로 자동 연동됩니다!
+            • <strong>자동 전환 기준:</strong> 4차 Lv.45~80 (Lv.65 주기전환 · Lv.70+ 신영웅 한계초월 난사) 및 Lv.35~39는 <strong style="color:#fde047;">1-3-3-(주속성)-3 (50스택 고점 운영)</strong>, Lv.0~34 · Lv.40~44만 <strong style="color:#d8b4fe;">3-3-3-3</strong>으로 자동 연동됩니다! (실측: lMl얀님)
           </div>`
         : '';
 
@@ -21457,7 +21825,7 @@
   // [SECTION 17] 구글 스타일 통합 검색 & 단일 클린 초기화
   // =========================================================================
   const GLOBAL_SEARCH_INDEX = [
-    { title:"⚔️ 스킬 & 영웅 자동 추천 도우미 v.1.0.0 (유니온·상태이상·종결비교)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
+    { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
     { title:"🔷 기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
     { title:"🃏 몬스터 카드 세팅 도우미 v.1.0.0 (24종 & 시너지 최적화)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"몬스터카드 몬카 드라카르고 티그론 루파르그 카엘루스 아르고스 바르칸 프리기온 라스카 나크티스 절망의기사 시너지 공포 치명 진화 노련 지휘", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-mcard'); } },
     { title:"🎮 영원 장비 연마 실전 미니게임 시뮬레이터 (0~20강)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"연마 미니게임 영원 대낫 오브 장식 강화 시뮬레이터 하락방지", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
@@ -25749,29 +26117,177 @@
   }
 
   // =========================================================================
-  // [SECTION 23] 스킬 & 영웅 자동 추천 도우미 (v.1.0.0 · 유니온·인벤토리 양방향 연동)
+  // [SECTION 23] 스킬 & 영웅 자동 추천 도우미 (v.2.0.0 · 90종 원문 툴팁 · 좌/우 3-3-1)
   // =========================================================================
-  const DECK_HELPER_STORAGE_KEY = 'shk_deck_helper_pref_v1';
+  const DECK_HELPER_STORAGE_KEY = 'shk_deck_helper_pref_v2';
   let deckHelperPref = {
-    stageTier: 'auto',      // 'auto'|'early'|'1st'|'2nd'|'3rd'|'3rd35'|'4th'
-    overgrowth: 'auto',     // 'auto'|'eternal'|'ancient'|'off'
-    curseRune: 'auto',      // 'auto'|'on'|'off'
-    gyeokhwa: 'auto',       // 'auto'|'on'|'off'
-    elemCreate10: 'auto',   // 'auto'|'on'|'off'
-    highWeap: 'auto',       // 'auto'|'on'|'off'
-    guardianType: 'trans',  // 'trans'|'mark'
-    synPts: 'auto',         // 'auto'|'0'|'100'|'150'|'200'|'600'
+    stageTier: 'auto',
+    overgrowth: 'auto',
+    curseRune: 'auto',
+    gyeokhwa: 'auto',
+    elemCreate10: 'auto',
+    guardianType: 'trans',
+    synPts: 'auto',
     showCompare: false,
-    quickTab: 'skill'
+    showRoadmap: false,
+    quickTab: 'skill',
+    quickGrade: 'mythic'
   };
   try {
     const rawDk = localStorage.getItem(DECK_HELPER_STORAGE_KEY);
-    if (rawDk) deckHelperPref = { ...deckHelperPref, ...JSON.parse(rawDk) };
+    if (rawDk) deckHelperPref = { ...deckHelperPref, ...JSON.parse(rawDk), showCompare: false, showRoadmap: false };
   } catch (e) {}
 
   function saveDeckHelperPref() {
-    try { localStorage.setItem(DECK_HELPER_STORAGE_KEY, JSON.stringify(deckHelperPref)); } catch (e) {}
+    try {
+      const toSave = { ...deckHelperPref, showCompare: false, showRoadmap: false };
+      localStorage.setItem(DECK_HELPER_STORAGE_KEY, JSON.stringify(toSave));
+    } catch (e) {}
   }
+
+  const DECK_DIFF_STATE = { prev: null, diffs: {} };
+
+  // ---- 전 스킬(특급~신화 44종) & 영웅(특급~신화 42종) 공식 인게임 툴팁 DB ----
+  // 형식: [방식, 기본핵심, [X3, X6, X9, X10], [X1각, X2각, X3각]]
+  const DECK_SKILL_TOOLTIPS = {
+    '전투태세': ['쿨 10초 · 버프', '5초간 공격력 +9,800% · 이속 +60%', ['쿨 -2초', '버프 +100%', '지속 +10초', '버프 +200%'], ['버프 증폭 +50%', '버프 증폭 +100%', '버프 증폭 +150%']],
+    '불기둥': ['확률 15% · 화염', '3타 공격력 800%', ['방무 +1,000', '피해 +200%', '발동확률 +50%', '피해 +500%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '신속베기': ['확률 15% · 번개', '5타 공격력 480%', ['피해 +100%', '체력50%↑ 피해 +250%', '발동확률 +50%', '피해 +250%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '어둠낙뢰': ['쿨 4.3초 · 어둠', '3타 · 50% 혼돈(7초)', ['피해 +100%', '방무 +5,000', '상태이상 추가피해 +500%', '피해 +250%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '집중모드': ['쿨 15초 · 버프', '10초간 크리티컬 피해 +200%', ['지속 +5초', '버프 +100%', '전 스킬 쿨 -10%', '버프 +200%'], ['버프 증폭 +50%', '버프 증폭 +100%', '버프 증폭 +150%']],
+    '불의 장막': ['쿨 7.8초 · 화염', '5초간 10타 지속 화염', ['발동 중 최피 +150%', '타수 +20', '피해 +300%', '피해 +900%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '뇌전폭풍': ['확률 10% · 번개', '2초간 20타 번개 소용돌이', ['피해 +100%', '발동확률 +50%', '피해 +300%', '피해 +1,200%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '어둠난무': ['쿨 8.5초 · 어둠', '5타 어둠 칼날', ['피해 +100%', '쿨 -3.4초', '상태이상 추가피해 +500%', '피해 +300%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '플레임 버스트': ['쿨 5.2초 · 화염', '70% 화상(12초)', ['피해 +100%', '상태이상 추가피해 +300%', '쿨 -3.3초', '피해 +300%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '번개섬광': ['쿨 4.5초 · 번개', '3타 번개 섬광', ['피해 +100%', '상태이상 추가피해 +300%', '쿨 -2.7초', '피해 +300%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '원소돌파': ['쿨 20초 · 버프', '5초간 모든 속성 피해 +750%', ['지속 +10초', '버프 +100%', '추가 최피 +500%', '버프 +300%'], ['최피 증폭 +500%', '최피 증폭 +1,500%', '시너지200↑ 최피 증폭 +3,000%']],
+    '화염 토네이도': ['확률 5% · 화염', '5타 · 화상 추가피해 +300%', ['랜덤 +3회 시전', '방무 +10%', '상태추가피해 +1,000%', '피해 +300%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '썬더 슬래시': ['확률 10% · 번개', '3타 · 50% 감전(5초)', ['발동확률 +30%', '상태추가피해 +300%', '피해 +300%', '피해 +1,200%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '메테오': ['쿨 6.5초 · 화염', '100% 화상(10초)', ['상태추가피해 +200%', '랜덤 +5회 시전', '피해 +300%', '피해 +1,200%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '사신의 낫': ['쿨 7.2초 · 어둠', '5타 · 100% 혼돈(10초)', ['피해 +100%', '타수 +10', '상태추가피해 +500%', '피해 +700%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '썬더 스톰': ['쿨 15초 · 번개', '10타 · 감전 추가피해 +300%', ['방무 +10%', '추가 +5회 시전', '피해 +300%', '피해 +1,200%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '연쇄 낙뢰': ['쿨 6.2초 · 번개', '3타 연쇄 번개', ['타수 +3', '상태추가피해 +300%', '피해 +300%', '피해 +1,200%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '그림자 포효': ['쿨 13.5초 · 어둠', '혼돈 추가피해 +300% · 9돌 필수', ['방무 +10%', '타수 +2', '영구 망각(받피 +1,000%)', '피해 +300%'], ['망각 +1,000%', '적에게 혼돈 부여', '망각 +9,000% (총 111배)']],
+    '어둠폭발': ['확률 5% · 어둠', '50% 혼돈(5초)', ['발동확률 +30%', '상태추가피해 +300%', '피해 +300%', '피해 +1,200%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '불벼락': ['쿨 12.5초 · 화염', '5타 · 9돌 열상(불 받피 +1,000%)', ['쿨 -2.5초', '방무 +10%', '영구 열상(화상 적 +1,000%)', '피해 +300%'], ['열상 +1,000%', '화상 상태이상 부여', '열상 +9,000% (원소창조 881배)']],
+    '어둠 방출': ['확률 5% · 어둠', '5타 · 혼돈 추가피해 +300%', ['발동확률 +30%', '방무 +10%', '상태추가피해 +1,000%', '피해 +300%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '뇌전검무': ['쿨 10.5초 · 번개', '5타 · 9돌 과부하(번개 받피 +1,000%)', ['피해 +100%', '쿨 -4.2초', '영구 과부하(감전 적 +1,000%)', '피해 +700%'], ['과부하 +1,000%', '감전 상태이상 부여', '과부하 +9,000% (원소창조 881배)']],
+    '심판의 인장': ['쿨 15초 · 버프', '10초간 최종 피해량 +1,200%', ['지속 +5초', '버프 +100%', '버프 +200%', '버프 +300%'], ['버프 증폭 +50%', '버프 증폭 +150%', '버프 증폭 +500%']],
+    '암흑붕괴': ['쿨 12.8초 · 어둠', '3타 · 9돌 공포(어둠 받피 +1,000%)', ['방무 +10%', '쿨 -6초', '영구 공포(혼돈 적 +1,000%)', '피해 +300%'], ['공포 +1,000%', '혼돈 상태이상 부여', '공포 +9,000% (원소창조 881배)']],
+    '환영나비': ['쿨 20초 · 버프', '상태이상 확률 +110% · 9돌 2상태이상', ['버프 +100%', '지속 +10초', '영구 취약(2상태↑ +1,000%)', '버프 +300%'], ['취약 +1,000%', '취약 +4,000%', '스킬각성합9↑ 취약 +18,000%']],
+    '지옥불베기': ['확률 10% · 화염', '스킬 타격수 곱연산(×6.5) · 70% 화상(12초)', ['발동확률 +30%', '상태추가피해 +300%', '버프 +100%', '피해 +300%'], ['버프 +100%', '버프 증폭 +150%', '시너지100↑ 버프 증폭 +500%']],
+    '썬더 익스큐션': ['확률 10% · 번개', '2차 번개 메인딜 (3타)', ['피해 +100%', '상태추가피해 +300%', '2차 전직 피해 +1,500%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '암영참': ['확률 10% · 어둠', '2차 어둠 메인딜 (3타)', ['상태추가피해 +100%', '타수 +6', '2차 전직 피해 +1,500%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '인페르노 크라운': ['확률 10% · 화염', '2차 화염 메인딜 (3타)', ['피해 +100%', '타수 +6', '2차 전직 피해 +1,500%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '레디언스': ['쿨 20초 · 버프', '표식 수호신 장착 시 최피 +1,600%', ['버프 +50%', '지속 +10초', '버프 +200%', '버프 +300%'], ['수호신3돌↑ 표식당 +100%', '6돌↑ 표식당 +250%', '9돌↑ 표식당 +1,000%']],
+    '보이드 펄스': ['쿨 20초 · 어둠', '모든 영웅 스킬 피해(곱) +440%', ['버프 +50%', '지속 +10초', '피해 +300%', '버프 +300%'], ['버프 증폭 +50%', '버프 증폭 +150%', '시너지100↑ 버프 증폭 +500%']],
+    '썬더 오빗': ['쿨 20초 · 번개', '모든 강타 피해(곱) +440%', ['버프 +50%', '지속 +10초', '피해 +300%', '버프 +300%'], ['버프 증폭 +50%', '버프 증폭 +150%', '시너지100↑ 버프 증폭 +500%']],
+    '엘리멘탈 차지': ['쿨 20초 · 버프', '3차 속성 버프 추가피해(곱) +500%', ['버프 +50%', '지속 +10초', '버프 +100%', '버프 +250%'], ['버프 증폭 +100%', '2차 전직 증폭 +300%', '3차 전직 증폭 +500% (300배)']],
+    '플레어 필라': ['확률 10% · 화염', '3차 화염 메인딜 (3타)', ['피해 +100%', '타수 +6', '3차 전직 피해 +3,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '볼트 스파이럴': ['확률 10% · 번개', '3차 번개 메인딜 (3타)', ['피해 +100%', '상태추가피해 +300%', '3차 전직 피해 +3,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '블랙 베일': ['확률 10% · 어둠', '3차 어둠 메인딜 (3타)', ['상태추가피해 +100%', '타수 +6', '3차 전직 피해 +3,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '오버드라이브': ['쿨 20초 · 버프', '10초간 패시브 효율 +500%', ['버프 +50%', '지속 +10초', '버프 +200%', '버프 +300%'], ['2차 전직 증폭 +100%', '3차 전직 증폭 +230%', '전직Lv.80 증폭 +500%']],
+    '크림슨 웨이브': ['쿨 20초 · 출혈', '기본공격 시 출혈(받피 +380%)', ['고대낫4 버프 +75%', '지속 +10초', '고대오브4 버프 +200%', '고대장식4 버프 +500%'], ['영원낫 증폭 +100%', '영원오브 증폭 +250%', '영원장식 증폭 +600%']],
+    '플레임 펄스': ['확률 10% · 보유효과', '3차 화염 보유효과 전용 (미장착 1각 필수)', ['피해 +100%', '발동확률 +50%', '상태추가피해 +1,200%', '피해 +700%'], ['(보유) 3차10%↑ 불피 +1,000% 곱', '(보유) 50%↑ 불피 +5,000% 곱', '(보유) 최대 시 불피 +24,000% 곱']],
+    '썬더 펄스': ['확률 10% · 보유효과', '3차 번개 보유효과 전용 (미장착 1각 필수)', ['피해 +100%', '발동확률 +50%', '상태추가피해 +1,200%', '피해 +700%'], ['(보유) 3차10%↑ 번개피 +1,000% 곱', '(보유) 50%↑ 번개피 +5,000% 곱', '(보유) 최대 시 번개피 +24,000% 곱']],
+    '다크 펄스': ['확률 10% · 보유효과', '3차 어둠 보유효과 전용 (미장착 1각 필수)', ['피해 +100%', '발동확률 +50%', '상태추가피해 +1,200%', '피해 +700%'], ['(보유) 3차10%↑ 어둠피 +1,000% 곱', '(보유) 50%↑ 어둠피 +5,000% 곱', '(보유) 최대 시 어둠피 +24,000% 곱']],
+    '블레이즈 이럽션': ['확률 10% · 화염', '4차 화염 종결 메인딜 (3타)', ['피해 +100%', '타수 +6', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '플라즈마 이럽션': ['확률 10% · 번개', '4차 번개 종결 메인딜 (3타)', ['피해 +100%', '상태추가피해 +300%', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '어비스 이럽션': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (3타)', ['상태추가피해 +100%', '타수 +6', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']]
+  };
+
+  const DECK_HERO_TOOLTIPS = {
+    '페이': ['쿨 9.5초 · 화염', '화염탄 · 30% 화상(13초)', ['피해 +100%', '방무 +5,000', '타수 +4', '공+80% · 공/이속+20%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '나찰': ['확률 15% · 어둠', '암흑의 심판 · 30% 혼돈(13초) · 강타게이지↑', ['피해 +100%', '발동확률 +35%', '타수 +4', '공+80% · 공/이속+20%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '바토리': ['확률 15% · 번개', '전류 폭발 · 30% 감전(13초)', ['피해 +100%', '발동확률 +35%', '타수 +4', '공+80% · 공/이속+20%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '키르케': ['쿨 10.2초 · 화염', '화염 폭탄 · 5초 방무 +60,000', ['타수 +2', '피해 +200%', '상태추가피해 +500%', '공+80% · 공/이속+20%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '아카네': ['쿨 11초 · 번개', '썬더 체인 (5타)', ['타수 +5', '방무 +20,000', '피해 +300%', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '데미나': ['쿨 13.5초 · 어둠', '암흑 구체 · 50% 혼돈(16초)', ['타수 +1', '피해 +200%', '쿨 -8.1초', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '오로라': ['확률 10% · 화염', '화염 방사 · 50% 화상(16초) · 불피 +375%', ['발동확률 +30%', '피해 +200%', '버프 +250%', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '엘리': ['쿨 8.9초 · 번개', '전격 강타 · 50% 감전(16초)', ['피해 +100%', '방무 +10%', '피해 +300%', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '벨라트릭스': ['쿨 15초 · 어둠', '블랙홀 단일 폭딜', ['타수 +1', '피해 +200%', '상태추가피해 +500%', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '렌': ['쿨 12.8초 · 화염', '불꽃 소용돌이 · 5초 피해감소 +21%', ['버프 +50%', '버프 +100%', '피해 +300%', '공+100% · 공/이속+30%'], ['피해 증폭 +50%', '피해 증폭 +100%', '피해 증폭 +150%']],
+    '시라누이': ['확률 10% · 번개', '썬더 스매쉬 (3타 · 감전 +300%)', ['발동확률 +20%', '타수 +6', '방무 +10%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '아스타로테': ['확률 5% · 어둠', '그림자 늪 (10타 · 혼돈 +300%)', ['발동확률 +20%', '타수 +20', '상태추가피해 +1,000%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '나리타': ['쿨 18.7초 · 어둠', '방무 +14% · 3각 시 상시 501배 필수!', ['방무 +50,000', '방무 +10%', '방무 버프 +20%', '공+200% · 공/이속+50%'], ['방무 버프 +10%', '방무 버프 +10%', '방어도 무시 피해 증폭 +50,000% (501배)']],
+    '프레이야': ['쿨 14.3초 · 번개', '번개피 +250% · 9돌 번개 받피 +700%', ['버프 +50%', '상태추가피해 +300%', '적 번개 받피 +700%', '공+200% · 공/이속+50%'], ['번개 받피 증폭 +50%', '번개 받피 증폭 +150%', '증폭 +400% (시너지150↑ 추가 +800%)']],
+    '리리스': ['쿨 17.2초 · 어둠', '100% 혼돈(20초) · 어둠피 +225%', ['쿨 -3.5초', '버프 +100%', '상태추가피해 +500%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '케인': ['쿨 16.4초 · 화염', '100% 화상(20초) · 모속피 +400% (화염·번개사신 종결!)', ['쿨 -3.3초', '버프 +100%', '추가 최피 +500%', '공+200% · 공/이속+50%'], ['모속피 증폭 +1,000%', '모속피 증폭 +3,000%', '모속피 증폭 +6,000% (누적 101배!)']],
+    '백운귀': ['쿨 14.5초 · 번개', '100% 감전(20초) · 영스피 +225% (닼로 3각 501배)', ['쿨 -2.9초', '피해 +200%', '버프 +250%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '시너지300↑ 낙인(영웅피해 +50,000%)']],
+    '백운요': ['확률 5% · 화염', '플레임 서클 (5타 · 화상 +300%)', ['방무 +10%', '발동확률 +40%', '타수 +20', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '이블린': ['쿨 15.3초 · 화염', '100% 화상(20초) · 불피 +225%', ['쿨 -3.1초', '버프 +100%', '상태추가피해 +500%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '엘리제': ['쿨 17.5초 · 어둠', '혼돈 +300% · 9돌 어둠 받피 +700%', ['쿨 -3.5초', '타수 +6', '적 어둠 받피 +700%', '공+200% · 공/이속+50%'], ['어둠 받피 증폭 +50%', '어둠 받피 증폭 +150%', '증폭 +400% (시너지150↑ 추가 +800%)']],
+    '라이카': ['쿨 14.2초 · 번개', '정전기장 (3타 · 감전 +300%)', ['쿨 -2.9초', '피해 +200%', '상태추가피해 +500%', '공+200% · 공/이속+50%'], ['피해 증폭 +100%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '플레어': ['쿨 17.5초 · 화염', '화상 +300% · 9돌 불 받피 +700%', ['피해 +100%', '상태추가피해 +200%', '적 불 받피 +700%', '공+200% · 공/이속+50%'], ['불 받피 증폭 +50%', '불 받피 증폭 +150%', '증폭 +400% (시너지150↑ 추가 +800%)']],
+    '카엘': ['쿨 15.2초 · 어둠', '100% 혼돈(20초) · 동료 타격수 ×3.5 (닼로 필수)', ['쿨 -3.1초', '상태추가피해 +300%', '버프 +100%', '공+200% · 공/이속+50%'], ['버프 +100%', '버프 증폭 +150%', '시너지100↑ 버프 증폭 +500%']],
+    '셀렌': ['쿨 17.5초 · 번개', '100% 감전(20초) · 강타 타격수 ×4.25 (사신 필수)', ['상태추가피해 +100%', '쿨 -5.5초', '버프 +100%', '공+200% · 공/이속+50%'], ['버프 +100%', '버프 증폭 +150%', '시너지100↑ 단일강타+500% · 증폭+500%']],
+    '루비': ['쿨 16초 · 화염', '100% 화상(20초) · 9돌 무방비(3상태 +1,000%)', ['상태추가피해 +100%', '쿨 -4초', '영구 무방비(3상태↑ +1,000%)', '공+200% · 공/이속+50%'], ['무방비 +1,000%', '격화룬 장착 시 무방비 +4,000%', '무방비 +10,000% (어둠사신 종결)']],
+    '묵영': ['확률 10% · 어둠', '2차 어둠 메인딜 (5타)', ['피해 +100%', '상태추가피해 +300%', '2차 전직 피해 +1,500%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '레이나': ['확률 10% · 화염', '2차 화염 메인딜 (5타)', ['상태추가피해 +100%', '타수 +10', '2차 전직 피해 +1,500%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '일레나': ['확률 10% · 번개', '2차 번개 메인딜 (5타)', ['피해 +100%', '타수 +10', '2차 전직 피해 +1,500%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '피해 증폭 +700%']],
+    '세리아': ['쿨 16.4초 · 어둠', '변신 수호신 장착 시 최피 +1,100%', ['버프 +50%', '지속 +10초', '버프 +300%', '공+200% · 공/이속+50%'], ['수호신3돌↑ 모피 증폭 +100%', '6돌↑ 모피 증폭 +250%', '9돌↑ 모피 증폭 +1,500% (19.5배)']],
+    '카엔': ['쿨 20초 · 화염', '10초간 모든 스킬 피해(곱) +740% (앜메 필수)', ['버프 +50%', '지속 +10초', '버프 +300%', '공+200% · 공/이속+50%'], ['버프 증폭 +50%', '버프 증폭 +150%', '시너지100↑ 버프 증폭 +500%']],
+    '엘리시아': ['쿨 20초 · 번개', '10초간 패시브 효율 증가 (영원 과성장 1번 고정)', ['버프 +50%', '지속 +10초', '버프 +150%', '공+200% · 공/이속+50%'], ['버프 증폭 +50%', '2차 전직 증폭 +100%', '3차 전직 증폭 +230%']],
+    '칼리아': ['확률 10% · 화염', '3차 화염 메인딜 (5타)', ['상태추가피해 +100%', '타수 +10', '3차 전직 피해 +3,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '카이렌': ['확률 10% · 번개', '3차 번개 메인딜 (5타)', ['피해 +100%', '타수 +10', '3차 전직 피해 +3,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '모르반': ['확률 10% · 어둠', '3차 어둠 메인딜 (5타)', ['피해 +100%', '상태추가피해 +300%', '3차 전직 피해 +3,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +200%', '3차 전직 증폭 +1,500%']],
+    '솔라리스': ['쿨 14.3초 · 화염', '모속피 +1,350% · 9돌 붕괴(받피 +1,500%)', ['버프 +50%', '상태추가피해 +300%', '영구 붕괴(받피 +1,500%)', '공+200% · 공/이속+50%'], ['시너지100↑ 모속받피 증폭 +200%', '시너지300↑ 모속받피 증폭 +600%', '시너지600↑ 모속받피 증폭 +1,700%']],
+    '현묵': ['쿨 20초 · 보유효과', '3차 주속성 보유효과 전용 (미장착 1각 필수)', ['버프 +50%', '지속 +10초', '버프 +300%', '공+200% · 공/이속+50%'], ['(보유) 3차10%↑ 주속피 +3,000% 곱', '(보유) 50%↑ 주속피 +9,000% 곱', '(보유) 최대 시 주속피 +30,000% 곱']],
+    '이그니스': ['쿨 14초 · 화염', '100% 화상(20초) · 9돌 쿨-7초(한계초월 난사!)', ['피해 +100%', '상태추가피해 +300%', '쿨 -7초 (한계초월 시 0초)', '공+200% · 공/이속+50%'], ['시너지200↑ 불 받피 +300%', '시너지400↑ 불 받피 +1,200%', '시너지600↑ 불 받피 증폭 +2,500%']],
+    '제논': ['쿨 12초 · 번개', '100% 감전(20초) · 9돌 쿨-6초(한계초월 난사!)', ['피해 +100%', '상태추가피해 +300%', '쿨 -6초 (한계초월 시 0초)', '공+200% · 공/이속+50%'], ['시너지200↑ 번개 받피 +300%', '시너지400↑ 번개 받피 +1,200%', '시너지600↑ 번개 받피 증폭 +2,500%']],
+    '다미안': ['쿨 16초 · 어둠', '100% 혼돈(20초) · 9돌 쿨-8초(한계초월 난사!)', ['피해 +100%', '상태추가피해 +300%', '쿨 -8초 (한계초월 시 0초)', '공+200% · 공/이속+50%'], ['시너지200↑ 어둠 받피 +300%', '시너지400↑ 어둠 받피 +1,200%', '시너지600↑ 어둠 받피 증폭 +2,500%']],
+    '화련': ['확률 10% · 화염', '4차 화염 종결 메인딜 (5타 · 900,000%)', ['상태추가피해 +100%', '타수 +10', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '청운': ['확률 10% · 번개', '4차 번개 종결 메인딜 (5타 · 1,000,000%)', ['피해 +100%', '타수 +10', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '자월': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (5타 · 1,000,000%)', ['피해 +100%', '상태추가피해 +300%', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']]
+  };
+
+  function showDeckTooltip(ev, type, cleanName, brk, awk) {
+    const data = (type === 'skill' ? DECK_SKILL_TOOLTIPS : DECK_HERO_TOOLTIPS)[cleanName];
+    if (!data) return;
+    let tip = document.getElementById('deck_hover_tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'deck_hover_tooltip';
+      document.body.appendChild(tip);
+    }
+    const [metaTxt, baseDesc, brks, awks] = data;
+    const bNum = parseInt(brk, 10) || 0, aNum = parseInt(awk, 10) || 0;
+    const bSteps = [3, 6, 9, 10];
+    tip.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+        <strong style="font-size:13.5px; color:#fde047;">${cleanName}</strong>
+        <span class="mini-tag" style="background:#1e293b; border:1px solid #475569; color:#cbd5e1; font-size:10px; padding:1px 6px;">${metaTxt}</span>
+      </div>
+      <div style="color:#e2e8f0; font-weight:700; margin-bottom:4px;">${baseDesc}</div>
+      <div class="dtt-sec-title">돌파 효과 (현재 ${bNum}돌)</div>
+      ${brks.map((txt, i) => `<div class="dtt-line ${bNum >= bSteps[i] ? 'is-hit' : ''}">X${bSteps[i]} · ${txt}</div>`).join('')}
+      <div class="dtt-sec-title">각성 효과 (현재 ${aNum}각)</div>
+      ${awks.map((txt, i) => `<div class="dtt-line ${aNum >= (i + 1) ? 'is-awk-hit' : ''}">X${i + 1} · ${txt}</div>`).join('')}
+    `;
+    moveDeckTooltip(ev);
+    tip.classList.add('visible');
+  }
+
+  function moveDeckTooltip(ev) {
+    const tip = document.getElementById('deck_hover_tooltip');
+    if (!tip || !ev) return;
+    const pad = 14, w = 320, h = tip.offsetHeight || 250;
+    let x = (ev.clientX || 0) + 16;
+    let y = (ev.clientY || 0) + 16;
+    if (x + w > window.innerWidth - pad) x = Math.max(pad, (ev.clientX || 0) - w - 16);
+    if (y + h > window.innerHeight - pad) y = Math.max(pad, window.innerHeight - h - pad);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  function hideDeckTooltip() {
+    const tip = document.getElementById('deck_hover_tooltip');
+    if (tip) tip.classList.remove('visible');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.deck-slot-card') && !e.target.closest('.deck-qcard-tip')) hideDeckTooltip();
+  });
 
   function getDeckResolvedContext() {
     const job = currentRuneJob || 'reaper';
@@ -25809,9 +26325,11 @@
       ? (deckHelperPref.gyeokhwa === 'on')
       : (ownedRunes.has('anc_ar_gyeokhwa') || ownedRunes.has('ete_ar_gyeokhwa') || ownedRunes.has('imm_ar_gyeokhwa'));
     const ec10 = deckHelperPref.elemCreate10 !== 'auto' ? (deckHelperPref.elemCreate10 === 'on') : Boolean(hasElemCreate10);
-    const highWeap = deckHelperPref.highWeap !== 'auto'
-      ? (deckHelperPref.highWeap === 'on')
-      : [masterEquipRefine.scythe, masterEquipRefine.orb, masterEquipRefine.accessory].some(v => v >= 0);
+    const eternalWeaps = {
+      scythe: (masterEquipRefine.scythe ?? -1) >= 0,
+      orb:    (masterEquipRefine.orb ?? -1) >= 0,
+      acc:    (masterEquipRefine.accessory ?? -1) >= 0
+    };
 
     let synPts = 0;
     if (deckHelperPref.synPts !== 'auto') {
@@ -25822,46 +26340,43 @@
       ['skill', 'hero'].forEach(tp => {
         Object.values(unionUserSpecs[tp] || {}).forEach(sp => {
           if (!sp || !sp.owned || !sp.awk) return;
-          const pt = sp.grade === 'mythic' ? 15 : (sp.grade === 'legend' ? 3 : 2);
-          estSyn += sp.awk * pt;
+          estSyn += sp.awk * (sp.grade === 'mythic' ? 15 : (sp.grade === 'legend' ? 3 : 2));
         });
       });
       synPts = Math.max(domSyn, estSyn);
     }
 
     return {
-      job, elem, stageTier, slots, lv3, lv4,
+      job, elem, stageTier, slots, lv1, lv2, lv3, lv4,
+      is2ndPlus: ['2nd', '3rd', '3rd35', '4th'].includes(stageTier),
       is3rdPlus: ['3rd', '3rd35', '4th'].includes(stageTier),
       is4th: stageTier === '4th',
-      overgrowth, hasCurse, hasGyeokhwa, ec10, highWeap,
+      overgrowth, hasCurse, hasGyeokhwa, ec10, eternalWeaps,
       guardianType: deckHelperPref.guardianType || 'trans',
       synPts
     };
   }
 
-  // ★ 상태이상 3종 전용 매핑 (화상 'burn' · 감전 'shock' · 혼돈 'chaos'만 상태이상!)
   function getDeckUnitStatuses(type, cleanName, awk) {
     if (type === 'skill') {
       if (cleanName === '지옥불베기' || cleanName === '메테오' || cleanName === '플레임 버스트') return ['burn'];
       if (cleanName === '불벼락') return awk >= 2 ? ['burn'] : [];
       if (cleanName === '뇌전검무') return awk >= 2 ? ['shock'] : [];
       if (cleanName === '암흑붕괴' || cleanName === '그림자 포효') return awk >= 2 ? ['chaos'] : [];
-      if (cleanName === '썬더 슬래시' || cleanName === '썬더 익스큐션') return ['shock'];
-      if (cleanName === '어둠폭발' || cleanName === '사신의 낫') return ['chaos'];
+      if (cleanName === '썬더 슬래시') return ['shock'];
+      if (cleanName === '어둠폭발' || cleanName === '사신의 낫' || cleanName === '어둠낙뢰') return ['chaos'];
       return [];
     }
-    if (['루비', '케인', '이그니스', '오로라'].includes(cleanName)) return ['burn'];
-    if (['셀렌', '백운귀', '제논', '바토리'].includes(cleanName)) return ['shock'];
-    if (['카엘', '리리스', '다미안', '나찰'].includes(cleanName)) return ['chaos'];
+    if (['루비', '케인', '이그니스', '이블린', '오로라', '페이'].includes(cleanName)) return ['burn'];
+    if (['셀렌', '백운귀', '제논', '바토리', '엘리'].includes(cleanName)) return ['shock'];
+    if (['카엘', '리리스', '다미안', '나찰', '데미나'].includes(cleanName)) return ['chaos'];
     return [];
   }
 
   function getDeckUnitCatalogWithSpecs(type, useIdeal = false) {
     return getUnionCatalog(type).map(u => {
       const cleanName = u.name.split('(')[0].trim();
-      if (useIdeal) {
-        return { ...u, cleanName, owned: true, lv: 180, brk: 10, awk: 3 };
-      }
+      if (useIdeal) return { ...u, cleanName, owned: true, lv: 180, brk: 10, awk: 3 };
       const sp = (unionUserSpecs[type] || {})[u.uid];
       const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
       const awk = owned ? Math.min(3, Math.max(0, parseInt(sp.awk, 10) || 0)) : 0;
@@ -25870,104 +26385,170 @@
     }).filter(u => u.owned);
   }
 
-  function scoreSingleDeckSkill(u, ctx, activeStatusSet, allHeroesOwned) {
+  // ★ 아크메이지 딜스킬 실질 계수 산출 (차수 무관하게 2/3/4차 + 초보 랜덤 신화 중 최고 화력 자동 선택!)
+  function calcMageMainSkillPower(u, ctx) {
     const n = u.cleanName, b = u.brk, a = u.awk;
-    const { job, elem, is3rdPlus, is4th, lv4, ec10, highWeap, guardianType, synPts } = ctx;
+    const isMatchElem = (ctx.elem === 'fire' && u.attr === '🔥') || (ctx.elem === 'light' && u.attr === '⚡') || (ctx.elem === 'dark' && u.attr === '🌑');
+    const elemMult = isMatchElem ? 2.5 : 0.45;
+    const m4 = ['블레이즈 이럽션', '플라즈마 이럽션', '어비스 이럽션'];
+    const m3 = ['플레어 필라', '볼트 스파이럴', '블랙 베일'];
+    const m2 = ['인페르노 크라운', '썬더 익스큐션', '암영참'];
+
+    if (m4.includes(n)) {
+      const base = 35000 * (1 + b * 0.15);
+      const brk9 = (b >= 9 && ctx.is4th) ? 101 : 1;
+      const brk10 = b >= 10 ? 8 : 1;
+      const awkM = (a >= 2 ? 6 : 1) * (a >= 3 && ctx.is4th ? 51 : 1);
+      return { power: base * brk9 * brk10 * awkM * elemMult, tierLbl: '4차 메인딜' };
+    }
+    if (m3.includes(n)) {
+      const base = 22000 * (1 + b * 0.15);
+      const brk9 = (b >= 9 && ctx.is3rdPlus) ? 31 : 1;
+      const brk10 = b >= 10 ? 8 : 1;
+      const awkM = (a >= 2 ? 3 : 1) * (a >= 3 && ctx.is3rdPlus ? 16 : 1);
+      return { power: base * brk9 * brk10 * awkM * elemMult, tierLbl: '3차 메인딜' };
+    }
+    if (m2.includes(n)) {
+      const base = 12000 * (1 + b * 0.12);
+      const brk9 = (b >= 9 && ctx.is2ndPlus) ? 16 : 1;
+      const brk10 = b >= 10 ? 8 : 1;
+      const awkM = (a >= 2 ? 3 : 1) * (a >= 3 ? 8 : 1);
+      return { power: base * brk9 * brk10 * awkM * elemMult, tierLbl: '2차 메인딜' };
+    }
+    // 초보 랜덤 신화 공격 스킬 (화염토네이도, 썬더스톰, 어둠방출, 메테오 등)
+    const randDealers = ['화염 토네이도', '썬더 스톰', '어둠 방출', '메테오', '사신의 낫', '연쇄 낙뢰', '썬더 슬래시', '어둠폭발'];
+    if (randDealers.includes(n)) {
+      const base = 5000 * (1 + b * 0.12) * (1 + a * 1.5);
+      return { power: base * elemMult, tierLbl: '초반 신화딜' };
+    }
+    return { power: 0, tierLbl: '' };
+  }
+
+  // ★ 다크로드 딜영웅 실질 계수 산출 (차수 무관하게 2/3/4차 + 초보 랜덤 신화 중 최고 화력 자동 선택!)
+  function calcLordMainHeroPower(u, ctx) {
+    const n = u.cleanName, b = u.brk, a = u.awk;
+    const isMatchElem = (ctx.elem === 'fire' && u.attr === '🔥') || (ctx.elem === 'light' && u.attr === '⚡') || (ctx.elem === 'dark' && u.attr === '🌑');
+    const elemMult = isMatchElem ? 2.5 : 0.45;
+    const h4 = ['화련', '청운', '자월'];
+    const h3 = ['칼리아', '카이렌', '모르반'];
+    const h2 = ['레이나', '일레나', '묵영'];
+
+    if (h4.includes(n)) {
+      const base = 950000 * (1 + b * 0.15);
+      const brk9 = (b >= 9 && ctx.is4th) ? 101 : 1;
+      const awkM = (a >= 2 ? 6 : 1) * (a >= 3 && ctx.is4th ? 51 : 1);
+      return { power: base * brk9 * awkM * elemMult, tierLbl: '4차 메인딜' };
+    }
+    if (h3.includes(n)) {
+      const base = 250000 * (1 + b * 0.15);
+      const brk9 = (b >= 9 && ctx.is3rdPlus) ? 31 : 1;
+      const awkM = (a >= 2 ? 3 : 1) * (a >= 3 && ctx.is3rdPlus ? 16 : 1);
+      return { power: base * brk9 * awkM * elemMult, tierLbl: '3차 메인딜' };
+    }
+    if (h2.includes(n)) {
+      const base = 30000 * (1 + b * 0.12);
+      const brk9 = (b >= 9 && ctx.is2ndPlus) ? 16 : 1;
+      const awkM = (a >= 2 ? 3 : 1) * (a >= 3 ? 8 : 1);
+      return { power: base * brk9 * awkM * elemMult, tierLbl: '2차 메인딜' };
+    }
+    const randDealers = ['시라누이', '아스타로테', '백운요', '라이카', '이블린', '리리스'];
+    if (randDealers.includes(n)) {
+      return { power: 8000 * (1 + b * 0.12) * (1 + a * 1.5) * elemMult, tierLbl: '초반 신화딜' };
+    }
+    return { power: 0, tierLbl: '' };
+  }
+
+  function scoreSingleDeckSkill(u, ctx, activeStatusSet, bestMageMainUid) {
+    const n = u.cleanName, b = u.brk, a = u.awk;
+    const { job, elem, is3rdPlus, is4th, lv4, ec10, eternalWeaps, guardianType, synPts } = ctx;
     const elemDebSk = elem === 'fire' ? '불벼락' : (elem === 'light' ? '뇌전검무' : '암흑붕괴');
-    const mage4Sk   = elem === 'fire' ? '블레이즈 이럽션' : (elem === 'light' ? '플라즈마 이럽션' : '어비스 이럽션');
-    const mage3Sk   = elem === 'fire' ? '플레어 필라' : (elem === 'light' ? '볼트 스파이럴' : '블랙 베일');
-    const mage2Sk   = elem === 'fire' ? '인페르노 크라운' : (elem === 'light' ? '썬더 익스큐션' : '암영참');
     const elemStatus = elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos');
     const stCnt = activeStatusSet.size;
 
-    // 1. 아크메이지 1번 슬롯 메인딜
-    if (job === 'mage') {
-      if (n === mage4Sk && is4th) return { score: 900000 + a * 180000 + b * 12000, role: '4차 1번 메인딜', pinFirst: true, multTxt: '4차 주력딜' };
-      if (n === mage3Sk && is3rdPlus) return { score: 650000 + a * 120000 + b * 9000, role: '3차 1번 메인딜', pinFirst: true, multTxt: '3차 주력딜' };
-      if (n === mage2Sk && !is3rdPlus) return { score: 350000 + a * 50000 + b * 4000, role: '1~2차 1번 메인딜', pinFirst: true, multTxt: '초·중반 주력딜' };
+    // 1. 아크메이지 최강 메인딜 1번 슬롯 고정 (차수 무관 보유 중 최고 화력!)
+    if (job === 'mage' && bestMageMainUid && u.uid === bestMageMainUid) {
+      const pInfo = calcMageMainSkillPower(u, ctx);
+      return { score: 990000, role: `1번 ${pInfo.tierLbl}`, pinFirst: true, multTxt: `${b}돌·${a}각 주력` };
     }
 
-    // 2. 직업 전용 핵심 버프 (명함부터 바로 사용!)
+    // 2. 직업 전용 버프 (명함부터 바로 사용!)
     if (job === 'reaper' && n === '썬더 오빗') {
-      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 3 + b * 1.8)));
+      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 4.4 + b * 2.1)));
       return { score: m * 4, role: '사신 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
     }
     if (job === 'mage' && n === '지옥불베기') {
-      const m = a === 3 ? (synPts >= 100 ? 168.75 : 52.5) : (a === 2 ? 52.5 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 5 + b * 0.6)));
-      return { score: m * 6, role: '앜메 전용 (화상)', multTxt: `타수×5 · ${m.toFixed(1)}배` };
+      const m = a === 3 ? (synPts >= 100 ? 168.75 : 52.5) : (a === 2 ? 52.5 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 5 + b * 0.65)));
+      return { score: m * 6, role: '앜메 전용 (화상)', multTxt: `타수곱 · ${m.toFixed(1)}배` };
     }
     if (job === 'lord' && n === '보이드 펄스') {
-      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 3.6 + b * 1.8)));
+      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 4.4 + b * 2.1)));
       return { score: m * 4, role: '닼로 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
     }
 
     // 3. 전 직업 공용 핵심 버프
     if (n === '오버드라이브') {
-      const m = a === 3 ? 650 : (a === 2 ? 220 : (a === 1 ? 95 : (b >= 9 ? 45 : 10 + b * 3)));
-      return { score: m * 2.6, role: '전직업 1순위 버프', multTxt: `공용 코어 (${a > 0 ? a + '각' : b + '돌'})` };
+      const m = a === 3 ? 650 : (a === 2 ? 230 : (a === 1 ? 100 : (b >= 9 ? 45 : 10 + b * 3)));
+      return { score: m * 2.6, role: '전직업 최우선 버프', multTxt: `패시브 효율 증폭` };
     }
     if (n === '크림슨 웨이브') {
-      const m = highWeap ? (220 + a * 35) : (4.8 + b * 0.6 + a * 5);
-      return { score: m * 2.2, role: highWeap ? '출혈 필수 고정!' : '출혈 곱연산(380%)', multTxt: highWeap ? '무기 출혈 증폭!' : '명함 4.8배 곱' };
+      const brkBonus = 1 + (b >= 3 ? 0.75 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 5.0 : 0);
+      const awkBonus = 1 + (a >= 1 && eternalWeaps.scythe ? 1.0 : 0) + (a >= 2 && eternalWeaps.orb ? 2.5 : 0) + (a >= 3 && eternalWeaps.acc ? 6.0 : 0);
+      const m = 1 + 3.8 * brkBonus * awkBonus;
+      const anyEternal = eternalWeaps.scythe || eternalWeaps.orb || eternalWeaps.acc;
+      return { score: m * (anyEternal ? 3.2 : 2.0), role: '출혈 받피증 (곱)', multTxt: `약 ${Math.round(m)}배` };
     }
     if (n === '엘리멘탈 차지') {
-      const m = (a === 3 && is3rdPlus) ? 300 : ((a >= 2 && ctx.stageTier !== 'early' && ctx.stageTier !== '1st') ? 140 : (a >= 1 ? 52 : (b >= 10 ? 24 : 4 + b * 1.4)));
-      return { score: m * 1.5, role: '공용 핵심 버프', multTxt: `약 ${m.toFixed(0)}배` };
+      const m = (a === 3 && is3rdPlus) ? 300 : ((a >= 2 && ctx.is2ndPlus) ? 140 : (a >= 1 ? 52 : (b >= 10 ? 24 : (is3rdPlus ? 6 + b * 1.6 : 1.2))));
+      return { score: m * 1.55, role: is3rdPlus ? '3차 핵심 버프' : '3차 전직 시 발동', multTxt: `약 ${Math.round(m)}배` };
     }
 
-    // 4. 9돌 필수 디버프/버프 스킬
+    // 4. 9돌파 필수 디버프/버프 스킬
     if (n === '환영나비') {
-      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수(미달)' };
+      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
       const baseM = a === 3 ? 241 : (a === 2 ? 61 : (a === 1 ? 21 : 11));
       const effM = stCnt >= 2 ? baseM : 1.0;
-      return { score: effM * 1.45, role: stCnt >= 2 ? '2상태이상 버프' : '⚠️ 상태이상 부족!', multTxt: stCnt >= 2 ? `${baseM}배` : '2상태 미달' };
+      return { score: effM * 1.48, role: stCnt >= 2 ? '2상태이상 취약' : '상태이상 2종 필요', multTxt: stCnt >= 2 ? `${baseM}배` : '조건 미달' };
     }
     if (n === elemDebSk) {
-      if (b < 9) return { score: 0.5, role: '9돌 미만 제외', multTxt: '9돌 필수(미달)' };
-      const rawM = a === 3 ? 111 : (a === 2 ? 21 : (a === 1 ? 21 : 11));
+      if (b < 9) return { score: 0.5, role: '9돌 미만 제외', multTxt: '9돌 필수' };
+      const rawM = a === 3 ? 111 : (a >= 1 ? 21 : 11);
       const m = ec10 ? (1 + (rawM - 1) * 8) : rawM;
-      const lv75Boost = (is4th && lv4 >= 75 && job !== 'lord') ? 5000 : 1;
+      const lv75 = (is4th && lv4 >= 75 && job !== 'lord');
       const hasElemSt = activeStatusSet.has(elemStatus) || a >= 2;
       const effM = hasElemSt ? m : 1.5;
-      return { score: effM * 1.55 * (lv75Boost > 1 ? 25 : 1), role: lv75Boost > 1 ? '★4차 Lv.75 낙인!' : (ec10 ? '★원소창조 881배!' : '주속성 디버프'), multTxt: `${Math.round(effM)}배${a >= 2 ? '+상태' : ''}` };
+      return { score: effM * 1.55 * (lv75 ? 25 : 1), role: lv75 ? '4차 Lv.75 낙인' : (ec10 ? '원소창조 881배' : '주속성 디버프'), multTxt: `${Math.round(effM)}배` };
     }
     if (n === '그림자 포효') {
-      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수(미달)' };
-      const baseM = a === 3 ? 111 : (a === 2 ? 21 : (a === 1 ? 21 : 11));
+      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
+      const baseM = a === 3 ? 111 : (a >= 1 ? 21 : 11);
       const fireMage80 = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80);
       const effM = fireMage80 ? baseM * 51 : baseM;
-      return { score: effM * 1.35, role: fireMage80 ? '★불앜메 Lv.80 종결!' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80 ? '5,661배 종결' : `${baseM}배` };
+      return { score: effM * 1.35, role: fireMage80 ? '불앜메 Lv.80 종결' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80 ? '5,661배' : `${baseM}배` };
     }
 
-    // 5. 보조 / 초반 / 빈칸 국밥 스킬
+    // 5. 보조 / 초반 / 빈칸 국밥
     if (n === '원소돌파') {
-      const m = a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 2 + b * 0.25));
-      return { score: m * 1.2, role: a >= 1 ? '서브 버프' : '초반 모속피', multTxt: a >= 1 ? `${m}배` : '모속피 버프' };
+      const m = a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 2.5 + b * 0.25));
+      return { score: m * 1.25, role: a >= 1 ? '최피 증폭 버프' : '모속피 버프', multTxt: a >= 1 ? `${m}배` : '모속피 +750%' };
     }
-    if (n === '심판의 인장') {
-      const m = 4 + b * 0.45 + a * 2.5;
-      return { score: m, role: '최종피해 국밥', multTxt: '명함 사용 OK' };
+    if (n === '심판의 인장') return { score: 4.5 + b * 0.45 + a * 2.5, role: '최종피해 국밥', multTxt: '명함 사용 가능' };
+    if (n === '레디언스') {
+      const m = guardianType === 'mark' ? (a === 3 ? 14.5 : (a === 2 ? 4.5 : (a === 1 ? 2.8 : 4.2 + b * 0.3))) : 1.2;
+      return { score: m * 1.15, role: guardianType === 'mark' ? '표식 수호신 버프' : '표식 전용(비추천)', multTxt: guardianType === 'mark' ? `약 ${m.toFixed(1)}배` : '변신 미적용' };
     }
-    if (n === '래디언스') {
-      const m = guardianType === 'mark' ? (a === 3 ? 14.5 : (a === 2 ? 4.5 : (a === 1 ? 2.8 : 4.2 + b * 0.3))) : 1.5;
-      return { score: m * 1.15, role: guardianType === 'mark' ? '표식 수호신 버프' : '표식 전용(미적용)', multTxt: guardianType === 'mark' ? `약 ${m.toFixed(1)}배` : '변신 시 비추천' };
+    if (n === '전투태세') return { score: 6.5 + b * 0.2, role: '초반 공증·이속', multTxt: '공 +9,800%' };
+    if (n === '집중모드') return { score: 6.0 + b * 0.2, role: '초반 크피 버프', multTxt: '크피 +200%' };
+    if (n === '불기둥' || n === '신속베기') return { score: 4.5 + b * 0.15, role: '초반 확률형 딜', multTxt: '초반 딜링' };
+    if (['플레임 펄스', '썬더 펄스', '다크 펄스'].includes(n)) return { score: 0.3, role: '미장착 보유효과', multTxt: '장착 불필요' };
+    if (['썬더 슬래시', '어둠폭발', '메테오', '플레임 버스트', '사신의 낫', '어둠낙뢰'].includes(n)) {
+      return { score: 2.5 + b * 0.12 + a * 0.6, role: '상태이상 / 초반딜', multTxt: getDeckUnitStatuses('skill', n, a).length ? '상태이상 부여' : '딜 보조' };
     }
-
-    // 초반 특급/전설 & 상태이상 보조
-    if (n === '전투태세') return { score: 6.5 + b * 0.2, role: '초반 공증·이속', multTxt: '풀돌 공+9,800%' };
-    if (n === '집중모드') return { score: 6.0 + b * 0.2, role: '초반 크피 버프', multTxt: '풀돌 크피+200%' };
-    if (n === '불기둥' || n === '신속베기') return { score: 4.5 + b * 0.15, role: '초반 확률형 딜', multTxt: '초반 딜 보조' };
-    if (['썬더 슬래시', '어둠폭발', '메테오', '플레임 버스트', '사신의 낫'].includes(n)) {
-      return { score: 2.2 + b * 0.1, role: '상태이상 보조', multTxt: n === '썬더 슬래시' ? '감전 50%' : (n === '어둠폭발' || n === '사신의 낫' ? '혼돈 부여' : '화상 부여') };
-    }
-    return { score: 1.0 + a * 0.5 + b * 0.05, role: '일반 신화', multTxt: `${b}돌 ${a}각` };
+    return { score: 1.5 + a * 0.6 + b * 0.08, role: '일반 신화', multTxt: `${b}돌·${a}각` };
   }
 
-  function scoreSingleDeckHero(u, ctx, activeStatusSet, allOwnedHeroes, allOwnedSkills) {
+  function scoreSingleDeckHero(u, ctx, activeStatusSet, allOwnedHeroes, allOwnedSkills, bestLordMainUid) {
     const n = u.cleanName, b = u.brk, a = u.awk;
-    const { job, elem, is3rdPlus, is4th, overgrowth, hasGyeokhwa, guardianType, synPts } = ctx;
-    const lord4Hr = elem === 'fire' ? '화련' : (elem === 'light' ? '청운' : '자월');
-    const lord3Hr = elem === 'fire' ? '칼리아' : (elem === 'light' ? '카이렌' : '모르반');
+    const { job, elem, is4th, overgrowth, hasGyeokhwa, guardianType, synPts } = ctx;
     const oldElemHr = elem === 'fire' ? '플레어' : (elem === 'light' ? '프레이야' : '엘리제');
     const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
     const elemStatus = elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos');
@@ -25980,38 +26561,39 @@
     const eliAwk = elisiaHr ? elisiaHr.awk : -1;
     const isOvergrowthGrad = (overgrowth === 'off') || (solarisHr && solarisHr.brk >= 9 && (overAwk >= 3 || overAwk > eliAwk));
 
-    // 1. 다크로드 메인딜 영웅
-    if (job === 'lord') {
-      if (n === lord4Hr && is4th) return { score: 900000 + a * 180000 + b * 12000, role: '4차 메인딜 영웅', pinFirst: isOvergrowthGrad, multTxt: '4차 주력딜' };
-      if (n === lord3Hr && is3rdPlus) return { score: 650000 + a * 120000 + b * 9000, role: '3차 메인딜 영웅', pinFirst: isOvergrowthGrad, multTxt: '3차 주력딜' };
+    // 1. 다크로드 최강 메인딜 영웅 (차수 무관 보유 중 최고 화력!)
+    if (job === 'lord' && bestLordMainUid && u.uid === bestLordMainUid) {
+      const pInfo = calcLordMainHeroPower(u, ctx);
+      return { score: 990000, role: pInfo.tierLbl, pinFirst: isOvergrowthGrad, multTxt: `${b}돌·${a}각 주력` };
     }
 
-    // 2. 엘리시아(과성장) vs 솔라리스(졸업)
+    // 2. 엘리시아(과성장) vs 솔라리스(9돌 붕괴 + 시너지 100/300/600 증폭)
     if (n === '엘리시아') {
       if (overgrowth === 'eternal' && b >= 3 && !isOvergrowthGrad) {
         const m = a === 3 ? 2428037 : (a === 2 ? 659425 : (a === 1 ? 237783 : (b >= 10 ? 105898 : 3000 * b)));
-        return { score: 500000 + m * 0.1, role: '★1번 슬롯 (영원 과성장)', pinFirst: true, multTxt: `약 ${formatKoreanNumber(Math.round(m))}배` };
+        return { score: 550000 + m * 0.1, role: '1번 슬롯 (영원 과성장)', pinFirst: true, multTxt: `약 ${formatKoreanNumber(Math.round(m))}배` };
       }
       if (overgrowth === 'ancient' && b >= 3 && !isOvergrowthGrad) {
         const m = a === 3 ? 85 : (a === 2 ? 30 : (a === 1 ? 14 : 6 + b * 0.4));
         return { score: m * 1.4, role: '고대 과성장 (저효율)', pinFirst: true, multTxt: `약 ${m.toFixed(0)}배` };
       }
       const m = a === 3 ? 67.2 : (a === 2 ? 19.8 : (a === 1 ? 8.35 : 4.5));
-      return { score: isOvergrowthGrad ? m * 0.6 : m, role: isOvergrowthGrad ? '과성장 졸업(솔라리스 우위)' : '레벨 버퍼', multTxt: `노과성장 ${m.toFixed(1)}배` };
+      return { score: isOvergrowthGrad ? m * 0.55 : m, role: isOvergrowthGrad ? '과성장 졸업' : '패시브 버퍼', multTxt: `노과성장 ${m.toFixed(1)}배` };
     }
     if (n === '솔라리스') {
-      if (b < 9) return { score: 3 + b * 0.4, role: '9돌 미만 (육성중)', multTxt: '9돌 모피증 필수' };
-      const m = isOvergrowthGrad ? (320 + a * 90) : (45 + a * 20);
-      return { score: m * 2.2, role: isOvergrowthGrad ? '★과성장 졸업 종결!' : '노과성장 시 투입', multTxt: isOvergrowthGrad ? '졸업 0티어' : '과성장 시 대기' };
+      if (b < 9) return { score: 3.5 + b * 0.4, role: '9돌 미만 (육성중)', multTxt: '9돌 붕괴(16배) 필수' };
+      const ampPct = (a >= 1 && synPts >= 100 ? 200 : 0) + (a >= 2 && synPts >= 300 ? 600 : 0) + (a >= 3 && synPts >= 600 ? 1700 : 0);
+      const m = 16 * (1 + ampPct / 100);
+      return { score: isOvergrowthGrad ? m * 2.4 : m * 0.7, role: isOvergrowthGrad ? '과성장 졸업 종결' : '붕괴 디버퍼', multTxt: `약 ${Math.round(m)}배` };
     }
 
     // 3. 직업 전용 영웅
     if (job === 'reaper' && n === '셀렌') {
-      const m = a === 3 ? (synPts >= 100 ? 1012.5 : 56.25) : (a === 2 ? 56.25 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 4 + b * 0.8)));
+      const m = a === 3 ? (synPts >= 100 ? 1012.5 : 56.25) : (a === 2 ? 56.25 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 4.25 + b * 0.8)));
       return { score: m * 3.5, role: '사신 전용 (감전)', multTxt: `약 ${m.toFixed(1)}배` };
     }
     if (job === 'mage' && n === '카엔') {
-      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 6 + b * 2)));
+      const m = a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 7.4 + b * 2)));
       return { score: m * 3.5, role: '앜메 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
     }
     if (job === 'lord' && n === '카엘') {
@@ -26019,61 +26601,183 @@
       return { score: m * 3.5, role: '닼로 전용 (혼돈)', multTxt: `약 ${m.toFixed(1)}배` };
     }
     if (job === 'lord' && n === '백운귀') {
-      if (a < 3) return { score: 2.5, role: '3각 필수 (감전 유틸)', multTxt: '3각 시 501배!' };
-      return { score: 501 * 2.5, role: '닼로 필수 (감전)', multTxt: '상시 501배' };
+      if (a < 3 || synPts < 300) return { score: 2.8, role: '3각·시너지300 필수', multTxt: a >= 3 ? '시너지 300↓' : '감전 유틸' };
+      return { score: 501 * 2.6, role: '닼로 필수 (감전)', multTxt: '상시 501배' };
     }
 
-    // 4. 전 직업 공용 핵심 영웅
+    // 4. 공용 필수 (나리타)
     if (n === '나리타') {
-      if (a < 3) return { score: 0.2, role: '3각 미만 미발동', multTxt: '무조건 3각 필수!' };
+      if (a < 3) return { score: 0.2, role: '3각 미만 미발동', multTxt: '3각 필수' };
       return { score: 501 * 2.6, role: '전직업 필수 3각', multTxt: '상시 501배' };
     }
 
-    // 주속성 디버퍼 (신영웅 vs 구영웅 — 신영웅은 상태이상 부여 + 시너지 600점 3각!)
+    // 5. 주속성 디버퍼 (신영웅 시너지 200/400/600 vs 구영웅 9돌+)
     if (n === newElemHr) {
-      const m = a === 3 ? (synPts >= 600 ? 260 : 65) : (a === 2 ? 65 : (a === 1 ? 25 : (b >= 9 ? 9 : 2.5 + b * 0.5)));
-      const synWarn = (a === 3 && synPts < 600) ? ' (시너지600↓)' : '';
-      return { score: m * 1.9, role: `주속성 신영웅 (+상태)${synWarn}`, multTxt: `약 ${m}배` };
+      const incPct = (a >= 1 && synPts >= 200 ? 300 : 0) + (a >= 2 && synPts >= 400 ? 1200 : 0);
+      const ampM = (a >= 3 && synPts >= 600) ? 26 : 1;
+      const m = (1 + incPct / 100) * ampM;
+      const lord70Boost = (job === 'lord' && is4th && ctx.lv4 >= 70 && b >= 9) ? 120 : 1;
+      return { score: Math.max(2.5, m) * 1.9 * (lord70Boost > 1 ? 12 : 1), role: lord70Boost > 1 ? '4차 한계초월 난사' : `신영웅 (+상태)`, multTxt: m > 1 ? `약 ${Math.round(m)}배` : '시너지·각성 필요' };
     }
     if (n === oldElemHr) {
-      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수(미달)' };
+      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
       const hasElemSt = activeStatusSet.has(elemStatus);
       const baseM = a === 3 ? (synPts >= 150 ? 120 : 24) : (a === 2 ? 24 : (a === 1 ? 12 : 8));
       const m = hasElemSt ? baseM : 1.5;
-      return { score: m * 1.75, role: hasElemSt ? '주속성 디버퍼' : '⚠️ 주속성 상태 필요', multTxt: `${baseM}배` };
+      return { score: m * 1.75, role: hasElemSt ? '주속성 디버퍼' : '주속성 상태 필요', multTxt: `${baseM}배` };
     }
 
-    // 5. ★ 사신 종결 & 공용 분기: 루비 vs 세리아 vs 케인
+    // 6. 사신 종결 분기: 어둠 사신만 루비 / 화염·번개 사신은 포효 빠진 시점부터 케인 고정!
     if (n === '루비') {
-      if (b < 9) return { score: 1.5, role: '화상 유틸 (9돌 미만)', multTxt: '9돌·3상태 필수' };
+      if (b < 9) return { score: 1.5, role: '화상 유틸 (9돌↓)', multTxt: '9돌·3상태 필수' };
+      if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse) {
+        return { score: 1.4, role: '포효 제거 ➔ 케인 교체', multTxt: '3상태 미달' };
+      }
       const baseM = a === 3 ? (hasGyeokhwa ? 161 : 21) : (a === 2 ? (hasGyeokhwa ? 61 : 21) : (a === 1 ? 21 : 11));
       const effM = stCnt >= 3 ? baseM : 1.4;
-      return { score: effM * 1.5, role: stCnt >= 3 ? `화상 + 3상태 (${hasGyeokhwa ? '격화O' : '격화X'})` : '화상 부여 (3상태 미달)', multTxt: stCnt >= 3 ? `${baseM}배` : '3상태 미달(1배)' };
-    }
-    if (n === '세리아') {
-      if (guardianType !== 'trans') return { score: 1.2, role: '변신 수호신 전용', multTxt: '표식 시 미적용' };
-      const m = a === 3 ? 26 : (a === 2 ? 6.5 : (a === 1 ? 3.5 : 2.2 + b * 0.1));
-      return { score: m * 1.55, role: '변신 모피 증폭 (루비 대체!)', multTxt: a === 3 ? '+1,500% 증폭(약 26배)' : `약 ${m.toFixed(1)}배` };
+      return { score: effM * 1.5, role: stCnt >= 3 ? `어둠/3상태 종결` : '화상 (3상태 미달)', multTxt: stCnt >= 3 ? `${baseM}배` : '3상태 미달' };
     }
     if (n === '케인') {
-      // 화상 부여 + 모속피 400% + 9돌 최피 500% + 1~3각 모속피 증폭(1000/3000/6000%)
-      const m = a === 3 ? 61 : (a === 2 ? 31 : (a === 1 ? 11 : (b >= 9 ? 5.5 : 2.5 + b * 0.25)));
-      return { score: m * 1.52, role: '화상 부여 + 모속피 증폭!', multTxt: a >= 1 ? `+${a===3?'6,000':(a===2?'3,000':'1,000')}% 증폭` : '화상 + 모속피' };
+      const m = a === 3 ? 101 : (a === 2 ? 41 : (a === 1 ? 11 : (b >= 9 ? 5.5 : 3.2 + b * 0.25)));
+      const bonus = (job === 'reaper' && elem !== 'dark') ? 1.85 : 1.45;
+      return { score: m * bonus, role: (job === 'reaper' && elem !== 'dark') ? '화염·번개사신 고정' : '화상 + 모속피 증폭', multTxt: a >= 1 ? `누적 ${m}배` : '화상 + 모속피' };
+    }
+    if (n === '세리아') {
+      if (guardianType !== 'trans') return { score: 1.2, role: '변신 수호신 전용', multTxt: '표식 미적용' };
+      const m = a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.5 : 1.8 + b * 0.1));
+      return { score: m * 1.35, role: '변신 모피 증폭', multTxt: a >= 1 ? `${m}배` : '변신 최피' };
     }
 
-    // 6. 초반/상태이상 영웅
-    if (n === '오로라') return { score: 5.2 + b * 0.15, role: '초반 화상 (50%)', multTxt: '화상 16초' };
-    if (n === '바토리') return { score: 5.0 + b * 0.15, role: '초반 감전 (확률형)', multTxt: '감전 30%' };
-    if (n === '나찰')   return { score: 5.5 + b * 0.15, role: '초반 혼돈 + 강타게이지', multTxt: '확률형 게이지↑' };
-    if (n === '리리스') return { score: 3.0 + b * 0.1, role: '혼돈 부여 (보스용)', multTxt: '혼돈 상태이상' };
-    return { score: 1.0 + a * 0.4 + b * 0.05, role: '일반 신화', multTxt: `${b}돌 ${a}각` };
+    if (n === '현묵') return { score: 0.3, role: '미장착 보유효과', multTxt: '장착 불필요' };
+    if (n === '오로라') return { score: 5.2 + b * 0.15, role: '초반 화상 + 불피', multTxt: '화상 50%' };
+    if (n === '바토리') return { score: 5.0 + b * 0.15, role: '초반 감전 (확률)', multTxt: '감전 30%' };
+    if (n === '나찰')   return { score: 5.5 + b * 0.15, role: '초반 혼돈 + 게이지', multTxt: '확률형 게이지' };
+    if (n === '이블린') return { score: 3.6 + b * 0.15, role: '화상 100% + 불피', multTxt: '불피 +225%' };
+    if (n === '리리스') return { score: 3.6 + b * 0.15, role: '혼돈 100% + 어둠피', multTxt: '어둠피 +225%' };
+    return { score: 1.5 + a * 0.5 + b * 0.08, role: '일반 신화', multTxt: `${b}돌·${a}각` };
   }
 
-  function solveOptimalDeck(ctx, useIdeal = false) {
+  // 각 유닛의 실제 곱연산 배율(realMult) 산출 (하단 종합 배율 대시보드 + 누적 비교용)
+  function getDeckUnitRealMult(u, isSkill, ctx, activeStatusSet, allOwnedHeroes, allOwnedSkills, bestMainUid) {
+    const n = u.cleanName, b = u.brk, a = u.awk;
+    const { job, elem, is3rdPlus, is4th, lv4, ec10, eternalWeaps, guardianType, synPts, overgrowth, hasGyeokhwa } = ctx;
+    const stCnt = activeStatusSet.size;
+
+    if (isSkill) {
+      if (job === 'mage' && bestMainUid && u.uid === bestMainUid) {
+        return Math.max(1, calcMageMainSkillPower(u, ctx).power / 10000);
+      }
+      if ((job === 'reaper' && n === '썬더 오빗') || (job === 'lord' && n === '보이드 펄스')) {
+        return a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 4.4 + b * 2.1)));
+      }
+      if (job === 'mage' && n === '지옥불베기') {
+        return a === 3 ? (synPts >= 100 ? 168.75 : 52.5) : (a === 2 ? 52.5 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 5 + b * 0.65)));
+      }
+      if (n === '오버드라이브') return a === 3 ? 650 : (a === 2 ? 230 : (a === 1 ? 100 : (b >= 9 ? 45 : 10 + b * 3)));
+      if (n === '크림슨 웨이브') {
+        const brkB = 1 + (b >= 3 ? 0.75 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 5.0 : 0);
+        const awkB = 1 + (a >= 1 && eternalWeaps.scythe ? 1.0 : 0) + (a >= 2 && eternalWeaps.orb ? 2.5 : 0) + (a >= 3 && eternalWeaps.acc ? 6.0 : 0);
+        return 1 + 3.8 * brkB * awkB;
+      }
+      if (n === '엘리멘탈 차지') return (a === 3 && is3rdPlus) ? 300 : ((a >= 2 && ctx.is2ndPlus) ? 140 : (a >= 1 ? 52 : (b >= 10 ? 24 : (is3rdPlus ? 6 + b * 1.6 : 1))));
+      if (n === '환영나비') return (b >= 9 && stCnt >= 2) ? (a === 3 ? 241 : (a === 2 ? 61 : (a === 1 ? 21 : 11))) : 1;
+      const elemDebSk = elem === 'fire' ? '불벼락' : (elem === 'light' ? '뇌전검무' : '암흑붕괴');
+      if (n === elemDebSk) {
+        if (b < 9) return 1;
+        const raw = a === 3 ? 111 : (a >= 1 ? 21 : 11);
+        return ec10 ? (1 + (raw - 1) * 8) : raw;
+      }
+      if (n === '그림자 포효') {
+        if (b < 9) return 1;
+        const base = a === 3 ? 111 : (a >= 1 ? 21 : 11);
+        return (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80) ? base * 51 : base;
+      }
+      if (n === '원소돌파') return a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 1.5));
+      if (n === '심판의 인장') return 1.2 + b * 0.08 + a * 0.5;
+      if (n === '레디언스') return guardianType === 'mark' ? (a === 3 ? 14.5 : (a === 2 ? 4.5 : (a === 1 ? 2 : 1.4))) : 1;
+      return 1 + Math.min(2, b * 0.05 + a * 0.25);
+    }
+
+    if (job === 'lord' && bestMainUid && u.uid === bestMainUid) {
+      return Math.max(1, calcLordMainHeroPower(u, ctx).power / 10000);
+    }
+    if (n === '엘리시아') {
+      const overSk = allOwnedSkills.find(x => x.cleanName === '오버드라이브');
+      const solarisHr = allOwnedHeroes.find(x => x.cleanName === '솔라리스');
+      const isGrad = (overgrowth === 'off') || (solarisHr && solarisHr.brk >= 9 && ((overSk?.awk ?? -1) >= 3 || (overSk?.awk ?? -1) > a));
+      if (overgrowth === 'eternal' && b >= 3 && !isGrad) return a === 3 ? 2428037 : (a === 2 ? 659425 : (a === 1 ? 237783 : (b >= 10 ? 105898 : 3000 * b)));
+      return a === 3 ? 67.2 : (a === 2 ? 19.8 : (a === 1 ? 8.35 : 4.5));
+    }
+    if (n === '솔라리스') {
+      if (b < 9) return 1.5;
+      const ampPct = (a >= 1 && synPts >= 100 ? 200 : 0) + (a >= 2 && synPts >= 300 ? 600 : 0) + (a >= 3 && synPts >= 600 ? 1700 : 0);
+      return 16 * (1 + ampPct / 100);
+    }
+    if (job === 'reaper' && n === '셀렌') return a === 3 ? (synPts >= 100 ? 1012.5 : 56.25) : (a === 2 ? 56.25 : (a === 1 ? 19.5 : (b >= 10 ? 12 : 4.25 + b * 0.8)));
+    if (job === 'mage' && n === '카엔')   return a === 3 ? (synPts >= 100 ? 302.4 : 105.3) : (a === 2 ? 105.3 : (a === 1 ? 48.6 : (b >= 10 ? 29.7 : 7.4 + b * 2)));
+    if (job === 'lord' && n === '카엘')   return a === 3 ? (synPts >= 100 ? 346.25 : 45) : (a === 2 ? 45 : (a === 1 ? 16.5 : (b >= 10 ? 10 : 3.5 + b * 0.65)));
+    if (job === 'lord' && n === '백운귀') return (a >= 3 && synPts >= 300) ? 501 : 1.2;
+    if (n === '나리타') return a >= 3 ? 501 : 1;
+    const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
+    const oldElemHr = elem === 'fire' ? '플레어' : (elem === 'light' ? '프레이야' : '엘리제');
+    if (n === newElemHr) {
+      const incPct = (a >= 1 && synPts >= 200 ? 300 : 0) + (a >= 2 && synPts >= 400 ? 1200 : 0);
+      return (1 + incPct / 100) * (a >= 3 && synPts >= 600 ? 26 : 1);
+    }
+    if (n === oldElemHr) return b >= 9 ? (a === 3 ? (synPts >= 150 ? 120 : 24) : (a === 2 ? 24 : (a === 1 ? 12 : 8))) : 1;
+    if (n === '루비') return (b >= 9 && stCnt >= 3) ? (a === 3 ? (hasGyeokhwa ? 161 : 21) : (a === 2 ? (hasGyeokhwa ? 61 : 21) : (a === 1 ? 21 : 11))) : 1;
+    if (n === '케인') return a === 3 ? 101 : (a === 2 ? 41 : (a === 1 ? 11 : (b >= 9 ? 3.5 : 1.8)));
+    if (n === '세리아') return guardianType === 'trans' ? (a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.5 : 1.3))) : 1;
+    return 1 + Math.min(1.5, b * 0.04 + a * 0.2);
+  }
+
+  // 기존 저장된 슬롯 위치(pinned)를 유지하면서 바뀐 칸만 최소 교체!
+  function alignDeckSlotsToPinned(pickedArr, slotCount, prefix, prevSnap) {
+    const out = new Array(slotCount).fill(null);
+    if (!pickedArr.length) return out;
+    const rem = [...pickedArr];
+
+    // 1번 고정 유닛(pinFirst)은 무조건 0번 슬롯 고정
+    const pinIdx = rem.findIndex(u => u && u.eval && u.eval.pinFirst);
+    if (pinIdx !== -1) { out[0] = rem.splice(pinIdx, 1)[0]; }
+
+    // 기존 스냅샷과 같은 유닛은 원래 있던 칸에 그대로 고정!
+    if (prevSnap) {
+      const stillLeft = [];
+      rem.forEach(u => {
+        let placed = false;
+        for (let i = 0; i < slotCount; i++) {
+          if (!out[i] && prevSnap[`${prefix}_${i}`]?.uid === u.uid) {
+            out[i] = u; placed = true; break;
+          }
+        }
+        if (!placed) stillLeft.push(u);
+      });
+      for (let i = 0; i < slotCount; i++) if (!out[i] && stillLeft.length) out[i] = stillLeft.shift();
+    } else {
+      for (let i = 0; i < slotCount; i++) if (!out[i] && rem.length) out[i] = rem.shift();
+    }
+    return out;
+  }
+
+  function solveOptimalDeck(rawCtx, useIdeal = false, alignToPrevSnap = null) {
+    const ctx = useIdeal
+      ? { ...rawCtx, synPts: Math.max(rawCtx.synPts || 0, 600), eternalWeaps: { scythe: true, orb: true, acc: true }, lv4: rawCtx.is4th ? Math.max(rawCtx.lv4 || 0, 80) : rawCtx.lv4 }
+      : rawCtx;
     const ownedSkills = getDeckUnitCatalogWithSpecs('skill', useIdeal);
     const ownedHeroes = getDeckUnitCatalogWithSpecs('hero', useIdeal);
 
-    // 1차 패스: 기본 상태이상 추정 (저주 룬 + 직업 고정 유닛)
+    let bestMageMainUid = null;
+    if (ctx.job === 'mage') {
+      let bestP = 0;
+      ownedSkills.forEach(s => { const p = calcMageMainSkillPower(s, ctx).power; if (p > bestP) { bestP = p; bestMageMainUid = s.uid; } });
+    }
+    let bestLordMainUid = null;
+    if (ctx.job === 'lord') {
+      let bestP = 0;
+      ownedHeroes.forEach(h => { const p = calcLordMainHeroPower(h, ctx).power; if (p > bestP) { bestP = p; bestLordMainUid = h.uid; } });
+    }
+
     const initSt = new Set(ctx.hasCurse ? ['burn', 'shock', 'chaos'] : []);
     if (ctx.job === 'reaper') initSt.add('shock');
     if (ctx.job === 'mage') initSt.add('burn');
@@ -26082,143 +26786,251 @@
     else if (ctx.elem === 'light') initSt.add('shock');
     else initSt.add('chaos');
 
+    const elem = ctx.elem;
+    const mageMains = new Set(['블레이즈 이럽션','플라즈마 이럽션','어비스 이럽션','플레어 필라','볼트 스파이럴','블랙 베일','인페르노 크라운','썬더 익스큐션','암영참']);
+    const lordMains = new Set(['화련','청운','자월','칼리아','카이렌','모르반','레이나','일레나','묵영']);
+    const elemHeroPair = new Set(elem === 'fire' ? ['이그니스','플레어'] : (elem === 'light' ? ['제논','프레이야'] : ['다미안','엘리제']));
+
     const pickWithStatus = (stSet) => {
-      const skScored = ownedSkills.map(u => ({ ...u, eval: scoreSingleDeckSkill(u, ctx, stSet, ownedHeroes) }));
-      const hrScored = ownedHeroes.map(u => ({ ...u, eval: scoreSingleDeckHero(u, ctx, stSet, ownedHeroes, ownedSkills) }));
-
-      // 아크메이지 메인딜(4차/3차/2차) 1종만 선택, 다크로드 메인딜 1종만 선택, 엘리시아/솔라리스 공존 방지(졸업 시 솔라리스 우선)
-      const elem = ctx.elem;
-      const mageMains = new Set(elem === 'fire' ? ['블레이즈 이럽션','플레어 필라','인페르노 크라운'] : (elem === 'light' ? ['플라즈마 이럽션','볼트 스파이럴','썬더 익스큐션'] : ['어비스 이럽션','블랙 베일','암영참']));
-      const lordMains = new Set(elem === 'fire' ? ['화련','칼리아'] : (elem === 'light' ? ['청운','카이렌'] : ['자월','모르반']));
-      const elemHeroPair = new Set(elem === 'fire' ? ['이그니스','플레어'] : (elem === 'light' ? ['제논','프레이야'] : ['다미안','엘리제']));
-
+      const skScored = ownedSkills.map(u => ({ ...u, eval: scoreSingleDeckSkill(u, ctx, stSet, bestMageMainUid) }));
+      const hrScored = ownedHeroes.map(u => ({ ...u, eval: scoreSingleDeckHero(u, ctx, stSet, ownedHeroes, ownedSkills, bestLordMainUid) }));
       skScored.sort((a, b) => b.eval.score - a.eval.score);
       const pickedSkills = [];
-      let hasMageMain = false;
       for (const s of skScored) {
         if (pickedSkills.length >= ctx.slots.skill) break;
-        if (ctx.job === 'mage' && mageMains.has(s.cleanName)) {
-          if (hasMageMain) continue;
-          hasMageMain = true;
-        }
+        if (ctx.job === 'mage' && mageMains.has(s.cleanName) && s.uid !== bestMageMainUid) continue;
         pickedSkills.push(s);
       }
-
       hrScored.sort((a, b) => b.eval.score - a.eval.score);
       const pickedHeroes = [];
-      let hasLordMain = false, hasElemDebHero = false;
+      let hasElemDeb = false;
       for (const h of hrScored) {
         if (pickedHeroes.length >= ctx.slots.hero) break;
-        if (ctx.job === 'lord' && lordMains.has(h.cleanName)) {
-          if (hasLordMain) continue;
-          hasLordMain = true;
-        }
-        if (elemHeroPair.has(h.cleanName)) {
-          if (hasElemDebHero) continue;
-          hasElemDebHero = true;
-        }
+        if (ctx.job === 'lord' && lordMains.has(h.cleanName) && h.uid !== bestLordMainUid) continue;
+        if (elemHeroPair.has(h.cleanName)) { if (hasElemDeb) continue; hasElemDeb = true; }
         pickedHeroes.push(h);
       }
-
-      // 1번 슬롯 자동 정렬
-      const firstSkIdx = pickedSkills.findIndex(x => x.eval.pinFirst);
-      if (firstSkIdx > 0) { const [m] = pickedSkills.splice(firstSkIdx, 1); pickedSkills.unshift(m); }
-      const firstHrIdx = pickedHeroes.findIndex(x => x.eval.pinFirst);
-      if (firstHrIdx > 0) { const [m] = pickedHeroes.splice(firstHrIdx, 1); pickedHeroes.unshift(m); }
-
-      return { skills: pickedSkills, heroes: pickedHeroes, skAll: skScored, hrAll: hrScored };
+      return { skills: pickedSkills, heroes: pickedHeroes };
     };
 
     const collectStatuses = (skills, heroes) => {
       const map = { burn: [], shock: [], chaos: [] };
       if (ctx.hasCurse) { map.burn.push('저주 룬'); map.shock.push('저주 룬'); map.chaos.push('저주 룬'); }
-      skills.forEach(s => getDeckUnitStatuses('skill', s.cleanName, s.awk).forEach(st => map[st].push(s.cleanName)));
-      heroes.forEach(h => getDeckUnitStatuses('hero', h.cleanName, h.awk).forEach(st => map[st].push(h.cleanName)));
+      skills.filter(Boolean).forEach(s => getDeckUnitStatuses('skill', s.cleanName, s.awk).forEach(st => map[st].push(s.cleanName)));
+      heroes.filter(Boolean).forEach(h => getDeckUnitStatuses('hero', h.cleanName, h.awk).forEach(st => map[st].push(h.cleanName)));
       const set = new Set();
       ['burn', 'shock', 'chaos'].forEach(k => { if (map[k].length) set.add(k); });
       return { map, set };
     };
 
-    // 2회 반복으로 실제 장착된 덱의 상태이상과 완벽 수렴!
     let res = pickWithStatus(initSt);
     let stInfo = collectStatuses(res.skills, res.heroes);
     res = pickWithStatus(stInfo.set);
     stInfo = collectStatuses(res.skills, res.heroes);
 
-    // ★ 번개 사신(노저주룬)처럼 환영나비가 있는데 상태이상이 1개뿐이면, 마지막 영웅 칸에 화상/혼돈 영웅(케인/루비/오로라/나찰) 투입 시 총합 이득 검증!
-    const hasButterfly = res.skills.some(s => s.cleanName === '환영나비' && s.brk >= 9);
+    const hasButterfly = res.skills.some(s => s && s.cleanName === '환영나비' && s.brk >= 9);
     if (hasButterfly && stInfo.set.size < 2 && res.heroes.length >= 2) {
       const curSet = new Set(res.heroes.map(h => h.uid));
-      const statusHeroCand = ownedHeroes
+      const cand = ownedHeroes
         .filter(h => !curSet.has(h.uid) && getDeckUnitStatuses('hero', h.cleanName, h.awk).some(st => !stInfo.set.has(st)))
-        .map(h => ({ ...h, eval: scoreSingleDeckHero(h, ctx, new Set([...stInfo.set, ...getDeckUnitStatuses('hero', h.cleanName, h.awk)]), ownedHeroes, ownedSkills) }))
+        .map(h => ({ ...h, eval: scoreSingleDeckHero(h, ctx, new Set([...stInfo.set, ...getDeckUnitStatuses('hero', h.cleanName, h.awk)]), ownedHeroes, ownedSkills, bestLordMainUid) }))
         .sort((a, b) => b.eval.score - a.eval.score)[0];
-      if (statusHeroCand) {
+      if (cand) {
         const lastIdx = res.heroes.length - 1;
         if (!res.heroes[lastIdx].eval.pinFirst && res.heroes[lastIdx].eval.score < 200) {
-          res.heroes[lastIdx] = { ...statusHeroCand, eval: { ...statusHeroCand.eval, role: `${statusHeroCand.eval.role} (나비 2상태 유지!)` } };
+          res.heroes[lastIdx] = { ...cand, eval: { ...cand.eval, role: `${cand.eval.role} (나비 유지)` } };
           stInfo = collectStatuses(res.skills, res.heroes);
-          res.skills = res.skills.map(s => ({ ...s, eval: scoreSingleDeckSkill(s, ctx, stInfo.set, ownedHeroes) }));
+          res.skills = res.skills.map(s => ({ ...s, eval: scoreSingleDeckSkill(s, ctx, stInfo.set, bestMageMainUid) }));
         }
       }
     }
 
-    // 미장착 보유효과 체크 (주속성 펄스 + 현묵)
+    // 슬롯 위치 고정 정렬 (기존 세팅 위치 유지!)
+    const alignedSkills = alignDeckSlotsToPinned(res.skills, ctx.slots.skill, 'sk', alignToPrevSnap);
+    const alignedHeroes = alignDeckSlotsToPinned(res.heroes, ctx.slots.hero, 'hr', alignToPrevSnap);
+
+    // 스킬 종합 배율 & 영웅 종합 배율 (log10 정밀 합산)
+    let skillLog10 = 0, heroLog10 = 0;
+    alignedSkills.forEach(s => { if (s) skillLog10 += Math.log10(Math.max(1, getDeckUnitRealMult(s, true, ctx, stInfo.set, ownedHeroes, ownedSkills, bestMageMainUid))); });
+    alignedHeroes.forEach(h => { if (h) heroLog10  += Math.log10(Math.max(1, getDeckUnitRealMult(h, false, ctx, stInfo.set, ownedHeroes, ownedSkills, bestLordMainUid))); });
+
     const pulseName = ctx.elem === 'fire' ? '플레임 펄스' : (ctx.elem === 'light' ? '썬더 펄스' : '다크 펄스');
-    const pulseSpec = getUnionSpecByName('skill', pulseName);
-    const hyunSpec  = getUnionSpecByName('hero', '현묵');
-
-    return { ...res, stInfo, ownedCnt: { skill: ownedSkills.length, hero: ownedHeroes.length }, passiveOwned: { pulseName, pulseSpec, hyunSpec } };
+    return {
+      skills: alignedSkills,
+      heroes: alignedHeroes,
+      stInfo,
+      skillLog10,
+      heroLog10,
+      totalLog10: skillLog10 + heroLog10,
+      ownedCnt: { skill: ownedSkills.length, hero: ownedHeroes.length },
+      passiveOwned: { pulseName, pulseSpec: getUnionSpecByName('skill', pulseName), hyunSpec: getUnionSpecByName('hero', '현묵') }
+    };
   }
 
-  function setDeckPref(key, val) {
-    deckHelperPref[key] = val;
+  function setDeckPref(key, val) { deckHelperPref[key] = val; saveDeckHelperPref(); renderDeckHelperAll(); }
+  function toggleDeckIosBool(key, currentResolvedBool) {
+    deckHelperPref[key] = currentResolvedBool ? 'off' : 'on';
     saveDeckHelperPref();
     renderDeckHelperAll();
   }
-
-  function toggleDeckIdealCompare() {
-    deckHelperPref.showCompare = !deckHelperPref.showCompare;
+  function toggleDeckOvergrowthIos(curTier) {
+    deckHelperPref.overgrowth = (curTier === 'eternal') ? 'off' : 'eternal';
     saveDeckHelperPref();
     renderDeckHelperAll();
   }
+  function toggleDeckGuardianIos(curType) {
+    deckHelperPref.guardianType = (curType === 'mark') ? 'trans' : 'mark';
+    saveDeckHelperPref();
+    renderDeckHelperAll();
+  }
+  function toggleDeckIdealCompare() { deckHelperPref.showCompare = !deckHelperPref.showCompare; saveDeckHelperPref(); renderDeckHelperAll(); }
+  function toggleDeckStageRoadmap() { deckHelperPref.showRoadmap = !deckHelperPref.showRoadmap; saveDeckHelperPref(); renderDeckHelperAll(); }
+  function switchDeckQuickEditTab(tab) { deckHelperPref.quickTab = tab; saveDeckHelperPref(); renderDeckQuickRoster(); }
+  function switchDeckQuickGrade(g) { deckHelperPref.quickGrade = g; saveDeckHelperPref(); renderDeckQuickRoster(); }
+  function clearDeckDiffHighlights() { pinHelperBenchmark('deck', false); }
 
   function syncDeckFromAllHelpers(showToast = false) {
-    ['stageTier', 'overgrowth', 'curseRune', 'gyeokhwa', 'elemCreate10', 'highWeap', 'synPts'].forEach(k => deckHelperPref[k] = 'auto');
+    ['stageTier', 'overgrowth', 'curseRune', 'gyeokhwa', 'elemCreate10', 'synPts'].forEach(k => deckHelperPref[k] = 'auto');
+    deckHelperPref.guardianType = 'trans';
     saveDeckHelperPref();
     renderDeckHelperAll();
-    if (showToast) showGlobalCopyToast('🔄 모든 도우미·인벤토리 조건 자동 연동 완료!', '전직 레벨 · 룬 · 무기 · 각성 시너지가 최신 상태로 반영되었습니다.');
+    if (showToast) showGlobalCopyToast('타 도우미 조건 새로고침 완료', '전직 레벨 · 룬 · 무기 · 시너지 조건이 자동 동기화되었습니다.');
   }
 
-  function switchDeckQuickEditTab(tab) {
-    deckHelperPref.quickTab = tab;
-    renderDeckQuickRoster();
-  }
-
-  function buildDeckSlotCardsHtml(list, maxSlots, isSkill, isIdealView = false) {
-    const iconMap = isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP;
-    let html = '';
-    for (let i = 0; i < maxSlots; i++) {
-      const u = list[i];
-      if (!u) {
-        html += `<div class="build-slot-item" style="border-style:dashed; opacity:0.55; justify-content:center;"><span class="build-slot-tag" style="background:#334155; color:#cbd5e1;">${i + 1}번 슬롯</span><div style="font-size:12px; color:#94a3b8; margin:14px 0;">보유 ${isSkill ? '스킬' : '영웅'} 부족</div><div class="build-slot-note">아래에서 돌파 입력</div></div>`;
-        continue;
-      }
-      const fk = iconMap[u.cleanName];
-      const imgSrc = u.img || (fk ? `images/${fk}.png` : '');
-      const starHtml = u.awk > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(u.awk)}</div>` : (u.brk > 0 ? `<div class="icon-stars-top">${getBreakStarHtml(u.brk)}</div>` : '');
-      const isPin = i === 0 && u.eval.pinFirst;
-      const cls = isPin ? 'core-fix' : (isIdealView ? 'future-4th' : 'flex-pick');
-      const specTag = isIdealView ? '목표: 10돌·3각' : `${u.brk}돌${u.awk > 0 ? '·' + u.awk + '각' : ''}`;
-      html += `<div class="build-slot-item ${cls}">
-        <span class="build-slot-tag" style="background:${isPin ? '#e11d48' : (isIdealView ? '#ca8a04' : '#0284c7')}; color:#fff;">${i + 1}번 · ${specTag}</span>
-        <div class="build-slot-thumb icon-clean-wrap" style="width:48px; height:48px;">${starHtml}${imgSrc ? `<img src="${imgSrc}" alt="${u.cleanName}" onerror="this.onerror=null;this.src='${imgSrc.replace('.png','.PNG')}';">` : `<span>${isSkill ? '⚡' : '🦸'}</span>`}</div>
-        <div class="build-slot-name">${u.cleanName}</div>
-        <div class="build-slot-note" style="color:#fde047; font-weight:700;">${u.eval.role}</div>
-        <div class="build-slot-note">${u.eval.multTxt}</div>
-      </div>`;
+  function renderDeckSingleSlotCard(u, slotIdx, isSkill, isIdealView, diffInfo) {
+    if (!u) {
+      return `<div class="deck-slot-card is-empty"><span class="build-slot-tag" style="background:#334155; color:#cbd5e1;">${slotIdx + 1}번</span><div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">미보유 / 빈칸</div></div>`;
     }
-    return `<div class="build-slot-grid">${html}</div>`;
+    const type = isSkill ? 'skill' : 'hero';
+    const fk = (isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP)[u.cleanName];
+    const imgSrc = u.img || (fk ? `images/${fk}.png` : '');
+    const starHtml = u.awk > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(u.awk)}</div>` : (u.brk > 0 ? `<div class="icon-stars-top">${getBreakStarHtml(u.brk)}</div>` : '');
+    const isMain = slotIdx === 0 && u.eval.pinFirst;
+    // 종결 오버랩 모드에서는 11칸 전체 글로우를 끄고 깔끔한 목표 배지만 표시!
+    const diffCls = (diffInfo && !isIdealView) ? ' slot-diff-changed' : '';
+    const diffPill = diffInfo
+      ? `<div class="slot-diff-pill ${diffInfo.isNew ? 'is-new' : ''}">${diffInfo.pillText}</div>`
+      : '';
+    const specTxt = isIdealView ? '목표 10돌·3각' : `${u.brk}돌${u.awk > 0 ? '·' + u.awk + '각' : ''}`;
+    const safeName = u.cleanName.replace(/'/g, "\\'");
+    const shortInit = u.cleanName.slice(0, 2);
+    const thumbBody = imgSrc
+      ? `<img src="${imgSrc}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${imgSrc.replace('.png','.PNG')}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"><div class="deck-thumb-fallback" style="display:none;">${shortInit}</div>`
+      : `<div class="deck-thumb-fallback">${shortInit}</div>`;
+
+    return `<div class="deck-slot-card ${isMain ? 'is-main' : ''} ${isIdealView ? 'is-ideal' : ''}${diffCls}"
+      onmouseenter="showDeckTooltip(event,'${type}','${safeName}',${u.brk},${u.awk})"
+      onmousemove="moveDeckTooltip(event)"
+      onmouseleave="hideDeckTooltip()"
+      onclick="showDeckTooltip(event,'${type}','${safeName}',${u.brk},${u.awk})">
+      <span class="build-slot-tag" style="background:${isMain ? '#e11d48' : (isIdealView ? '#b45309' : '#0284c7')}; color:#fff;">${slotIdx + 1}번 · ${specTxt}</span>
+      <div class="build-slot-thumb icon-clean-wrap" style="width:46px; height:46px; margin-bottom:5px;">${starHtml}${thumbBody}</div>
+      <div class="build-slot-name" style="font-size:13px;">${u.cleanName}</div>
+      <div class="build-slot-note deck-role-txt" style="color:#fde047; font-weight:800; font-size:10.5px;">${u.eval.role}</div>
+      <div class="build-slot-note deck-mult-txt" style="font-size:10px;">${u.eval.multTxt}</div>
+      ${diffPill}
+    </div>`;
+  }
+
+  function buildDeckSplitBoardHtml(deckObj, ctx, isIdealView = false, diffMap = {}) {
+    const skCount = ctx.slots.skill, hrCount = ctx.slots.hero;
+    const row1 = [0, 1, 2].map(i => renderDeckSingleSlotCard(deckObj.skills[i], i, true, isIdealView, diffMap[`sk_${i}`])).join('');
+    const row2 = [3, 4, 5].filter(i => i < skCount).map(i => renderDeckSingleSlotCard(deckObj.skills[i], i, true, isIdealView, diffMap[`sk_${i}`])).join('');
+    const row3 = skCount >= 7 ? `<div class="deck-skill-row-1">${renderDeckSingleSlotCard(deckObj.skills[6], 6, true, isIdealView, diffMap['sk_6'])}</div>` : '';
+    const heroCards = Array.from({ length: hrCount }, (_, i) => renderDeckSingleSlotCard(deckObj.heroes[i], i, false, isIdealView, diffMap[`hr_${i}`])).join('');
+
+    return `<div class="deck-split-stage">
+      <div>
+        <div class="deck-col-head">
+          <span class="deck-col-title">${isIdealView ? '최고 종결 스킬' : '추천 스킬'} (${skCount}슬롯 · 3-3-1)</span>
+          <span class="grade-badge ${isIdealView ? 'grade-legend' : 'grade-eternal'}">${isIdealView ? '종결 기준' : `보유 ${deckObj.ownedCnt.skill}종`}</span>
+        </div>
+        <div class="deck-skill-rows">
+          <div class="deck-skill-row-3">${row1}</div>
+          ${row2 ? `<div class="deck-skill-row-3">${row2}</div>` : ''}
+          ${row3}
+        </div>
+      </div>
+      <div class="deck-split-vline"></div>
+      <div>
+        <div class="deck-col-head">
+          <span class="deck-col-title">${isIdealView ? '최고 종결 영웅' : '추천 영웅'} (${hrCount}슬롯)</span>
+          <span class="grade-badge ${isIdealView ? 'grade-legend' : 'grade-eternal'}">${isIdealView ? '종결 기준' : `보유 ${deckObj.ownedCnt.hero}종`}</span>
+        </div>
+        <div class="deck-hero-grid">${heroCards}</div>
+      </div>
+    </div>`;
+  }
+
+  function buildDeckStageRoadmapHtml(ctx) {
+    const { job, elem, stageTier } = ctx;
+    const debSk  = elem === 'fire' ? '불벼락' : (elem === 'light' ? '뇌전검무' : '암흑붕괴');
+    const pulseSk= elem === 'fire' ? '플레임 펄스' : (elem === 'light' ? '썬더 펄스' : '다크 펄스');
+    const m3Sk   = elem === 'fire' ? '플레어 필라' : (elem === 'light' ? '볼트 스파이럴' : '블랙 베일');
+    const m4Sk   = elem === 'fire' ? '블레이즈 이럽션' : (elem === 'light' ? '플라즈마 이럽션' : '어비스 이럽션');
+    const l3Hr   = elem === 'fire' ? '칼리아' : (elem === 'light' ? '카이렌' : '모르반');
+    const l4Hr   = elem === 'fire' ? '화련' : (elem === 'light' ? '청운' : '자월');
+    const oldHr  = elem === 'fire' ? '플레어' : (elem === 'light' ? '프레이야' : '엘리제');
+    const newHr  = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
+    const jobSk  = job === 'reaper' ? '썬더 오빗' : (job === 'mage' ? '지옥불베기' : '보이드 펄스');
+    const jobHr  = job === 'reaper' ? '셀렌' : (job === 'mage' ? '카엔' : '카엘');
+    const rpEnd5 = elem === 'dark' ? '루비' : '케인';
+
+    const plans = {
+      early: {
+        title: '입문 (Lv.5,000 미만) — 초반 육성 및 1차 준비 목표',
+        now: [{ t:'skill', n:'전투태세', req:'풀돌', note:'공증·이속' }, { t:'skill', n:'집중모드', req:'풀돌', note:'크피 버프' }, { t:'hero', n:'오로라', req:'보유', note:'화상 부여' }, { t:'hero', n:'바토리', req:'보유', note:'감전 확률' }, { t:'hero', n:'나찰', req:'보유', note:'혼돈·게이지' }],
+        prep: [{ t:'skill', n:'오버드라이브', req:'최우선 확보', note:'전 직업 1순위' }, { t:'hero', n:'셀렌', req:'6돌 권장', note:'초반 사신 핵심' }, { t:'hero', n:'엘리시아', req:'3돌↑', note:'영원 과성장 준비' }]
+      },
+      '1st': {
+        title: '1차 전직 — 9돌파 핵심 컷 & 2~3차 대비 육성 목표',
+        now: [{ t:'skill', n:jobSk, req:'10돌·1각', note:'직업 필수 버프' }, { t:'skill', n:'오버드라이브', req:'9돌➔10돌', note:'전 직업 최우선' }, { t:'skill', n:debSk, req:'9돌 필수', note:'9돌 미만 금지' }, { t:'skill', n:'환영나비', req:'9돌 필수', note:'2상태이상 취약' }, { t:'hero', n:jobHr, req:'10돌·1각', note:'직업 전용 영웅' }, { t:'hero', n:'나리타', req:'3각 필수', note:'상시 501배' }],
+        prep: [{ t:'hero', n:'솔라리스', req:'9돌 목표', note:'붕괴 + 과성장 졸업' }, { t:'hero', n:newHr, req:'2~3각 목표', note:'시너지 400/600점' }, { t:'hero', n:'현묵', req:'1각 필수', note:'미장착 보유효과' }, ...(job==='lord'?[{ t:'hero', n:l3Hr, req:'10돌 준비', note:'3차 메인딜 대비' }]:[])]
+      },
+      '2nd': {
+        title: '2차 전직 — 올 1각 도배 & 3차 메인딜 사전 육성 목표',
+        now: [{ t:'skill', n:'오버드라이브', req:'3각 최우선', note:'1순위 3각' }, { t:'skill', n:jobSk, req:'10돌·1각↑', note:'직업 전용' }, { t:'skill', n:'엘리멘탈 차지', req:'2각↑', note:'공용 핵심 버프' }, { t:'hero', n:'엘리시아', req:'3돌~10돌', note:'영원 과성장 1번' }, { t:'hero', n:'나리타', req:'3각 필수', note:'상시 501배' }, ...(job==='mage'?[{ t:'skill', n:m3Sk, req:'10돌·1각 주차', note:'3차 메인딜(3각X)' }]:[])],
+        prep: [{ t:'skill', n:'크림슨 웨이브', req:'명함~1각', note:'출혈 받피증 고정' }, { t:'skill', n:pulseSk, req:'1각 필수', note:'주속성 보유효과' }, { t:'hero', n:newHr, req:'시너지 600점+', note:`${oldHr} 대체 준비` }, ...(job==='lord'?[{ t:'hero', n:'백운귀', req:'3각·시너지300', note:'상시 501배' }]:[])]
+      },
+      '3rd': {
+        title: '3차 전직 — 3차 완성 & 4차 주력기 사전 육성 목표',
+        now: [{ t:'skill', n:'오버드라이브', req:'3각 필수', note:'부동의 1순위' }, { t:'skill', n:'엘리멘탈 차지', req:'3각(300배)', note:'3차 풀효율' }, { t:'skill', n:'크림슨 웨이브', req:'1각↑ 고정', note:'고대/영원 무기 연동' }, ...(job==='mage'?[{ t:'skill', n:m3Sk, req:'1각 주차', note:'4차 신스킬에 3각' }]:[]), ...(job==='lord'?[{ t:'hero', n:l3Hr, req:'1각 주차', note:'4차 신영웅에 3각' }]:[]), { t:'hero', n:'나리타', req:'3각 필수', note:'501배 고정' }, { t:'hero', n:jobHr, req:'3각 목표', note:'직업 핵심 버퍼' }],
+        prep: [...(job==='mage'?[{ t:'skill', n:m4Sk, req:'4차 3각 목표', note:'4차 종결 주력딜' }]:[]), ...(job==='lord'?[{ t:'hero', n:l4Hr, req:'4차 3각 목표', note:'4차 종결 주력딜' }]:[]), { t:'hero', n:'솔라리스', req:'9돌~3각', note:'시너지 600점 416배' }, { t:'hero', n:newHr, req:'3각(시너지600+)', note:job==='lord'?'4차 한계초월 난사':'신영웅 416배' }, ...(job==='reaper'?[{ t:'hero', n:rpEnd5, req:'1~3각 목표', note:elem==='dark'?'어둠사신 루비 고정':'화염·번개사신 케인 고정' }]:[])]
+      }
+    };
+    plans['3rd35'] = { ...plans['3rd'], title: '3차 전직 (Lv.35+ 확장) — 4차 직전 핵심 완성 목표' };
+    plans['4th'] = {
+      title: '4차 전직 — 최종 종결 완성 목표 (4차 주력기 · Lv.75~80 낙인 · 원소창조)',
+      now: [...(job==='mage'?[{ t:'skill', n:m4Sk, req:'10돌·3각 최우선', note:'4차 1번 메인딜' }]:[]), ...(job==='lord'?[{ t:'hero', n:l4Hr, req:'10돌·3각 최우선', note:'4차 주기전환 II' }]:[]), { t:'skill', n:'오버드라이브', req:'3각 필수', note:'한계초월/졸업 코어' }, { t:'skill', n:debSk, req:'3각(원소창조 881배)', note:'Lv.75 상위 낙인' }, { t:'hero', n:'솔라리스', req:'3각(시너지600+)', note:'416배 종결' }, { t:'hero', n:newHr, req:'3각(시너지600+)', note:job==='lord'?'한계초월 쿨0 난사':'416배 종결' }, ...(job==='reaper'?[{ t:'hero', n:rpEnd5, req:'3각 목표', note:elem==='dark'?'어둠사신 루비 고정':'화염·번개사신 케인(101배) 고정' }]:[]), ...(job==='mage'&&elem==='fire'?[{ t:'skill', n:'그림자 포효', req:'3각 필수', note:'불앜메 Lv.80 혼돈낙인' }]:[])],
+      prep: [{ t:'skill', n:pulseSk, req:'1각 필수(3각 최후)', note:'보유효과 마무리' }, { t:'hero', n:'현묵', req:'1각 필수(3각 최후)', note:'보유효과 마무리' }, { t:'skill', n:'크림슨 웨이브', req:'3각 마무리', note:'영원 무기 출혈 증폭' }]
+    };
+
+    const p = plans[stageTier] || plans['3rd'];
+    const mkChip = (item) => {
+      const sp = getUnionSpecByName(item.t, item.n);
+      const fk = (item.t === 'skill' ? SKILL_ICON_MAP : HERO_ICON_MAP)[item.n];
+      const stTxt = !sp.owned ? '<span style="color:#f87171;">미보유</span>' : `<span style="color:#6ee7b7;">${sp.brk}돌${sp.awk>0?'·'+sp.awk+'각':''}</span>`;
+      const safeN = item.n.replace(/'/g, "\\'");
+      return `<div class="deck-qcard-tip" style="background:#131d33; border:1px solid #334155; border-radius:9px; padding:7px 10px; display:flex; align-items:center; gap:8px; cursor:pointer;"
+        onmouseenter="showDeckTooltip(event,'${item.t}','${safeN}',${sp.brk||0},${sp.awk||0})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" onclick="showDeckTooltip(event,'${item.t}','${safeN}',${sp.brk||0},${sp.awk||0})">
+        ${fk ? `<img src="images/${fk}.png" style="width:30px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none';">` : ''}
+        <div style="min-width:0; flex:1; line-height:1.3;">
+          <div style="display:flex; justify-content:space-between; gap:4px; align-items:center;"><strong style="font-size:12px; color:#fff;">${item.n}</strong><span style="font-size:10.5px; font-weight:800;">${stTxt}</span></div>
+          <div style="font-size:10.5px; color:#fde047; font-weight:700;">목표: ${item.req} <span style="color:#94a3b8; font-weight:600;">· ${item.note}</span></div>
+        </div>
+      </div>`;
+    };
+
+    return `<div style="background:#0f172a; border:1.5px solid #10b981; border-left:4px solid #34d399; border-radius:12px; padding:13px 15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px; padding-bottom:7px; border-bottom:1px dashed #334155;">
+        <strong style="font-size:13.5px; color:#6ee7b7;">${p.title}</strong>
+        <button type="button" class="deck-act-btn" onclick="openAwakeningHelperFromHub()" style="padding:4px 9px; font-size:11px;">각성 우선순위 가이드</button>
+      </div>
+      <div style="font-size:11.5px; font-weight:800; color:#fde047; margin-bottom:6px;">1. 현재 차수 핵심 육성 목표</div>
+      <div class="grid-3" style="gap:7px; margin-bottom:11px;">${p.now.map(mkChip).join('')}</div>
+      <div style="font-size:11.5px; font-weight:800; color:#7dd3fc; margin-bottom:6px;">2. 다음 차수를 위해 미리 키워둘 목록</div>
+      <div class="grid-3" style="gap:7px;">${p.prep.map(mkChip).join('')}</div>
+    </div>`;
   }
 
   function renderDeckHelperAll() {
@@ -26230,151 +27042,203 @@
     if (slotBadge) slotBadge.innerText = `스킬 ${ctx.slots.skill}칸 · 영웅 ${ctx.slots.hero}칸`;
 
     const cmpBtn = document.getElementById('deck_compare_toggle_btn');
-    if (cmpBtn) {
-      cmpBtn.innerText = deckHelperPref.showCompare ? '🏆 최고 종결 비교 닫기 ▲' : '🏆 현재 차수 최고 종결 목표 비교 ▼';
-      cmpBtn.style.borderColor = deckHelperPref.showCompare ? '#34d399' : '#fde047';
-    }
+    if (cmpBtn) cmpBtn.classList.toggle('is-on', Boolean(deckHelperPref.showCompare));
+    const goalBtn = document.getElementById('deck_goal_toggle_btn');
+    if (goalBtn) goalBtn.classList.toggle('is-on', Boolean(deckHelperPref.showRoadmap));
 
     // 1. 전직 단계 라디오
     const stagePills = document.getElementById('deck_stage_pills');
     if (stagePills) {
+      const stageKr = { early:'입문', '1st':'1차', '2nd':'2차', '3rd':'3차', '3rd35':'3차35+', '4th':'4차' }[ctx.stageTier] || '3차';
       const defs = [
-        { k:'auto',  l:`자동 (${ctx.stageTier==='early'?'입문':(ctx.stageTier==='3rd35'?'3차35+':ctx.stageTier.replace('st','차').replace('nd','차').replace('rd','차').replace('th','차'))})` },
-        { k:'early', l:'입문 (<5천)' }, { k:'1st', l:'1차' }, { k:'2nd', l:'2차' },
-        { k:'3rd', l:'3차 (<35)' }, { k:'3rd35', l:'3차 (35+)' }, { k:'4th', l:'4차' }
+        { k:'auto', l:`자동 (${stageKr})` }, { k:'early', l:'입문 (<5천)' }, { k:'1st', l:'1차' },
+        { k:'2nd', l:'2차' }, { k:'3rd', l:'3차 (<35)' }, { k:'3rd35', l:'3차 (35+)' }, { k:'4th', l:'4차' }
       ];
-      stagePills.innerHTML = defs.map(d => `<div class="radio-pill ${deckHelperPref.stageTier===d.k?'selected':''}" onclick="setDeckPref('stageTier','${d.k}')" style="padding:6px 5px; font-size:11.5px; min-width:68px;">${d.l}</div>`).join('');
+      stagePills.innerHTML = defs.map(d => `<div class="radio-pill ${deckHelperPref.stageTier===d.k?'selected':''}" onclick="setDeckPref('stageTier','${d.k}')" style="padding:6px 5px; font-size:11.5px; min-width:66px;">${d.l}</div>`).join('');
     }
 
-    // 2. 조건 오버라이드 스위치 바
+    // 2. 아이폰식 ON/OFF 슬라이드 토글 + 각성 시너지 바
     const condBox = document.getElementById('deck_cond_controls_box');
     if (condBox) {
-      const mkPillRow = (label, prefKey, opts, curDisp) => `
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#131d33; border:1px solid #26334a; border-radius:8px; padding:6px 9px;">
-          <span style="font-size:11.5px; font-weight:800; color:#cbd5e1;">${label} <small style="color:#6ee7b7;">(${curDisp})</small></span>
-          <div style="display:flex; gap:3px; flex-wrap:wrap;">${opts.map(([v, t]) => `<button type="button" class="seg-pill-btn ${deckHelperPref[prefKey]===v?'active':''}" onclick="setDeckPref('${prefKey}','${v}')" style="padding:3px 7px; font-size:10.5px;">${t}</button>`).join('')}</div>
+      const mkIos = (title, sub, isOn, onclickJs) => `
+        <div class="ios-sw-row ${isOn ? 'is-on' : ''}" onclick="${onclickJs}">
+          <div class="ios-sw-label">${title}<small>${sub}</small></div>
+          <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
         </div>`;
-      condBox.innerHTML = `<div class="grid-2" style="gap:7px;">
-        ${mkPillRow('과성장 룬', 'overgrowth', [['auto','자동'],['eternal','영원'],['ancient','고대'],['off','미사용']], ctx.overgrowth==='eternal'?'영원':(ctx.overgrowth==='ancient'?'고대':'OFF'))}
-        ${mkPillRow('저주 / 저주II 룬', 'curseRune', [['auto','자동'],['on','ON'],['off','OFF']], ctx.hasCurse?'3상태 자동':'OFF')}
-        ${mkPillRow('격화 룬 (루비)', 'gyeokhwa', [['auto','자동'],['on','ON'],['off','OFF']], ctx.hasGyeokhwa?'ON':'OFF')}
-        ${mkPillRow('원소창조 10돌', 'elemCreate10', [['auto','자동'],['on','ON'],['off','OFF']], ctx.ec10?'881배 ON':'OFF')}
-        ${mkPillRow('수호신 타입', 'guardianType', [['trans','변신(세리아)'],['mark','표식(래디언스)']], ctx.guardianType==='trans'?'변신':'표식')}
-        ${mkPillRow('각성 시너지', 'synPts', [['auto','자동'],['100','100+'],['200','200+'],['600','600+']], `${ctx.synPts}점`)}
-      </div>`;
-    }
-
-    // 3. 실제 보유 스펙 기반 최적 덱 & 최고 종결 목표 덱 계산
-    const myDeck = solveOptimalDeck(ctx, false);
-    const idealDeck = solveOptimalDeck(ctx, true);
-
-    // 4. 상태이상 3종 전용 추적 바 (화상 · 감전 · 혼돈)
-    const stBar = document.getElementById('deck_status_tracker_bar');
-    if (stBar) {
-      const m = myDeck.stInfo.map;
-      const mkStChip = (emoji, label, arr, col) => `<span class="cond-chip ${arr.length?'is-on':'is-off'}" style="${arr.length?`border-color:${col}; color:#fff;`:''}">${emoji} ${label}: <strong style="color:${arr.length?col:'#64748b'};">${arr.length ? arr.slice(0,2).join(', ') : '미부여'}</strong></span>`;
-      stBar.innerHTML = `<div style="background:#0b1120; border:1.5px solid #334155; border-radius:10px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-          <strong style="font-size:12px; color:#fde047;">상태이상 3종 현황 (${myDeck.stInfo.set.size}/3):</strong>
-          ${mkStChip('🔥', '화상', m.burn, '#fb923c')}
-          ${mkStChip('⚡', '감전', m.shock, '#38bdf8')}
-          ${mkStChip('🌑', '혼돈', m.chaos, '#c084fc')}
+      const synBtns = [['auto',`자동(${ctx.synPts})`],['100','100+'],['200','200+'],['400','400+'],['600','600+']].map(([v, l]) =>
+        `<button type="button" class="seg-pill-btn ${deckHelperPref.synPts===v?'active':''}" onclick="setDeckPref('synPts','${v}')" style="padding:3px 8px; font-size:11px;">${l}</button>`
+      ).join('');
+      condBox.innerHTML = `
+        <div class="ios-cond-grid">
+          ${mkIos('영원 과성장 룬', ctx.overgrowth==='eternal'?'ON · 엘리시아 1번':'OFF · 솔라리스 우위', ctx.overgrowth==='eternal', `toggleDeckOvergrowthIos('${ctx.overgrowth}')`)}
+          ${mkIos('저주 / 저주II 룬', ctx.hasCurse?'ON · 3상태 자동':'OFF · 직접 부여', ctx.hasCurse, `toggleDeckIosBool('curseRune',${ctx.hasCurse})`)}
+          ${mkIos('격화 룬 (루비)', ctx.hasGyeokhwa?'ON · 격화 발동':'OFF · 미착용', ctx.hasGyeokhwa, `toggleDeckIosBool('gyeokhwa',${ctx.hasGyeokhwa})`)}
+          ${mkIos('원소창조 10돌', ctx.ec10?'ON · 디버프 881배':'OFF · 111배', ctx.ec10, `toggleDeckIosBool('elemCreate10',${ctx.ec10})`)}
+          ${mkIos('표식 수호신', ctx.guardianType==='mark'?'ON · 표식(래디언스)':'OFF · 변신(세리아)', ctx.guardianType==='mark', `toggleDeckGuardianIos('${ctx.guardianType}')`)}
         </div>
-        <span style="font-size:11px; color:#94a3b8;">※ 상태이상은 화상·감전·혼돈 3종만 해당 (환영나비 2종 / 루비·격화 3종 필요)</span>
-      </div>`;
-    }
-
-    // 5. 내 보유 스펙 추천 보드
-    const recBoard = document.getElementById('deck_recommended_board');
-    if (recBoard) {
-      const noOwnedWarn = (myDeck.ownedCnt.skill === 0 && myDeck.ownedCnt.hero === 0)
-        ? `<div style="background:rgba(245,158,11,0.14); border:1.5px solid #f59e0b; border-radius:10px; padding:11px 14px; margin-bottom:12px; font-size:12.5px; color:#fef08a;">⚠️ 아직 보유 스킬·영웅이 등록되지 않았습니다! 아래 <strong>[보유 스킬·영웅 빠른 설정]</strong>이나 <strong>[유니온 도우미]</strong>에 돌파·각성을 입력하면 내 스펙 맞춤 덱이 즉시 계산됩니다. (상단 <strong>[🏆 최고 종결 목표 비교]</strong> 버튼으로 종결 세팅을 먼저 볼 수 있습니다!)</div>`
-        : '';
-
-      const pName = myDeck.passiveOwned.pulseName, pSp = myDeck.passiveOwned.pulseSpec, hSp = myDeck.passiveOwned.hyunSpec;
-      const ownedPassiveBar = `<div style="margin-top:12px; background:#090e1a; border:1px solid #26334a; border-radius:9px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px;">
-        <strong style="color:#6ee7b7;">미장착 보유효과 체크 (1각 도배 필수):</strong>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="cond-chip ${pSp.awk>=1?'is-on':'is-warn'}">${pName}: ${pSp.owned ? `${pSp.brk}돌·${pSp.awk}각 ${pSp.awk>=1?'✅':'(1각 권장!)'}` : '미보유'}</span>
-          <span class="cond-chip ${hSp.awk>=1?'is-on':'is-warn'}">현묵: ${hSp.owned ? `${hSp.brk}돌·${hSp.awk}각 ${hSp.awk>=1?'✅':'(1각 권장!)'}` : '미보유'}</span>
-        </div>
-      </div>`;
-
-      const reaperExtraTip = (ctx.job === 'reaper' && !ctx.hasCurse && ctx.elem !== 'dark')
-        ? `<div class="build-tip-box" style="margin-top:10px; border-color:#38bdf8;">💡 <strong>[${ctx.elem==='fire'?'화염':'번개'} 사신 노저주룬 참고]:</strong> ${ctx.elem==='fire'
-          ? '셀렌(감전)+불벼락2각/이그니스(화상)로 2상태가 충족되므로 3상태가 안 켜지는 루비 대신 <strong>세리아(변신 모피 증폭)</strong> 채택이 강력합니다!'
-          : '셀렌·뇌전검무가 모두 감전이라 루비를 빼면 나비가 꺼집니다. <strong>케인(화상 부여 + 모속피 증폭 최대 6,000%)</strong>을 육성하면 나비를 살리면서 딜을 끌어올릴 수 있습니다!'}</div>`
-        : '';
-
-      recBoard.innerHTML = `${noOwnedWarn}
-        <div class="stage-build-card" style="border-left-color:#34d399; margin-bottom:0;">
-          <div class="stage-build-header"><span class="stage-build-title">⚡ 내 보유 스펙 최적 추천 스킬 (${ctx.slots.skill}슬롯)</span><span class="grade-badge grade-eternal">보유 ${myDeck.ownedCnt.skill}종 반영</span></div>
-          ${buildDeckSlotCardsHtml(myDeck.skills, ctx.slots.skill, true, false)}
-          <div class="stage-build-header" style="margin-top:16px;"><span class="stage-build-title">🦸 내 보유 스펙 최적 추천 영웅 (${ctx.slots.hero}슬롯)</span><span class="grade-badge grade-eternal">보유 ${myDeck.ownedCnt.hero}종 반영</span></div>
-          ${buildDeckSlotCardsHtml(myDeck.heroes, ctx.slots.hero, false, false)}
-          ${ownedPassiveBar}
-          ${reaperExtraTip}
+        <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding-top:8px; border-top:1px dashed #334155;">
+          <span style="font-size:11.5px; font-weight:800; color:#cbd5e1;">각성 시너지 기준 <small style="color:#6ee7b7;">(현재 ${ctx.synPts}점 · 이그니스류/솔라리스/백운귀 연동)</small></span>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">${synBtns}</div>
         </div>`;
     }
 
-    // 6. 🏆 현재 차수 최고 종결 목표 비교 패널
-    const cmpPanel = document.getElementById('deck_ideal_compare_panel');
-    if (cmpPanel) {
-      if (!deckHelperPref.showCompare) {
-        cmpPanel.style.display = 'none';
+    // 3. 내 보유 스펙 최적 덱 (기존 슬롯 위치 영구 고정) & 최고 종결 덱 계산
+    const myDeck = solveOptimalDeck(ctx, false, DECK_DIFF_STATE.prev);
+    const idealDeck = solveOptimalDeck(ctx, true, DECK_DIFF_STATE.prev);
+
+    const curSnap = {};
+    for (let i = 0; i < ctx.slots.skill; i++) curSnap[`sk_${i}`] = { label: `스킬 ${i + 1}`, uid: myDeck.skills[i]?.uid || '', name: myDeck.skills[i]?.cleanName || '' };
+    for (let i = 0; i < ctx.slots.hero; i++)  curSnap[`hr_${i}`] = { label: `영웅 ${i + 1}`, uid: myDeck.heroes[i]?.uid || '', name: myDeck.heroes[i]?.cleanName || '' };
+
+    // 유니온과 동일: 기준점(HELPER_BENCHMARK.deck)이 살아있는 동안 모든 누적 변경사항 유지!
+    if (!isRestoringState && DECK_DIFF_STATE.prev) {
+      const nextDiffs = {};
+      Object.entries(curSnap).forEach(([k, info]) => {
+        const old = DECK_DIFF_STATE.prev[k];
+        if ((old?.uid || '') !== info.uid && (old?.name || info.name)) {
+          nextDiffs[k] = {
+            slotLabel: info.label,
+            oldName: old?.name || '',
+            newName: info.name || '비어있음',
+            isNew: !old?.name,
+            pillText: old?.name ? `변경 · 이전: ${old.name}` : '신규 추천'
+          };
+        }
+      });
+      if (HELPER_BENCHMARK.deck.active || Object.keys(nextDiffs).length > 0) DECK_DIFF_STATE.diffs = nextDiffs;
+    }
+    if (!HELPER_BENCHMARK.deck.active) DECK_DIFF_STATE.prev = curSnap;
+    persistPinnedLayout('deck', curSnap);
+    renderHelperBenchmarkBar('deck', 'deck_diff_summary_bar', myDeck.totalLog10, curSnap);
+
+    const diffBar = document.getElementById('deck_diff_summary_bar');
+    if (diffBar) {
+      const entries = Object.values(DECK_DIFF_STATE.diffs || {});
+      if (entries.length === 0 || deckHelperPref.showCompare) {
+        diffBar.style.display = 'none';
       } else {
-        cmpPanel.style.display = 'block';
-        cmpPanel.innerHTML = `<div class="stage-build-card" style="border-left-color:#fbbf24; background:linear-gradient(155deg, rgba(245,158,11,0.12) 0%, #0f172a 100%); margin-bottom:0;">
-          <div class="stage-build-header"><span class="stage-build-title" style="color:#fde047;">🏆 현재 차수 최고 종결 목표 조합 (10돌 · 3각 풀세팅 기준)</span><span class="grade-badge grade-legend">비교 기준</span></div>
-          <div style="font-size:12px; font-weight:800; color:#7dd3fc; margin-bottom:6px;">⚡ 종결 스킬 (${ctx.slots.skill}슬롯)</div>
-          ${buildDeckSlotCardsHtml(idealDeck.skills, ctx.slots.skill, true, true)}
-          <div style="font-size:12px; font-weight:800; color:#f9a8d4; margin:14px 0 6px 0;">🦸 종결 영웅 (${ctx.slots.hero}슬롯)</div>
-          ${buildDeckSlotCardsHtml(idealDeck.heroes, ctx.slots.hero, false, true)}
-        </div>`;
+        diffBar.innerHTML = `<div class="diff-summary-items"><span style="color:#fde047; font-weight:900; white-space:nowrap;">추천 변경 (${entries.length}칸)</span>${entries.map(d => `<span class="diff-summary-chip">[${d.slotLabel}] ${d.oldName ? `<span style="color:#94a3b8; text-decoration:line-through;">${d.oldName}</span> ➔ ` : ''}<strong>${d.newName}</strong></span>`).join('')}</div><button type="button" class="diff-clear-btn" onclick="clearDeckDiffHighlights()">적용 완료</button>`;
+        diffBar.style.display = 'flex';
       }
     }
 
-    // 7. 🎯 종결 대비 육성 우선순위 자동 생성
-    const priPanel = document.getElementById('deck_growth_priority_panel');
-    if (priPanel) {
-      const goals = [];
-      const checkGap = (type, idealUnit) => {
-        const cur = getUnionSpecByName(type, idealUnit.cleanName);
-        if (!cur.owned) goals.push({ pri: idealUnit.eval.score, txt: `<span class="mini-tag" style="background:${type==='skill'?'#0284c7':'#e11d48'}; color:#fff;">${type==='skill'?'스킬':'영웅'}</span> <strong>${idealUnit.cleanName}</strong> <span style="color:#fca5a5;">미보유</span> ➔ 종결 핵심 픽업/선택권 확보 권장 (${idealUnit.eval.role})` });
-        else if (cur.brk < 9 && ['불벼락','뇌전검무','암흑붕괴','그림자 포효','환영나비','루비','플레어','프레이야','엘리제','솔라리스'].includes(idealUnit.cleanName)) {
-          goals.push({ pri: idealUnit.eval.score + 500, txt: `<span class="mini-tag" style="background:#d97706; color:#fff;">9돌 컷</span> <strong>${idealUnit.cleanName}</strong> (현재 ${cur.brk}돌) ➔ <strong style="color:#fde047;">9돌파 달성 시</strong> 즉시 핵심 투입!` });
-        } else if (cur.awk < 3 && ['나리타','백운귀','오버드라이브'].includes(idealUnit.cleanName)) {
-          goals.push({ pri: idealUnit.eval.score + 800, txt: `<span class="mini-tag" style="background:#9333ea; color:#fff;">3각 필수</span> <strong>${idealUnit.cleanName}</strong> (현재 ${cur.brk}돌·${cur.awk}각) ➔ <strong style="color:#f0abfc;">3각성 최우선</strong> 목표!` });
-        } else if (cur.awk < 1) {
-          goals.push({ pri: idealUnit.eval.score, txt: `<span class="mini-tag" style="background:#059669; color:#fff;">1각 도배</span> <strong>${idealUnit.cleanName}</strong> (현재 ${cur.brk}돌) ➔ 1각성 우선 도배 권장` });
-        }
-      };
-      idealDeck.skills.forEach(u => checkGap('skill', u));
-      idealDeck.heroes.forEach(u => checkGap('hero', u));
-      goals.sort((a, b) => b.pri - a.pri);
-
-      priPanel.innerHTML = `<div style="background:#0b1120; border:1.5px solid #475569; border-left:4px solid #fbbf24; border-radius:12px; padding:12px 15px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-          <strong style="font-size:13.5px; color:#fde047;">🎯 종결 세팅 기준 내 다음 육성 우선순위 TOP 5</strong>
-          <button type="button" onclick="openAwakeningHelperFromHub()" style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; font-size:11px; font-weight:800; padding:4px 9px; border-radius:6px; cursor:pointer;">각성 우선순위 가이드 ➔</button>
+    // 4. 상태이상 3종 추적 바 (오버랩 중이면 종결 덱 기준 표시)
+    const activeDeck = deckHelperPref.showCompare ? idealDeck : myDeck;
+    const stBar = document.getElementById('deck_status_tracker_bar');
+    if (stBar) {
+      const m = activeDeck.stInfo.map;
+      const mkChip = (lbl, arr, col) => `<span class="cond-chip ${arr.length?'is-on':'is-off'}" style="${arr.length?`border-color:${col};`:''}">${lbl}: <strong style="color:${arr.length?col:'#64748b'};">${arr.length ? arr.slice(0,2).join(', ') : '미부여'}</strong></span>`;
+      stBar.innerHTML = `<div style="background:#0f172a; border:1px solid #334155; border-radius:9px; padding:8px 11px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:11.5px; color:#fde047;">상태이상 3종 (${activeDeck.stInfo.set.size}/3)</strong>
+          ${mkChip('화상', m.burn, '#fb923c')}
+          ${mkChip('감전', m.shock, '#38bdf8')}
+          ${mkChip('혼돈', m.chaos, '#c084fc')}
         </div>
-        <div style="font-size:12.5px; color:#e2e8f0; line-height:1.75;">
-          ${goals.length ? goals.slice(0, 5).map((g, i) => `<div><strong>${i + 1}.</strong> ${g.txt}</div>`).join('') : '<span style="color:#6ee7b7; font-weight:800;">🎉 현재 차수 종결 조합의 핵심 돌파·각성을 모두 충족하셨습니다!</span>'}
+        <span style="font-size:10.5px; color:#94a3b8;">환영나비 2종 / 루비·격화 3종 충족 필요</span>
+      </div>`;
+    }
+
+    // 5. 좌/우 추천 보드 (종결 비교 ON 시 이 자리에 스르륵 오버랩!)
+    const overlapWrap = document.getElementById('deck_overlap_stage');
+    const recBoard = document.getElementById('deck_recommended_board');
+    if (overlapWrap) overlapWrap.classList.toggle('is-ideal-overlay', Boolean(deckHelperPref.showCompare));
+
+    if (recBoard) {
+      if (deckHelperPref.showCompare) {
+        // 종결 덱과 내 현재 덱의 차이만 슬롯별로 표시
+        const idealDiffMap = {};
+        const mySkUids = new Set(myDeck.skills.filter(Boolean).map(x => x.uid));
+        const myHrUids = new Set(myDeck.heroes.filter(Boolean).map(x => x.uid));
+        idealDeck.skills.forEach((u, i) => {
+          if (!u) return;
+          const mySp = getUnionSpecByName('skill', u.cleanName);
+          if (!mySkUids.has(u.uid)) idealDiffMap[`sk_${i}`] = { isNew: true, pillText: mySp.owned ? `교체 목표 (${mySp.brk}돌·${mySp.awk}각)` : '미보유 목표' };
+          else if (mySp.awk < 3) idealDiffMap[`sk_${i}`] = { isNew: false, pillText: `현재 ${mySp.brk}돌·${mySp.awk}각 ➔ 3각` };
+        });
+        idealDeck.heroes.forEach((u, i) => {
+          if (!u) return;
+          const mySp = getUnionSpecByName('hero', u.cleanName);
+          if (!myHrUids.has(u.uid)) idealDiffMap[`hr_${i}`] = { isNew: true, pillText: mySp.owned ? `교체 목표 (${mySp.brk}돌·${mySp.awk}각)` : '미보유 목표' };
+          else if (mySp.awk < 3) idealDiffMap[`hr_${i}`] = { isNew: false, pillText: `현재 ${mySp.brk}돌·${mySp.awk}각 ➔ 3각` };
+        });
+
+        const gapLog = Math.max(0, idealDeck.totalLog10 - myDeck.totalLog10);
+        const gapTxt = gapLog > 0.005 ? `종결 완성 시 현재 대비 ${formatDeltaMultiplierText(gapLog)} 상승` : '현재 차수 종결 배율 도달!';
+        recBoard.innerHTML = `
+          <div class="deck-overlap-banner">
+            <span>최고 종결 목표 오버랩 보기 (10돌·3각 풀세팅 기준 · ${gapTxt})</span>
+            <button type="button" class="deck-act-btn" onclick="toggleDeckIdealCompare()" style="padding:4px 9px; font-size:11px;">내 추천 덱으로 복귀</button>
+          </div>
+          ${buildDeckSplitBoardHtml(idealDeck, ctx, true, idealDiffMap)}`;
+      } else {
+        const noOwned = (myDeck.ownedCnt.skill === 0 && myDeck.ownedCnt.hero === 0)
+          ? `<div style="background:rgba(245,158,11,0.12); border:1px solid #f59e0b; border-radius:9px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#fef08a;">보유 등록된 스킬·영웅이 없습니다. 아래 빠른 설정이나 유니온에 돌파·각성을 입력하면 맞춤 추천이 즉시 표시됩니다.</div>`
+          : '';
+        const pName = myDeck.passiveOwned.pulseName, pSp = myDeck.passiveOwned.pulseSpec, hSp = myDeck.passiveOwned.hyunSpec;
+        const passiveBar = `<div style="margin-top:12px; background:#090e1a; border:1px solid #26334a; border-radius:9px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11.5px;">
+          <strong style="color:#6ee7b7;">미장착 보유효과 (1각 도배 필수)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="cond-chip ${pSp.awk>=1?'is-on':'is-warn'}">${pName}: ${pSp.owned ? `${pSp.brk}돌·${pSp.awk}각` : '미보유'}</span>
+            <span class="cond-chip ${hSp.awk>=1?'is-on':'is-warn'}">현묵: ${hSp.owned ? `${hSp.brk}돌·${hSp.awk}각` : '미보유'}</span>
+          </div>
+        </div>`;
+        const reaperNote = (ctx.job === 'reaper' && ctx.elem !== 'dark')
+          ? `<div style="margin-top:9px; font-size:11.5px; color:#fed7aa; background:rgba(249,115,22,0.12); border:1px solid rgba(249,115,22,0.45); border-radius:8px; padding:8px 11px;"><strong>[${ctx.elem==='fire'?'화염':'번개'} 사신 종결]</strong> 그림자 포효가 빠지는 시점부터 루비 대신 <strong>케인</strong>을 고정합니다. (화상 부여로 환영나비 241배 유지 + 모속피 증폭 101배 · 어둠 사신만 루비 고정)</div>`
+          : '';
+
+        recBoard.innerHTML = `${noOwned}${buildDeckSplitBoardHtml(myDeck, ctx, false, DECK_DIFF_STATE.diffs)}${passiveBar}${reaperNote}`;
+      }
+    }
+
+    // 6. 하단 스킬 × 영웅 종합 배율 대시보드
+    const multDash = document.getElementById('deck_mult_dashboard');
+    if (multDash) {
+      const d = activeDeck;
+      const diffGapLog = idealDeck.totalLog10 - myDeck.totalLog10;
+      multDash.innerHTML = `<div class="result-dashboard" style="margin-top:0; padding:16px 18px;">
+        <div class="res-label">${deckHelperPref.showCompare ? '현재 차수 최고 종결 덱 종합 곱연산 배율' : '현재 추천 스킬 × 영웅 종합 곱연산 배율'}</div>
+        <div class="res-value" style="font-size:26px; color:#38bdf8; margin-bottom:6px;">${formatLog10ShortMult(d.totalLog10)}</div>
+        <div class="res-sub" style="font-size:12.5px;">
+          <span>스킬 종합: <strong style="color:#7dd3fc;">${formatLog10ShortMult(d.skillLog10)}</strong></span>
+          <span>×</span>
+          <span>영웅 종합: <strong style="color:#f9a8d4;">${formatLog10ShortMult(d.heroLog10)}</strong></span>
+          ${!deckHelperPref.showCompare && diffGapLog > 0.005 ? `<span>|</span><span>종결 목표까지 잔여 성장폭: <strong style="color:#fde047;">${formatDeltaMultiplierText(diffGapLog)}</strong></span>` : ''}
         </div>
       </div>`;
+    }
+
+    // 7. 스르륵 열리는 패널: 현재 차수 육성 목표
+    const goalPanel = document.getElementById('deck_stage_roadmap_panel');
+    if (goalPanel) {
+      goalPanel.classList.toggle('open', deckHelperPref.showRoadmap);
+      if (deckHelperPref.showRoadmap) goalPanel.innerHTML = buildDeckStageRoadmapHtml(ctx);
     }
 
     renderDeckQuickRoster();
   }
 
   let deckQuickAutoTabTimer = null;
+  let deckBoardDebounceTimer = null;
+
+  function scheduleDeckBoardRefresh(delayMs = 420) {
+    if (deckBoardDebounceTimer) clearTimeout(deckBoardDebounceTimer);
+    deckBoardDebounceTimer = setTimeout(() => {
+      deckBoardDebounceTimer = null;
+      syncUnionToRuneConditions();
+      calculateBestRuneLoadout();
+      if (typeof calculateBestMcardLoadout === 'function') calculateBestMcardLoadout();
+      window._skipDeckQuickRosterRender = true;
+      try { renderDeckHelperAll(); } finally { window._skipDeckQuickRosterRender = false; }
+      triggerAutoSave();
+    }, delayMs);
+  }
 
   function focusNextDeckBrkInput(curUid, dir = 1) {
     const allInputs = Array.from(document.querySelectorAll('#deck_quick_roster_container .deck-brk-autotab'));
     const idx = allInputs.findIndex(el => el.id === `dk_brk_${curUid}`);
     if (idx !== -1 && idx + dir >= 0 && idx + dir < allInputs.length) {
       const nextEl = allInputs[idx + dir];
-      nextEl.closest('.accordion-item')?.classList.add('active');
       nextEl.focus();
       nextEl.select();
     }
@@ -26383,11 +27247,9 @@
   function updateSingleDeckQuickCardUI(type, uid, grade, skipInputVal = false) {
     const sp = (unionUserSpecs[type] || {})[uid];
     const owned = Boolean(sp && sp.owned);
-    const brk = owned ? sp.brk : 0;
-    const awk = owned ? sp.awk : 0;
+    const brk = owned ? sp.brk : 0, awk = owned ? sp.awk : 0;
 
-    const cardEl = document.getElementById(`dk_qcard_${uid}`);
-    if (cardEl) cardEl.classList.toggle('owned', owned);
+    document.getElementById(`dk_qcard_${uid}`)?.classList.toggle('owned', owned);
     const inpEl = document.getElementById(`dk_brk_${uid}`);
     if (inpEl) {
       if (!skipInputVal) inpEl.value = owned ? String(brk) : '';
@@ -26395,10 +27257,7 @@
       inpEl.style.background = owned ? 'rgba(16, 185, 129, 0.14)' : '#090d16';
     }
     const subEl = document.getElementById(`dk_qsub_${uid}`);
-    if (subEl) {
-      subEl.style.color = owned ? '#fde047' : '#64748b';
-      subEl.innerText = owned ? `${brk}돌${awk > 0 ? '·' + awk + '각' : ''}` : '미보유';
-    }
+    if (subEl) { subEl.style.color = owned ? '#fde047' : '#64748b'; subEl.innerText = owned ? `${brk}돌${awk > 0 ? '·' + awk + '각' : ''}` : '미보유'; }
     const starEl = document.getElementById(`dk_qstars_${uid}`);
     if (starEl) {
       starEl.className = `icon-stars-top ${awk > 0 ? 'is-awk' : ''}`;
@@ -26414,39 +27273,21 @@
     });
   }
 
-  function refreshDeckTopBoardsOnly() {
-    const prevRenderQuick = renderDeckQuickRoster;
-    window._skipDeckQuickRosterRender = true;
-    try { renderDeckHelperAll(); } finally { window._skipDeckQuickRosterRender = false; }
-  }
-
-  function setDeckQuickUnitSpec(type, uid, grade, brk, awk, skipRosterRebuild = false) {
+  function setDeckQuickUnitSpec(type, uid, grade, brk, awk, skipInputVal = false, delayMs = 420) {
     if (!unionUserSpecs[type]) unionUserSpecs[type] = {};
     if (brk === -1) delete unionUserSpecs[type][uid];
     else unionUserSpecs[type][uid] = { owned: true, grade, lv: calcAutoUnionLevel(brk, awk), brk, awk };
 
     saveUnionDataToLocal(true);
-    syncUnionToRuneConditions();
-    calculateBestRuneLoadout();
-    if (typeof calculateBestMcardLoadout === 'function') calculateBestMcardLoadout();
-
-    if (skipRosterRebuild) {
-      updateSingleDeckQuickCardUI(type, uid, grade, true);
-      refreshDeckTopBoardsOnly();
-    } else {
-      updateSingleDeckQuickCardUI(type, uid, grade, false);
-      refreshDeckTopBoardsOnly();
-    }
-    triggerAutoSave();
+    updateSingleDeckQuickCardUI(type, uid, grade, skipInputVal);
+    // 입력을 끝마친 뒤 보드가 부드럽게 한 번에 반영 (연속 오토탭 튐 0%)
+    scheduleDeckBoardRefresh(delayMs);
   }
 
   function onDeckQuickBrkAutoTab(inputEl, type, uid, grade) {
     if (deckQuickAutoTabTimer) { clearTimeout(deckQuickAutoTabTimer); deckQuickAutoTabTimer = null; }
     let raw = inputEl.value.replace(/[^0-9]/g, '');
-    if (raw === '') {
-      setDeckQuickUnitSpec(type, uid, grade, -1, 0, true);
-      return;
-    }
+    if (raw === '') { setDeckQuickUnitSpec(type, uid, grade, -1, 0, true, 450); return; }
     let num = parseInt(raw, 10);
     if (num > 10) {
       raw = raw.slice(-2); num = parseInt(raw, 10);
@@ -26455,19 +27296,19 @@
     inputEl.value = num;
     const prev = (unionUserSpecs[type] || {})[uid];
     const awk = (num === 10 && prev && prev.owned) ? (prev.awk || 0) : 0;
-    setDeckQuickUnitSpec(type, uid, grade, num, awk, true);
 
+    // '1' 입력 시 '10' 입력 대기(360ms) 동안은 보드가 미리 흔들리지 않도록 보류!
     if (num === 1 && raw.length === 1) {
+      setDeckQuickUnitSpec(type, uid, grade, 1, awk, true, 650);
       deckQuickAutoTabTimer = setTimeout(() => { if (document.activeElement === inputEl) focusNextDeckBrkInput(uid, 1); }, 360);
     } else {
+      setDeckQuickUnitSpec(type, uid, grade, num, awk, true, 450);
       focusNextDeckBrkInput(uid, 1);
     }
   }
 
   function onDeckQuickBrkKeyDown(e, type, uid, grade) {
-    if (e.key === '0' && e.target.value === '1') {
-      e.preventDefault(); e.target.value = '10'; onDeckQuickBrkAutoTab(e.target, type, uid, grade); return;
-    }
+    if (e.key === '0' && e.target.value === '1') { e.preventDefault(); e.target.value = '10'; onDeckQuickBrkAutoTab(e.target, type, uid, grade); return; }
     if (e.key === 'Backspace' && e.target.value === '') { e.preventDefault(); focusNextDeckBrkInput(uid, -1); }
     else if (e.key === 'Delete' || e.key === '-') { e.preventDefault(); e.target.value = ''; onDeckQuickBrkAutoTab(e.target, type, uid, grade); focusNextDeckBrkInput(uid, 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); focusNextDeckBrkInput(uid, -1); }
@@ -26478,72 +27319,63 @@
     if (deckQuickAutoTabTimer) { clearTimeout(deckQuickAutoTabTimer); deckQuickAutoTabTimer = null; }
     const prev = (unionUserSpecs[type] || {})[uid];
     const nextAwk = (prev && prev.owned && prev.awk === targetAwk) ? 0 : targetAwk;
-    setDeckQuickUnitSpec(type, uid, grade, 10, nextAwk, false);
+    setDeckQuickUnitSpec(type, uid, grade, 10, nextAwk, false, 380);
     focusNextDeckBrkInput(uid, 1);
   }
 
   function renderDeckQuickRoster() {
     if (window._skipDeckQuickRosterRender) return;
     const type = deckHelperPref.quickTab || 'skill';
+    const grade = deckHelperPref.quickGrade || 'mythic';
     document.getElementById('dk_qtab_skill')?.classList.toggle('active', type === 'skill');
     document.getElementById('dk_qtab_hero')?.classList.toggle('active', type === 'hero');
+    ['mythic', 'legend', 'unique'].forEach(g => document.getElementById('dk_qgr_' + g)?.classList.toggle('active', g === grade));
 
     const container = document.getElementById('deck_quick_roster_container');
     if (!container) return;
     const q = (document.getElementById('deck_quick_search')?.value || '').trim().toLowerCase();
-    const catalog = getUnionCatalog(type).filter(u => !q || u.name.toLowerCase().includes(q));
+    const list = getUnionCatalog(type).filter(u => (q ? u.name.toLowerCase().includes(q) : u.grade === grade));
 
-    // 현재 추천 덱에 들어간 스킬·영웅에 ★ 배지 표시
     const ctx = getDeckResolvedContext();
-    const curDeck = solveOptimalDeck(ctx, false);
-    const recUidSet = new Set((type === 'skill' ? curDeck.skills : curDeck.heroes).map(x => x.uid));
+    const curDeck = solveOptimalDeck(ctx, false, DECK_DIFF_STATE.prev);
+    const recUidSet = new Set((type === 'skill' ? curDeck.skills : curDeck.heroes).filter(Boolean).map(x => x.uid));
 
-    const grades = [
-      { k:'mythic', title:'신화 등급', cls:'acc-mythic', badge:'grade-mythic' },
-      { k:'legend', title:'전설 등급', cls:'acc-legend', badge:'grade-legend' },
-      { k:'unique', title:'특급 등급', cls:'acc-unique', badge:'grade-unique' }
-    ];
+    if (!list.length) {
+      container.innerHTML = `<div style="text-align:center; padding:24px; color:#94a3b8; font-size:13px;">해당 조건의 항목이 없습니다.</div>`;
+      return;
+    }
 
-    container.innerHTML = grades.map((g, gIdx) => {
-      const list = catalog.filter(u => u.grade === g.k);
-      if (!list.length) return '';
-      const cards = list.map(u => {
-        const sp = (unionUserSpecs[type] || {})[u.uid];
-        const owned = Boolean(sp && sp.owned);
-        const brk = owned ? sp.brk : '', awk = owned ? sp.awk : 0;
-        const clean = u.name.split('(')[0].trim();
-        const isRec = recUidSet.has(u.uid);
-        const starOverlay = owned ? (awk > 0 ? getAwkStarHtml(awk) : (brk > 0 ? getBreakStarHtml(brk) : '')) : '';
-        return `<div class="union-unit-editor ${owned?'owned':''}" id="dk_qcard_${u.uid}" style="padding:8px 9px;">
-          <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
-            <div class="icon-clean-wrap" style="width:36px; height:36px; border-radius:7px; border:1px solid ${isRec?'#fbbf24':'#475569'}; background:#0f172a; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-              <div class="icon-stars-top ${awk>0?'is-awk':''}" id="dk_qstars_${u.uid}" style="font-size:8px;">${starOverlay}</div>
-              ${u.img ? `<img src="${u.img}" alt="${clean}" onerror="this.style.display='none';">` : `<span style="font-size:9px; color:#94a3b8;">${type==='skill'?'스킬':'영웅'}</span>`}
-            </div>
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; gap:4px;">
-                <div style="font-size:12px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${clean} ${u.attr}</div>
-                ${isRec ? `<span class="mini-tag" style="background:#d97706; color:#fef08a; font-size:9px; padding:1px 4px; flex-shrink:0;">★추천</span>` : ''}
-              </div>
-              <div id="dk_qsub_${u.uid}" style="font-size:10.5px; color:${owned?'#fde047':'#64748b'}; font-weight:800;">${owned ? `${brk}돌${awk>0?'·'+awk+'각':''}` : '미보유'}</div>
-            </div>
+    container.innerHTML = `<div class="union-roster-grid">${list.map(u => {
+      const sp = (unionUserSpecs[type] || {})[u.uid];
+      const owned = Boolean(sp && sp.owned);
+      const brk = owned ? sp.brk : 0, awk = owned ? sp.awk : 0;
+      const clean = u.name.split('(')[0].trim();
+      const safeClean = clean.replace(/'/g, "\\'");
+      const isRec = recUidSet.has(u.uid);
+      const starOverlay = owned ? (awk > 0 ? getAwkStarHtml(awk) : (brk > 0 ? getBreakStarHtml(brk) : '')) : '';
+      return `<div class="union-unit-editor ${owned?'owned':''}" id="dk_qcard_${u.uid}" style="padding:8px 9px;">
+        <div class="deck-qcard-tip" style="display:flex; align-items:center; gap:7px; margin-bottom:6px; cursor:pointer;"
+          onmouseenter="showDeckTooltip(event,'${type}','${safeClean}',${brk},${awk})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" onclick="showDeckTooltip(event,'${type}','${safeClean}',${brk},${awk})">
+          <div class="icon-clean-wrap" style="width:36px; height:36px; border-radius:7px; border:1px solid ${isRec?'#fbbf24':'#475569'}; background:#0f172a; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+            <div class="icon-stars-top ${awk>0?'is-awk':''}" id="dk_qstars_${u.uid}" style="font-size:8px;">${starOverlay}</div>
+            ${u.img ? `<img src="${u.img}" alt="${clean}" onerror="this.style.display='none';">` : `<span style="font-size:9px; color:#94a3b8;">${type==='skill'?'스킬':'영웅'}</span>`}
           </div>
-          <div style="display:flex; gap:4px; align-items:center;">
-            <input type="text" inputmode="numeric" class="deck-brk-autotab" id="dk_brk_${u.uid}" value="${owned ? brk : ''}" placeholder="0~10돌" maxlength="2" onfocus="this.select()" onkeydown="onDeckQuickBrkKeyDown(event,'${type}','${u.uid}','${u.grade}')" oninput="onDeckQuickBrkAutoTab(this,'${type}','${u.uid}','${u.grade}')" style="width:62px; padding:5px 4px; font-size:12px; font-weight:900; text-align:center; color:#fde047; background:${owned?'rgba(16,185,129,0.14)':'#090d16'}; border:1.5px solid ${owned?'#10b981':'#334155'};">
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; flex:1;">
-              ${[1, 2, 3].map(a => `<button type="button" id="dk_qawk_${u.uid}_${a}" onclick="onDeckQuickAwkClick('${type}','${u.uid}','${u.grade}',${a})" style="padding:5px 2px; font-size:11px; font-weight:900; border-radius:6px; cursor:pointer; border:1px solid ${owned && awk===a?'#e879f9':'#334155'}; background:${owned && awk===a?'#7e22ce':'#0f172a'}; color:${owned && awk===a?'#fff':'#cbd5e1'};">${a}각</button>`).join('')}
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <div style="font-size:12px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${clean}</div>
+              ${isRec ? `<span class="mini-tag" style="background:#d97706; color:#fef08a; font-size:9px; padding:1px 4px; flex-shrink:0;">★추천</span>` : ''}
             </div>
+            <div id="dk_qsub_${u.uid}" style="font-size:10.5px; color:${owned?'#fde047':'#64748b'}; font-weight:800;">${owned ? `${brk}돌${awk>0?'·'+awk+'각':''}` : '미보유'}</div>
           </div>
-        </div>`;
-      }).join('');
-      return `<div class="accordion-item ${g.cls} ${(gIdx===0 || q)?'active':''}" id="dk_acc_${type}_${g.k}">
-        <div class="accordion-header" onclick="toggleNewbieAccordion('dk_acc_${type}_${g.k}')">
-          <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text"><span class="grade-badge ${g.badge}">${getGradeKrName(g.k)}</span> ${g.title}</span></div>
-          <span class="accordion-count-badge">${list.length}종</span>
         </div>
-        <div class="accordion-content"><div class="acc-scroll-box" style="max-height:420px;"><div class="union-roster-grid">${cards}</div></div></div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="text" inputmode="numeric" class="deck-brk-autotab" id="dk_brk_${u.uid}" value="${owned ? brk : ''}" placeholder="0~10돌" maxlength="2" onfocus="this.select()" onkeydown="onDeckQuickBrkKeyDown(event,'${type}','${u.uid}','${u.grade}')" oninput="onDeckQuickBrkAutoTab(this,'${type}','${u.uid}','${u.grade}')" style="width:60px; padding:5px 4px; font-size:12px; font-weight:900; text-align:center; color:#fde047; background:${owned?'rgba(16,185,129,0.14)':'#090d16'}; border:1.5px solid ${owned?'#10b981':'#334155'};">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; flex:1;">
+            ${[1, 2, 3].map(a => `<button type="button" id="dk_qawk_${u.uid}_${a}" onclick="onDeckQuickAwkClick('${type}','${u.uid}','${u.grade}',${a})" style="padding:5px 2px; font-size:11px; font-weight:900; border-radius:6px; cursor:pointer; border:1px solid ${owned && awk===a?'#e879f9':'#334155'}; background:${owned && awk===a?'#7e22ce':'#0f172a'}; color:${owned && awk===a?'#fff':'#cbd5e1'};">${a}각</button>`).join('')}
+          </div>
+        </div>
       </div>`;
-    }).join('');
+    }).join('')}</div>`;
   }
 
   let hasBooted = false;
