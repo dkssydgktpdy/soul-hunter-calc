@@ -26381,15 +26381,17 @@
           ? { skill: job === 'mage' ? 6 : 5, hero: job === 'lord' ? 5 : 4 }
           : (job === 'reaper' ? { skill: 6, hero: 5 } : (job === 'mage' ? { skill: 7, hero: 4 } : { skill: 5, hero: 6 }))));
 
+    const eqRuneSlots = window._latestBestRuneEval?.slots || {};
+    const armorEqIds = [eqRuneSlots.armor_top, eqRuneSlots.armor_mid, eqRuneSlots.armor_bot];
     const overgrowth = deckHelperPref.overgrowth !== 'auto'
       ? deckHelperPref.overgrowth
-      : (ownedRunes.has('ete_rg_gwaseong') ? 'eternal' : (ownedRunes.has('anc_rg_gwaseong') ? 'ancient' : 'off'));
+      : (eqRuneSlots.ring === 'ete_rg_gwaseong' ? 'eternal' : (eqRuneSlots.ring === 'anc_rg_gwaseong' ? 'ancient' : 'off'));
     const hasCurse = deckHelperPref.curseRune !== 'auto'
       ? (deckHelperPref.curseRune === 'on')
-      : (ownedRunes.has('ete_ab_jeoju') || ownedRunes.has('imm_ab_jeoju2'));
+      : (eqRuneSlots.abyss === 'ete_ab_jeoju' || eqRuneSlots.abyss === 'imm_ab_jeoju2');
     const hasGyeokhwa = deckHelperPref.gyeokhwa !== 'auto'
       ? (deckHelperPref.gyeokhwa === 'on')
-      : (ownedRunes.has('anc_ar_gyeokhwa') || ownedRunes.has('ete_ar_gyeokhwa') || ownedRunes.has('imm_ar_gyeokhwa'));
+      : armorEqIds.some(id => id && id.includes('gyeokhwa'));
     const ec10 = deckHelperPref.elemCreate10 !== 'auto' ? (deckHelperPref.elemCreate10 === 'on') : Boolean(hasElemCreate10);
     const eternalWeaps = {
       scythe: (masterEquipRefine.scythe ?? -1) >= 0,
@@ -26683,7 +26685,8 @@
       const ampM = (a >= 3 && synPts >= 600) ? 26 : 1;
       const m = (1 + incPct / 100) * ampM;
       const lord70Boost = (job === 'lord' && is4th && ctx.lv4 >= 70 && b >= 9) ? 120 : 1;
-      return { score: Math.max(2.5, m) * 1.9 * (lord70Boost > 1 ? 12 : 1), role: lord70Boost > 1 ? '4차 한계초월 난사' : `신영웅 (+상태)`, multTxt: m > 1 ? `약 ${Math.round(m)}배` : '시너지·각성 필요' };
+      const baseSc = Math.max(5.5 + b * 0.35, m * 2.1);
+      return { score: baseSc * (lord70Boost > 1 ? 12 : 1), role: lord70Boost > 1 ? '4차 한계초월 난사' : `신영웅 (+상태)`, multTxt: m > 1 ? `약 ${Math.round(m)}배` : `${b}돌 상태이상` };
     }
     if (n === oldElemHr) {
       if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
@@ -26715,11 +26718,11 @@
     }
 
     if (n === '현묵') return { score: 0.3, role: '미장착 보유효과', multTxt: '장착 불필요' };
-    if (n === '오로라') return { score: 5.2 + b * 0.15, role: '초반 화상 + 불피', multTxt: '화상 50%' };
-    if (n === '바토리') return { score: 5.0 + b * 0.15, role: '초반 감전 (확률)', multTxt: '감전 30%' };
-    if (n === '나찰')   return { score: 5.5 + b * 0.15, role: '초반 혼돈 + 게이지', multTxt: '확률형 게이지' };
-    if (n === '이블린') return { score: 3.6 + b * 0.15, role: '화상 100% + 불피', multTxt: '불피 +225%' };
-    if (n === '리리스') return { score: 3.6 + b * 0.15, role: '혼돈 100% + 어둠피', multTxt: '어둠피 +225%' };
+    if (n === '오로라') return { score: 1.4 + b * 0.05, role: '초반 화상 + 불피', multTxt: '화상 50%' };
+    if (n === '바토리') return { score: 1.3 + b * 0.05, role: '초반 감전 (확률)', multTxt: '감전 30%' };
+    if (n === '나찰')   return { score: (job === 'reaper' && !ctx.is3rdPlus) ? (3.5 + b * 0.1) : (1.1 + b * 0.04), role: job === 'reaper' ? '초반 사신 게이지' : '초반 혼돈 (비추천)', multTxt: '확률형 보조' };
+    if (n === '이블린') return { score: 2.2 + b * 0.08, role: '화상 100% + 불피', multTxt: '불피 +225%' };
+    if (n === '리리스') return { score: 2.2 + b * 0.08, role: '혼돈 100% + 어둠피', multTxt: '어둠피 +225%' };
     return { score: 1.5 + a * 0.5 + b * 0.08, role: '일반 신화', multTxt: `${b}돌·${a}각` };
   }
 
@@ -27201,7 +27204,7 @@
           ${mkChip('감전', m.shock, '#38bdf8')}
           ${mkChip('혼돈', m.chaos, '#c084fc')}
         </div>
-        <span style="font-size:10.5px; color:#94a3b8;">환영나비 2종 / 루비·격화 3종 충족 필요</span>
+        <span style="font-size:10.5px; color:#94a3b8;">${(ctx.hasGyeokhwa || activeDeck.heroes.some(h => h && h.cleanName === '루비')) ? '루비·격화 활성 ➔ 3상태이상 필요' : (activeDeck.skills.some(s => s && s.cleanName === '환영나비' && s.brk >= 9) ? '루비·격화 미착용 ➔ 환영나비 2상태만 충족하면 완료!' : '주속성 상태이상 유지')}</span>
       </div>`;
     }
 
