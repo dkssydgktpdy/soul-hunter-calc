@@ -14684,7 +14684,22 @@
     return r.val || r.mult || 0;
   }
 
-  function evaluateArmorCombo(combo, allowGongmyeongPair = false, activeEmblemTier = null) {
+
+  // 목걸이 룬이 제공하는 '룬 강타/스킬/영웅 스킬 피해량(%)' — 방어구 적응·삼위일체·명황무기와 동일 버킷 합연산!
+  function getNeckJobDmgPct(neckRune) {
+    if (!neckRune) return 0;
+    const id = neckRune.id;
+    if (id === 'imm_nk_yeongchang' || id === 'imm_nk_geomap' || id === 'imm_nk_gunjip') return 8000000;
+    if (id === 'imm_nk_geosin' || id === 'imm_nk_nanta') return 2400000;
+    if (id === 'ete_nk_geosin' || id === 'ete_nk_nanta') return 500000;
+    if (id === 'ete_nk_wonsoron' || id === 'ete_nk_chowol') return 60000;
+    if (id === 'ete_nk_yeobaek') return 40000;
+    if (id === 'anc_nk_wonsoron' || id === 'anc_nk_chowol') return 18000;
+    if (id === 'anc_nk_yeobaek') return 3000;
+    return 0;
+  }
+
+  function evaluateArmorCombo(combo, allowGongmyeongPair = false, activeEmblemTier = null, neckJobPct = 0) {
     const validRunes = combo.filter(Boolean);
     if (validRunes.length === 0) return 1;
     const ids = new Set(validRunes.map(r => r.id));
@@ -14776,7 +14791,11 @@
 
     const eternalBonus = (ids.has('ete_ar_myeongwang') && atkSumByTier.immortal > 0) ? 1.5 : ((ids.has('ete_ar_myeongwang') && ids.has('imm_ar_myeonghwang')) ? 5.6 : 1);
 
-    return (1 + effectiveAtkSum / 100) * ancSpecialMult * (1 + jobSum / 100) * (1 + dmgDealSum / 100) * allDmgProduct * eternalBonus;
+    // 목걸이(영창·검압·군집 등)에 이미 룬 직업 피해량이 있으면 방어구 적응/삼위일체 등은 합연산 증분만 반영!
+    const effJobMult = neckJobPct > 0
+      ? ((1 + (neckJobPct + jobSum) / 100) / (1 + neckJobPct / 100))
+      : (1 + jobSum / 100);
+    return (1 + effectiveAtkSum / 100) * ancSpecialMult * effJobMult * (1 + dmgDealSum / 100) * allDmgProduct * eternalBonus;
   }
 
   function assignArmorPositions(combo) {
@@ -14795,7 +14814,7 @@
     return res;
   }
 
-  function findBestArmor3(ownedArmor, allowGongmyeongPair = false, activeEmblemTier = null) {
+  function findBestArmor3(ownedArmor, allowGongmyeongPair = false, activeEmblemTier = null, neckJobPct = 0) {
     if (ownedArmor.length === 0) return { slots: [null, null, null], mult: 1 };
     let pool = ownedArmor;
     if (ownedArmor.length > 18) {
@@ -14812,14 +14831,14 @@
 
     let bestScore = -1, bestCombo = [];
     if (pool.length <= 3) {
-      bestScore = Math.max(1, evaluateArmorCombo(pool, allowGongmyeongPair, activeEmblemTier));
+      bestScore = Math.max(1, evaluateArmorCombo(pool, allowGongmyeongPair, activeEmblemTier, neckJobPct));
       bestCombo = assignArmorPositions(pool);
     } else {
       for (let i = 0; i < pool.length - 2; i++)
         for (let j = i + 1; j < pool.length - 1; j++)
           for (let k = j + 1; k < pool.length; k++) {
             const c = [pool[i], pool[j], pool[k]];
-            const sc = evaluateArmorCombo(c, allowGongmyeongPair, activeEmblemTier);
+            const sc = evaluateArmorCombo(c, allowGongmyeongPair, activeEmblemTier, neckJobPct);
             if (sc > bestScore) { bestScore = sc; bestCombo = assignArmorPositions(c); }
           }
     }
@@ -14833,11 +14852,11 @@
           { ...ker, name: "케르베로스 (2/2)", desc: "케르베로스 2세트 (영원룬공 +1,000만%)", cond: "케르베로스 2개 장착" },
           third
         ];
-        const sc2 = evaluateArmorCombo(c2, false, activeEmblemTier);
+        const sc2 = evaluateArmorCombo(c2, false, activeEmblemTier, neckJobPct);
         if (sc2 > bestScore) { bestScore = sc2; bestCombo = assignArmorPositions(c2); }
       }
       const c3 = [1, 2, 3].map(n => ({ ...ker, name: `케르베로스 (${n}/3)`, desc: "케르베로스 3세트 (총 1억 배)", cond: "상의·하의·신발" }));
-      const sc3 = evaluateArmorCombo(c3, false, activeEmblemTier);
+      const sc3 = evaluateArmorCombo(c3, false, activeEmblemTier, neckJobPct);
       if (sc3 > bestScore) { bestScore = sc3; bestCombo = c3; }
     }
     return { slots: bestCombo, mult: Math.max(1, bestScore) };
@@ -15211,9 +15230,26 @@
     let finalEmbAb = findBestEmblemAndAbyss(ownedEmblems, ownedAbyss, finalWeap.slots);
     let finalAcc = findBestRingAndNeck(ownedRings, ownedNecks, finalEmbAb.emblem?.tier || null);
     const other7AllEternal = [finalAcc.ring, finalAcc.neck, finalEmbAb.emblem, finalEmbAb.abyss, ...finalWeap.slots].every(s => s && s.tier === 'eternal');
-    let finalArmor = findBestArmor3(ownedArmor, other7AllEternal, getEmblemAmpTargetTier(finalEmbAb.emblem));
-
+    const embTargetTier = getEmblemAmpTargetTier(finalEmbAb.emblem);
+    const neckJobPct = getNeckJobDmgPct(finalAcc.neck);
+    let finalArmor = findBestArmor3(ownedArmor, other7AllEternal, embTargetTier, neckJobPct);
     let combinedLog10 = Math.log10(Math.max(1, finalArmor.mult)) + Math.log10(Math.max(1, finalAcc.mult)) + Math.log10(Math.max(1, finalEmbAb.mult)) + Math.log10(Math.max(1, finalWeap.mult));
+
+    // ★ 영창·검압·군집 등 직업피해 목걸이(적응 합연산) vs 타 목걸이(용기사·소인 등 + 적응 곱연산) 10칸 총합 자동 비교!
+    if (neckJobPct > 0) {
+      const nonJobNecks = ownedNecks.filter(n => getNeckJobDmgPct(n) === 0);
+      if (nonJobNecks.length > 0) {
+        const altAcc = findBestRingAndNeck(ownedRings, nonJobNecks, finalEmbAb.emblem?.tier || null);
+        const altOther7 = [altAcc.ring, altAcc.neck, finalEmbAb.emblem, finalEmbAb.abyss, ...finalWeap.slots].every(s => s && s.tier === 'eternal');
+        const altArmor = findBestArmor3(ownedArmor, altOther7, embTargetTier, 0);
+        const altLog10 = Math.log10(Math.max(1, altArmor.mult)) + Math.log10(Math.max(1, altAcc.mult)) + Math.log10(Math.max(1, finalEmbAb.mult)) + Math.log10(Math.max(1, finalWeap.mult));
+        if (altLog10 > combinedLog10) {
+          finalAcc = altAcc;
+          finalArmor = altArmor;
+          combinedLog10 = altLog10;
+        }
+      }
+    }
 
     if (!other7AllEternal && ownedArmor.some(r => r.id === 'ete_ar_gongmyeong') && ownedArmor.some(r => r.id === 'ete_ar_gongjin')) {
       const eA = ownedArmor.filter(r => r.tier === 'eternal'), eR = ownedRings.filter(r => r.tier === 'eternal'), eN = ownedNecks.filter(r => r.tier === 'eternal'), eE = ownedEmblems.filter(r => r.tier === 'eternal'), eAb = ownedAbyss.filter(r => r.tier === 'eternal'), eW = ownedWeapons.filter(r => r.tier === 'eternal');
@@ -22516,7 +22552,7 @@
     if (filledCnt === 0) return { hasInput: false, log10: 0, filledCnt: 0 };
 
     const all7OtherEternal = [r, n, e, a, ...weapSlots].every(x => x && x.tier === 'eternal');
-    const armorMult = Math.max(1, evaluateArmorCombo(armorSlots, all7OtherEternal, getEmblemAmpTargetTier(e)));
+    const armorMult = Math.max(1, evaluateArmorCombo(armorSlots, all7OtherEternal, getEmblemAmpTargetTier(e), getNeckJobDmgPct(n)));
 
     const elisiaAwk = parseInt(document.getElementById('rune_elisia_awk')?.value ?? '-1', 10);
     const overdriveAwk = parseInt(document.getElementById('rune_overdrive_awk')?.value ?? '-1', 10);
