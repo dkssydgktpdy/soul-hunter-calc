@@ -227,6 +227,26 @@
       align-items: center;
       gap: 12px;
     }
+    .thanks-avatars-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+    }
+    .thanks-sub-role {
+      font-size: 9px;
+      font-weight: 800;
+      color: #6ee7b7;
+      line-height: 1.1;
+      margin-top: -2px;
+      white-space: nowrap;
+    }
+    html.theme-light .thanks-sub-role { color: #047857 !important; }
+    @media (max-width: 768px) {
+      .thanks-avatars-row { gap: 7px; }
+      .thanks-person img { width: 38px; height: 38px; }
+      .thanks-person span { font-size: 10px; }
+    }
     .thanks-person {
       display: flex;
       flex-direction: column;
@@ -6499,7 +6519,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.12.1.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.12.2.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -6590,6 +6610,12 @@
               <img src="images/cumo.jpg" alt="쿠모링" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/cumo.JPG';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/cumo.png';}else{this.onerror=null;this.outerHTML='<div style=\'width:44px;height:44px;border-radius:50%;border:2px solid #38bdf8;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fde047;font-size:15px;\'>쿠</div>';}">
               <span>쿠모링</span>
             </div>
+            <div class="thanks-person speech-bubble-wrap" data-bubble="💬 다시 한다면 둠사 번앜 불닭🥲">
+              <img src="images/gamja.jpg" alt="대홍단감자" style="border-color:#34d399;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/gamja.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/gamja.JPG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/gamja.PNG';}else{this.onerror=null;this.outerHTML='<div style=\'width:44px;height:44px;border-radius:50%;border:2px solid #34d399;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6ee7b7;font-size:12px;\'>감자</div>';}">
+              <span style="white-space:nowrap;">대홍단감자</span>
+              <small class="thanks-sub-role">공략 데이터 수정</small>
+            </div>
+          </div>
           </div>
 
           <div style="width:100%; border-top:1px dashed rgba(125, 211, 252, 0.3); padding-top:8px; margin-top:2px; display:flex; align-items:stretch; justify-content:space-between; gap:6px;">
@@ -10396,7 +10422,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.12.1.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.12.2.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -17469,6 +17495,13 @@
     if (badge) badge.innerText = `보유 등록: ${cnt}개`;
   }
 
+  function getMiniTooltipGuideBannerHtml() {
+    return `<div style="display:flex; align-items:center; gap:7px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:6px 11px; margin-bottom:10px; font-size:11.5px; color:#bae6fd; font-weight:700;">
+      <span class="mini-tag" style="background:#0284c7; color:#ffffff; font-size:9.5px; padding:1.5px 6px; flex-shrink:0;">상세보기</span>
+      <span>스킬 · 영웅 아이콘을 <strong>클릭(터치)</strong>하거나 마우스를 올리면 <strong>돌파 · 각성 단계별 상세 효과</strong>가 표시됩니다.</span>
+    </div>`;
+  }
+
   function renderUnionRosterAccordions() {
     const container = document.getElementById('union_roster_accordions');
     if (!container) return;
@@ -17480,7 +17513,7 @@
       { key:'unique', name:'특급 등급 (만점 200점)', cls:'acc-unique', badge:'grade-unique' }
     ];
 
-    container.innerHTML = gradeMeta.map((gm, gIdx) => {
+    container.innerHTML = getMiniTooltipGuideBannerHtml() + gradeMeta.map((gm, gIdx) => {
       const units = catalog.filter(u => u.grade === gm.key);
       const cardsHtml = units.map(u => {
         const spec = (unionUserSpecs[currentUnionType] || {})[u.uid];
@@ -17490,15 +17523,18 @@
         if (isOwned) spec.lv = curLv;
         const sc = isOwned ? getUnionUnitScore(u.grade, curLv, curBrk, curAwk) : 0;
         const awkTag = curAwk > 0 ? `·<span style="color:#f0abfc;">${curAwk}각</span>` : '';
+        const cleanName = u.name.split('(')[0].trim();
+        const safeClean = cleanName.replace(/'/g, "\\'");
+        const tipB = isOwned ? curBrk : 10, tipA = isOwned ? curAwk : 3;
         const thumbHtml = u.img
-          ? `<div style="width:36px; height:36px; border-radius:8px; background:#0f172a; border:1px solid #475569; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><img src="${u.img}" alt="${u.name}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.onerror=null;this.parentElement.innerHTML='<span style=\\'font-size:8.5px;color:#94a3b8;font-weight:800;\\'>준비중</span>';"></div>`
+          ? `<div class="deck-qcard-tip" onclick="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmouseenter="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="width:36px; height:36px; border-radius:8px; background:#0f172a; border:1px solid #475569; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;"><img src="${u.img}" alt="${u.name}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.onerror=null;this.parentElement.innerHTML='<span style=\\'font-size:8.5px;color:#94a3b8;font-weight:800;\\'>준비중</span>';"></div>`
           : `<div style="width:36px; height:36px; border-radius:8px; background:#0f172a; border:1px dashed #475569; display:flex; align-items:center; justify-content:center; font-size:8.5px; color:#94a3b8; font-weight:800; flex-shrink:0;">준비중</div>`;
 
         return `<div class="union-unit-editor ${isOwned ? 'owned' : ''}" id="u_editor_${u.uid}" data-uname="${u.name}" style="padding:9px 10px;">
           <div style="display:flex; align-items:center; gap:7px; margin-bottom:7px;">
             ${thumbHtml}
-            <div style="min-width:0; flex:1;">
-              <div style="font-size:12.5px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${u.name} ${u.attr}">${u.name.split('(')[0]} ${u.attr}</div>
+            <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmouseenter="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="min-width:0; flex:1; cursor:pointer;">
+              <div style="font-size:12.5px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${cleanName} ${u.attr}</div>
               <div id="u_score_badge_${u.uid}" style="font-size:11px; font-weight:900; margin-top:1px;">${isOwned ? `<span style="color:#fde047;">[${curBrk}돌${awkTag}]</span> <span style="color:#38bdf8;">${sc}/${u.maxScore}점</span>` : `<span style="color:#64748b;">미보유 (0/${u.maxScore})</span>`}</div>
             </div>
           </div>
@@ -17554,10 +17590,16 @@
     const imgHtml = unit.img
       ? `<img src="${unit.img}" alt="${unit.name}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:8.5px; color:#94a3b8; font-weight:800;">준비중</span>`
       : `<span style="font-size:8.5px; color:#94a3b8; font-weight:800;">준비중</span>`;
+    const cleanName = unit.name.split('(')[0].trim();
+    const safeClean = cleanName.replace(/'/g, "\\'");
 
-    return `<div class="union-slot-card ${isSpecial ? 'special-slot' : `tier-${unit.grade}`}${diffCls}" title="[${getGradeKrName(unit.grade)}] ${unit.name} (Lv.${unit.lv} / ${unit.brk}돌 / ${unit.awk}각 = ${unit.score}점)">
+    return `<div class="union-slot-card deck-qcard-tip ${isSpecial ? 'special-slot' : `tier-${unit.grade}`}${diffCls}" style="cursor:pointer;"
+      onclick="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${unit.brk},${unit.awk})"
+      onmouseenter="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${unit.brk},${unit.awk})"
+      onmousemove="moveDeckTooltip(event)"
+      onmouseleave="hideDeckTooltip()">
       <div class="union-slot-thumb"><div class="union-slot-stars">${starsHtml}</div>${imgHtml}<span class="union-slot-lv">Lv.${unit.lv}</span></div>
-      <div style="font-size:9.5px; font-weight:800; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; margin-top:2px;">${unit.name.split('(')[0]}</div>
+      <div style="font-size:9.5px; font-weight:800; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; margin-top:2px;">${cleanName}</div>
       <div class="union-score-bar"><div class="union-score-fill" style="width:${pctWidth}%;"></div><div class="union-score-text">${unit.score}/${unit.maxScore}</div></div>
       ${diffTag}
     </div>`;
@@ -18020,17 +18062,68 @@
     lord:   { title: "오버로드 (다크로드 / 팬텀 / 오버로드 / 소울이터)", icon: "images/overload.png", color: "#a855f7", c1: "다크로드", c2: "팬텀", c3: "오버로드", c4: "소울이터" }
   };
 
+  const GUIDE_UNIT_MULT_BADGE_MAP = {
+    '오버드라이브': '패시브 효율 대폭 증폭',
+    '크림슨 웨이브': '1각 67.5배 · 3각 423.6배',
+    '엘리멘탈 차지': '1각 43배 · 3각 251배',
+    '환영나비': '1각 21배 · 3각 241배',
+    '썬더 오빗': '1각 42.9배 · 3각 267.4배',
+    '보이드 펄스': '1각 42.9배 · 3각 267.4배',
+    '지옥불베기': '1각 14.5배 · 3각 124.8배',
+    '불벼락': '3각 111배 (원소창조 881배)',
+    '뇌전검무': '3각 111배 (원소창조 881배)',
+    '암흑붕괴': '3각 111배 (원소창조 881배)',
+    '그림자 포효': '1각 21배 · 3각 111배',
+    '플레임 펄스': '1각 11배 · 2각 61배 · 3각 301배',
+    '썬더 펄스': '1각 11배 · 2각 61배 · 3각 301배',
+    '다크 펄스': '1각 11배 · 2각 61배 · 3각 301배',
+    '원소돌파': '1각 6배 · 3각 51배',
+    '심판의 인장': '명함~3각 최종피해 버프',
+    '전투태세': '공격력 +9,800% · 이속 +60%',
+    '집중모드': '크리티컬 피해 +200%',
+    '플레어 필라': '3차 화염 주력 딜링기',
+    '볼트 스파이럴': '3차 번개 주력 딜링기',
+    '블랙 베일': '3차 어둠 주력 딜링기',
+    '블레이즈 이럽션': '4차 화염 종결 딜링기',
+    '플라즈마 이럽션': '4차 번개 종결 딜링기',
+    '어비스 이럽션': '4차 어둠 종결 딜링기',
+    '나리타': '3각 상시 501배 (필수)',
+    '셀렌': '1각 14.5배 · 3각 748.5배',
+    '카엔': '1각 42.9배 · 3각 267.4배',
+    '카엘': '1각 14.5배 · 3각 124.8배',
+    '백운귀': '3각 상시 501배 (시너지300+)',
+    '엘리시아': '영원 과성장 1번 슬롯 핵심',
+    '솔라리스': '9돌 16배 · 3각 391배',
+    '이그니스': '1각 4배 · 2각 16배 · 3각 391배',
+    '제논': '1각 4배 · 2각 16배 · 3각 391배',
+    '다미안': '1각 4배 · 2각 16배 · 3각 391배',
+    '플레어': '9돌 8배 · 3각 106배',
+    '프레이야': '9돌 8배 · 3각 106배',
+    '엘리제': '9돌 8배 · 3각 106배',
+    '케인': '1각 11배 · 2각 41배 · 3각 101배',
+    '루비': '1각 21배 · 3각 121배(격화 161배)',
+    '세리아': '1각 2.5배 · 3각 19.5배',
+    '현묵': '1각 31배 · 2각 121배 · 3각 421배',
+    '칼리아': '3차 화염 주력 딜영웅',
+    '카이렌': '3차 번개 주력 딜영웅',
+    '모르반': '3차 어둠 주력 딜영웅',
+    '화련': '4차 화염 종결 딜영웅',
+    '청운': '4차 번개 종결 딜영웅',
+    '자월': '4차 어둠 종결 딜영웅'
+  };
+
   function makeGuideSlotHtml(name, tagText, noteText, isSkill, styleType, awkNum = 0) {
-    const fileKey = (isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP)[name] || null;
+    const cleanName = (name || '').split('(')[0].trim();
+    const fileKey = (isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP)[cleanName] || null;
     const cls = styleType === 'fix' ? 'core-fix' : (styleType === 'future' ? 'future-4th' : 'flex-pick');
     const tagBg = styleType === 'fix' ? '#e11d48' : (styleType === 'future' ? '#ca8a04' : '#0284c7');
     const imgHtml = fileKey
-      ? `<img src="images/${fileKey}.png" alt="${name}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fileKey}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fileKey}.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${fileKey}.JPG';}else{this.onerror=null;this.parentElement.innerHTML='⭐';}">`
+      ? `<img src="images/${fileKey}.png" alt="${cleanName}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fileKey}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fileKey}.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${fileKey}.JPG';}else{this.onerror=null;this.parentElement.innerHTML='⭐';}">`
       : `<span>${isSkill ? '⚡' : '🦸'}</span>`;
     const awkOverlay = awkNum > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(awkNum)}</div>` : '';
 
     let comboPartnerHtml = '', subSuffix = '';
-    if (!isSkill && name === '루비') {
+    if (!isSkill && cleanName === '루비') {
       const isEndRuby = (currentGuideType === 'job_build' && guideBuildStep >= 4);
       if (isEndRuby) {
         subSuffix = ' <small style="color:#fde047;">(+별·달·해)</small>';
@@ -18039,18 +18132,33 @@
         subSuffix = ' <small style="color:#67e8f9;">(+격화)</small>';
         comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#67e8f9; font-weight:800;">고·영·불</span><span style="font-size:11px; color:#ffffff; font-weight:900;">격화룬</span></div></div>`;
       }
-    } else if (!isSkill && name === '솔라리스') {
+    } else if (!isSkill && cleanName === '솔라리스') {
       subSuffix = ' <small style="color:#fde047;">(+오버3각)</small>';
       comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div class="build-slot-thumb icon-clean-wrap" style="border-color:#f59e0b; position:relative;"><div class="icon-stars-top is-awk">★★★</div><img src="images/overdrive.png" alt="오버드라이브" onerror="this.onerror=null; this.src='images/overdrive.PNG'; this.onerror=function(){this.parentElement.innerHTML='⚡';};"></div>`;
-    } else if (!isSkill && name === '엘리시아') {
+    } else if (!isSkill && cleanName === '엘리시아') {
       subSuffix = ' <small style="color:#34d399;">(+과성장)</small>';
       comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#34d399; font-weight:800;">고대·영원</span><span style="font-size:11px; color:#ffffff; font-weight:900;">과성장</span></div></div>`;
     }
 
-    return `<div class="build-slot-item ${cls}">
+    const typeStr = isSkill ? 'skill' : 'hero';
+    const userSp = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName(typeStr, cleanName) : null;
+    const tipBrk = (userSp && userSp.owned) ? userSp.brk : 10;
+    const tipAwk = (userSp && userSp.owned) ? userSp.awk : (awkNum > 0 ? awkNum : 3);
+    const safeClean = cleanName.replace(/'/g, "\\'");
+    const multBadgeTxt = GUIDE_UNIT_MULT_BADGE_MAP[cleanName] || '';
+    const multBadgeHtml = multBadgeTxt
+      ? `<div style="margin-top:3px; padding:1.5px 6px; border-radius:5px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:10px; font-weight:800; line-height:1.25;">${multBadgeTxt}</div>`
+      : '';
+
+    return `<div class="build-slot-item deck-qcard-tip ${cls}" style="cursor:pointer;"
+      onclick="showDeckTooltip(event,'${typeStr}','${safeClean}',${tipBrk},${tipAwk})"
+      onmouseenter="showDeckTooltip(event,'${typeStr}','${safeClean}',${tipBrk},${tipAwk})"
+      onmousemove="moveDeckTooltip(event)"
+      onmouseleave="hideDeckTooltip()">
       <span class="build-slot-tag" style="background:${tagBg}; color:#fff;">${tagText}</span>
       <div style="display:flex; align-items:center; justify-content:center;"><div class="build-slot-thumb icon-clean-wrap">${awkOverlay}${imgHtml}</div>${comboPartnerHtml}</div>
-      <div class="build-slot-name">${name}${subSuffix}</div>
+      <div class="build-slot-name">${cleanName}${subSuffix}</div>
+      ${multBadgeHtml}
       <div class="build-slot-note">${noteText}</div>
     </div>`;
   }
@@ -18557,15 +18665,15 @@
         const l3Hr = awkGuideElem === 'fire' ? '칼리아' : (awkGuideElem === 'light' ? '카이렌' : '모르반');
         const l4Hr = awkGuideElem === 'fire' ? '화련' : (awkGuideElem === 'light' ? '청운' : '자월');
 
-        const newHeroSynergyDesc = `${oldElemHero}(구영웅) 대체용 · 반드시 [각성 시너지 600점+] 달성 후 3각 진행! (시너지 미달 시 3각 효과 미발동)`;
+        const newHeroSynergyDesc = `${oldElemHero}(구영웅 3각 106배) 대체용 · 반드시 [각성 시너지 600점+] 달성 후 3각 진행! (시너지 미달 시 3각 효과 미발동)`;
 
         const ownedEffectBand = {
           num: "보유효과 전용 (1각 도배 필수 포함 · 3각은 최후순위)",
           color: "#10b981",
           subNote: "(슬롯 미장착 보유효과 · 1각 효율이 최고이므로 1각 도배 때 반드시 찍고, 2·3각은 모든 착용 슬롯 3각 후 최후순위로 진행)",
           items: [
-            { name:elemPulseSk, isSkill:true, badge:"1각 필수 · 3각 최후순위", multTag:"미장착 보유효과", desc:"슬롯에 끼우지 않아도 보유효과 발동! 1각 가성비가 가장 좋으므로 1각 도배 때 같이 1각만 찍고 3각은 맨 마지막에 올리세요." },
-            { name:"현묵", isSkill:false, badge:"1각 필수 · 3각 최후순위", multTag:"미장착 보유효과", desc:"전 직업 공통 미장착 보유효과 영웅! 마찬가지로 1각 효율이 압도적이므로 1각 도배 때 먼저 찍고 3각은 최후순위로 미루세요." }
+            { name:elemPulseSk, isSkill:true, badge:"1각 필수 · 3각 최후순위", multTag:"1각 11배 · 2각 61배 · 3각 301배", desc:"슬롯 미장착 보유효과(3차 버프 비례 주속피 +1,000% / +5,000% / +24,000% 곱연산)! 1각 가성비가 최고이므로 1각 도배 때 먼저 찍고 3각은 맨 마지막에 올리세요." },
+            { name:"현묵", isSkill:false, badge:"1각 필수 · 3각 최후순위", multTag:"1각 31배 · 2각 121배 · 3각 421배", desc:"전 직업 공통 미장착 보유효과(3차 버프 비례 주속피 +3,000% / +9,000% / +30,000% 곱연산)! 마찬가지로 1각 도배 때 반드시 1각(31배)을 챙기고 3각은 최후순위로 미루세요." }
           ]
         };
 
@@ -18583,21 +18691,21 @@
           { num:"2순위 (핵심 3각)", color:"#fb7185", items:[
             { name:"나리타", isSkill:false, badge:"무조건 3각 필수!", multTag:"3각 상시 501배", desc:"1·2각에 멈추지 말고 무조건 3각! 조건 없는 상시 501배 깡곱연산" },
             ...(hasElemCreate10 ? [debSkItem] : []),
-            { name:"셀렌", isSkill:false, badge:"사신 핵심 3각", multTag:"3각 444.8배", desc:"각성 시너지 100점 이상 달성 시 단일강타+500%·증폭+650%로 444.8배 폭등" },
-            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 386.9배", desc:"고대·영원 무기(낫·오브·장식) 풀보유 시 기본 420% × 고대무기(×8.75) × 영원무기(×10.5) = 386.9배!" }
+            { name:"셀렌", isSkill:false, badge:"사신 핵심 3각", multTag:"3각 748.5배", desc:"Lv.180 타격수 ×6.5(+550%) × 증가(×3) × 증폭(×7.5) × 단일강타(+500% = ×6) = 748.5배!" },
+            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 423.6배", desc:"고대·영원 무기(낫·오브·장식) 풀보유 시 출혈 받피증이 423.6배까지 폭등!" }
           ]},
           { num:"3순위", color:"#38bdf8", items:[
             { name:"엘리멘탈 차지", isSkill:true, badge:"공용 핵심 버프", multTag:"3각 251배", desc:"기본 500% × 증가(+400%) × 3차 전직 증폭(+900%) = 상시 251배 곱연산 버프" },
             { name:"환영나비", isSkill:true, badge:"사신 종결 필수!", multTag:"3각 241배", desc:"셀렌(감전)+루비/케인(화상)으로 상시 발동! 사신 종결 6슬롯 핵심 버프 (3각 241배)" },
-            { name:"썬더 오빗", isSkill:true, badge:"사신 전용", multTag:"3각 159.4배", desc:"기본 440% × 증가(+350%) × 시너지 100점 증폭(+700%) = 159.4배 강타 피해 버프" }
+            { name:"썬더 오빗", isSkill:true, badge:"사신 전용", multTag:"3각 267.4배", desc:"Lv.180 기본 740% × 증가(+350%) × 시너지 100점 증폭(+700%) = 267.4배 강타 피해 버프" }
           ]},
           { num:"4순위 (후순위 마무리 · 시너지 조건 확인)", color:"#c084fc", items:[
-            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 416배`, desc:newHeroSynergyDesc },
-            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 416배", desc:"오버드라이브 3각 & 시너지 600점 달성 시 엘리시아 대체" },
-            { name:"케인", isSkill:false, badge:"화염·번개사신 종결!", multTag:"3각 101배", desc:"그림자 포효 졸업 후 루비 대체! 화상 부여(나비 유지) + 모속피 증폭 누적 101배" },
-            ...(!hasElemCreate10 ? [debSkItem] : []),
-            { name:"그림자 포효", isSkill:true, badge:"과도기 (후반 교체)", multTag:"1~2각 주차 권장", desc:"원소창조 10돌·4차 Lv.75 전까지 화염·번개 사신 과도기용(2각 혼돈) · 후반엔 주속성 디버프로 빠지므로 3각 스킵/최후순위!" },
-            { name:"루비", isSkill:false, badge:"어둠사신 종결", multTag:"1각 21배 / 3각 121배", desc:"어둠 사신(3상태 자연 충족) 종결픽 · 격화 룬 미착용 시 1각 가성비 우수" }
+            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 391배`, desc:newHeroSynergyDesc },
+            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 391배", desc:"오버드라이브 3각 & 시너지 600점 달성 시 엘리시아 대체" },
+            ...(awkGuideElem === 'dark'
+              ? [{ name:"루비", isSkill:false, badge:"★어둠사신 종결!", multTag:"1각 21배 · 3각 121배", desc:"어둠 사신은 3상태이상(감전·혼돈·화상)이 자연 충족되어 루비를 최종 고정합니다!" }]
+              : [{ name:"케인", isSkill:false, badge:"★화염·번개사신 종결!", multTag:"1각 11배 · 3각 101배", desc:"그림자 포효 졸업 후 루비 대체! 화상 부여(나비 241배 유지) + 모속피 증폭 누적 101배" }]),
+            ...(!hasElemCreate10 ? [debSkItem] : [])
           ]},
           ownedEffectBand
         ] : (awkGuideJob === 'mage' ? [
@@ -18608,19 +18716,23 @@
             { name:m4Sk, isSkill:true, badge:"4차 신스킬 3각!", multTag:"", desc:`3차 주스킬(${m3Sk})은 1각만 하고 사용! 3각성은 무조건 4차 신스킬에 집중` },
             ...(hasElemCreate10 ? [debSkItem] : []),
             { name:"나리타", isSkill:false, badge:"무조건 3각 필수!", multTag:"3각 상시 501배", desc:"1·2각이 아니라 무조건 3각까지 완성 필수 (상시 501배)" },
-            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 386.9배", desc:"고대·영원 무기(낫·오브·장식) 풀보유 시 출혈 받피증이 386.9배까지 폭등!" }
+            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 423.6배", desc:"고대·영원 무기(낫·오브·장식) 풀보유 시 출혈 받피증이 423.6배까지 폭등!" }
           ]},
           { num:"3순위 (나리타 이후 3각)", color:"#38bdf8", items:[
             { name:"카엔", isSkill:false, badge:"앜메 전용 영웅", multTag:"3각 267.4배", desc:"기본 740% × 증가(+350%) × 시너지 100점 증폭(+700%) = 267.4배 아크메이지 전용 버퍼" },
             { name:"엘리멘탈 차지", isSkill:true, badge:"공용 핵심 버프", multTag:"3각 251배", desc:"3차 전직 기준 상시 251배 곱연산 버프" },
-            { name:"환영나비", isSkill:true, badge:awkGuideElem==='fire'?'4차 Lv.80 전 과도기':'번개·어둠 종결 필수', multTag:"3각 241배", desc:awkGuideElem==='fire'?'저주 룬 착용 시 4차 Lv.80 전까지 우세! (단, 4차 Lv.80엔 포효+혼돈의 낙인으로 교체되므로 불앜메는 3각 후순위)':'지옥불베기(화상)+영웅 상태이상으로 상시 발동! 번개·어둠 아크메이지 종결 7슬롯 핵심 버프' },
+            ...(awkGuideElem !== 'fire' ? [
+              { name:"환영나비", isSkill:true, badge:"번개·어둠 종결 필수", multTag:"3각 241배", desc:"지옥불베기(화상)+영웅 상태이상으로 상시 발동! 번개·어둠 아크메이지 종결 7슬롯 핵심 버프" }
+            ] : []),
             { name:"지옥불베기", isSkill:true, badge:"앜메 전용 스킬", multTag:"3각 124.8배", desc:"스킬 타격수 곱연산 버프 극대화 (4차 찰나의 집중/작열의 낙인 링크)" }
           ]},
           { num:"4순위 (후순위 마무리 · 시너지 조건 확인)", color:"#c084fc", items:[
-            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 416배`, desc:newHeroSynergyDesc },
-            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 416배", desc:"오버드라이브 3각 & 시너지 600점 시 엘리시아 대체" },
+            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 391배`, desc:newHeroSynergyDesc },
+            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 391배", desc:"오버드라이브 3각 & 시너지 600점 시 엘리시아 대체" },
             ...(!hasElemCreate10 ? [debSkItem] : []),
-            { name:"그림자 포효", isSkill:true, badge:awkGuideElem==='fire'?'★불앜메 Lv.80 종결!':'과도기 (후반 교체)', multTag:awkGuideElem==='fire'?'3각 111배×낙인51배':'1~2각 주차 권장', desc:awkGuideElem==='fire'?'불 아크메이지만 4차 Lv.80 [혼돈의 낙인] 링크로 최종 고정! (3각 추천)':'원소창조 10돌·4차 Lv.75 전까지 과도기 사용 · 후반엔 주속성 디버프로 교체되므로 3각 스킵/최후순위!' }
+            ...(awkGuideElem === 'fire' ? [
+              { name:"그림자 포효", isSkill:true, badge:"★불앜메 종결 (나비 대체)", multTag:"3각 111배 (Lv.80 낙인 5,661배)", desc:"불 아크메이지만 환영나비 대신 4차 Lv.80 [혼돈의 낙인(51배)] 링크용으로 그림자 포효를 최종 고정합니다! (후순위 3각)" }
+            ] : [])
           ]},
           ownedEffectBand
         ] : [
@@ -18632,17 +18744,17 @@
             ...(hasElemCreate10 ? [debSkItem] : []),
             { name:"나리타", isSkill:false, badge:"무조건 3각 필수!", multTag:"3각 상시 501배", desc:"1·2각에 멈추지 말고 무조건 3각! 조건 없는 상시 501배 깡곱연산" },
             { name:"백운귀", isSkill:false, badge:"닼로 필수 버퍼", multTag:"3각 상시 501배", desc:"다크로드 전용 상시 501배 버퍼 (시너지 300점+ 3각 필수)" },
-            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 386.9배", desc:"고대·영원 무기 풀보유 시 출혈 받피증 386.9배!" }
+            { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 423.6배", desc:"고대·영원 무기 풀보유 시 출혈 받피증 423.6배!" }
           ]},
           { num:"3순위", color:"#38bdf8", items:[
             { name:"엘리멘탈 차지", isSkill:true, badge:"공용 핵심 버프", multTag:"3각 251배", desc:"3차 전직 기준 상시 251배 곱연산 버프" },
             { name:"환영나비", isSkill:true, badge:hasElemCreate10?'원소창조 10돌 시 교체':'3·4차 5슬롯 핵심', multTag:"3각 241배", desc:hasElemCreate10?'원소창조 10돌 달성 시 주속성 디버프(881배)로 교체되므로 3각 후순위':'원소창조 10돌 이전(3·4차) 다크로드 5슬롯 핵심 버프 (3각 241배)' },
-            { name:"보이드 펄스", isSkill:true, badge:"닼로 전용 스킬", multTag:"3각 159.4배", desc:"기본 440% × 증가(+350%) × 시너지 100점 증폭(+700%) = 159.4배 영웅스킬 피해 버프" },
-            { name:"카엘", isSkill:false, badge:"닼로 전용 영웅", multTag:"3각 57.3배", desc:"동료 타격수 곱연산 버퍼 (100% 혼돈 부여)" }
+            { name:"보이드 펄스", isSkill:true, badge:"닼로 전용 스킬", multTag:"3각 267.4배", desc:"Lv.180 기본 740% × 증가(+350%) × 시너지 100점 증폭(+700%) = 267.4배 영웅스킬 피해 버프" },
+            { name:"카엘", isSkill:false, badge:"닼로 전용 영웅", multTag:"3각 124.8배", desc:"Lv.180 동료 타격수 ×6.5(+550%) × 증가(×3) × 증폭(×7.5) = 124.8배 (100% 혼돈 부여)" }
           ]},
           { num:"4순위 (후순위 마무리 · 시너지 조건 확인)", color:"#c084fc", items:[
-            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 416배`, desc:newHeroSynergyDesc },
-            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 416배", desc:"오버드라이브 3각 & 시너지 600점 시 엘리시아 대체" },
+            { name:newElemHero, isSkill:false, badge:"시너지 600점+ 필수!", multTag:`${oldElemHero} 대체 · 391배`, desc:newHeroSynergyDesc },
+            { name:"솔라리스", isSkill:false, badge:"과성장 졸업픽", multTag:"3각 391배", desc:"오버드라이브 3각 & 시너지 600점 시 엘리시아 대체" },
             ...(!hasElemCreate10 ? [debSkItem] : [])
           ]},
           ownedEffectBand
@@ -18668,7 +18780,9 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">${t.items.map(it => {
             const fk = (it.isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP)[it.name];
             const dispAwk = (t.num.includes('보유효과')) ? 1 : 3;
-            return `<div style="background:#131d33; border:1.5px solid #334155; border-radius:9px; padding:8px 11px; display:inline-flex; align-items:center; gap:9px; flex:1; min-width:225px;">
+            const typeStr = it.isSkill ? 'skill' : 'hero';
+            const safeN = it.name.replace(/'/g, "\\'");
+            return `<div class="deck-qcard-tip" onclick="showDeckTooltip(event,'${typeStr}','${safeN}',10,${dispAwk})" onmouseenter="showDeckTooltip(event,'${typeStr}','${safeN}',10,${dispAwk})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid #334155; border-radius:9px; padding:8px 11px; display:inline-flex; align-items:center; gap:9px; flex:1; min-width:225px; cursor:pointer;">
               <div class="icon-clean-wrap" style="width:44px; height:44px; border-radius:8px; border:1.5px solid ${t.color}; background:#0f172a; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
                 <div class="icon-stars-top is-awk" style="font-size:10px;">${getAwkStarHtml(dispAwk)}</div>
                 ${fk ? `<img src="images/${fk}.png" onerror="this.onerror=null;this.src='images/${fk}.PNG';">` : `<span style="font-size:11px; color:#cbd5e1; font-weight:800;">${it.isSkill?'스킬':'영웅'}</span>`}
@@ -18687,6 +18801,7 @@
         </div>`).join('');
 
         body.innerHTML = `${topCtrl}
+        ${getMiniTooltipGuideBannerHtml()}
         ${buildElemCreate10ToggleHtml('[초극후반 · V. 완전 종결 전용] ON 시 주속성 디버프(불벼락·뇌전검무·암흑붕괴) 3각 배율이 111배 ➔ 881배로 폭등해 2순위로 자동 승격됩니다!')}
           <div style="background:linear-gradient(135deg, #7f1d1d 0%, #450a0a 55%, #78350f 100%); border:2.5px solid #fde047; border-left:6px solid #fb7185; border-radius:13px; padding:14px 16px; margin-bottom:10px; box-shadow:0 6px 22px rgba(225,29,72,0.42);">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
@@ -18697,7 +18812,7 @@
               <button type="button" onclick="openAwk1stWarnModal()" style="background:rgba(15,23,42,0.75); border:1px solid #fde047; color:#fef08a; font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px; cursor:pointer;">상세 경고 다시보기</button>
             </div>
             <div style="font-size:12.5px; color:#fef9c3; line-height:1.55;">
-              신화 <strong>3각성 1개(115만)</strong> 비용이면 <strong style="color:#6ee7b7; text-decoration:underline;">신화 11개를 1각성(개당 10만)</strong>해서 <strong>각성 시너지 +165점</strong>을 먼저 확보할 수 있습니다. 반드시 <strong>착용 스킬·영웅 + 보유효과(${elemPulseSk}·현묵)를 전부 1각성</strong>으로 채우고 시너지 점수를 맞춘 뒤 아래 1~4순위 3각을 진행하세요!
+              신화 <strong>3각성 1개(115만)</strong> 비용이면 <strong style="color:#6ee7b7; text-decoration:underline;">신화 11개를 1각성(개당 10만)</strong>해서 <strong>각성 시너지 +165점</strong>을 먼저 확보할 수 있습니다. 반드시 <strong>착용 스킬·영웅 + 보유효과(${elemPulseSk} 1각 11배 · 현묵 1각 31배)를 전부 1각성</strong>으로 채우고 시너지 점수를 맞춘 뒤 아래 1~4순위 3각을 진행하세요!
             </div>
           </div>
           ${thirdStopNotice}
@@ -19099,7 +19214,7 @@
             <div class="build-tip-box" style="margin-top:12px; border-color:#c084fc;">${s5Note}</div>
           </div>`;
         }
-        body.innerHTML = `${radioControlsHtml}<div class="build-tip-box" style="margin-bottom:14px; border-color:#38bdf8; background:rgba(56,189,248,0.1);">${scytheTip}</div>${contentHtml}`;
+        body.innerHTML = `${radioControlsHtml}${getMiniTooltipGuideBannerHtml()}<div class="build-tip-box" style="margin-bottom:14px; border-color:#38bdf8; background:rgba(56,189,248,0.1);">${scytheTip}</div>${contentHtml}`;
         return;
       }
 
@@ -19189,7 +19304,7 @@
         </div>`;
       }
 
-      body.innerHTML = `${radioControlsHtml}${contentHtml}`;
+      body.innerHTML = `${radioControlsHtml}${getMiniTooltipGuideBannerHtml()}${contentHtml}`;
       return;
     }
 
@@ -26774,63 +26889,77 @@
     return { power: 0, tierLbl: '' };
   }
 
-  // ★ 인게임 공식 버프 배율 계산기 (기본 버프% × (1 + 돌파·각성 효과증가%) ➔ × (1 + 각성 증폭%))
+  // ★ 14종 1렙당 증가치 정밀 역산 + B안 확정 공식 (기본%(Lv) × (1+돌파증가) × (1+각성증폭) ➔ 1 + 최종버프%/100)
   function calcExactSkillBuffMult(cleanName, brk, awk, ctx, activeStatusSet) {
-    const b = brk, a = awk;
+    const b = brk, a = awk, lv = Math.max(1, calcAutoUnionLevel(b, a));
     const { job, elem, is2ndPlus, is3rdPlus, is4th, lv4, ec10, eternalWeaps, guardianType, synPts } = ctx;
     const stCnt = activeStatusSet.size;
     const elemDebSk = elem === 'fire' ? '불벼락' : (elem === 'light' ? '뇌전검무' : '암흑붕괴');
     const elemStatus = elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos');
 
-    // 1. 엘리멘탈 차지: Lv.180 기본 500% | 돌파 증가 +50/+100/+250%(합 +400% = ×5) | 각성 증폭 +100/+300/+500%(합 +900% = ×10) -> 3각 251배!
+    // 1. 엘리멘탈 차지 (+2%/Lv · 140 + 2*Lv -> Lv.180=500%) -> 1각 43배 / 3각 251배
     if (cleanName === '엘리멘탈 차지') {
       if (!is3rdPlus && a === 0) return 1.2;
-      const basePct = 200 + (calcAutoUnionLevel(b, a) / 180) * 300; // Lv.180 = 500%
+      const basePct = 140 + 2 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 1.0 : 0) + (b >= 10 ? 2.5 : 0);
       const ampMult = 1 + (a >= 1 ? 1.0 : 0) + (a >= 2 && is2ndPlus ? 3.0 : 0) + (a >= 3 && is3rdPlus ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 2. 크림슨 웨이브: Lv.180 기본 420% | 고대무기 돌파 증가 +75/+200/+500%(×8.75) | 영원무기 각성 증폭 +100/+250/+600%(×10.5) -> 3각 386.88배!
+    // 2. 크림슨 웨이브 (+2%/Lv · 100 + 2*Lv -> Lv.140=380%, Lv.180=460%) -> 1각 67.5배 / 3각 423.63배
     if (cleanName === '크림슨 웨이브') {
-      const basePct = 200 + (calcAutoUnionLevel(b, a) / 180) * 220; // Lv.180 = 420%
+      const basePct = 100 + 2 * lv;
       const incMult = 1 + (b >= 3 ? 0.75 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 5.0 : 0);
       const ampMult = 1 + (a >= 1 && eternalWeaps.scythe ? 1.0 : 0) + (a >= 2 && eternalWeaps.orb ? 2.5 : 0) + (a >= 3 && eternalWeaps.acc ? 6.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 3. 썬더 오빗 / 보이드 펄스: Lv.180 기본 440% | 돌파 증가 +50/+300%(×4.5) | 각성 증폭 +50/+150/+500%(시너지100+, ×8) -> 3각 159.4배!
+    // 3. 썬더 오빗 / 보이드 펄스 (+3%/Lv · 200 + 3*Lv -> Lv.80=440%, Lv.180=740%) -> 1각 42.9배 / 3각 267.4배
     if (cleanName === '썬더 오빗' || cleanName === '보이드 펄스') {
-      const basePct = 180 + (calcAutoUnionLevel(b, a) / 180) * 260; // Lv.180 = 440%
+      const basePct = 200 + 3 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 10 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 4. 지옥불베기: 타격수 곱연산 기본 ×6.5 (추가 +550%) | 9돌(+100%)·1각(+100%) = ×3 | 2각(+150%)·3각(시너지100+ +500%) = ×7.5 -> 3각 124.75배!
+    // 4. 지옥불베기 (+0.025배/Lv -> ×(2.0 + 0.025*Lv), 추가분 = 100 + 2.5*Lv% -> Lv.180=+550%) -> 1각 14.5배 / 3각 124.75배
     if (cleanName === '지옥불베기') {
-      const baseAddPct = 200 + (calcAutoUnionLevel(b, a) / 180) * 350; // Lv.180 = +550%
+      const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (baseAddPct * incMult * ampMult) / 100;
     }
 
-    // 5. 오버드라이브: 패시브 효율 증폭 (Lv.180 기본 500% × 돌파 ×4.5 × 각성 증폭 ×9.3)
+    // 5. 오버드라이브 (+2.5%/Lv · 50 + 2.5*Lv -> Lv.180=500%)
     if (cleanName === '오버드라이브') {
-      const basePct = 200 + (calcAutoUnionLevel(b, a) / 180) * 300;
+      const basePct = 50 + 2.5 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 && is2ndPlus ? 1.0 : 0) + (a >= 2 && is3rdPlus ? 2.3 : 0) + (a >= 3 && ctx.lv1 >= 80 ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 6. 환영나비: 9돌 취약 +1,000% + 1각(+1,000%) + 2각(+4,000%) + 3각(+18,000%) = 24,000%(241배)
+    // 6. 심판의 인장 (+10%/Lv · 400 + 10*Lv -> Lv.80=1,200%, Lv.180=2,200%)
+    if (cleanName === '심판의 인장') {
+      const basePct = 400 + 10 * lv;
+      const incMult = 1 + (b >= 6 ? 1.0 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
+      const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 ? 5.0 : 0);
+      return 1 + (basePct * incMult * ampMult) / 5000;
+    }
+
+    // 7. 레디언스 (+10%/Lv · 800 + 10*Lv -> Lv.80=1,600%, Lv.180=2,600%)
+    if (cleanName === '레디언스') {
+      if (guardianType !== 'mark') return 1.1;
+      const basePct = 800 + 10 * lv;
+      const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
+      const markAwkM = a === 3 ? 14.5 : (a === 2 ? 4.5 : (a === 1 ? 2.8 : 1.0));
+      return (1 + (basePct * incMult) / 5000) * markAwkM;
+    }
+
     if (cleanName === '환영나비') {
       if (b < 9) return 1;
       const baseM = a === 3 ? 241 : (a === 2 ? 61 : (a === 1 ? 21 : 11));
       return stCnt >= 2 ? baseM : 1.0;
     }
-
-    // 7. 주속성 디버프 (불벼락/뇌전검무/암흑붕괴): 9돌 +1,000% + 1각(+1,000%) + 3각(+9,000%) = 11,000%(111배) | 원소창조 10돌(+700% = ×8) 시 881배!
     if (cleanName === elemDebSk) {
       if (b < 9) return 1;
       const rawPct = 1000 + (a >= 1 ? 1000 : 0) + (a >= 3 ? 9000 : 0);
@@ -26838,48 +26967,44 @@
       const hasElemSt = activeStatusSet.has(elemStatus) || a >= 2;
       return hasElemSt ? (1 + finalPct / 100) : 1.5;
     }
-
-    // 8. 그림자 포효: 9돌 망각 +1,000% + 1각(+1,000%) + 3각(+9,000%) = 111배 (불앜메 4차 Lv.80 혼돈의 낙인 시 ×51)
     if (cleanName === '그림자 포효') {
       if (b < 9) return 1;
       const baseM = a === 3 ? 111 : (a >= 1 ? 21 : 11);
       const fireMage80 = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80);
       return fireMage80 ? baseM * 51 : baseM;
     }
-
     if (cleanName === '원소돌파') return a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 2.5));
-    if (cleanName === '레디언스') return guardianType === 'mark' ? (a === 3 ? 14.5 : (a === 2 ? 4.5 : (a === 1 ? 2.8 : 2.0))) : 1.1;
     return 1 + b * 0.1 + a * 0.4;
   }
 
   function calcExactHeroBuffMult(cleanName, brk, awk, ctx, activeStatusSet) {
-    const b = brk, a = awk;
+    const b = brk, a = awk, lv = Math.max(1, calcAutoUnionLevel(b, a));
     const { job, elem, hasGyeokhwa, guardianType, synPts } = ctx;
     const stCnt = activeStatusSet.size;
     const oldElemHr = elem === 'fire' ? '플레어' : (elem === 'light' ? '프레이야' : '엘리제');
     const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
     const elemStatus = elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos');
 
-    // 1. 카엔: Lv.180 기본 740% | 돌파 증가 +50/+300%(×4.5) | 각성 증폭 +50/+150/+500%(시너지100+, ×8) -> 3각 267.4배!
+    // 1. 카엔 (+3%/Lv · 200 + 3*Lv -> Lv.180=740%) -> 1각 42.9배 / 3각 267.4배
     if (cleanName === '카엔') {
-      const basePct = 300 + (calcAutoUnionLevel(b, a) / 180) * 440; // Lv.180 = 740%
+      const basePct = 200 + 3 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 2. 셀렌: 강타 타수 곱연산 기본 ×4.25 (추가 +325%) | 9돌(+100%)·1각(+100%) = ×3 | 2각(+150%)·3각(+500%) = ×7.5 | 3각 단일강타(+500% = ×6) -> 3각 444.75배!
+    // 2. 셀렌 (+0.025배/Lv -> 추가분 100 + 2.5*Lv% -> Lv.90=×4.25, Lv.180=×6.5) × 단일강타(×6) -> 1각 14.5배 / 3각 748.5배
     if (cleanName === '셀렌') {
-      const baseAddPct = 150 + (calcAutoUnionLevel(b, a) / 180) * 175; // Lv.180 = +325%
+      const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       const singleMult = (a >= 3 && synPts >= 100) ? 6.0 : 1.0;
       return (1 + (baseAddPct * incMult * ampMult) / 100) * singleMult;
     }
 
-    // 3. 카엘: 동료 타수 곱연산 기본 ×3.5 (추가 +250%) | 9돌(+100%)·1각(+100%) = ×3 | 2각(+150%)·3각(+500%) = ×7.5 -> 3각 57.25배!
+    // 3. 카엘 (+0.025배/Lv -> 추가분 100 + 2.5*Lv% -> Lv.60=×3.5, Lv.180=×6.5) -> 1각 14.5배 / 3각 124.75배
     if (cleanName === '카엘') {
-      const baseAddPct = 100 + (calcAutoUnionLevel(b, a) / 180) * 150; // Lv.180 = +250%
+      const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (baseAddPct * incMult * ampMult) / 100;
@@ -26888,39 +27013,48 @@
     if (cleanName === '나리타') return a >= 3 ? 501 : 1.0;
     if (cleanName === '백운귀') return (job === 'lord' && a >= 3 && synPts >= 300) ? 501 : 1.25;
 
-    // 4. 솔라리스: 9돌 붕괴(모속받피 +1,500% = 16배) × 각성 증폭(+200/+600/+1,700% = ×26) -> 3각 416배!
+    // 4. 솔라리스: 9돌 붕괴 +1,500% × 증폭(×26) -> 391배
     if (cleanName === '솔라리스') {
       if (b < 9) return 1.5;
-      const ampPct = (a >= 1 && synPts >= 100 ? 200 : 0) + (a >= 2 && synPts >= 300 ? 600 : 0) + (a >= 3 && synPts >= 600 ? 1700 : 0);
-      return 16 * (1 + ampPct / 100);
+      const ampMult = 1 + (a >= 1 && synPts >= 100 ? 2.0 : 0) + (a >= 2 && synPts >= 300 ? 6.0 : 0) + (a >= 3 && synPts >= 600 ? 17.0 : 0);
+      return 1 + 15 * ampMult;
     }
 
-    // 5. 신영웅 (이그니스/제논/다미안): 1각(시너지200+ +300%) + 2각(시너지400+ +1,200%) = +1,500%(16배) × 3각(시너지600+ 증폭 +2,500% = ×26) -> 3각 416배!
+    // 5. 신영웅 (이그니스/제논/다미안): 1·2각 합 +1,500% × 3각 증폭(×26) -> 391배
     if (cleanName === newElemHr) {
       const incPct = (a >= 1 && synPts >= 200 ? 300 : 0) + (a >= 2 && synPts >= 400 ? 1200 : 0);
       const ampM = (a >= 3 && synPts >= 600) ? 26 : 1;
-      return Math.max(1.25, (1 + incPct / 100) * ampM);
+      return Math.max(1.25, 1 + (incPct * ampM) / 100);
     }
 
-    // 6. 구영웅 (플레어/프레이야/엘리제): 9돌 받피 +700%(8배) × 각성 증폭(+50/+150/+400%, 시너지150+ 추가 +800% = ×15) -> 3각 120배!
+    // 6. 구영웅 (플레어/프레이야/엘리제): 9돌 +700% × 각성 증폭(×15) -> 106배
     if (cleanName === oldElemHr) {
       if (b < 9) return 1.0;
       const hasElemSt = activeStatusSet.has(elemStatus);
-      const ampPct = (a >= 1 ? 50 : 0) + (a >= 2 ? 150 : 0) + (a >= 3 ? (400 + (synPts >= 150 ? 800 : 0)) : 0);
-      const m = 1 + (700 * (1 + ampPct / 100)) / 100;
+      const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 ? (4.0 + (synPts >= 150 ? 8.0 : 0)) : 0);
+      const m = 1 + 7 * ampMult;
       return hasElemSt ? m : 1.4;
     }
 
-    // 7. 루비: 9돌 무방비 +1,000% + 1각(+1,000%) + 2각(격화 시 +4,000%) + 3각(+10,000%) -> 1각 21배 / 3각 121배(격화 시 161배)
     if (cleanName === '루비') {
       if (b < 9 || stCnt < 3) return 1.25;
       const pct = 1000 + (a >= 1 ? 1000 : 0) + (a >= 2 && hasGyeokhwa ? 4000 : 0) + (a >= 3 ? 10000 : 0);
       return 1 + pct / 100;
     }
-
-    // 8. 케인: 모속피 증폭 1각(+1,000% = 11배) + 2각(+3,000% = 41배) + 3각(+6,000% = 101배)
     if (cleanName === '케인') return a === 3 ? 101 : (a === 2 ? 41 : (a === 1 ? 11 : (b >= 9 ? 3.2 : 1.5)));
-    if (cleanName === '세리아') return guardianType === 'trans' ? (a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.5 : 1.4))) : 1.1;
+
+    // 7. 세리아 (+10%/Lv · 800 + 10*Lv -> Lv.30=1,100%, Lv.180=2,600%) + 변신 수호신 각성 모피 증폭(3각 19.5배)
+    if (cleanName === '세리아') {
+      if (guardianType !== 'trans') return 1.1;
+      const basePct = 800 + 10 * lv;
+      const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
+      const awkM = a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.5 : 1.0));
+      return (1 + (basePct * incMult) / 5000) * awkM;
+    }
+
+    // 8. 현묵 (+15%/Lv · 1,200 + 15*Lv -> Lv.50=1,950%, Lv.180=3,900%)
+    if (cleanName === '현묵') return 1 + (1200 + 15 * lv) / 5000;
+
     return 1 + b * 0.04 + a * 0.15;
   }
 
@@ -27555,18 +27689,50 @@
           ? `<div style="background:rgba(245,158,11,0.12); border:1px solid #f59e0b; border-radius:9px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#fef08a;">보유 등록된 스킬·영웅이 없습니다. 아래 빠른 설정이나 유니온에 돌파·각성을 입력하면 맞춤 추천이 즉시 표시됩니다.</div>`
           : '';
         const pName = myDeck.passiveOwned.pulseName, pSp = myDeck.passiveOwned.pulseSpec, hSp = myDeck.passiveOwned.hyunSpec;
-        const passiveBar = `<div style="margin-top:12px; background:#090e1a; border:1px solid #26334a; border-radius:9px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11.5px;">
-          <strong style="color:#6ee7b7;">미장착 보유효과 (1각 도배 필수)</strong>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="cond-chip ${pSp.awk>=1?'is-on':'is-warn'}">${pName}: ${pSp.owned ? `${pSp.brk}돌·${pSp.awk}각` : '미보유'}</span>
-            <span class="cond-chip ${hSp.awk>=1?'is-on':'is-warn'}">현묵: ${hSp.owned ? `${hSp.brk}돌·${hSp.awk}각` : '미보유'}</span>
+        const pFk = SKILL_ICON_MAP[pName] || 'flame_p';
+        const pCurMult = !pSp.owned || pSp.awk <= 0 ? '미각성 (1각 11배 · 2각 61배 · 3각 301배)' : (pSp.awk === 1 ? '현재 11배 (2각 61배 · 3각 301배)' : (pSp.awk === 2 ? '현재 61배 (3각 301배)' : '현재 301배 (MAX)'));
+        const hCurMult = !hSp.owned || hSp.awk <= 0 ? '미각성 (1각 31배 · 2각 121배 · 3각 421배)' : (hSp.awk === 1 ? '현재 31배 (2각 121배 · 3각 421배)' : (hSp.awk === 2 ? '현재 121배 (3각 421배)' : '현재 421배 (MAX)'));
+        const safePName = pName.replace(/'/g, "\\'");
+
+        const passiveBar = `<div style="margin-top:12px; background:#090e1a; border:1.5px solid #26334a; border-radius:11px; padding:10px 13px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <strong style="font-size:12px; color:#6ee7b7;">미장착 보유효과 스킬 · 영웅 (슬롯에 끼우지 않아도 발동 · 1각 도배 필수!)</strong>
+            <span style="font-size:10.5px; color:#94a3b8;">클릭(터치) 시 보유효과 상세 확인</span>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'skill','${safePName}',${pSp.brk||10},${pSp.awk||1})" onmouseenter="showDeckTooltip(event,'skill','${safePName}',${pSp.brk||10},${pSp.awk||1})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid ${pSp.awk>=1?'#10b981':'#f59e0b'}; border-radius:9px; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer;">
+              <div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:8px; border:1.5px solid ${pSp.awk>=1?'#34d399':'#fbbf24'}; background:#0f172a; flex-shrink:0;">
+                ${pSp.awk > 0 ? `<div class="icon-stars-top is-awk" style="font-size:9px;">${getAwkStarHtml(pSp.awk)}</div>` : ''}
+                <img src="images/${pFk}.png" alt="${pName}" onerror="this.style.display='none';">
+              </div>
+              <div style="min-width:0; flex:1; line-height:1.3;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                  <strong style="font-size:12.5px; color:#ffffff;">${pName} <small style="color:#7dd3fc;">(보유효과 스킬)</small></strong>
+                  <span class="mini-tag" style="background:${pSp.awk>=1?'#059669':'#b45309'}; color:#fff;">${pSp.owned ? `${pSp.brk}돌·${pSp.awk}각` : '미보유'}</span>
+                </div>
+                <div style="font-size:11px; color:#fde047; font-weight:800; margin-top:2px;">${pCurMult}</div>
+              </div>
+            </div>
+            <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'hero','현묵',${hSp.brk||10},${hSp.awk||1})" onmouseenter="showDeckTooltip(event,'hero','현묵',${hSp.brk||10},${hSp.awk||1})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid ${hSp.awk>=1?'#10b981':'#f59e0b'}; border-radius:9px; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer;">
+              <div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:8px; border:1.5px solid ${hSp.awk>=1?'#34d399':'#fbbf24'}; background:#0f172a; flex-shrink:0;">
+                ${hSp.awk > 0 ? `<div class="icon-stars-top is-awk" style="font-size:9px;">${getAwkStarHtml(hSp.awk)}</div>` : ''}
+                <img src="images/hyunmuk.png" alt="현묵" onerror="this.style.display='none';">
+              </div>
+              <div style="min-width:0; flex:1; line-height:1.3;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                  <strong style="font-size:12.5px; color:#ffffff;">현묵 <small style="color:#f9a8d4;">(보유효과 영웅)</small></strong>
+                  <span class="mini-tag" style="background:${hSp.awk>=1?'#059669':'#b45309'}; color:#fff;">${hSp.owned ? `${hSp.brk}돌·${hSp.awk}각` : '미보유'}</span>
+                </div>
+                <div style="font-size:11px; color:#fde047; font-weight:800; margin-top:2px;">${hCurMult}</div>
+              </div>
+            </div>
           </div>
         </div>`;
         const reaperNote = (ctx.job === 'reaper' && ctx.elem !== 'dark')
           ? `<div style="margin-top:9px; font-size:11.5px; color:#fed7aa; background:rgba(249,115,22,0.12); border:1px solid rgba(249,115,22,0.45); border-radius:8px; padding:8px 11px;"><strong>[${ctx.elem==='fire'?'화염':'번개'} 사신 종결]</strong> 그림자 포효가 빠지는 시점부터 루비 대신 <strong>케인</strong>을 고정합니다. (화상 부여로 환영나비 241배 유지 + 모속피 증폭 101배 · 어둠 사신만 루비 고정)</div>`
           : '';
 
-        recBoard.innerHTML = `${noOwned}${buildDeckSplitBoardHtml(myDeck, ctx, false, DECK_DIFF_STATE.diffs)}${passiveBar}${reaperNote}`;
+        recBoard.innerHTML = `${getMiniTooltipGuideBannerHtml()}${noOwned}${buildDeckSplitBoardHtml(myDeck, ctx, false, DECK_DIFF_STATE.diffs)}${passiveBar}${reaperNote}`;
       }
     }
 
