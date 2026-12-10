@@ -5959,55 +5959,109 @@
       box-shadow: 3px 2px 10px rgba(15, 23, 42, 0.12);
     }
 
-    /* 우측 하단 폴더형 되돌아가기 & 사용법 서랍 (모바일 끊김 0%) */
+    /* 우측 하단 미니멀 일체형 도크 서랍 (다크 · 라이트 통일감 · 60fps) */
     .floating-btn-group {
       position: fixed !important;
       right: 0 !important;
       bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
       z-index: 9998;
       display: none;
-      flex-direction: row !important;
-      align-items: center !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
       gap: 0 !important;
-      padding-right: 12px;
+      padding: 7px 9px 7px 8px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #334155;
+      border-right: none;
+      border-radius: 13px 0 0 13px;
+      box-shadow: -6px 6px 22px rgba(0, 0, 0, 0.48);
       transform: translate3d(0, 0, 0);
       will-change: transform;
-      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .floating-btn-group.folded {
-      transform: translate3d(calc(100% - 28px), 0, 0);
+      transform: translate3d(100%, 0, 0);
     }
     .floating-back-inner-stack {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      align-items: stretch;
+      gap: 6px;
     }
     .floating-back-fold-tab {
-      width: 28px;
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
       height: 46px;
-      border-radius: 10px 0 0 10px;
-      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
-      border: 1.5px solid #818cf8;
+      border-radius: 9px 0 0 9px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #334155;
       border-right: none;
-      color: #e0e7ff;
-      font-size: 16px;
+      color: #7dd3fc;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-right: 6px;
-      box-shadow: -3px 2px 12px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
+      margin: 0;
+      outline: none;
+      box-shadow: -4px 3px 12px rgba(0, 0, 0, 0.38);
+      transition: background 0.16s, color 0.16s;
+    }
+    .floating-back-fold-tab:hover { background: #1e293b; color: #fde047; }
+    .floating-guide-btn,
+    .floating-back-btn-inner {
+      width: 100%;
+      border-radius: 9px !important;
+      padding: 8px 12px !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      box-shadow: none !important;
+      justify-content: flex-start;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .floating-guide-btn {
+      background: rgba(14, 165, 233, 0.18) !important;
+      border: 1px solid rgba(56, 189, 248, 0.55) !important;
+      color: #e0f2fe !important;
+    }
+    .floating-guide-btn:hover { background: rgba(14, 165, 233, 0.32) !important; transform: none !important; }
+    .floating-back-btn-inner {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+      border: 1px solid #818cf8 !important;
+      color: #ffffff !important;
+    }
+    .floating-back-btn-inner:hover { filter: brightness(1.1); transform: none !important; }
+
+    html.theme-light .floating-btn-group {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      box-shadow: -5px 6px 20px rgba(15, 23, 42, 0.13);
     }
     html.theme-light .floating-back-fold-tab {
-      background: #ffffff;
-      border-color: #4f46e5;
-      color: #4338ca;
-      box-shadow: -3px 2px 10px rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      border-right: none;
+      color: #475569;
+      box-shadow: -3px 3px 10px rgba(15, 23, 42, 0.1);
     }
-
+    html.theme-light .floating-back-fold-tab:hover { background: #f1f5f9; color: #0284c7; }
+    html.theme-light .floating-guide-btn {
+      background: #eff6ff !important;
+      border: 1px solid #93c5fd !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .floating-guide-btn:hover { background: #dbeafe !important; }
+    html.theme-light .floating-back-btn-inner {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+      border: 1px solid #4338ca !important;
+      color: #ffffff !important;
+    }
     /* ☀️ 라이트 모드 추천 변경 글로우 (눈 편한 소프트 앰버 · 에메랄드 톤) */
     @keyframes diffPulseGlowLight {
       0%, 100% { box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.36), 0 4px 12px rgba(217, 119, 6, 0.22); }
@@ -6389,6 +6443,209 @@
       border-color: #a855f7 !important;
     }
 
+    /* ==================== 18. 수호신 도감 계산 도우미 (v.1.0.0 · 4-4-4-2) ==================== */
+    .gbook-stage {
+      background: linear-gradient(180deg, #102038 0%, #091220 100%);
+      border: 2px solid #2d4366;
+      border-radius: 16px;
+      padding: 15px 14px;
+      box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.72);
+    }
+    .gbook-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .gbook-card {
+      background: linear-gradient(180deg, #172742 0%, #0d1729 100%);
+      border: 2px solid #35507a;
+      border-radius: 12px;
+      padding: 9px 8px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gbook-card:hover {
+      transform: translateY(-2px);
+      border-color: #fde047;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+    .gbook-card.is-done {
+      border-color: #22c55e;
+      background: linear-gradient(180deg, rgba(21, 128, 61, 0.24) 0%, #0c1b16 100%);
+    }
+    .gbook-card.has-target {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+    .gbook-name-ribbon {
+      width: 100%;
+      background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.92) 15%, rgba(15, 23, 42, 0.92) 85%, transparent);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      text-align: center;
+      padding: 3px 4px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .gbook-art-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 0.92;
+      max-height: 136px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      border-radius: 8px;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12) 0%, transparent 72%);
+    }
+    .gbook-art-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    }
+    .gbook-prog-bar {
+      width: 100%;
+      height: 19px;
+      background: #090e1a;
+      border: 1.5px solid #334155;
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .gbook-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+      transition: width 0.22s ease;
+    }
+    .gbook-card.is-done .gbook-prog-fill {
+      background: linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
+    }
+    .gbook-prog-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000, 0 0 4px #000;
+    }
+    .gbook-rem-mini {
+      width: 100%;
+      background: rgba(9, 14, 26, 0.8);
+      border: 1px solid #26334a;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 10px;
+      line-height: 1.38;
+      color: #cbd5e1;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .gbook-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .gbook-editor-card {
+      background: #131d33;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gbook-editor-card.is-done { border-color: #10b981; }
+    .gbook-editor-card.has-target { border-color: #38bdf8; }
+    .gbook-editor-card.is-focus-flash {
+      border-color: #fde047 !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.55) !important;
+    }
+    .gbook-field-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .gbook-field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .gbook-mini-inp-box label {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .gbook-mini-inp-box input,
+    .gbook-mini-inp-box select {
+      padding: 6px 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      border-radius: 7px;
+    }
+    @media (max-width: 820px) {
+      .gbook-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .gbook-editor-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 라이트 모드 수호신 도감 보정 */
+    html.theme-light .gbook-stage {
+      background: linear-gradient(180deg, #dbe3ee 0%, #e9eff7 100%) !important;
+      border-color: #94a3b8 !important;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.theme-light .gbook-card {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.theme-light .gbook-card.is-done {
+      background: linear-gradient(180deg, #dcfce7 0%, #ffffff 100%) !important;
+      border-color: #16a34a !important;
+    }
+    html.theme-light .gbook-card.has-target {
+      border-color: #0284c7 !important;
+    }
+    html.theme-light .gbook-name-ribbon {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .gbook-prog-bar {
+      background: #cbd5e1 !important;
+      border-color: #94a3b8 !important;
+    }
+    html.theme-light .container .gbook-prog-txt {
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.85) !important;
+    }
+    html.theme-light .gbook-rem-mini {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    html.theme-light .gbook-editor-card {
+      background: #f4f7fb !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .gbook-editor-card.is-done { border-color: #10b981 !important; }
+    html.theme-light .gbook-editor-card.has-target { border-color: #0284c7 !important; }
+
     /* 라이트 모드 전직 특성 등급 배지(전설·특급·신화·고대 등) 고대비 가독성 보정 */
     html.theme-light .container .trait-tier-badge.tt-normal     { background: #fef3c7 !important; color: #78350f !important; border-color: #b45309 !important; }
     html.theme-light .container .trait-tier-badge.tt-middle     { background: #dcfce7 !important; color: #166534 !important; border-color: #16a34a !important; }
@@ -6433,18 +6690,18 @@
     </button>
   </div>
 
-  <!-- 우측 하단 폴더형 되돌아가기 & 사용법 서랍 (body 직속 · 모바일 60fps 고정) -->
+  <!-- 우측 하단 미니멀 일체형 도크 서랍 (body 직속 · 모바일 60fps 고정) -->
   <div class="floating-btn-group" id="floating_back_btn">
-    <button type="button" class="floating-back-fold-tab" id="floating_back_fold_tab" onclick="toggleBackDrawerManual(event)" title="버튼 가리기 / 펼치기">
+    <button type="button" class="floating-back-fold-tab" id="floating_back_fold_tab" onclick="toggleBackDrawerManual(event)" title="버튼 접기 / 펼치기">
       <span id="back_drawer_arrow">›</span>
     </button>
     <div class="floating-back-inner-stack">
       <button type="button" class="floating-guide-btn" id="floating_guide_btn" onclick="openHelpModal()">
-        <span>💡</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><path d="M12 10.5V16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/></svg>
         <span id="floating_guide_text">사용법 보기</span>
       </button>
       <button type="button" class="floating-back-btn-inner" onclick="handleFloatingBack()">
-        <span>🔙</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="floating_back_text">이전 메뉴로 돌아가기</span>
       </button>
     </div>
@@ -6514,7 +6771,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.12.2.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.13.0.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -7823,8 +8080,8 @@
                       </svg>
                     </div>
                     <div class="min-hub-text">
-                      <div class="min-hub-title-line"><span class="min-hub-title">고대 패시브 &amp; 각성 시너지 계산기</span><span class="min-hub-ver is-new">3종 통합 · 돌파 NEW</span></div>
-                      <div class="min-hub-desc">고패 0~10돌 고대의 돌 계산 · 고패 제작 각성석 파밍 · 시너지 공격력(%)</div>
+                      <div class="min-hub-title-line"><span class="min-hub-title">고대 패시브 &amp; 각성 시너지 계산기</span><span class="min-hub-ver is-new">5종 통합 · 배율표 NEW</span></div>
+                      <div class="min-hub-desc">고패 돌파·각성(고대의 돌) 계산 · 제작/시너지 · 돌파·각성 배율표 &amp; 구간별 상승배율표</div>
                     </div>
                   </div>
                   <span class="min-hub-arrow">➔</span>
@@ -8163,14 +8420,36 @@
                       </svg>
                     </div>
                     <div class="min-hub-text">
-                      <div class="min-hub-title-line"><span class="min-hub-title">기본 특성(CP) 도우미</span><span class="min-hub-ver">v.1.0.0</span></div>
-                      <div class="min-hub-desc">기본 · 스킬 · 영웅 3개 육각 트리 CP 자동 배분 및 모든 피해량 최적화</div>
-                    </div>
+                    <div class="min-hub-title-line"><span class="min-hub-title">기본 특성(CP) 도우미</span><span class="min-hub-ver">v.1.0.0</span></div>
+                    <div class="min-hub-desc">기본 · 스킬 · 영웅 3개 육각 트리 CP 자동 배분 및 모든 피해량 최적화</div>
                   </div>
-                  <span class="min-hub-arrow">➔</span>
                 </div>
+                <span class="min-hub-arrow">➔</span>
+              </div>
+
+              <div class="min-hub-row" onclick="openDeepCalculator('tab-guardian-book')">
+                <div class="min-hub-left">
+                  <div class="min-hub-icon" style="border-color:#10b981;">
+                    <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                      <defs>
+                        <linearGradient id="hGrdBkG" x1="6" y1="4" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#6ee7b7"/><stop offset="0.5" stop-color="#10b981"/><stop offset="1" stop-color="#065f46"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M18 3.5L29 8.5V18.5C29 25.5 24 30 18 33C12 30 7 25.5 7 18.5V8.5L18 3.5Z" fill="url(#hGrdBkG)" stroke="#064e3b" stroke-width="1.6" stroke-linejoin="round"/>
+                      <path d="M18 7.5L25 10.8V18.2C25 22.8 21.8 26.2 18 28.5C14.2 26.2 11 22.8 11 18.2V10.8L18 7.5Z" fill="#064e3b" fill-opacity="0.4"/>
+                      <polygon points="18,11 22,18 18,25 14,18" fill="#fde047" stroke="#ffffff" stroke-width="1.1"/>
+                    </svg>
+                  </div>
+                  <div class="min-hub-text">
+                    <div class="min-hub-title-line"><span class="min-hub-title">수호신 도감 계산 도우미</span><span class="min-hub-ver is-new">v.1.0.0 · 14종 통합</span></div>
+                    <div class="min-hub-desc">수호신 14종 4-4-4-2 도감 달성도(%) · 보유개수 차감 · 개별 목표 재화 일괄 계산</div>
+                  </div>
+                </div>
+                <span class="min-hub-arrow">➔</span>
               </div>
             </div>
+          </div>
 
           </div>
         </div>
@@ -8487,58 +8766,76 @@
           </div>
         </div>
 
-        <!-- 0.5 고대 패시브 돌파 재화 계산기 (그룹 1번 기본 탭) -->
+        <!-- 0.5 고대 패시브 돌파 · 각성 재화 & 배율 계산기 (그룹 1번 기본 탭) -->
         <div id="tab-passive-break" class="tab-content" style="display:none;">
           <div class="card" style="border-left: 4px solid #06b6d4;">
             <div class="card-title">
-              <span>💎 고대 패시브 돌파 재화 계산기 (고대의 돌 · 고대룡의 둥지 &amp; 보물던전 3)</span>
-              <span class="grade-badge grade-ancient">0돌 ~ 10돌 (총 415,000개)</span>
+              <span>고대 패시브 돌파 · 각성 재화 &amp; 배율 계산기 (고대의 돌)</span>
+              <span class="grade-badge grade-ancient">0돌~10돌(41.5만) + 1~3각(53만)</span>
             </div>
-            <p class="card-subtitle">현재 돌파 단계와 목표 돌파 단계를 선택하면 필요한 <strong>고대의 돌</strong>과 <strong>고대룡의 둥지 / 보물던전 3 열쇠</strong> 개수를 계산합니다.</p>
+            <p class="card-subtitle">고대 패시브 종류와 현재·목표 단계(0돌 ~ 3각성)를 선택하면 필요한 <strong>고대의 돌 · 열쇠</strong>와 <strong>실제 상승 배율</strong>을 한 번에 계산합니다.</p>
+
+            <!-- 대상 고대 패시브 선택 -->
+            <div style="background:#0b1120; padding:11px 13px; border-radius:11px; border:1px solid #26334a; margin-bottom:12px;">
+              <label style="color:#67e8f9; font-size:12px; margin-bottom:6px;">계산할 고대 패시브 종류 (상승 배율 연동)</label>
+              <select id="apb_passive_type" onchange="calculateAncientPassiveBreak(); triggerAutoSave();" style="font-weight:800; color:#fde047;">
+                <option value="job" selected>1순위 · 직업 고패 (마력 광란 · 전투 통솔 · 강타의 대가)</option>
+                <option value="elem">3순위 · 주속성 고패 (불길의 지배 · 천둥의 진노 · 그림자 동화)</option>
+                <option value="pierce">2순위 · 근원 관통 (영원 장식 연마 5/10/15 연동)</option>
+                <option value="create">4순위 · 원소 창조 (10돌 디버프 ×8배 · 영원 오브 연마 연동)</option>
+                <option value="mem">5순위 · 고대의 기억 (50돌 +3,000% · 각성합 5/10/15 연동)</option>
+              </select>
+            </div>
 
             <div class="grid-4" style="margin-bottom:14px;">
               <div>
-                <label style="color:#67e8f9;">📍 현재 돌파 단계</label>
+                <label style="color:#67e8f9;">현재 단계 (0돌 ~ 2각)</label>
                 <select id="apb_cur_brk" onchange="calculateAncientPassiveBreak(); triggerAutoSave();" style="font-weight:800; color:#fde047;">
-                  <option value="0" selected>0돌파 (명함)</option>
-                  <option value="1">1돌파</option><option value="2">2돌파</option><option value="3">3돌파</option>
-                  <option value="4">4돌파</option><option value="5">5돌파</option><option value="6">6돌파</option>
-                  <option value="7">7돌파</option><option value="8">8돌파</option><option value="9">9돌파</option>
+                  <option value="0" selected>0돌파 (Lv.20)</option>
+                  <option value="1">1돌파 (Lv.30)</option><option value="2">2돌파 (Lv.40)</option><option value="3">3돌파 (Lv.50)</option>
+                  <option value="4">4돌파 (Lv.60)</option><option value="5">5돌파 (Lv.70)</option><option value="6">6돌파 (Lv.80)</option>
+                  <option value="7">7돌파 (Lv.90)</option><option value="8">8돌파 (Lv.100)</option><option value="9">9돌파 (Lv.110)</option>
+                  <option value="10">10돌파 (Lv.120)</option>
+                  <option value="11">1각성 (Lv.140)</option>
+                  <option value="12">2각성 (Lv.160)</option>
                 </select>
               </div>
               <div>
-                <label style="color:#fde047;">🎯 목표 돌파 단계</label>
+                <label style="color:#fde047;">목표 단계 (1돌 ~ 3각)</label>
                 <select id="apb_tar_brk" onchange="calculateAncientPassiveBreak(); triggerAutoSave();" style="font-weight:800; color:#fde047;">
-                  <option value="1">1돌파</option><option value="2">2돌파</option><option value="3">3돌파</option>
-                  <option value="4">4돌파</option><option value="5">5돌파</option><option value="6">6돌파</option>
-                  <option value="7">7돌파</option><option value="8">8돌파</option><option value="9">9돌파</option>
-                  <option value="10" selected>10돌파 (풀돌)</option>
+                  <option value="1">1돌파 (Lv.30)</option><option value="2">2돌파 (Lv.40)</option><option value="3">3돌파 (Lv.50)</option>
+                  <option value="4">4돌파 (Lv.60)</option><option value="5">5돌파 (Lv.70)</option><option value="6">6돌파 (Lv.80)</option>
+                  <option value="7">7돌파 (Lv.90)</option><option value="8">8돌파 (Lv.100)</option><option value="9">9돌파 (Lv.110)</option>
+                  <option value="10">10돌파 (Lv.120)</option>
+                  <option value="11">1각성 (Lv.140)</option>
+                  <option value="12">2각성 (Lv.160)</option>
+                  <option value="13" selected>3각성 풀각 (Lv.180)</option>
                 </select>
               </div>
               <div>
-                <label style="color:#c084fc;">🔮 돌파할 고패 개수</label>
+                <label style="color:#c084fc;">동시 육성 고패 개수</label>
                 <select id="apb_unit_cnt" onchange="calculateAncientPassiveBreak(); triggerAutoSave();" style="font-weight:800;">
                   <option value="1" selected>1개 (단일 고패)</option>
-                  <option value="2">2개 동시 돌파</option>
-                  <option value="3">3개 동시 돌파 (3고패)</option>
-                  <option value="4">4개 동시 돌파 (4고패)</option>
-                  <option value="5">5개 동시 돌파 (5고패 풀돌)</option>
+                  <option value="2">2개 동시 육성</option>
+                  <option value="3">3개 동시 육성 (3고패)</option>
+                  <option value="4">4개 동시 육성 (4고패)</option>
+                  <option value="5">5개 동시 육성 (5고패 전체)</option>
                 </select>
               </div>
               <div>
-                <label>💰 현재 보유 중인 고대의 돌</label>
+                <label>현재 보유 중인 고대의 돌</label>
                 <input type="number" id="apb_hold_stone" value="0" min="0" step="5000" oninput="calculateAncientPassiveBreak(); triggerAutoSave();">
               </div>
             </div>
 
             <div class="grid-2" style="background:#0b1120; padding:14px; border-radius:12px; border:1px solid #334155;">
               <div>
-                <label style="color:#67e8f9;">🐉 고대룡의 둥지 1회(열쇠 1개)당 획득량</label>
+                <label style="color:#67e8f9;">고대룡의 둥지 1회(열쇠 1개)당 획득량</label>
                 <input type="number" id="apb_nest_reward" value="10000" min="1" step="1000" oninput="calculateAncientPassiveBreak(); triggerAutoSave();">
                 <span style="font-size:11px; color:#94a3b8;">* 본인 고대룡의 둥지 소탕 1회당 획득하는 고대의 돌 수량</span>
               </div>
               <div>
-                <label style="color:#fde047;">🗝️ 보물던전 3 1회(열쇠 1개)당 획득량</label>
+                <label style="color:#fde047;">보물던전 3 1회(열쇠 1개)당 획득량</label>
                 <input type="number" id="apb_treas3_reward" value="25000" min="1" step="5000" oninput="calculateAncientPassiveBreak(); triggerAutoSave();">
                 <span style="font-size:11px; color:#94a3b8;">* 보물던전 3 열쇠 1개당 획득하는 고대의 돌 수량</span>
               </div>
@@ -8550,10 +8847,54 @@
           <div class="card" style="margin-top:18px; padding:16px 18px;">
             <div class="accordion-item active" id="acc_table_passive_break">
               <div class="accordion-header" onclick="toggleNewbieAccordion('acc_table_passive_break')">
-                <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">📊 [고대 패시브 돌파] 단계별 필요 고대의 돌 기준표 (0돌 ➔ 10돌 · 총 415,000개)</span></div>
+                <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">[고대 패시브 돌파 · 각성] 단계별 필요 고대의 돌 기준표 (0돌 ➔ 3각 · 총 945,000개)</span></div>
               </div>
               <div class="accordion-content"><div class="acc-scroll-box" id="apb_table_container"></div></div>
             </div>
+          </div>
+        </div>
+
+        <!-- 0.6 [신규 탭 1] 고대 패시브 돌파 · 각성 총배율표 -->
+        <div id="tab-passive-mult" class="tab-content" style="display:none;">
+          <div class="card" style="border-left: 4px solid #38bdf8;">
+            <div class="card-title">
+              <span>고대 패시브 돌파 · 각성 총배율표 (0돌 Lv.20 ~ 3각 Lv.180)</span>
+              <span class="grade-badge grade-ancient">레벨 + 돌파 + 각성 통합 배율</span>
+            </div>
+            <p class="card-subtitle">각 고대 패시브의 레벨업 공식, 돌파 버프 증가, 각성 버프 증폭을 모두 반영한 단계별 최종 배율입니다. (※ 전투 통솔·강타의 대가는 마력 광란 동일 기준 적용)</p>
+            <div id="ap_mult_toggle_bar" class="ios-cond-grid" style="margin-bottom:14px;"></div>
+            <div id="ap_mult_main_table_wrap"></div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid #a855f7;">
+            <div class="card-title">
+              <span>고대 패시브별 레벨 공식 · 돌파 · 각성 스펙 요약</span>
+              <span class="grade-badge grade-unique">인게임 실측 기준</span>
+            </div>
+            <div id="ap_mult_spec_table_wrap"></div>
+          </div>
+        </div>
+
+        <!-- 0.7 [신규 탭 2] 고대 패시브 구간별 상승배율 & 가성비 비교표 -->
+        <div id="tab-passive-step" class="tab-content" style="display:none;">
+          <div class="card" style="border-left: 4px solid #f43f5e;">
+            <div class="card-title">
+              <span>각성 단계 점프 상승배율 비교표 (10돌 ➔ 1각 ➔ 2각 ➔ 3각)</span>
+              <span class="grade-badge grade-mythic">1각 8만 · 2각 15만 · 3각 30만</span>
+            </div>
+            <p class="card-subtitle">이전 단계에서 다음 각성으로 올렸을 때 <strong>정확히 몇 배 더 강해지는지</strong>와 <strong>고대의 돌 10만 개당 실질 복리 효율</strong>을 비교합니다.</p>
+            <div id="ap_step_toggle_bar" class="ios-cond-grid" style="margin-bottom:14px;"></div>
+            <div id="ap_step_awk_table_wrap"></div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid #fbbf24;">
+            <div class="card-title">
+              <span>돌파 단계 점프 상승배율 비교표 (0돌 ➔ 3돌 ➔ 6돌 ➔ 9돌 ➔ 10돌)</span>
+              <span class="grade-badge grade-legend">구간 필요 고대의 돌 · 상승 배율</span>
+            </div>
+            <p class="card-subtitle">주요 돌파 컷(3돌·6돌·9돌·10돌) 도달 시 직전 컷 대비 몇 배 강해지는지 비교합니다.</p>
+            <div id="ap_step_brk_table_wrap"></div>
+            <div id="ap_step_priority_tip" class="build-tip-box" style="margin-top:14px; border-color:#38bdf8;"></div>
           </div>
         </div>
 
@@ -9998,6 +10339,83 @@
             <div id="deck_quick_roster_container" class="acc-scroll-box" style="max-height:460px;"></div>
           </div>
         </div>
+
+        <!-- 11. 수호신 도감 계산 도우미 (v.1.0.0 · 14종 4-4-4-2 & 개별 목표 재화) -->
+        <div id="tab-guardian-book" class="tab-content" style="display:none;">
+          <div class="card" style="border-left: 4px solid #10b981;">
+            <div class="card-title">
+              <span>수호신 도감 계산 도우미 (v.1.0.0)</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span id="gbook_done_cnt_badge" class="grade-badge grade-eternal">도감 100% 완료: 0 / 14명</span>
+                <button type="button" onclick="syncGuardianBookToSoulConnect()" class="deck-act-btn" style="padding:4px 9px; font-size:11.5px;">코어3 도감 조건 반영</button>
+              </div>
+            </div>
+            <p class="card-subtitle">수호신 14종의 현재 돌파·보유개수·레벨·잠재와 개별 목표를 입력하면 <strong>전체 목표 달성까지 필요한 수호신·증표·강화석·강화서</strong>와 <strong>각 수호신 100%까지 남은 재화</strong>를 자동 계산합니다.</p>
+
+            <!-- 1. 상단 전체 목표 필요 재화 대시보드 -->
+            <div id="gbook_top_dashboard" style="margin-bottom:14px;"></div>
+
+            <!-- 2. 보유 재화 & 던전 1회 보상 & 빠른 목표 일괄 설정 바 -->
+            <div style="background:#0b1120; border:1px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong style="font-size:12.5px; color:#fde047;">보유 재화 &amp; 던전 1회 보상 (부족분·열쇠 계산용)</strong>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button type="button" class="seg-pill-btn" onclick="batchSetGuardianBookTargets('100')">전원 목표 100%</button>
+                  <button type="button" class="seg-pill-btn" onclick="batchSetGuardianBookTargets('brk3')">미달 전원 3돌·Lv.50</button>
+                  <button type="button" class="seg-pill-btn" onclick="batchSetGuardianBookTargets('brk6')">미달 전원 6돌·Lv.80</button>
+                  <button type="button" class="seg-pill-btn" onclick="batchSetGuardianBookTargets('match')">목표 = 현재로</button>
+                  <button type="button" class="seg-pill-btn" onclick="resetGuardianBookAll()" style="border-color:#ef4444; color:#fca5a5;">초기화</button>
+                </div>
+              </div>
+              <div class="grid-4" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="font-size:11px; color:#6ee7b7;">보유 수호신의 증표</label>
+                  <input type="number" id="gb_hold_token" value="0" min="0" step="5000" oninput="onGuardianBookMetaInput()" style="padding:7px 8px; font-size:13px;">
+                </div>
+                <div>
+                  <label style="font-size:11px; color:#fde047;">보유 잠재 강화석</label>
+                  <input type="number" id="gb_hold_stone" value="0" min="0" step="5000" oninput="onGuardianBookMetaInput()" style="padding:7px 8px; font-size:13px;">
+                </div>
+                <div>
+                  <label style="font-size:11px; color:#7dd3fc;">보유 수호신 강화서</label>
+                  <input type="number" id="gb_hold_scroll" value="0" min="0" step="1000" oninput="onGuardianBookMetaInput()" style="padding:7px 8px; font-size:13px;">
+                </div>
+                <div>
+                  <label style="font-size:11px; color:#cbd5e1;">소탕권 / 보던2 1회 증표</label>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+                    <input type="number" id="gb_dungeon_rew" value="3000" min="1" step="500" title="수호신의 던전 1회 증표" oninput="onGuardianBookMetaInput()" style="padding:7px 4px; font-size:12px; text-align:center;">
+                    <input type="number" id="gb_treas2_rew" value="5000" min="1" step="500" title="보물던전 2 1회 증표" oninput="onGuardianBookMetaInput()" style="padding:7px 4px; font-size:12px; text-align:center;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 인게임 도감 4-4-4-2 비주얼 보드 -->
+            <div class="gbook-stage">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:9px; border-bottom:1px dashed rgba(148,163,184,0.3);">
+                <div>
+                  <strong style="font-size:14.5px; color:#ffffff;">수호신 도감 현황 (4-4-4-2 · 총 14종)</strong>
+                  <span style="font-size:11px; color:#94a3b8; margin-left:6px;">카드 클릭 시 아래 상세 설정으로 이동</span>
+                </div>
+                <div id="gbook_hide_done_sw" class="deck-top-sw is-blue" onclick="toggleGuardianBookHideDone()">
+                  <span>완료한 도감 숨기기</span>
+                  <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+                </div>
+              </div>
+              <div class="gbook-grid-4" id="gbook_visual_grid"></div>
+            </div>
+          </div>
+
+          <!-- 4. 하단 14종 개별 현재 스펙 & 목표 상세 편집 보드 -->
+          <div class="card" style="border-left: 4px solid #38bdf8;">
+            <div class="card-title">
+              <span>수호신별 현재 스펙 · 보유개수 · 목표 상세 설정 (14종)</span>
+              <span class="grade-badge grade-ancient">자동 저장 · 3슬롯 &amp; 스펙코드 연동</span>
+            </div>
+            <p class="card-subtitle">도감 달성도 기준(30칸): <strong>돌파(1~10돌 · 10칸) + 레벨(10~100렙 · 10칸) + 잠재(10~100렙 · 10칸)</strong> · 보유 중인 수호신 개수를 입력하면 필요 증표에서 자동 차감됩니다.</p>
+            <div class="gbook-editor-grid" id="gbook_editor_grid"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -10416,7 +10834,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.12.2.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.13.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -10632,10 +11050,24 @@
       </ol>`
     },
     'tab-passive-break': {
-      title: '💎 고대 패시브 돌파 재화 계산기 사용법',
+      title: '고대 패시브 돌파 · 각성 재화 & 배율 계산기 사용법',
       html: `<ol>
-        <li><strong>현재 돌파 단계(0~9돌)</strong>, <strong>목표 돌파 단계(1~10돌)</strong>, <strong>돌파할 고패 개수(1~5개)</strong>를 선택하세요.</li>
-        <li>보유 중인 <strong>고대의 돌</strong>과 본인 던전 1회 보상량을 입력하면 <strong>고대룡의 둥지 열쇠</strong>와 <strong>보물던전 3 열쇠</strong> 필요량을 즉시 계산합니다.</li>
+        <li>계산할 <strong>고대 패시브 종류</strong>와 <strong>현재 ➔ 목표 단계(0돌 ~ 3각성)</strong>를 선택하세요.</li>
+        <li>필요한 <strong>고대의 돌</strong>(돌파 41.5만 + 각성 8만/15만/30만)과 던전 열쇠, 그리고 <strong>실제 상승 배율</strong>이 즉시 계산됩니다.</li>
+      </ol>`
+    },
+    'tab-passive-mult': {
+      title: '고대 패시브 돌파 · 각성 총배율표 안내',
+      html: `<ol>
+        <li>0돌(Lv.20)부터 3각(Lv.180)까지 레벨·돌파·각성이 모두 반영된 <strong>최종 배율</strong>을 비교할 수 있습니다.</li>
+        <li>상단 토글로 <strong>원소창조 10돌 디버프(×8배)</strong>와 <strong>영원 연마 / 고대의 기억 조건</strong>을 자유롭게 켜고 끌 수 있습니다.</li>
+      </ol>`
+    },
+    'tab-passive-step': {
+      title: '구간별 상승배율 & 가성비 비교표 안내',
+      html: `<ol>
+        <li><strong>10돌➔1각 / 1각➔2각 / 2각➔3각</strong> 및 <strong>0➔3➔6➔9➔10돌</strong> 구간별 실질 상승 배율을 비교합니다.</li>
+        <li>각 셀 아래의 <strong>[10만 돌당 ×N.NN배]</strong> 수치가 높을수록 같은 고대의 돌로 더 크게 강해지는 최우선 구간입니다.</li>
       </ol>`
     },
     'tab-passive': {
@@ -10687,6 +11119,14 @@
         <li>보유 중인 카드(상급~신화 24종)에 <strong>돌파 수(0~10)</strong>를 입력하면 총 몬스터 카드 점수가 자동 합산됩니다.</li>
         <li>각 카드 하단의 <strong>5종 시너지 아이콘(지휘·노련·공포·치명·진화)</strong> 중 해금된 시너지를 클릭해 켜두세요. (하나만 해금되어도 중복 장착 가능 원리가 자동 반영됩니다!)</li>
         <li>직업·속성·나리타 3각·하크확 조건에 맞춰 최고 배율 3장 + 최적 시너지 조합이 즉시 추천됩니다.</li>
+      </ol>`
+    },
+    'tab-guardian-book': {
+      title: '수호신 도감 계산 도우미 (v.1.0.0) 사용법',
+      html: `<ol>
+        <li>하단 14종 수호신 카드에서 <strong>현재 돌파 · 보유 수호신 개수 · 레벨 · 잠재</strong>와 <strong>목표 수치</strong>를 입력하세요.</li>
+        <li>상단 4-4-4-2 도감 보드에서 각 수호신의 <strong>달성도(%)</strong>와 <strong>100%까지 남은 필요 재화</strong>를 한눈에 확인할 수 있습니다.</li>
+        <li>최상단 대시보드에 14종 전체 목표 달성에 필요한 <strong>수호신 구매 수 · 수호신의 증표 · 잠재 강화석 · 강화서 · 열쇠</strong>가 자동 합산됩니다.</li>
       </ol>`
     },
     'tab-deck': {
@@ -10859,7 +11299,7 @@
   function openDeepCalculator(calcTabId, skipScroll = false) {
     const _ec = document.getElementById("mode_encyclopedia_container"); if (_ec) _ec.style.display = "none";
     const _sd = document.getElementById("mode_stage_diag_container"); if (_sd) _sd.style.display = "none";
-    if (calcTabId !== 'tab-connect' && calcTabId !== 'tab-union' && calcTabId !== 'tab-mcard' && calcTabId !== 'tab-btrait' && calcTabId !== 'tab-deck') currentMainMode = 'calcs';
+    if (calcTabId !== 'tab-connect' && calcTabId !== 'tab-union' && calcTabId !== 'tab-mcard' && calcTabId !== 'tab-btrait' && calcTabId !== 'tab-deck' && calcTabId !== 'tab-guardian-book') currentMainMode = 'calcs';
     
     document.getElementById("mode_newbie_container").style.display = "none";
     document.getElementById("mode_guides_container").style.display = "none";
@@ -10871,13 +11311,15 @@
     floatBtn.style.display = "flex";
     document.getElementById("floating_guide_btn").style.display = "flex";
     document.getElementById("floating_back_text").innerText =
-      (calcTabId === 'tab-connect' || calcTabId === 'tab-union' || calcTabId === 'tab-mcard' || calcTabId === 'tab-btrait' || calcTabId === 'tab-deck') ? "도우미 모음으로 돌아가기" : "계산기 메뉴로 돌아가기";
+      (calcTabId === 'tab-connect' || calcTabId === 'tab-union' || calcTabId === 'tab-mcard' || calcTabId === 'tab-btrait' || calcTabId === 'tab-deck' || calcTabId === 'tab-guardian-book') ? "도우미 모음으로 돌아가기" : "계산기 메뉴로 돌아가기";
 
     const labelMap = {
       'tab-growth-calc': '전직·드래곤·수호신',
       'tab-refine': '연마 계산기',
       'tab-orb': '옵션 변환기',
-      'tab-passive-break': '고패 돌파 계산기',
+      'tab-passive-break': '고패 돌파·각성 계산기',
+      'tab-passive-mult': '고패 총배율표',
+      'tab-passive-step': '고패 구간별 상승표',
       'tab-passive': '고대 패시브',
       'tab-synergy': '각성 시너지',
       'tab-ability': '어빌리티',
@@ -10886,11 +11328,12 @@
       'tab-mcard': '몬스터 카드 도우미',
       'tab-btrait': '기본 특성 도우미',
       'tab-deck': '스킬·영웅 도우미',
+      'tab-guardian-book': '수호신 도감 도우미',
       'tab-union': '유니온 도우미'
     };
     setFloatingGuideContext(calcTabId, labelMap[calcTabId] || '계산기');
 
-    // 통합 계산기 그룹 상단 라디오 바 렌더링 (영원무기 2종 / 고패·시너지 2종)
+    // 통합 계산기 그룹 상단 라디오 바 렌더링 (영원무기 2종 / 고패·시너지·배율표 5종)
     const groupBar = document.getElementById('calc_group_radio_bar');
     if (groupBar) {
       if (calcTabId === 'tab-refine' || calcTabId === 'tab-orb') {
@@ -10901,14 +11344,16 @@
             <div class="radio-pill tier-step-1 ${calcTabId==='tab-refine'?'selected':''}" onclick="openDeepCalculator('tab-refine', true)" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; font-size:14px;">${UI_SVG.imgIcon('images/elem_buffing.png','images/scythe.png',24)}<span>영원 장비 연마 (Lv.0~20)</span></div>
             <div class="radio-pill tier-step-2 ${calcTabId==='tab-orb'?'selected':''}" onclick="openDeepCalculator('tab-orb', true)" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; font-size:14px;">${UI_SVG.imgIcon('images/elem_option.png','images/orb.png',24)}<span>영원 장비 옵션 변환 (심연정수)</span></div>
           </div>`;
-      } else if (calcTabId === 'tab-passive-break' || calcTabId === 'tab-passive' || calcTabId === 'tab-synergy') {
+      } else if (['tab-passive-break', 'tab-passive', 'tab-synergy', 'tab-passive-mult', 'tab-passive-step'].includes(calcTabId)) {
         groupBar.style.display = 'block';
         groupBar.innerHTML = `
-          <div style="font-size:12px; font-weight:800; color:#d8b4fe; margin-bottom:8px;">고대 패시브 &amp; 각성석 계산기 선택 (클릭 시 즉시 전환)</div>
+          <div style="font-size:12px; font-weight:800; color:#d8b4fe; margin-bottom:8px;">고대 패시브 · 각성석 · 배율표 선택 (클릭 시 즉시 전환)</div>
           <div class="radio-pill-group">
-            <div class="radio-pill tier-step-1 ${calcTabId==='tab-passive-break'?'selected':''}" onclick="openDeepCalculator('tab-passive-break', true)" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 10px; font-size:13.5px;">${UI_SVG.imgIcon('images/ancient_mem.jpg','images/ancient_passive.png',24)}<span>고대 패시브 돌파 재화 (0~10돌)</span></div>
-            <div class="radio-pill tier-step-2 ${calcTabId==='tab-passive'?'selected':''}" onclick="openDeepCalculator('tab-passive', true)" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 10px; font-size:13.5px;">${UI_SVG.imgIcon('images/ancient_passive.png','images/frenzy.jpg',24)}<span>고대 패시브 제작 &amp; 파밍 계산</span></div>
-            <div class="radio-pill tier-step-4 ${calcTabId==='tab-synergy'?'selected':''}" onclick="openDeepCalculator('tab-synergy', true)" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 10px; font-size:13.5px;">${UI_SVG.imgIcon('images/synergy.png','images/command.jpg',24)}<span>각성 시너지 점수 &amp; 공격력(%)</span></div>
+            <div class="radio-pill tier-step-1 ${calcTabId==='tab-passive-break'?'selected':''}" onclick="openDeepCalculator('tab-passive-break', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/ancient_mem.jpg','images/ancient_passive.png',20)}<span>돌파·각성 재화</span></div>
+            <div class="radio-pill tier-step-2 ${calcTabId==='tab-passive'?'selected':''}" onclick="openDeepCalculator('tab-passive', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/ancient_passive.png','images/frenzy.jpg',20)}<span>고패 제작</span></div>
+            <div class="radio-pill tier-step-3 ${calcTabId==='tab-synergy'?'selected':''}" onclick="openDeepCalculator('tab-synergy', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/synergy.png','images/command.jpg',20)}<span>시너지 점수</span></div>
+            <div class="radio-pill tier-step-4 ${calcTabId==='tab-passive-mult'?'selected':''}" onclick="openDeepCalculator('tab-passive-mult', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/elem_create.jpg','images/ancient_passive.png',20)}<span>고패 총배율표</span></div>
+            <div class="radio-pill tier-step-5 ${calcTabId==='tab-passive-step'?'selected':''}" onclick="openDeepCalculator('tab-passive-step', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/pierce.jpg','images/ancient_passive.png',20)}<span>구간별 상승표</span></div>
           </div>`;
       } else {
         groupBar.style.display = 'none';
@@ -10929,8 +11374,10 @@
     else if (calcTabId === 'tab-mcard') { renderMcardAll(); }
     else if (calcTabId === 'tab-btrait') { renderBasicTraitAll(); }
     else if (calcTabId === 'tab-deck') { renderDeckHelperAll(); }
+    else if (calcTabId === 'tab-guardian-book') { renderGuardianBookAll(); }
     else if (calcTabId === 'tab-refine') { initRefSimUI(); }
     else if (calcTabId === 'tab-passive-break') { calculateAncientPassiveBreak(); }
+    else if (calcTabId === 'tab-passive-mult' || calcTabId === 'tab-passive-step') { renderAncientPassiveMultTables(); }
   }
 
   function handleFloatingBack() {
@@ -11006,7 +11453,7 @@
     'ref_cur_lv', 'ref_tar_lv', 'ref_safe_mode',
     'orb_tier', 'orb_target_grade1', 'orb_target_grade2',
     'gaho_locked', 'wonhon_locked',
-    'apb_cur_brk', 'apb_tar_brk', 'apb_unit_cnt', 'apb_hold_stone', 'apb_nest_reward', 'apb_treas3_reward',
+    'apb_passive_type', 'apb_cur_brk', 'apb_tar_brk', 'apb_unit_cnt', 'apb_hold_stone', 'apb_nest_reward', 'apb_treas3_reward',
     'p_war_gain', 'p_event_gain', 'p_daily_gain', 'p_current_holding',
     'syn_mythic_p', 'syn_mythic_s', 'syn_mythic_h', 'syn_legend_all', 'syn_unique_all', 'syn_cur_points',
     'sum_common_level', 'sum_item_holding', 'sum_item_target'
@@ -11168,7 +11615,9 @@
         mcardUserSpecs,
         mcardCondState,
         transCheckState,
-        basicTraitState
+        basicTraitState,
+        guardianBookSpecs,
+        guardianBookMeta
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -11224,6 +11673,8 @@
       if (state.mcardCondState) mcardCondState = { ...mcardCondState, ...state.mcardCondState };
       if (state.transCheckState) transCheckState = { ...transCheckState, ...state.transCheckState };
       if (state.basicTraitState) { basicTraitState = { ...basicTraitState, ...state.basicTraitState }; const btInp = document.getElementById('bt_char_lv_input'); if (btInp) btInp.value = String(basicTraitState.lv); }
+      if (state.guardianBookSpecs) guardianBookSpecs = state.guardianBookSpecs;
+      if (state.guardianBookMeta) guardianBookMeta = { ...guardianBookMeta, ...state.guardianBookMeta };
 
       if (state.inputs) {
         Object.keys(state.inputs).forEach(id => {
@@ -11349,6 +11800,7 @@
     if (document.getElementById('tab-mcard')?.style.display !== 'none' && typeof renderMcardAll === 'function') renderMcardAll();
     if (document.getElementById('tab-btrait')?.style.display !== 'none' && typeof renderBasicTraitAll === 'function') renderBasicTraitAll();
     if (document.getElementById('tab-deck')?.style.display !== 'none' && typeof renderDeckHelperAll === 'function') renderDeckHelperAll();
+    if (document.getElementById('tab-guardian-book')?.style.display !== 'none' && typeof renderGuardianBookAll === 'function') renderGuardianBookAll();
     if (document.getElementById('guides_detail_view')?.style.display !== 'none') renderBuildGuideContent();
     if (document.getElementById('master_inv_modal_overlay')?.style.display === 'flex') refreshMasterInventoryModalUI();
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
@@ -11383,6 +11835,8 @@
     mcardCondState = { narita3: false, hcrit: false, idealSyn: false, jobTier: 3, chap: 800, scoreOverride: '' };
     transCheckState = { is3rdJob: false, anc1_frenzy: false, anc2_pierce: false, anc3_elem: false };
     basicTraitState = { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true };
+    guardianBookSpecs = {};
+    guardianBookMeta = { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 };
 
     if (!skipRender) refreshAllActiveViews();
   }
@@ -12093,6 +12547,8 @@
       mc: s300.mcardUserSpecs || {},
       mcc: s300.mcardCondState || null,
       bt: s300.basicTraitState || null,
+      gb: s300.guardianBookSpecs || null,
+      gbm: s300.guardianBookMeta || null,
       t2f: [s300.trait2SealAwk65 ?? true, s300.trait2Job1Lv80 ?? false],
       gm: compactGems,
       sn: slotName || '계정',
@@ -12148,7 +12604,9 @@
       stageDiagState: (typeof unpackStageDiagFromCode === 'function' && cs.dg) ? unpackStageDiagFromCode(cs.dg) : createDefaultStageDiagState(),
       mcardUserSpecs: cs.mc || {},
       mcardCondState: cs.mcc || { narita3: false, hcrit: false, idealSyn: false, jobTier: 3, chap: 800, scoreOverride: '' },
-      basicTraitState: cs.bt || { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true }
+      basicTraitState: cs.bt || { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true },
+      guardianBookSpecs: cs.gb || {},
+      guardianBookMeta: cs.gbm || { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 }
     };
     const union = {
       unionUserSpecs: unionSpecsObj,
@@ -12866,32 +13324,154 @@
     document.getElementById("p_weeks_left").innerText = `${weeksLeft}주 (약 ${daysLeft}일)`;
   }
 
-  // ==================== 💎 고대 패시브 돌파 재화 계산기 (0돌 ~ 10돌 · 총 415,000개) ====================
+  // ==================== 고대 패시브 돌파 · 각성 재화(고대의 돌) & 배율 계산기 + 2대 배율표 엔진 ====================
   const ANCIENT_PASSIVE_BREAK_TABLE = [
-    { from: 0, to: 1,  cost: 10000,  cum: 10000 },
-    { from: 1, to: 2,  cost: 12500,  cum: 22500 },
-    { from: 2, to: 3,  cost: 20000,  cum: 42500 },
-    { from: 3, to: 4,  cost: 20000,  cum: 62500 },
-    { from: 4, to: 5,  cost: 25000,  cum: 87500 },
-    { from: 5, to: 6,  cost: 37500,  cum: 125000 },
-    { from: 6, to: 7,  cost: 40000,  cum: 165000 },
-    { from: 7, to: 8,  cost: 50000,  cum: 215000 },
-    { from: 8, to: 9,  cost: 80000,  cum: 295000 },
-    { from: 9, to: 10, cost: 120000, cum: 415000 }
+    { from: 0,  to: 1,  label: '0돌 ➔ 1돌',   lvTo: 30,  cost: 10000,  cum: 10000,  kind: 'brk' },
+    { from: 1,  to: 2,  label: '1돌 ➔ 2돌',   lvTo: 40,  cost: 12500,  cum: 22500,  kind: 'brk' },
+    { from: 2,  to: 3,  label: '2돌 ➔ 3돌',   lvTo: 50,  cost: 20000,  cum: 42500,  kind: 'brk' },
+    { from: 3,  to: 4,  label: '3돌 ➔ 4돌',   lvTo: 60,  cost: 20000,  cum: 62500,  kind: 'brk' },
+    { from: 4,  to: 5,  label: '4돌 ➔ 5돌',   lvTo: 70,  cost: 25000,  cum: 87500,  kind: 'brk' },
+    { from: 5,  to: 6,  label: '5돌 ➔ 6돌',   lvTo: 80,  cost: 37500,  cum: 125000, kind: 'brk' },
+    { from: 6,  to: 7,  label: '6돌 ➔ 7돌',   lvTo: 90,  cost: 40000,  cum: 165000, kind: 'brk' },
+    { from: 7,  to: 8,  label: '7돌 ➔ 8돌',   lvTo: 100, cost: 50000,  cum: 215000, kind: 'brk' },
+    { from: 8,  to: 9,  label: '8돌 ➔ 9돌',   lvTo: 110, cost: 80000,  cum: 295000, kind: 'brk' },
+    { from: 9,  to: 10, label: '9돌 ➔ 10돌',  lvTo: 120, cost: 120000, cum: 415000, kind: 'brk' },
+    { from: 10, to: 11, label: '10돌 ➔ 1각',  lvTo: 140, cost: 80000,  cum: 495000, kind: 'awk' },
+    { from: 11, to: 12, label: '1각 ➔ 2각',   lvTo: 160, cost: 150000, cum: 645000, kind: 'awk' },
+    { from: 12, to: 13, label: '2각 ➔ 3각',   lvTo: 180, cost: 300000, cum: 945000, kind: 'awk' }
   ];
+
+  const ANCIENT_PASSIVE_MULT_DB = [
+    {
+      key: 'job',
+      name: '직업 고패 (마력 광란 · 전투 통솔 · 강타의 대가)',
+      shortName: '마력 광란류',
+      img: 'images/frenzy.jpg',
+      effect: '직업 주력 피해량 (스킬/영웅/강타)',
+      base0: 10000, perLv: 2000,
+      brkSteps: [30, 70, 150, 500], // 3/6/9/10돌 (+750%, ×8.5)
+      awkSteps: [50, 150, 300],     // 1/2/3각 (+500%, ×6.0)
+      brkNote: '3/6/9/10돌: +30 / +70 / +150 / +500% (×8.5)',
+      awkNote: '1/2/3각: +50 / +150 / +300% (×6.0) · 전투통솔·강타의대가 동일 기준'
+    },
+    {
+      key: 'elem',
+      name: '주속성 고패 (불길의 지배 · 천둥의 진노 · 그림자 동화)',
+      shortName: '속성 고패',
+      img: 'images/elem_fire.jpg',
+      effect: '주속성 피해량 증가',
+      base0: 20000, perLv: 3000,
+      brkSteps: [30, 70, 150, 500],
+      awkSteps: [50, 150, 300],
+      brkNote: '3/6/9/10돌: +30 / +70 / +150 / +500% (×8.5)',
+      awkNote: '1/2/3각: +50 / +150 / +300% (×6.0)'
+    },
+    {
+      key: 'pierce',
+      name: '근원 관통 (전 직업 필수)',
+      shortName: '근원 관통',
+      img: 'images/pierce.jpg',
+      effect: '방어도 무시 피해량 증가',
+      base0: 25000, perLv: 3000,
+      brkSteps: [30, 70, 150, 500],
+      awkSteps: [150, 300, 900],    // 1/2/3각 (+1,350%, ×14.5 · 영원 장식 5/10/15연마)
+      needsRefine: true,
+      brkNote: '3/6/9/10돌: +30 / +70 / +150 / +500% (×8.5)',
+      awkNote: '영원 장식 5/10/15강: +150 / +300 / +900% (×14.5)'
+    },
+    {
+      key: 'create',
+      name: '원소 창조 (전 직업 종결)',
+      shortName: '원소 창조',
+      img: 'images/elem_create.jpg',
+      effect: '모든 속성 피해 + 10돌 디버프 ×8배',
+      base0: 30000, perLv: 4000,
+      brkSteps: [30, 70, 150, 0],   // 10돌은 디버프 +700% (×8배 별도 곱연산!)
+      awkSteps: [150, 300, 900],    // 영원 오브 5/10/15연마
+      hasDebuff10: true,
+      needsRefine: true,
+      brkNote: '3/6/9돌: +30/+70/+150%(×3.5) · 10돌: 열상·과부하·공포 +700%(×8배!)',
+      awkNote: '영원 오브 5/10/15강: +150 / +300 / +900% (×14.5)'
+    },
+    {
+      key: 'mem',
+      name: '고대의 기억 (5고패 최종 종결)',
+      shortName: '고대의 기억',
+      img: 'images/ancient_mem.jpg',
+      effect: '고대 패시브 공격력 (50돌·5/10/15각)',
+      base0: 50000, perLv: 4000,
+      brkSteps: [30, 70, 150, 3000], // 10돌(50돌 조건): +3,000% (합 +3,250%, ×33.5)
+      awkSteps: [150, 300, 1400],    // 각성합 5/10/15: +150/+300/+1,400% (합 +1,850%, ×19.5)
+      needsMemCond: true,
+      brkNote: '3/6/9돌 + 10돌(장착 50돌): +3,000% (×33.5!)',
+      awkNote: '각성합 5/10/15: +150 / +300 / +1,400% (×19.5!)'
+    }
+  ];
+
+  let apMultOpts = { includeCreateDebuff: true, includeRefineCond: true, includeMemCond: true };
+
+  function toggleApMultOpt(key) {
+    apMultOpts[key] = !apMultOpts[key];
+    renderAncientPassiveMultTables();
+    calculateAncientPassiveBreak();
+  }
+
+  function getApStepLabel(stepIdx) {
+    if (stepIdx <= 10) return `${stepIdx}돌 (Lv.${20 + stepIdx * 10})`;
+    const awk = stepIdx - 10;
+    return `${awk}각 (Lv.${120 + awk * 20})`;
+  }
+
+  function calcAncientPassiveMult(typeKey, stepIdx, opts = apMultOpts) {
+    const p = ANCIENT_PASSIVE_MULT_DB.find(x => x.key === typeKey) || ANCIENT_PASSIVE_MULT_DB[0];
+    const brk = Math.min(10, Math.max(0, stepIdx));
+    const awk = Math.max(0, Math.min(3, stepIdx - 10));
+    const lv = 20 + brk * 10 + awk * 20;
+
+    const basePct = p.base0 + p.perLv * lv;
+    const b10Pct = (p.needsMemCond && !opts.includeMemCond) ? 0 : p.brkSteps[3];
+    const brkIncPct = (brk >= 3 ? p.brkSteps[0] : 0) + (brk >= 6 ? p.brkSteps[1] : 0) + (brk >= 9 ? p.brkSteps[2] : 0) + (brk >= 10 ? b10Pct : 0);
+
+    const allowAwk = (!p.needsRefine || opts.includeRefineCond) && (!p.needsMemCond || opts.includeMemCond);
+    const awkAmpPct = allowAwk
+      ? ((awk >= 1 ? p.awkSteps[0] : 0) + (awk >= 2 ? p.awkSteps[1] : 0) + (awk >= 3 ? p.awkSteps[2] : 0))
+      : 0;
+
+    const debuffMult = (p.hasDebuff10 && brk >= 10 && opts.includeCreateDebuff) ? 8 : 1;
+    return (basePct / 100) * (1 + brkIncPct / 100) * (1 + awkAmpPct / 100) * debuffMult;
+  }
+
+  function getApRangeStoneCost(fromStep, toStep) {
+    let sum = 0;
+    ANCIENT_PASSIVE_BREAK_TABLE.forEach(r => {
+      if (r.from >= fromStep && r.to <= toStep) sum += r.cost;
+    });
+    return sum;
+  }
+
+  function formatApMultCompact(m) {
+    if (!isFinite(m) || m <= 0) return '1배';
+    if (m >= 1000000) return `${(m / 10000).toLocaleString(undefined, { maximumFractionDigits: 1 })}만배`;
+    return `${Math.round(m).toLocaleString()}배`;
+  }
 
   function initAncientPassiveBreakTable() {
     const container = document.getElementById('apb_table_container');
     if (!container) return;
-    const rows = ANCIENT_PASSIVE_BREAK_TABLE.map(r => `
-      <tr>
-        <td style="font-weight:800; color:#ffffff;">${r.from}돌 ➔ ${r.to}돌</td>
-        <td style="color:#67e8f9; font-weight:800;">${r.cost.toLocaleString()}개</td>
+    const rows = ANCIENT_PASSIVE_BREAK_TABLE.map(r => {
+      const isAwk = r.kind === 'awk';
+      const badge = isAwk
+        ? `<span class="mini-tag" style="background:#9333ea; color:#fff; margin-left:4px;">각성</span>`
+        : '';
+      return `<tr>
+        <td style="font-weight:800; color:${isAwk ? '#f0abfc' : '#ffffff'};">${r.label}${badge} <small style="color:#94a3b8;">(Lv.${r.lvTo})</small></td>
+        <td style="color:${isAwk ? '#f0abfc' : '#67e8f9'}; font-weight:800;">${r.cost.toLocaleString()}개</td>
         <td style="color:#cbd5e1;">${formatKoreanNumber(r.cum)}개 <small style="color:#64748b;">(${r.cum.toLocaleString()})</small></td>
         <td style="color:#fde047;">${formatKoreanNumber(r.cum * 5)}개 <small style="color:#94a3b8;">(${(r.cum * 5).toLocaleString()})</small></td>
-      </tr>`).join('');
+      </tr>`;
+    }).join('');
     container.innerHTML = `<table class="custom-table" style="font-size:13px;">
-      <thead><tr><th>돌파 구간</th><th>구간 필요 고대의 돌</th><th>1개 기준 누적</th><th>5고패 전체 누적 (×5)</th></tr></thead>
+      <thead><tr><th>성장 구간</th><th>구간 필요 고대의 돌</th><th>1개 기준 누적</th><th>5고패 전체 누적 (×5)</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   }
@@ -12900,47 +13480,253 @@
     const resBox = document.getElementById('apb_result_box');
     if (!resBox) return;
 
-    const curBrk = parseInt(document.getElementById('apb_cur_brk')?.value || '0', 10);
-    const tarBrk = parseInt(document.getElementById('apb_tar_brk')?.value || '10', 10);
+    const pKey = document.getElementById('apb_passive_type')?.value || 'job';
+    const curStep = parseInt(document.getElementById('apb_cur_brk')?.value || '0', 10);
+    const tarStep = parseInt(document.getElementById('apb_tar_brk')?.value || '13', 10);
     const unitCnt = Math.max(1, Math.min(5, parseInt(document.getElementById('apb_unit_cnt')?.value || '1', 10) || 1));
     const holdStone = Math.max(0, parseInt(document.getElementById('apb_hold_stone')?.value || '0', 10) || 0);
     const nestRew = Math.max(1, parseInt(document.getElementById('apb_nest_reward')?.value || '10000', 10) || 10000);
     const treas3Rew = Math.max(1, parseInt(document.getElementById('apb_treas3_reward')?.value || '25000', 10) || 25000);
 
-    if (tarBrk <= curBrk) {
-      resBox.innerHTML = `<div class="result-dashboard"><div class="res-label">목표 돌파 단계를 현재 돌파보다 높게 설정해 주세요.</div><div class="res-value" style="font-size:24px; color:#94a3b8;">${curBrk}돌 ➔ ${tarBrk}돌</div></div>`;
+    const pMeta = ANCIENT_PASSIVE_MULT_DB.find(x => x.key === pKey) || ANCIENT_PASSIVE_MULT_DB[0];
+    const curLbl = getApStepLabel(curStep), tarLbl = getApStepLabel(tarStep);
+
+    if (tarStep <= curStep) {
+      resBox.innerHTML = `<div class="result-dashboard"><div class="res-label">목표 단계를 현재 단계보다 높게 설정해 주세요.</div><div class="res-value" style="font-size:24px; color:#94a3b8;">${curLbl} ➔ ${tarLbl}</div></div>`;
       return;
     }
 
-    let perUnitNeed = 0;
+    let brkNeed = 0, awkNeed = 0;
     ANCIENT_PASSIVE_BREAK_TABLE.forEach(r => {
-      if (r.from >= curBrk && r.to <= tarBrk) perUnitNeed += r.cost;
+      if (r.from >= curStep && r.to <= tarStep) {
+        if (r.kind === 'awk') awkNeed += r.cost;
+        else brkNeed += r.cost;
+      }
     });
-
+    const perUnitNeed = brkNeed + awkNeed;
     const totalNeed = perUnitNeed * unitCnt;
     const netNeed = Math.max(0, totalNeed - holdStone);
     const nestKeys = Math.ceil(netNeed / nestRew);
     const treas3Keys = Math.ceil(netNeed / treas3Rew);
 
+    const curMult = calcAncientPassiveMult(pKey, curStep, apMultOpts);
+    const tarMult = calcAncientPassiveMult(pKey, tarStep, apMultOpts);
+    const gainRatio = tarMult / Math.max(1, curMult);
+    const effPer100k = perUnitNeed > 0 ? Math.pow(gainRatio, 100000 / perUnitNeed) : 1;
+
+    // 5고패 전체 동시 업그레이드 시 종합 상승 배율
+    let all5GainTxt = '';
+    if (unitCnt === 5) {
+      let logSum = 0;
+      ANCIENT_PASSIVE_MULT_DB.forEach(pm => {
+        const m1 = calcAncientPassiveMult(pm.key, curStep, apMultOpts);
+        const m2 = calcAncientPassiveMult(pm.key, tarStep, apMultOpts);
+        logSum += Math.log10(Math.max(1, m2 / Math.max(1, m1)));
+      });
+      all5GainTxt = `<div style="margin-top:6px; font-size:12.5px; color:#a7f3d0; font-weight:800;">5고패 전체 동시 달성 시 종합 상승폭: <strong style="color:#fde047;">${formatDeltaMultiplierText(logSum)}</strong></div>`;
+    }
+
     resBox.innerHTML = `<div class="result-dashboard">
-      <div class="res-label">[${curBrk}돌 ➔ ${tarBrk}돌${unitCnt > 1 ? ` · ${unitCnt}개 기준` : ''}] 목표 달성까지 부족한 고대의 돌</div>
+      <div class="res-label">[${curLbl} ➔ ${tarLbl}${unitCnt > 1 ? ` · ${unitCnt}개 기준` : ''}] 목표 달성까지 부족한 고대의 돌</div>
       <div class="res-value" style="color:#67e8f9;">${formatKoreanNumber(netNeed)}개 <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
-      <div style="font-size:13.5px; color:#94a3b8; margin-bottom:10px;">
-        구간 총 필요량: <strong style="color:#ffffff;">${totalNeed.toLocaleString()}개</strong> (${formatKoreanNumber(totalNeed)})${unitCnt > 1 ? ` <small>(1개당 ${perUnitNeed.toLocaleString()}개)</small>` : ''} | 현재 보유: <strong style="color:#34d399;">${holdStone.toLocaleString()}개</strong>
+      <div style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">
+        구간 총 필요량: <strong style="color:#ffffff;">${totalNeed.toLocaleString()}개</strong>
+        <small style="color:#94a3b8;">(돌파 ${(brkNeed * unitCnt).toLocaleString()} + 각성 ${(awkNeed * unitCnt).toLocaleString()})</small>
+        | 현재 보유: <strong style="color:#34d399;">${holdStone.toLocaleString()}개</strong>
       </div>
-      <div class="grid-2" style="margin-top:14px; text-align:center;">
-        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #06b6d4; border-radius:12px; padding:14px;">
-          <div style="font-size:13px; color:#a5f3fc; font-weight:800;">🐉 [고대룡의 둥지] 열쇠로만 파밍 시</div>
-          <div style="font-size:26px; font-weight:900; color:#67e8f9; margin:6px 0;">${nestKeys.toLocaleString()}개</div>
+
+      <!-- 상승 배율 하이라이트 박스 -->
+      <div style="background:rgba(15,23,42,0.88); border:1.5px solid #34d399; border-radius:12px; padding:13px 16px; margin-bottom:14px;">
+        <div style="font-size:12px; color:#6ee7b7; font-weight:800;">[${pMeta.shortName}] 업그레이드 실질 상승 배율</div>
+        <div style="font-size:24px; font-weight:900; color:#fde047; margin:4px 0;">
+          약 ${gainRatio.toLocaleString(undefined, { maximumFractionDigits: 2 })}배 상승!
+          <small style="font-size:13px; color:#bae6fd; font-weight:800;">(고대의 돌 10만 개당 ×${effPer100k.toFixed(2)}배 효율)</small>
+        </div>
+        <div style="font-size:12.5px; color:#cbd5e1;">
+          ${curLbl} <strong style="color:#ffffff;">${formatApMultCompact(curMult)}</strong> ➔ ${tarLbl} <strong style="color:#38bdf8;">${formatApMultCompact(tarMult)}</strong>
+        </div>
+        ${all5GainTxt}
+      </div>
+
+      <div class="grid-2" style="text-align:center;">
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #06b6d4; border-radius:12px; padding:13px;">
+          <div style="font-size:13px; color:#a5f3fc; font-weight:800;">[고대룡의 둥지] 열쇠로만 파밍 시</div>
+          <div style="font-size:25px; font-weight:900; color:#67e8f9; margin:5px 0;">${nestKeys.toLocaleString()}개</div>
           <div style="font-size:12px; color:#94a3b8;">(1회당 ${nestRew.toLocaleString()}개 획득 기준)</div>
         </div>
-        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;">
-          <div style="font-size:13px; color:#fde68a; font-weight:800;">🗝️ [보물던전 3] 열쇠로만 파밍 시</div>
-          <div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${treas3Keys.toLocaleString()}개</div>
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:13px;">
+          <div style="font-size:13px; color:#fde68a; font-weight:800;">[보물던전 3] 열쇠로만 파밍 시</div>
+          <div style="font-size:25px; font-weight:900; color:#fde047; margin:5px 0;">${treas3Keys.toLocaleString()}개</div>
           <div style="font-size:12px; color:#94a3b8;">(1회당 ${treas3Rew.toLocaleString()}개 획득 기준)</div>
         </div>
       </div>
     </div>`;
+  }
+
+  function buildApMultToggleBarHtml() {
+    const mkSw = (key, title, sub, isOn) => `
+      <div class="ios-sw-row ${isOn ? 'is-on' : ''}" onclick="toggleApMultOpt('${key}')">
+        <div class="ios-sw-label">${title}<small>${sub}</small></div>
+        <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+      </div>`;
+    return [
+      mkSw('includeCreateDebuff', '원소창조 10돌 디버프 ×8배', '열상·과부하·공포 +700% 합산', apMultOpts.includeCreateDebuff),
+      mkSw('includeRefineCond',   '영원 연마 5/10/15강 달성', '근원관통(장식)·원소창조(오브) 각성', apMultOpts.includeRefineCond),
+      mkSw('includeMemCond',      '고대의 기억 50돌·5/10/15각', '5고패 돌파합 50 & 각성합 조건', apMultOpts.includeMemCond)
+    ].join('');
+  }
+
+  function getApPassiveIconHtml(p) {
+    let baseId = p.key === 'pierce' ? 'pierce' : (p.key === 'create' ? 'elem_create' : (p.key === 'mem' ? 'ancient_mem' : 'frenzy'));
+    if (p.key === 'job') baseId = currentRuneJob === 'reaper' ? 'strike_master' : (currentRuneJob === 'lord' ? 'command' : 'frenzy');
+    else if (p.key === 'elem') baseId = currentRuneElem === 'light' ? 'elem_light' : (currentRuneElem === 'dark' ? 'elem_dark' : 'elem_fire');
+    return `<img src="images/${baseId}.jpg" alt="${p.shortName}" style="width:26px; height:26px; border-radius:6px; object-fit:cover; border:1px solid #475569; flex-shrink:0;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${baseId}.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${baseId}.JPG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${baseId}.PNG';}else{this.onerror=null;this.style.display='none';}">`;
+  }
+
+  function renderAncientPassiveMultTables() {
+    const swHtml = buildApMultToggleBarHtml();
+    const sw1 = document.getElementById('ap_mult_toggle_bar');
+    const sw2 = document.getElementById('ap_step_toggle_bar');
+    if (sw1) sw1.innerHTML = swHtml;
+    if (sw2) sw2.innerHTML = swHtml;
+
+    // 1) 탭 1: 0돌(20) ~ 3각(180) 총배율표
+    const mainWrap = document.getElementById('ap_mult_main_table_wrap');
+    if (mainWrap) {
+      const cols = [
+        { s:0, l:'0돌<br><small>Lv.20</small>' },
+        { s:3, l:'3돌<br><small>Lv.50</small>' },
+        { s:6, l:'6돌<br><small>Lv.80</small>' },
+        { s:9, l:'9돌<br><small>Lv.110</small>' },
+        { s:10, l:'10돌<br><small>Lv.120</small>' },
+        { s:11, l:'1각<br><small>Lv.140</small>' },
+        { s:12, l:'2각<br><small>Lv.160</small>' },
+        { s:13, l:'3각<br><small>Lv.180</small>' }
+      ];
+      const rowsHtml = ANCIENT_PASSIVE_MULT_DB.map(p => {
+        const tds = cols.map(c => {
+          const val = calcAncientPassiveMult(p.key, c.s, apMultOpts);
+          const colStyle = c.s >= 11 ? 'color:#f0abfc; font-weight:900;' : (c.s === 10 ? 'color:#fde047; font-weight:900;' : 'color:#e2e8f0; font-weight:700;');
+          return `<td style="${colStyle} white-space:nowrap;">${formatApMultCompact(val)}</td>`;
+        }).join('');
+        return `<tr>
+          <td style="text-align:left; font-weight:900; color:#ffffff; white-space:nowrap;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              ${getApPassiveIconHtml(p)}
+              <span>${p.shortName}</span>
+            </div>
+          </td>
+          ${tds}
+        </tr>`;
+      }).join('');
+      mainWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
+        <thead><tr><th style="text-align:left;">고대 패시브</th>${cols.map(c => `<th>${c.l}</th>`).join('')}</tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>`;
+    }
+
+    // 2) 탭 1 하단: 고대 패시브 공식 & 스펙 요약표
+    const specWrap = document.getElementById('ap_mult_spec_table_wrap');
+    if (specWrap) {
+      specWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
+        <thead><tr><th style="text-align:left;">고대 패시브</th><th>레벨업 공식 (Lv.20 기준)</th><th>돌파 효과</th><th>각성 효과 (1각 8만 · 2각 15만 · 3각 30만)</th></tr></thead>
+        <tbody>${ANCIENT_PASSIVE_MULT_DB.map(p => `<tr>
+          <td style="text-align:left; font-weight:800; color:#67e8f9;">${p.name}</td>
+          <td style="white-space:nowrap;"><code>${p.base0.toLocaleString()} + ${p.perLv.toLocaleString()}×Lv</code><br><small style="color:#94a3b8;">Lv.20 = ${(p.base0 + p.perLv * 20).toLocaleString()}%</small></td>
+          <td style="text-align:left; font-size:12px;">${p.brkNote}</td>
+          <td style="text-align:left; font-size:12px;">${p.awkNote}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    }
+
+    // 3) 탭 2 상단: 각성 단계 점프 상승배율 비교표 (10돌➔1각 / 1➔2각 / 2➔3각 / 10돌➔3각)
+    const awkWrap = document.getElementById('ap_step_awk_table_wrap');
+    if (awkWrap) {
+      const jumps = [
+        { from:10, to:11, title:'10돌 ➔ 1각', cost:80000,  sub:'8만 고대의 돌' },
+        { from:11, to:12, title:'1각 ➔ 2각',  cost:150000, sub:'15만 고대의 돌' },
+        { from:12, to:13, title:'2각 ➔ 3각',  cost:300000, sub:'30만 고대의 돌' },
+        { from:10, to:13, title:'10돌 ➔ 3각', cost:530000, sub:'누적 53만 돌' }
+      ];
+      // 각 열 최고 상승배율 탐색
+      const bestByCol = jumps.map(j => Math.max(...ANCIENT_PASSIVE_MULT_DB.map(p => calcAncientPassiveMult(p.key, j.to, apMultOpts) / calcAncientPassiveMult(p.key, j.from, apMultOpts))));
+
+      const rowsHtml = ANCIENT_PASSIVE_MULT_DB.map(p => {
+        const tds = jumps.map((j, ci) => {
+          const m1 = calcAncientPassiveMult(p.key, j.from, apMultOpts);
+          const m2 = calcAncientPassiveMult(p.key, j.to, apMultOpts);
+          const r = m2 / Math.max(1, m1);
+          const eff100k = Math.pow(r, 100000 / j.cost);
+          const isBest = Math.abs(r - bestByCol[ci]) < 0.005;
+          return `<td style="white-space:nowrap;">
+            <strong style="font-size:14.5px; color:${isBest ? '#fde047' : '#38bdf8'};">×${r.toFixed(2)}배</strong>
+            <div style="font-size:10.5px; color:${isBest ? '#6ee7b7' : '#94a3b8'}; font-weight:700;">10만돌당 ×${eff100k.toFixed(2)}배</div>
+          </td>`;
+        }).join('');
+        return `<tr>
+          <td style="text-align:left; font-weight:900; color:#ffffff; white-space:nowrap;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              ${getApPassiveIconHtml(p)}
+              <span>${p.shortName}</span>
+            </div>
+          </td>
+          ${tds}
+        </tr>`;
+      }).join('');
+
+      awkWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
+        <thead><tr><th style="text-align:left;">고대 패시브</th>${jumps.map(j => `<th>${j.title}<br><small style="color:#fde047;">${j.sub}</small></th>`).join('')}</tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>`;
+    }
+
+    // 4) 탭 2 하단: 돌파 단계 점프 상승배율 비교표 (0➔3 / 3➔6 / 6➔9 / 9➔10 / 0➔10)
+    const brkWrap = document.getElementById('ap_step_brk_table_wrap');
+    if (brkWrap) {
+      const bJumps = [
+        { from:0, to:3,  title:'0돌 ➔ 3돌',  cost:getApRangeStoneCost(0, 3),  sub:'4.25만 돌' },
+        { from:3, to:6,  title:'3돌 ➔ 6돌',  cost:getApRangeStoneCost(3, 6),  sub:'8.25만 돌' },
+        { from:6, to:9,  title:'6돌 ➔ 9돌',  cost:getApRangeStoneCost(6, 9),  sub:'17만 돌' },
+        { from:9, to:10, title:'9돌 ➔ 10돌', cost:getApRangeStoneCost(9, 10), sub:'12만 돌' },
+        { from:0, to:10, title:'0돌 ➔ 10돌', cost:getApRangeStoneCost(0, 10), sub:'누적 41.5만' }
+      ];
+      const bestByCol = bJumps.map(j => Math.max(...ANCIENT_PASSIVE_MULT_DB.map(p => calcAncientPassiveMult(p.key, j.to, apMultOpts) / calcAncientPassiveMult(p.key, j.from, apMultOpts))));
+
+      const rowsHtml = ANCIENT_PASSIVE_MULT_DB.map(p => {
+        const tds = bJumps.map((j, ci) => {
+          const m1 = calcAncientPassiveMult(p.key, j.from, apMultOpts);
+          const m2 = calcAncientPassiveMult(p.key, j.to, apMultOpts);
+          const r = m2 / Math.max(1, m1);
+          const eff100k = Math.pow(r, 100000 / j.cost);
+          const isBest = Math.abs(r - bestByCol[ci]) < 0.005;
+          return `<td style="white-space:nowrap;">
+            <strong style="font-size:14px; color:${isBest ? '#fde047' : '#6ee7b7'};">×${r.toFixed(2)}배</strong>
+            <div style="font-size:10.5px; color:${isBest ? '#fde047' : '#94a3b8'}; font-weight:700;">10만돌당 ×${eff100k.toFixed(2)}배</div>
+          </td>`;
+        }).join('');
+        return `<tr>
+          <td style="text-align:left; font-weight:900; color:#ffffff; white-space:nowrap;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              ${getApPassiveIconHtml(p)}
+              <span>${p.shortName}</span>
+            </div>
+          </td>
+          ${tds}
+        </tr>`;
+      }).join('');
+
+      brkWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
+        <thead><tr><th style="text-align:left;">고대 패시브</th>${bJumps.map(j => `<th>${j.title}<br><small style="color:#67e8f9;">${j.sub}</small></th>`).join('')}</tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>`;
+    }
+
+    const tipEl = document.getElementById('ap_step_priority_tip');
+    if (tipEl) {
+      tipEl.innerHTML = `<strong>[가성비 수치 해석]</strong><br>
+        • <strong>돌파 최고 효율:</strong> <code>0➔3돌(4.25만 돌)</code>이 전 고패 ×2.5~2.86배로 가성비가 압도적이며, <code>9➔10돌(12만 돌)</code> 구간에서는 <strong>원소 창조(×8.68배)</strong>와 <strong>고대의 기억(50돌 조건 ×10.35배)</strong>이 독보적 1티어입니다.<br>
+        • <strong>각성 최고 효율:</strong> <strong>1각성(8만 돌)</strong>은 근원 관통·원소 창조·고대의 기억 모두 <strong>×2.88~2.89배 (10만 돌당 ×3.76배)</strong>로 가장 가성비가 높으며, 최종 <code>2각➔3각(30만 돌)</code>에서는 각성합 15 조건의 <strong>고대의 기억(×3.96배)</strong> 상승폭이 가장 큽니다.`;
+    }
   }
 
   // =========================================================================
@@ -22224,6 +23010,7 @@
   const GLOBAL_SEARCH_INDEX = [
     { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
     { title:"🔷 기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
+    { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 4-4-4-2 달성도 & 목표 재화)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
     { title:"🃏 몬스터 카드 세팅 도우미 v.1.0.0 (24종 & 시너지 최적화)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"몬스터카드 몬카 드라카르고 티그론 루파르그 카엘루스 아르고스 바르칸 프리기온 라스카 나크티스 절망의기사 시너지 공포 치명 진화 노련 지휘", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-mcard'); } },
     { title:"🎮 영원 장비 연마 실전 미니게임 시뮬레이터 (0~20강)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"연마 미니게임 영원 대낫 오브 장식 강화 시뮬레이터 하락방지", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
     { title:"[종합 공략] 보물던전 1·2·3차 재화 사용처 총정리", cat:"종합 공략", badge:"grade-eternal", keywords:"보물던전 보던 1차 2차 사용처 속성강화 수호신 정령 드래곤문양 블루다이아", action:()=>{ openEncyclopediaArticle('ency_treasure_usage'); } },
@@ -22255,7 +23042,9 @@
     { title:"🛡️ 수호신 돌파 · 잠재능력 · 강화서 재화 계산기", cat:"🎲 확률 계산기", badge:"grade-eternal", keywords:"수호신 돌파 증표 잠재강화석 등불 강화서 레벨업 수호신의던전 소탕권 보물던전2", action:()=>{ openGrowthResourceCalculator('guardian'); } },
     { title:"🔨 영원 장비 연마 기댓값 & 재화 계산기", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"영원 장비 연마 대낫 오브 장식 영원의돌 하락방지 마르코프", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
     { title:"🌌 영원 장비 옵션 변환 (심연정수) 계산기", cat:"🎲 확률 계산기", badge:"grade-mythic", keywords:"영원 장비 옵션 변환 심연정수 SSS SS 대낫 오브", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-orb'); } },
-    { title:"💎 고대 패시브 돌파 재화 계산기 (0~10돌 · 고대룡의 둥지 · 보물던전 3)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"고대 패시브 돌파 고대의돌 고대룡의둥지 보물던전3 415000 10돌 5고패", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-break'); } },
+    { title:"💎 고대 패시브 돌파 · 각성 재화 & 배율 계산기 (0돌~3각 · 고대의 돌)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"고대 패시브 돌파 각성 고대의돌 8만 15만 30만 고대룡의둥지 보물던전3 945000 5고패", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-break'); } },
+    { title:"고대 패시브 돌파 · 각성 총배율표 (0돌 20렙 ~ 3각 180렙)", cat:"🎲 확률 계산기", badge:"grade-legend", keywords:"고대 패시브 배율표 마력광란 전투통솔 강타의대가 불길의지배 근원관통 원소창조 고대의기억", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-mult'); } },
+    { title:"고대 패시브 구간별 상승배율 & 가성비 비교표 (1각·2각·3각 점프)", cat:"🎲 확률 계산기", badge:"grade-mythic", keywords:"고패 각성 배율 1각 2각 3각 몇배 가성비 상승배율 비교표", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-step'); } },
     { title:"🔮 고대 패시브 제작 & 각성석 파밍 계산기", cat:"🎲 확률 계산기", badge:"grade-unique", keywords:"고대 패시브 계산기 강타의대가 마력광란 전투통솔 근원관통 불길의지배", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive'); } },
     { title:"✨ 각성 시너지 점수 & 공격력(%) 계산기", cat:"🎲 확률 계산기", badge:"grade-legend", keywords:"각성 시너지 점수 계산기 1각 600점 공격력", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-synergy'); } },
     { title:"🌙 가호(별·달·해·유성) & 원혼 어빌리티 주사위 계산기", cat:"🎲 확률 계산기", badge:"grade-eternal", keywords:"가호 별의가호 달의가호 해의가호 유성의가호 원혼 어빌리티 옵션주사위 옵공증", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-ability'); } },
@@ -27915,6 +28704,408 @@
         </div>
       </div>`;
     }).join('')}</div>`;
+  }
+
+  // =========================================================================
+  // [SECTION 24] 수호신 도감 계산 도우미 (v.1.0.0 · 14종 4-4-4-2 · 개별 목표 재화)
+  // =========================================================================
+  const GUARDIAN_BOOK_DB = [
+    { id:'baekhwarin', name:'백화린', role:'공용 변신',     img:'images/grd_baekhwarin.png', accent:'#cbd5e1' },
+    { id:'jeokunyeong',name:'적운영', role:'공용 표식',     img:'images/grd_jeokunyeong.png',accent:'#f43f5e' },
+    { id:'noctis',     name:'녹티스', role:'사신 전용',     img:'images/grd_noctis.png',     accent:'#fb7185' },
+    { id:'noctia',     name:'녹티아', role:'아크메이지 전용',img:'images/grd_noctia.png',     accent:'#38bdf8' },
+    { id:'kaion',      name:'카이온', role:'다크로드 전용', img:'images/grd_kaion.png',      accent:'#c084fc' },
+    { id:'omen',       name:'오멘',   role:'3차 공용',      img:'images/grd_omen.png',       accent:'#94a3b8' },
+    { id:'karmina',    name:'카르미나',role:'3차 사신 전용',img:'images/grd_karmina.png',    accent:'#e11d48' },
+    { id:'luciel',     name:'루시엘', role:'3차 앜메 전용', img:'images/grd_luciel.png',     accent:'#0ea5e9' },
+    { id:'azael',      name:'아자엘', role:'3차 닼로 전용', img:'images/grd_azael.png',      accent:'#a855f7' },
+    { id:'aurel',      name:'아우렐', role:'3차 공용(즉발)',img:'images/grd_aurel.png',      accent:'#facc15' },
+    { id:'noctiel',    name:'녹티엘', role:'4차 사신 전용', img:'images/grd_noctiel.png',    accent:'#f43f5e' },
+    { id:'seraphin',   name:'세라핀', role:'4차 앜메 전용', img:'images/grd_seraphin.png',   accent:'#38bdf8' },
+    { id:'camilla',    name:'카밀라', role:'4차 닼로 전용', img:'images/grd_camilla.png',    accent:'#c084fc' },
+    { id:'yeonnarae',  name:'연나래', role:'4차 공용 종결', img:'images/grd_yeonnarae.png',  accent:'#fde047' }
+  ];
+
+  let guardianBookSpecs = {}; // { [id]: { curBrk, ownedCnt, curLv, curPot, tarBrk, tarLv, tarPot } }
+  let guardianBookMeta  = { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 };
+
+  function getGuardianSpec(id) {
+    const s = guardianBookSpecs[id];
+    if (!s) return { curBrk: 0, ownedCnt: 0, curLv: 1, curPot: 0, tarBrk: 0, tarLv: 1, tarPot: 0 };
+    return {
+      curBrk:   Math.max(0, Math.min(10, parseInt(s.curBrk, 10) || 0)),
+      ownedCnt: Math.max(0, Math.min(99, parseInt(s.ownedCnt, 10) || 0)),
+      curLv:    Math.max(1, Math.min(120, parseInt(s.curLv, 10) || 1)),
+      curPot:   Math.max(0, Math.min(100, parseInt(s.curPot, 10) || 0)),
+      tarBrk:   Math.max(0, Math.min(10, parseInt(s.tarBrk, 10) || 0)),
+      tarLv:    Math.max(1, Math.min(120, parseInt(s.tarLv, 10) || 1)),
+      tarPot:   Math.max(0, Math.min(100, parseInt(s.tarPot, 10) || 0))
+    };
+  }
+
+  // 도감 달성도 계산 (30칸 기준: 돌파 1~10돌[10칸] + 레벨 10~100[10칸] + 잠재 10~100[10칸])
+  function calcGuardianBookProgress(sp) {
+    const bPts = Math.min(10, Math.max(0, sp.curBrk));
+    const lPts = Math.min(10, Math.max(0, Math.floor(sp.curLv / 10)));
+    const pPts = Math.min(10, Math.max(0, Math.floor(sp.curPot / 10)));
+    const done = bPts + lPts + pPts;
+    return { done, total: 30, pct: done >= 30 ? 100 : +((done / 30) * 100).toFixed(2) };
+  }
+
+  function calcGuardianUpgradeCosts(curBrk, ownedCnt, curLv, curPot, tarBrk, tarLv, tarPot) {
+    const cB = Math.max(0, Math.min(10, curBrk));
+    const tB = Math.max(cB, Math.min(10, tarBrk));
+    let remOwned = Math.max(0, ownedCnt);
+    let totalUnits = 0, buyUnits = 0, brkTokens = 0;
+
+    GUARDIAN_BREAK_TABLE.forEach(r => {
+      if (r.from >= cB && r.to <= tB) {
+        totalUnits += r.needUnits;
+        const used = Math.min(remOwned, r.needUnits);
+        remOwned -= used;
+        const toBuy = r.needUnits - used;
+        buyUnits += toBuy;
+        brkTokens += toBuy * r.unitTokenCost;
+      }
+    });
+
+    const cP = Math.max(0, Math.min(100, Math.floor(curPot / 5) * 5));
+    const tP = Math.max(cP, Math.min(100, Math.floor(tarPot / 5) * 5));
+    let potStones = 0, potTokens = 0;
+    GUARDIAN_POTENTIAL_TABLE.forEach(r => {
+      if (r.startLv >= cP && r.endLv <= tP) {
+        potStones += r.stepStones;
+        potTokens += r.stepTokens;
+      }
+    });
+
+    const cL = Math.max(1, Math.min(120, curLv));
+    const tL = Math.max(cL, Math.min(120, tarLv));
+    let scrolls = 0;
+    for (let lv = cL; lv < tL; lv++) scrolls += (GUARDIAN_SCROLL_COST_TABLE[lv] || 1000);
+
+    return { totalUnits, buyUnits, brkTokens, potStones, potTokens, totalTokens: brkTokens + potTokens, scrolls };
+  }
+
+  function getGuardianFallbackSvg(name, accent) {
+    return `<svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <path d="M10 22C14 14 21 12 26 22C21 24 17 29 14 36C10 31 8 26 10 22Z" fill="${accent}" fill-opacity="0.26" stroke="${accent}" stroke-width="1.5"/>
+      <path d="M54 22C50 14 43 12 38 22C43 24 47 29 50 36C54 31 56 26 54 22Z" fill="${accent}" fill-opacity="0.26" stroke="${accent}" stroke-width="1.5"/>
+      <circle cx="32" cy="24" r="10" fill="#1e293b" stroke="${accent}" stroke-width="2"/>
+      <path d="M20 50C20 41 25 36 32 36C39 36 44 41 44 50" fill="#1e293b" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+      <text x="32" y="28" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">${name.slice(0, 2)}</text>
+    </svg>`;
+  }
+
+  function onGuardianBookMetaInput() {
+    guardianBookMeta.holdToken  = Math.max(0, parseInt(document.getElementById('gb_hold_token')?.value || '0', 10) || 0);
+    guardianBookMeta.holdStone  = Math.max(0, parseInt(document.getElementById('gb_hold_stone')?.value || '0', 10) || 0);
+    guardianBookMeta.holdScroll = Math.max(0, parseInt(document.getElementById('gb_hold_scroll')?.value || '0', 10) || 0);
+    guardianBookMeta.dungeonRew = Math.max(1, parseInt(document.getElementById('gb_dungeon_rew')?.value || '3000', 10) || 3000);
+    guardianBookMeta.treas2Rew  = Math.max(1, parseInt(document.getElementById('gb_treas2_rew')?.value || '5000', 10) || 5000);
+    renderGuardianBookDashboard();
+    triggerAutoSave();
+  }
+
+  function toggleGuardianBookHideDone() {
+    guardianBookMeta.hideDone = !guardianBookMeta.hideDone;
+    renderGuardianBookAll();
+    triggerAutoSave();
+  }
+
+  function updateGuardianBookField(id, field, rawVal) {
+    const sp = getGuardianSpec(id);
+    const num = Math.max(0, parseInt(rawVal, 10) || 0);
+
+    if (field === 'curBrk') {
+      sp.curBrk = Math.min(10, num);
+      const maxCurLv = 20 + sp.curBrk * 10;
+      if (sp.curLv > maxCurLv) sp.curLv = maxCurLv;
+      if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
+      if (sp.tarLv < sp.curLv) sp.tarLv = sp.curLv;
+    } else if (field === 'ownedCnt') {
+      sp.ownedCnt = Math.min(99, num);
+    } else if (field === 'curLv') {
+      sp.curLv = Math.max(1, Math.min(120, num));
+      const reqBrk = Math.max(0, Math.ceil((sp.curLv - 20) / 10));
+      if (sp.curBrk < reqBrk) sp.curBrk = reqBrk;
+      if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
+      if (sp.tarLv < sp.curLv) sp.tarLv = sp.curLv;
+    } else if (field === 'curPot') {
+      sp.curPot = Math.min(100, Math.round(num / 5) * 5);
+      if (sp.curPot > 0 && sp.curBrk < 6) sp.curBrk = 6;
+      if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
+      if (sp.tarPot < sp.curPot) sp.tarPot = sp.curPot;
+    } else if (field === 'tarBrk') {
+      sp.tarBrk = Math.max(sp.curBrk, Math.min(10, num));
+      const maxTarLv = 20 + sp.tarBrk * 10;
+      if (sp.tarLv > maxTarLv) sp.tarLv = Math.max(sp.curLv, maxTarLv);
+    } else if (field === 'tarLv') {
+      sp.tarLv = Math.max(sp.curLv, Math.min(120, num));
+      const reqBrk = Math.max(0, Math.ceil((sp.tarLv - 20) / 10));
+      if (sp.tarBrk < reqBrk) sp.tarBrk = reqBrk;
+    } else if (field === 'tarPot') {
+      sp.tarPot = Math.max(sp.curPot, Math.min(100, Math.round(num / 5) * 5));
+      if (sp.tarPot > 0 && sp.tarBrk < 6) sp.tarBrk = 6;
+    }
+
+    guardianBookSpecs[id] = sp;
+    renderGuardianBookAll();
+    triggerAutoSave();
+  }
+
+  function quickActionGuardianBookUnit(id, mode) {
+    const sp = getGuardianSpec(id);
+    if (mode === 'done100') {
+      sp.curBrk = 10; sp.ownedCnt = 0; sp.curLv = Math.max(100, sp.curLv); sp.curPot = 100;
+      sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+    } else if (mode === 'tar100') {
+      sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+    } else if (mode === 'match') {
+      sp.tarBrk = sp.curBrk; sp.tarLv = sp.curLv; sp.tarPot = sp.curPot;
+    }
+    guardianBookSpecs[id] = sp;
+    renderGuardianBookAll();
+    triggerAutoSave();
+  }
+
+  function batchSetGuardianBookTargets(mode) {
+    GUARDIAN_BOOK_DB.forEach(g => {
+      const sp = getGuardianSpec(g.id);
+      if (mode === '100') {
+        sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+      } else if (mode === 'brk3') {
+        sp.tarBrk = Math.max(sp.curBrk, 3); sp.tarLv = Math.max(sp.curLv, 50); sp.tarPot = sp.curPot;
+      } else if (mode === 'brk6') {
+        sp.tarBrk = Math.max(sp.curBrk, 6); sp.tarLv = Math.max(sp.curLv, 80); sp.tarPot = sp.curPot;
+      } else if (mode === 'match') {
+        sp.tarBrk = sp.curBrk; sp.tarLv = sp.curLv; sp.tarPot = sp.curPot;
+      }
+      guardianBookSpecs[g.id] = sp;
+    });
+    renderGuardianBookAll();
+    triggerAutoSave();
+  }
+
+  function resetGuardianBookAll() {
+    if (!confirm('수호신 도감 14종의 현재 스펙 및 목표 설정을 모두 초기화하시겠습니까?')) return;
+    guardianBookSpecs = {};
+    renderGuardianBookAll();
+    triggerAutoSave();
+  }
+
+  function focusGuardianEditorCard(id) {
+    const el = document.getElementById('gbook_ed_' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('is-focus-flash');
+    setTimeout(() => el.classList.remove('is-focus-flash'), 1200);
+  }
+
+  function syncGuardianBookToSoulConnect() {
+    let doneCnt = 0;
+    GUARDIAN_BOOK_DB.forEach(g => {
+      if (calcGuardianBookProgress(getGuardianSpec(g.id)).pct >= 100) doneCnt++;
+    });
+    const val = doneCnt >= 5 ? '3' : (doneCnt >= 3 ? '2' : (doneCnt >= 1 ? '1' : '0'));
+    const sel = document.getElementById('sc_sel_book');
+    if (sel) sel.value = val;
+    calculateBestConnectLoadout();
+    triggerAutoSave();
+    showGlobalCopyToast(`소울커넥트 코어3 도감 조건 반영 완료!`, `도감 100% ${doneCnt}명 ➔ 코어3 수호신 도감 [${doneCnt >= 5 ? '5개 100% MAX' : (doneCnt >= 3 ? '3개 100%' : (doneCnt >= 1 ? '1개 100%' : '미달'))}] 적용됨`);
+  }
+
+  function renderGuardianBookDashboard() {
+    let doneCnt = 0, totalPctSum = 0;
+    let sumTotalUnits = 0, sumBuyUnits = 0, sumBrkTokens = 0, sumPotStones = 0, sumPotTokens = 0, sumScrolls = 0;
+    let activeTargetCount = 0;
+
+    GUARDIAN_BOOK_DB.forEach(g => {
+      const sp = getGuardianSpec(g.id);
+      const prog = calcGuardianBookProgress(sp);
+      totalPctSum += prog.pct;
+      if (prog.pct >= 100) doneCnt++;
+
+      const cost = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
+      if (cost.totalUnits > 0 || cost.potStones > 0 || cost.scrolls > 0) activeTargetCount++;
+      sumTotalUnits += cost.totalUnits;
+      sumBuyUnits   += cost.buyUnits;
+      sumBrkTokens  += cost.brkTokens;
+      sumPotStones  += cost.potStones;
+      sumPotTokens  += cost.potTokens;
+      sumScrolls    += cost.scrolls;
+    });
+
+    const badge = document.getElementById('gbook_done_cnt_badge');
+    if (badge) badge.innerText = `도감 100% 완료: ${doneCnt} / 14명 (평균 ${(totalPctSum / 14).toFixed(1)}%)`;
+
+    const netPotStones = Math.max(0, sumPotStones - guardianBookMeta.holdStone);
+    const netPotTokens = Math.ceil(netPotStones * 2.5);
+    const grandTokenNeed = sumBrkTokens + netPotTokens;
+    const netTokens = Math.max(0, grandTokenNeed - guardianBookMeta.holdToken);
+    const netScrolls = Math.max(0, sumScrolls - guardianBookMeta.holdScroll);
+    const needDungeon = Math.ceil(netTokens / Math.max(1, guardianBookMeta.dungeonRew));
+    const needTreas2  = Math.ceil(netTokens / Math.max(1, guardianBookMeta.treas2Rew));
+
+    const dash = document.getElementById('gbook_top_dashboard');
+    if (!dash) return;
+    dash.innerHTML = `<div class="result-dashboard green" style="margin-top:0; padding:18px 16px;">
+      <div class="res-label">설정한 목표 달성까지 총 부족 수호신의 증표 (${activeTargetCount}명 목표 설정 중 · 돌파 + 잠재 환산 합계)</div>
+      <div class="res-value" style="font-size:30px; color:#34d399;">
+        ${calcResIcon('res_guardian_token.png', 26)}${formatKoreanNumber(netTokens)}개 <small style="font-size:14.5px; color:#cbd5e1;">(${netTokens.toLocaleString()}개)</small>
+      </div>
+      <div class="grid-3" style="gap:9px; margin:12px 0; text-align:center;">
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:10px; padding:10px;">
+          <div style="font-size:11.5px; color:#7dd3fc; font-weight:800;">필요 수호신 구매 수</div>
+          <div style="font-size:20px; font-weight:900; color:#ffffff; margin:3px 0;">${sumBuyUnits.toLocaleString()}마리</div>
+          <div style="font-size:11px; color:#94a3b8;">총 ${sumTotalUnits}마리 중 보유 ${sumTotalUnits - sumBuyUnits}마리 차감 · ${formatKoreanNumber(sumBrkTokens)} 증표</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:10px; padding:10px;">
+          <div style="font-size:11.5px; color:#fde68a; font-weight:800;">부족 잠재 강화석</div>
+          <div style="font-size:20px; font-weight:900; color:#fde047; margin:3px 0;">${formatKoreanNumber(netPotStones)}개</div>
+          <div style="font-size:11px; color:#94a3b8;">총 ${sumPotStones.toLocaleString()}개 · 증표 환산 ${formatKoreanNumber(netPotTokens)}개</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #c084fc; border-radius:10px; padding:10px;">
+          <div style="font-size:11.5px; color:#e9d5ff; font-weight:800;">부족 수호신 강화서</div>
+          <div style="font-size:20px; font-weight:900; color:#d8b4fe; margin:3px 0;">${formatKoreanNumber(netScrolls)}개</div>
+          <div style="font-size:11px; color:#94a3b8;">구간 합계 ${sumScrolls.toLocaleString()}개 (보유 차감)</div>
+        </div>
+      </div>
+      <div class="res-sub" style="font-size:12.5px;">
+        <span>수호신의 던전 소탕권: <strong style="color:#6ee7b7;">${needDungeon.toLocaleString()}장</strong></span>
+        <span>|</span>
+        <span>보물던전 2 열쇠: <strong style="color:#fde047;">${needTreas2.toLocaleString()}개</strong></span>
+        <span>|</span>
+        <span>코어3 도감 조건: <strong style="color:${doneCnt>=5?'#34d399':'#fbbf24'};">${doneCnt}/5명 ${doneCnt>=5?'(MAX 달성!)':''}</strong></span>
+      </div>
+    </div>`;
+  }
+
+  function renderGuardianBookAll() {
+    const setIn = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = String(v); };
+    setIn('gb_hold_token',  guardianBookMeta.holdToken || 0);
+    setIn('gb_hold_stone',  guardianBookMeta.holdStone || 0);
+    setIn('gb_hold_scroll', guardianBookMeta.holdScroll || 0);
+    setIn('gb_dungeon_rew', guardianBookMeta.dungeonRew || 3000);
+    setIn('gb_treas2_rew',  guardianBookMeta.treas2Rew || 5000);
+
+    const sw = document.getElementById('gbook_hide_done_sw');
+    if (sw) sw.classList.toggle('is-on', Boolean(guardianBookMeta.hideDone));
+
+    renderGuardianBookDashboard();
+
+    // 1) 상단 4-4-4-2 비주얼 도감 그리드
+    const vGrid = document.getElementById('gbook_visual_grid');
+    if (vGrid) {
+      const visibleList = GUARDIAN_BOOK_DB.filter(g => !guardianBookMeta.hideDone || calcGuardianBookProgress(getGuardianSpec(g.id)).pct < 100);
+      if (visibleList.length === 0) {
+        vGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:#6ee7b7; font-weight:800;">모든 수호신 도감 100%를 완료했습니다!</div>`;
+      } else {
+        vGrid.innerHTML = visibleList.map(g => {
+          const sp = getGuardianSpec(g.id);
+          const prog = calcGuardianBookProgress(sp);
+          const isDone = prog.pct >= 100;
+          const hasTar = (sp.tarBrk > sp.curBrk || sp.tarLv > sp.curLv || sp.tarPot > sp.curPot);
+          const c100 = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, 10, Math.max(100, sp.curLv), 100);
+          const remTxt = isDone
+            ? `<strong style="color:#4ade80;">도감 100% 완료!</strong>`
+            : `100%까지: <strong style="color:#fde047;">${c100.buyUnits}마리</strong> · 증표 <strong style="color:#67e8f9;">${formatKoreanNumber(c100.totalTokens)}</strong>${c100.scrolls > 0 ? `<br>강화서 ${formatKoreanNumber(c100.scrolls)}` : ''}`;
+
+          return `<div class="gbook-card ${isDone ? 'is-done' : (hasTar ? 'has-target' : '')}" onclick="focusGuardianEditorCard('${g.id}')">
+            <div class="gbook-name-ribbon">${g.name}</div>
+            <div style="display:flex; justify-content:space-between; width:100%; font-size:9.5px; font-weight:800; color:#94a3b8; padding:0 2px;">
+              <span>${sp.curBrk}돌·Lv.${sp.curLv}·잠${sp.curPot}</span>
+              ${hasTar ? `<span style="color:#38bdf8;">목표설정</span>` : `<span>${g.role}</span>`}
+            </div>
+            <div class="gbook-art-wrap">
+              <img src="${g.img}" alt="${g.name}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${g.img.replace('.png','.jpg')}';}else if(this.dataset.f==1){this.dataset.f=2;this.src='${g.img.replace('.png','.PNG')}';}else{this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';}">
+              <div style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${getGuardianFallbackSvg(g.name, g.accent)}</div>
+            </div>
+            <div class="gbook-prog-bar">
+              <div class="gbook-prog-fill" style="width:${prog.pct}%;"></div>
+              <div class="gbook-prog-txt">달성도 ${prog.pct}%</div>
+            </div>
+            <div class="gbook-rem-mini">${remTxt}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // 2) 하단 14종 상세 입력 카드
+    const eGrid = document.getElementById('gbook_editor_grid');
+    if (eGrid) {
+      let potOpts = '';
+      for (let p = 0; p <= 100; p += 5) potOpts += `<option value="${p}">${p}</option>`;
+
+      eGrid.innerHTML = GUARDIAN_BOOK_DB.map(g => {
+        const sp = getGuardianSpec(g.id);
+        const prog = calcGuardianBookProgress(sp);
+        const isDone = prog.pct >= 100;
+        const tCost = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
+        const hasTar = (tCost.totalUnits > 0 || tCost.potStones > 0 || tCost.scrolls > 0);
+
+        const mkPotSel = (val, field) => {
+          let h = '';
+          for (let p = 0; p <= 100; p += 5) h += `<option value="${p}" ${val === p ? 'selected' : ''}>Lv.${p}</option>`;
+          return `<select onchange="updateGuardianBookField('${g.id}','${field}',this.value)">${h}</select>`;
+        };
+        const mkBrkSel = (val, field) => {
+          let h = '';
+          for (let b = 0; b <= 10; b++) h += `<option value="${b}" ${val === b ? 'selected' : ''}>${b}돌</option>`;
+          return `<select onchange="updateGuardianBookField('${g.id}','${field}',this.value)">${h}</select>`;
+        };
+
+        const costBarHtml = hasTar
+          ? `목표 필요: <strong style="color:#ffffff;">${tCost.buyUnits}마리</strong>${tCost.totalUnits > tCost.buyUnits ? `<small style="color:#6ee7b7;">(보유 -${tCost.totalUnits - tCost.buyUnits})</small>` : ''} · 증표 <strong style="color:#34d399;">${formatKoreanNumber(tCost.totalTokens)}</strong> · 강화석 <strong style="color:#fde047;">${formatKoreanNumber(tCost.potStones)}</strong> · 강화서 <strong style="color:#d8b4fe;">${formatKoreanNumber(tCost.scrolls)}</strong>`
+          : `<span style="color:#6ee7b7;">현재 상태가 목표와 일치합니다 (추가 재화 0)</span>`;
+
+        return `<div class="gbook-editor-card ${isDone ? 'is-done' : (hasTar ? 'has-target' : '')}" id="gbook_ed_${g.id}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="width:36px; height:36px; border-radius:8px; border:1.5px solid ${g.accent}; background:#090e1a; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <img src="${g.img}" alt="" style="width:100%; height:100%; object-fit:contain;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${g.img.replace('.png','.jpg')}';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+                <span style="display:none; font-size:11px; font-weight:900; color:${g.accent};">${g.name.slice(0,2)}</span>
+              </div>
+              <div>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <strong style="font-size:14px; color:#ffffff;">${g.name}</strong>
+                  <span class="mini-tag" style="background:#1e293b; border:1px solid #475569; color:#cbd5e1;">${g.role}</span>
+                </div>
+                <div style="font-size:11px; color:${isDone ? '#4ade80' : '#fbbf24'}; font-weight:800;">도감 달성도 ${prog.pct}% (${prog.done}/30)</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="seg-pill-btn" onclick="quickActionGuardianBookUnit('${g.id}','done100')" style="padding:3px 7px; font-size:10.5px; border-color:#10b981; color:#6ee7b7;">100% 완료</button>
+              <button type="button" class="seg-pill-btn" onclick="quickActionGuardianBookUnit('${g.id}','tar100')" style="padding:3px 7px; font-size:10.5px; border-color:#38bdf8; color:#bae6fd;">목표 100%</button>
+              <button type="button" class="seg-pill-btn" onclick="quickActionGuardianBookUnit('${g.id}','match')" style="padding:3px 7px; font-size:10.5px;">일치</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(9,14,26,0.65); border:1px solid #26334a; border-radius:8px; padding:7px 8px;">
+            <div style="font-size:10.5px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">현재 보유 스펙 (보유 수호신 개수 차감 반영)</div>
+            <div class="gbook-field-grid-4">
+              <div class="gbook-mini-inp-box"><label>현재 돌파</label>${mkBrkSel(sp.curBrk, 'curBrk')}</div>
+              <div class="gbook-mini-inp-box"><label>보유 개수</label><input type="number" min="0" max="99" value="${sp.ownedCnt}" onchange="updateGuardianBookField('${g.id}','ownedCnt',this.value)"></div>
+              <div class="gbook-mini-inp-box"><label>현재 레벨</label><input type="number" min="1" max="120" value="${sp.curLv}" onchange="updateGuardianBookField('${g.id}','curLv',this.value)"></div>
+              <div class="gbook-mini-inp-box"><label>현재 잠재</label>${mkPotSel(sp.curPot, 'curPot')}</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(14,165,233,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:7px 8px;">
+            <div style="font-size:10.5px; font-weight:800; color:#fde047; margin-bottom:5px;">목표 스펙 설정</div>
+            <div class="gbook-field-grid-3">
+              <div class="gbook-mini-inp-box"><label>목표 돌파</label>${mkBrkSel(sp.tarBrk, 'tarBrk')}</div>
+              <div class="gbook-mini-inp-box"><label>목표 레벨</label><input type="number" min="1" max="120" value="${sp.tarLv}" onchange="updateGuardianBookField('${g.id}','tarLv',this.value)"></div>
+              <div class="gbook-mini-inp-box"><label>목표 잠재</label>${mkPotSel(sp.tarPot, 'tarPot')}</div>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; color:#cbd5e1; background:#090e1a; border:1px solid #26334a; border-radius:7px; padding:6px 9px; line-height:1.45;">
+            ${costBarHtml}
+          </div>
+        </div>`;
+      }).join('');
+    }
   }
 
   let hasBooted = false;
