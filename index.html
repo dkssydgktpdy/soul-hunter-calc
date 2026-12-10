@@ -8770,7 +8770,7 @@
         <div id="tab-passive-break" class="tab-content" style="display:none;">
           <div class="card" style="border-left: 4px solid #06b6d4;">
             <div class="card-title">
-              <span>고대 패시브 돌파 · 각성 재화 &amp; 배율 계산기 (고대의 돌)</span>
+              <span style="display:inline-flex; align-items:center; gap:7px;"><img src="images/ancient_stone.png" alt="고대의 돌" style="width:24px; height:24px; object-fit:contain; border-radius:5px;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/res_ancient_stone.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/ancient_stone.jpg';}else{this.style.display='none';}"><span>고대 패시브 돌파 · 각성 재화 &amp; 배율 계산기 (고대의 돌)</span></span>
               <span class="grade-badge grade-ancient">0돌~10돌(41.5만) + 1~3각(53만)</span>
             </div>
             <p class="card-subtitle">고대 패시브 종류와 현재·목표 단계(0돌 ~ 3각성)를 선택하면 필요한 <strong>고대의 돌 · 열쇠</strong>와 <strong>실제 상승 배율</strong>을 한 번에 계산합니다.</p>
@@ -8823,7 +8823,7 @@
                 </select>
               </div>
               <div>
-                <label>현재 보유 중인 고대의 돌</label>
+                <label><img src="images/ancient_stone.png" alt="" style="width:16px; height:16px; vertical-align:-3px; margin-right:4px; object-fit:contain;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/res_ancient_stone.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/ancient_stone.jpg';}else{this.style.display='none';}">현재 보유 중인 고대의 돌</label>
                 <input type="number" id="apb_hold_stone" value="0" min="0" step="5000" oninput="calculateAncientPassiveBreak(); triggerAutoSave();">
               </div>
             </div>
@@ -10903,7 +10903,9 @@
   let currentGuideOrigin = 'guides'; // 'guides' | 'helpers' (전직 특성 도우미 진입 경로 추적)
 
   function calcResIcon(file, size = 18) {
-    return `<img src="images/${file}" alt="" style="width:${size}px; height:${size}px; vertical-align:-3.5px; margin-right:4px; border-radius:4px; object-fit:contain; display:inline-block;" onerror="this.style.display='none';">`;
+    const jpgFile = file.replace(/\.png$/i, '.jpg');
+    const resFile = file.startsWith('res_') ? file : ('res_' + file);
+    return `<img src="images/${file}" alt="" style="width:${size}px; height:${size}px; vertical-align:-3.5px; margin-right:4px; border-radius:4px; object-fit:contain; display:inline-block;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${resFile}';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${jpgFile}';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${file.replace(/\.png$/i,'.PNG')}';}else{this.onerror=null;this.style.display='none';}">`;
   }
 
   // 1~5돌 노란별 / 6~10돌 파란별 (몬스터 카드 · 5고패 공용)
@@ -13496,7 +13498,7 @@
       </tr>`;
     }).join('');
     container.innerHTML = `<table class="custom-table" style="font-size:13px;">
-      <thead><tr><th>성장 구간</th><th>구간 필요 고대의 돌</th><th>1개 기준 누적</th><th>5고패 전체 누적 (×5)</th></tr></thead>
+      <thead><tr><th>성장 구간</th><th>${calcResIcon('ancient_stone.png', 16)}구간 필요 고대의 돌</th><th>1개 기준 누적</th><th>5고패 전체 누적 (×5)</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   }
@@ -13553,7 +13555,7 @@
 
     resBox.innerHTML = `<div class="result-dashboard">
       <div class="res-label">[${curLbl} ➔ ${tarLbl}${unitCnt > 1 ? ` · ${unitCnt}개 기준` : ''}] 목표 달성까지 부족한 고대의 돌</div>
-      <div class="res-value" style="color:#67e8f9;">${formatKoreanNumber(netNeed)}개 <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
+      <div class="res-value" style="color:#67e8f9; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">${calcResIcon('ancient_stone.png', 30)}<span>${formatKoreanNumber(netNeed)}개</span> <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
       <div style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">
         구간 총 필요량: <strong style="color:#ffffff;">${totalNeed.toLocaleString()}개</strong>
         <small style="color:#94a3b8;">(돌파 ${(brkNeed * unitCnt).toLocaleString()} + 각성 ${(awkNeed * unitCnt).toLocaleString()})</small>
@@ -13654,7 +13656,7 @@
     const specWrap = document.getElementById('ap_mult_spec_table_wrap');
     if (specWrap) {
       specWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
-        <thead><tr><th style="text-align:left;">고대 패시브</th><th>레벨업 공식 (Lv.20 기준)</th><th>돌파 효과</th><th>각성 효과 (1각 8만 · 2각 15만 · 3각 30만)</th></tr></thead>
+        <thead><tr><th style="text-align:left;">고대 패시브</th><th>레벨업 공식 (Lv.20 기준)</th><th>돌파 효과</th><th>각성 효과 (${calcResIcon('ancient_stone.png', 15)}1각 8만 · 2각 15만 · 3각 30만)</th></tr></thead>
         <tbody>${ANCIENT_PASSIVE_MULT_DB.map(p => `<tr>
           <td style="text-align:left; font-weight:800; color:#67e8f9;">${p.name}</td>
           <td style="white-space:nowrap;"><code>${p.base0.toLocaleString()} + ${p.perLv.toLocaleString()}×Lv</code><br><small style="color:#94a3b8;">Lv.20 = ${(p.base0 + p.perLv * 20).toLocaleString()}%</small></td>
@@ -13700,7 +13702,7 @@
       }).join('');
 
       awkWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
-        <thead><tr><th style="text-align:left;">고대 패시브</th>${jumps.map(j => `<th>${j.title}<br><small style="color:#fde047;">${j.sub}</small></th>`).join('')}</tr></thead>
+        <thead><tr><th style="text-align:left;">고대 패시브</th>${jumps.map(j => `<th>${j.title}<br><small style="color:#fde047;">${calcResIcon('ancient_stone.png', 13)}${j.sub}</small></th>`).join('')}</tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table></div>`;
     }
@@ -13741,7 +13743,7 @@
       }).join('');
 
       brkWrap.innerHTML = `<div class="custom-table-container" style="margin-top:0;"><table class="custom-table" style="font-size:12.5px;">
-        <thead><tr><th style="text-align:left;">고대 패시브</th>${bJumps.map(j => `<th>${j.title}<br><small style="color:#67e8f9;">${j.sub}</small></th>`).join('')}</tr></thead>
+        <thead><tr><th style="text-align:left;">고대 패시브</th>${bJumps.map(j => `<th>${j.title}<br><small style="color:#67e8f9;">${calcResIcon('ancient_stone.png', 13)}${j.sub}</small></th>`).join('')}</tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table></div>`;
     }
@@ -25268,7 +25270,7 @@
   function getEncyclopediaArticleData(key) {
     const fig = (src, cap) => `<div class="ency-fig"><img src="${src}" alt="${cap}" onerror="this.closest('.ency-fig').style.display='none';"><div class="ency-fig-cap">${cap}</div></div>`;
     const chip = (name, imgSrc, sub, borderCol = '#475569') => `<div class="ency-item-chip" style="border-color:${borderCol};"><img src="${imgSrc}" alt="${name}" onerror="this.onerror=null;this.src='${imgSrc.replace('.png','.jpg')}';this.onerror=function(){this.style.display='none';};"><div><div class="ency-item-chip-name">${name}</div><div class="ency-item-chip-sub">${sub}</div></div></div>`;
-    const resIcon = (file, alt = '') => `<img src="images/${file}" alt="${alt}" style="width:18px; height:18px; vertical-align:-3.5px; margin-right:3px; border-radius:4px; object-fit:contain; display:inline-block;" onerror="this.style.display='none';">`;
+    const resIcon = (file, alt = '') => calcResIcon(file, 18);
 
     if (key === 'ency_newbie_start') return {
       title: '초반 직업 선택 · 블루다이아 사용처 · 픽업 기초',
@@ -25729,11 +25731,11 @@
             <strong>[보물던전 3 핵심 효율 컷!]</strong> <strong>소울 소탕권</strong>은 <code>1~35단계</code>에서 소탕당 <strong>2개</strong>, <strong style="color:#fde047;">36~89단계에서 3개</strong>씩 줍니다! 반드시 <strong>36단계 이상 달성 후</strong> 소울 소탕권에 투자하세요!
           </div>
           <ul class="ency-list">
-            <li><strong>보물던전 3 구성품:</strong> 절망의 정수 · 소울 소탕권 · 드래곤 문양 조각 · 드래곤의 영혼 · 몬스터 정수 · 고대의 돌</li>
+            <li><strong>보물던전 3 구성품:</strong> 절망의 정수 · 소울 소탕권 · ${resIcon('res_dragon_glyph.png')}드래곤 문양 조각 · 드래곤의 영혼 · 몬스터 정수 · ${resIcon('ancient_stone.png')}고대의 돌</li>
             <li><strong style="color:#fda4af;">[1단계 · 3차 Lv.45까지]</strong> 우선 <strong>절망의 정수</strong>를 선택해 3차 전직 Lv.45까지 빠르게 올립니다.</li>
             <li><strong style="color:#7dd3fc;">[2단계 · 3차 Lv.45 이후 최우선]</strong> 36단계 이상에서 <strong>소울 소탕권(3개/회)</strong>에 집중해 <strong>고대 소울(코어) 6슬롯 종결</strong>을 먼저 맞춥니다.</li>
-            <li><strong style="color:#fde047;">[3단계 · 고대 소울 완성 후]</strong> <strong>드래곤의 영혼 / 드래곤 문양 조각</strong>으로 드래곤 레벨과 문양작을 진행합니다.</li>
-            <li><strong style="color:#cbd5e1;">[4단계 · 필요 시 / 엔드 종결]</strong> <strong>몬스터 정수</strong>는 카드 필요 시 선택하며, <strong>고대의 돌</strong>은 완전 종결(5고패 돌파/각성) 유저 전용입니다.</li>
+            <li><strong style="color:#fde047;">[3단계 · 고대 소울 완성 후]</strong> <strong>드래곤의 영혼 / ${resIcon('res_dragon_glyph.png')}드래곤 문양 조각</strong>으로 드래곤 레벨과 문양작을 진행합니다.</li>
+            <li><strong style="color:#cbd5e1;">[4단계 · 필요 시 / 엔드 종결]</strong> <strong>몬스터 정수</strong>는 카드 필요 시 선택하며, ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>은 완전 종결(5고패 돌파/각성) 유저 전용입니다.</li>
           </ul>
         </div>
 
