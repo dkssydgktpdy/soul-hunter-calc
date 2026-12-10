@@ -8443,7 +8443,7 @@
                   </div>
                   <div class="min-hub-text">
                     <div class="min-hub-title-line"><span class="min-hub-title">수호신 도감 계산 도우미</span><span class="min-hub-ver is-new">v.1.0.0 · 14종 통합</span></div>
-                    <div class="min-hub-desc">수호신 14종 4-4-4-2 도감 달성도(%) · 보유개수 차감 · 개별 목표 재화 일괄 계산</div>
+                    <div class="min-hub-desc">수호신 14종 도감 달성도(%) · 보유개수 차감 · 개별 목표 재화 일괄 계산</div>
                   </div>
                 </div>
                 <span class="min-hub-arrow">➔</span>
@@ -10394,7 +10394,7 @@
             <div class="gbook-stage">
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:9px; border-bottom:1px dashed rgba(148,163,184,0.3);">
                 <div>
-                  <strong style="font-size:14.5px; color:#ffffff;">수호신 도감 현황 (4-4-4-2 · 총 14종)</strong>
+                  <strong style="font-size:14.5px; color:#ffffff;">수호신 도감 현황 (총 14종)</strong>
                   <span style="font-size:11px; color:#94a3b8; margin-left:6px;">카드 클릭 시 아래 상세 설정으로 이동</span>
                 </div>
                 <div id="gbook_hide_done_sw" class="deck-top-sw is-blue" onclick="toggleGuardianBookHideDone()">
@@ -11125,7 +11125,7 @@
       title: '수호신 도감 계산 도우미 (v.1.0.0) 사용법',
       html: `<ol>
         <li>하단 14종 수호신 카드에서 <strong>현재 돌파 · 보유 수호신 개수 · 레벨 · 잠재</strong>와 <strong>목표 수치</strong>를 입력하세요.</li>
-        <li>상단 4-4-4-2 도감 보드에서 각 수호신의 <strong>달성도(%)</strong>와 <strong>100%까지 남은 필요 재화</strong>를 한눈에 확인할 수 있습니다.</li>
+        <li>상단 도감 보드에서 각 수호신의 <strong>달성도(%)</strong>와 <strong>100%까지 남은 필요 재화</strong>를 한눈에 확인할 수 있습니다.</li>
         <li>최상단 대시보드에 14종 전체 목표 달성에 필요한 <strong>수호신 구매 수 · 수호신의 증표 · 잠재 강화석 · 강화서 · 열쇠</strong>가 자동 합산됩니다.</li>
       </ol>`
     },
@@ -11349,11 +11349,36 @@
         groupBar.innerHTML = `
           <div style="font-size:12px; font-weight:800; color:#d8b4fe; margin-bottom:8px;">고대 패시브 · 각성석 · 배율표 선택 (클릭 시 즉시 전환)</div>
           <div class="radio-pill-group">
-            <div class="radio-pill tier-step-1 ${calcTabId==='tab-passive-break'?'selected':''}" onclick="openDeepCalculator('tab-passive-break', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/ancient_mem.jpg','images/ancient_passive.png',20)}<span>돌파·각성 재화</span></div>
+            <div class="radio-pill tier-step-1 ${calcTabId==='tab-passive-break'?'selected':''}" onclick="openDeepCalculator('tab-passive-break', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">
+              <img src="images/ancient_stone.png" alt="고대의 돌" style="width:22px; height:22px; border-radius:4px; object-fit:contain; flex-shrink:0;" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/res_ancient_stone.png';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/ancient_stone.jpg';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/ancient_stone.PNG';}else{this.onerror=null;this.src='images/ancient_passive.png';}">
+              <span>돌파·각성 재화</span>
+            </div>
             <div class="radio-pill tier-step-2 ${calcTabId==='tab-passive'?'selected':''}" onclick="openDeepCalculator('tab-passive', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/ancient_passive.png','images/frenzy.jpg',20)}<span>고패 제작</span></div>
             <div class="radio-pill tier-step-3 ${calcTabId==='tab-synergy'?'selected':''}" onclick="openDeepCalculator('tab-synergy', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/synergy.png','images/command.jpg',20)}<span>시너지 점수</span></div>
-            <div class="radio-pill tier-step-4 ${calcTabId==='tab-passive-mult'?'selected':''}" onclick="openDeepCalculator('tab-passive-mult', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/elem_create.jpg','images/ancient_passive.png',20)}<span>고패 총배율표</span></div>
-            <div class="radio-pill tier-step-5 ${calcTabId==='tab-passive-step'?'selected':''}" onclick="openDeepCalculator('tab-passive-step', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">${UI_SVG.imgIcon('images/pierce.jpg','images/ancient_passive.png',20)}<span>구간별 상승표</span></div>
+            <div class="radio-pill tier-step-4 ${calcTabId==='tab-passive-mult'?'selected':''}" onclick="openDeepCalculator('tab-passive-mult', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="flex-shrink:0;">
+                <defs><linearGradient id="apTabMultG" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="0.55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient></defs>
+                <rect x="3" y="4" width="22" height="20" rx="4.5" fill="url(#apTabMultG)" stroke="#bae6fd" stroke-width="1.5"/>
+                <path d="M3 10.5H25" stroke="#7dd3fc" stroke-width="1.2"/>
+                <line x1="11" y1="10.5" x2="11" y2="24" stroke="#7dd3fc" stroke-width="1.1" stroke-opacity="0.8"/>
+                <circle cx="7" cy="7.3" r="1.2" fill="#fde047"/>
+                <line x1="10.5" y1="7.3" x2="21.5" y2="7.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="14" y1="14.5" x2="21.5" y2="14.5" stroke="#fef08a" stroke-width="1.7" stroke-linecap="round"/>
+                <line x1="14" y1="19.5" x2="21.5" y2="19.5" stroke="#6ee7b7" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M6 13.8L8.4 16.2M8.4 13.8L6 16.2M6 18.6L8.4 21M8.4 18.6L6 21" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>고패 총배율표</span>
+            </div>
+            <div class="radio-pill tier-step-5 ${calcTabId==='tab-passive-step'?'selected':''}" onclick="openDeepCalculator('tab-passive-step', true)" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 8px; font-size:12.5px;">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="flex-shrink:0;">
+                <rect x="4" y="17.5" width="4.8" height="6.5" rx="1.4" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1"/>
+                <rect x="11.5" y="13" width="4.8" height="11" rx="1.4" fill="#c084fc" stroke="#4c1d95" stroke-width="1"/>
+                <rect x="19" y="8" width="5" height="16" rx="1.4" fill="#fde047" stroke="#92400e" stroke-width="1"/>
+                <path d="M4.5 13L11.5 8.5L15 10.5L22.5 3.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 3.5H23V8.5" stroke="#fde047" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>구간별 상승표</span>
+            </div>
           </div>`;
       } else {
         groupBar.style.display = 'none';
@@ -23010,7 +23035,7 @@
   const GLOBAL_SEARCH_INDEX = [
     { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
     { title:"🔷 기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
-    { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 4-4-4-2 달성도 & 목표 재화)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
+    { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 달성도 & 목표 재화)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
     { title:"🃏 몬스터 카드 세팅 도우미 v.1.0.0 (24종 & 시너지 최적화)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"몬스터카드 몬카 드라카르고 티그론 루파르그 카엘루스 아르고스 바르칸 프리기온 라스카 나크티스 절망의기사 시너지 공포 치명 진화 노련 지휘", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-mcard'); } },
     { title:"🎮 영원 장비 연마 실전 미니게임 시뮬레이터 (0~20강)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"연마 미니게임 영원 대낫 오브 장식 강화 시뮬레이터 하락방지", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
     { title:"[종합 공략] 보물던전 1·2·3차 재화 사용처 총정리", cat:"종합 공략", badge:"grade-eternal", keywords:"보물던전 보던 1차 2차 사용처 속성강화 수호신 정령 드래곤문양 블루다이아", action:()=>{ openEncyclopediaArticle('ency_treasure_usage'); } },
