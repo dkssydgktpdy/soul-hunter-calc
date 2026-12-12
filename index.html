@@ -7529,7 +7529,7 @@
               <span style="font-size:14.5px; font-weight:900; color:#ffffff; letter-spacing:-0.2px;">스크린샷으로 내 스펙 자동 입력하기</span>
               <span class="ss-beta-pill">BETA</span>
             </div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">스킬 · 영웅 · 룬 사전 · 코어 도감 · 보유 보석 스크린샷 자동 스캔 (서버 전송 없음)</div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">스킬·영웅(자동 인식 / 수동 시작·끝 지정) · 룬 사전 · 코어 도감 · 보유 보석 스캔 · 서버 전송 없음</div>
           </div>
         </div>
         <span class="diag-entry-badge">스캐너 열기 ➔</span>
@@ -10597,9 +10597,11 @@
                     <strong id="ss_union_inline_title" style="font-size:13px; color:#ffffff;">[스킬 섹션 전용] 스킬 편성 스샷 자동 스캔</strong>
                     <span class="ss-beta-pill">BETA</span>
                   </div>
-                  <div id="ss_union_inline_sub" style="font-size:11px; color:#94a3b8; margin-top:2px;">현재 선택된 [스킬] 탭의 돌파·각성만 따로 스캔합니다. 영웅을 스캔하려면 위 보드에서 [영웅] 탭을 선택하세요.</div>
+                  <div id="ss_union_inline_sub" style="font-size:11px; color:#94a3b8; margin-top:2px;">[편성 ▸ 스킬 ▸ ALL 탭] 스샷을 위➔아래 순서대로 올리면 돌파·각성 별을 자동 판별합니다. (수동 시작·끝 지정은 [스캐너 열기] 이용)</div>
                 </div>
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="deck-act-btn" onclick="openScannerHowToModal(currentUnionType || 'skill')" style="padding:6px 10px; font-size:11.5px;">상세 사용법</button>
+                  <button type="button" class="deck-act-btn" onclick="openScreenshotScanner(currentUnionType || 'skill')" style="padding:6px 10px; font-size:11.5px;">자동/수동 설정</button>
                   <input type="file" id="ss_inline_file_union" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan(currentUnionType || 'skill', this.files, 'ss_inline_status_union'); this.value='';">
                   <button type="button" id="ss_union_inline_btn" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_union').click()" style="padding:7px 12px;">스킬 스샷 업로드</button>
                 </div>
@@ -10958,9 +10960,11 @@
                     <strong id="ss_deck_inline_title" style="font-size:13px; color:#ffffff;">[스킬 편성 전용] 스크린샷 자동 스캔</strong>
                     <span class="ss-beta-pill">BETA</span>
                   </div>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">위 [스킬 편집 / 영웅 편집] 선택에 맞춰 해당 섹션만 자동 스캔 후 유니온·덱에 동시 반영합니다.</div>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[ALL 탭] 스샷을 위➔아래 순서대로 올리면 돌파·각성이 자동 인식되어 유니온·덱에 동시 반영됩니다.</div>
                 </div>
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="deck-act-btn" onclick="openScannerHowToModal(deckHelperPref.quickTab || 'skill')" style="padding:6px 10px; font-size:11.5px;">상세 사용법</button>
+                  <button type="button" class="deck-act-btn" onclick="openScreenshotScanner(deckHelperPref.quickTab || 'skill')" style="padding:6px 10px; font-size:11.5px;">자동/수동 설정</button>
                   <input type="file" id="ss_inline_file_deck" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan(deckHelperPref.quickTab || 'skill', this.files, 'ss_inline_status_deck'); this.value='';">
                   <button type="button" id="ss_deck_inline_btn" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_deck').click()" style="padding:7px 12px;">스샷 업로드</button>
                 </div>
@@ -11443,6 +11447,7 @@
       <!-- 모드별 촬영 가이드 & 옵션 토글 -->
       <div id="ss_mode_guide_box" style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:10px 13px; margin-bottom:12px; font-size:12px; color:#cbd5e1; line-height:1.55;"></div>
       <div id="ss_mode_options_box" class="ios-cond-grid" style="margin-bottom:12px;"></div>
+      <div id="ss_manual_range_box" style="display:none; margin-bottom:12px;"></div>
 
       <!-- STEP 1: 이미지 업로드 -->
       <div id="ss_step1_upload">
@@ -30002,7 +30007,10 @@
     files: [],     // [{ id, file, url }]
     opts: {
       mergeMode: true,      // true: 기존 보유에 병합 / false: 덮어쓰기
+      unitAutoMode: true,   // true: 자동 위치 인식 / false: 수동 시작~끝 지정 (돌파·각성만 추출)
       useSeqOrder: true,    // 스킬·영웅 기본 정렬 시퀀스 보정
+      manualStartIdx: 16,   // 수동 모드 시작 인덱스 (기본: 신화 1번)
+      manualEndIdx: 49,     // 수동 모드 끝 인덱스 (기본: 마지막 신화)
       runeOwnedOnly: false  // 룬 사전 [보유 중인 룬만 표시] 체크 여부
     },
     debugCanvases: [],
@@ -30084,13 +30092,74 @@
     renderScannerModeHeader();
   }
 
+  function onScannerManualRangeChange(which, val) {
+    const idx = Math.max(0, parseInt(val, 10) || 0);
+    if (which === 'start') {
+      SS_SCANNER.opts.manualStartIdx = idx;
+      if (SS_SCANNER.opts.manualEndIdx < idx) SS_SCANNER.opts.manualEndIdx = idx;
+    } else {
+      SS_SCANNER.opts.manualEndIdx = idx;
+      if (SS_SCANNER.opts.manualStartIdx > idx) SS_SCANNER.opts.manualStartIdx = idx;
+    }
+    renderScannerModeHeader();
+  }
+
+  function openScannerHowToModal(mode) {
+    const m = mode || SS_SCANNER.mode || 'skill';
+    const isUnit = (m === 'skill' || m === 'hero');
+    const tpKr = m === 'hero' ? '영웅' : '스킬';
+    document.getElementById('help_modal_title').innerText = isUnit
+      ? `[${tpKr} 편성] 스크린샷 스캐너 상세 사용법 (BETA)`
+      : '스크린샷 자동 스캐너 상세 사용법 (BETA)';
+
+    if (isUnit) {
+      document.getElementById('help_modal_body').innerHTML = `
+        <div style="font-size:13px; line-height:1.68;">
+          <p style="margin-bottom:10px;"><strong>1. 촬영 준비 (가장 중요)</strong></p>
+          <ol>
+            <li>인게임 <strong>[편성 ▸ ${tpKr} ▸ ALL 탭]</strong>을 열어 기본 정렬(하급 ➔ 특급 ➔ 전설 ➔ 신화 순) 상태로 둡니다.</li>
+            <li>원하는 구간을 <strong>위에서 아래로 차례대로</strong> 스크린샷 찍어 여러 장 한 번에 업로드하세요. (순서가 섞였다면 썸네일 하단 <strong>◀ / ▶</strong> 버튼으로 순서를 맞추세요)</li>
+            <li>하급·중급·상급은 자동 제외되며, 각 카드 하단의 <strong>노란 별(1~5돌) · 파란 별(6~10돌) · 보라 별(1~3각) + MAX 파란 바</strong>로 돌파·각성을 자동 판별합니다.</li>
+          </ol>
+          <p style="margin:12px 0 8px 0;"><strong>2. [자동 모드 ON] vs [수동 시작·끝 지정 OFF] 선택법</strong></p>
+          <ul>
+            <li><strong>자동 모드 ON (기본 추천):</strong> 스샷의 등급·속성·아이콘 순서를 분석해 어느 구간인지 자동 매칭합니다. 한 구간만 1장 올려도 자동 인식됩니다.</li>
+            <li><strong>수동 모드 OFF (100% 정확도 보장):</strong> 자동 인식이 1줄 밀리거나 아이콘이 헷갈릴 때 끄세요! <strong>[첫 스샷 맨 좌측 상단(시작)] ~ [마지막 스샷 맨 우측 하단(끝)]</strong>을 직접 지정하면 <strong>이름 매칭 없이 돌파·각성 별만 읽어 차례대로 1:1 매핑</strong>합니다.</li>
+          </ul>
+          <p style="margin:12px 0 6px 0;"><strong>3. 검수 화면에서 1초 만에 오차 수정하기</strong></p>
+          <ul>
+            <li>검수 화면 맨 위 <strong>[스샷별 #1, #2 첫 칸 맞춤]</strong>에서 스샷의 1번 칸 이름만 1개 맞춰주면 해당 스샷의 <strong>8~12개 카드 이름이 통째로 자동 정렬</strong>됩니다.</li>
+            <li>각 카드 왼쪽에 잘린 원본 썸네일이 함께 표시되므로 돌파·각성만 확인 후 <strong>[내 인벤토리에 일괄 반영하기]</strong>를 누르면 유니온·덱·룬·전환판정기에 한 번에 저장됩니다.</li>
+          </ul>
+        </div>`;
+    } else {
+      document.getElementById('help_modal_body').innerHTML = `
+        <div style="font-size:13px; line-height:1.68;">
+          <ul>
+            <li><strong>룬 사전:</strong> [심연장비 ▸ 룬 사전 ▸ ALL 탭]에서 고대·영원·불멸 구간을 찍어 올리세요. 테두리 색으로 등급을, 자물쇠+밝기로 보유 여부를 자동 판별합니다.</li>
+            <li><strong>코어 도감:</strong> [소울커넥트 ▸ 코어 도감] 화면을 올리면 5등급 테두리 + 6색 구체로 OCR 없이 즉시 판별합니다. 2개 중복 보유 코어는 검수에서 <strong>[+중복]</strong>을 클릭하세요.</li>
+            <li><strong>보유 보석:</strong> [소울커넥트 ▸ 커넥트 ▸ 보석 탭] 우측 2열 리스트를 겹치지 않게 찍어 올리세요. 하급(갈색)·중급(초록)은 자동 제외되며, 검수 화면의 원본 썸네일을 보고 숫자만 가볍게 확인 후 반영하세요.</li>
+          </ul>
+        </div>`;
+    }
+    document.getElementById('help_modal_overlay').style.display = 'flex';
+  }
+
   function renderScannerModeHeader() {
     document.querySelectorAll('#ss_mode_tabs_bar .ss-mode-tab').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-ssmode') === SS_SCANNER.mode);
     });
+    const isUnit = (SS_SCANNER.mode === 'skill' || SS_SCANNER.mode === 'hero');
     const m = SS_MODE_META[SS_SCANNER.mode];
     const gBox = document.getElementById('ss_mode_guide_box');
-    if (gBox && m) gBox.innerHTML = `<div style="font-weight:900; color:#fde047; margin-bottom:3px;">${m.title}</div><div>${m.guide}</div>`;
+    if (gBox && m) {
+      gBox.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+          <div style="font-weight:900; color:#fde047;">${m.title}</div>
+          <button type="button" class="deck-act-btn" onclick="openScannerHowToModal('${SS_SCANNER.mode}')" style="padding:3px 9px; font-size:11px;">상세 사용법 보기</button>
+        </div>
+        <div>${m.guide}</div>`;
+    }
 
     const optBox = document.getElementById('ss_mode_options_box');
     if (optBox) {
@@ -30102,12 +30171,50 @@
       const parts = [
         mkSw('mergeMode', '기존 인벤토리에 추가 병합', SS_SCANNER.opts.mergeMode ? 'ON · 기존 기록 유지+업데이트' : 'OFF · 스캔 결과로 덮어쓰기', SS_SCANNER.opts.mergeMode)
       ];
-      if (SS_SCANNER.mode === 'skill' || SS_SCANNER.mode === 'hero') {
-        parts.push(mkSw('useSeqOrder', '기본 정렬 시퀀스 보정', SS_SCANNER.opts.useSeqOrder ? 'ON · 인게임 기본 순서 99% 보정' : 'OFF · 정렬 섞임(아이콘 단독 매칭)', SS_SCANNER.opts.useSeqOrder));
+      if (isUnit) {
+        parts.push(mkSw('unitAutoMode', '위치 자동 인식 모드', SS_SCANNER.opts.unitAutoMode ? 'ON · 아이콘·순서 자동 인식' : 'OFF · 수동 시작~끝 지정 (돌파·각성만 스캔)', SS_SCANNER.opts.unitAutoMode));
       } else if (SS_SCANNER.mode === 'rune') {
         parts.push(mkSw('runeOwnedOnly', '보유 중인 룬만 표시 ON 촬영', SS_SCANNER.opts.runeOwnedOnly ? 'ON · 화면의 모든 룬을 보유로 인식' : 'OFF · 자물쇠/밝기로 자동 판별', SS_SCANNER.opts.runeOwnedOnly));
       }
       optBox.innerHTML = parts.join('');
+    }
+
+    // 수동 시작~끝 지정 패널 (스킬/영웅 && unitAutoMode === false 일 때만 표시)
+    const manualBox = document.getElementById('ss_manual_range_box');
+    if (manualBox) {
+      if (isUnit && !SS_SCANNER.opts.unitAutoMode) {
+        const fullCat = getScannerFullUnitCatalog(SS_SCANNER.mode);
+        const maxIdx = fullCat.length - 1;
+        if (SS_SCANNER.opts.manualEndIdx > maxIdx) SS_SCANNER.opts.manualEndIdx = maxIdx;
+        if (SS_SCANNER.opts.manualStartIdx > maxIdx) SS_SCANNER.opts.manualStartIdx = Math.min(16, maxIdx);
+        const sIdx = SS_SCANNER.opts.manualStartIdx;
+        const eIdx = SS_SCANNER.opts.manualEndIdx;
+        const optsHtml = (cur) => fullCat.map((u, i) => `<option value="${i}" ${cur === i ? 'selected' : ''}>${i % 4 === 0 ? '★ ' : ''}[${getGradeKrName(u.grade)}] ${u.cleanName}</option>`).join('');
+        manualBox.style.display = 'block';
+        manualBox.innerHTML = `
+          <div style="background:rgba(14,165,233,0.12); border:1.5px solid #38bdf8; border-radius:11px; padding:11px 13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong style="font-size:12.5px; color:#fde047;">수동 범위 지정 (위 ➔ 아래 순서대로 돌파·각성만 100% 매핑)</strong>
+              <span class="cond-chip is-on">선택 구간: 총 ${Math.max(1, eIdx - sIdx + 1)}칸</span>
+            </div>
+            <div class="grid-2" style="gap:8px; margin-bottom:6px;">
+              <div>
+                <label style="font-size:11px; color:#7dd3fc;">시작 카드 (첫 스샷 맨 왼쪽 위)</label>
+                <select onchange="onScannerManualRangeChange('start', this.value)" style="padding:7px 8px; font-size:12.5px; font-weight:800;">${optsHtml(sIdx)}</select>
+              </div>
+              <div>
+                <label style="font-size:11px; color:#6ee7b7;">끝 카드 (마지막 스샷 맨 오른쪽 아래)</label>
+                <select onchange="onScannerManualRangeChange('end', this.value)" style="padding:7px 8px; font-size:12.5px; font-weight:800;">${optsHtml(eIdx)}</select>
+              </div>
+            </div>
+            <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+              • 여러 장을 올릴 때는 아래 썸네일 <strong>◀ / ▶</strong> 버튼으로 <strong>위에서 아래 순서(#1 ➔ #2 ➔ #3)</strong>를 꼭 맞춰주세요.<br>
+              • 만약 스샷끼리 겹친 줄이 있다면 검수 화면 맨 위 <strong>[스샷별 첫 칸]</strong>에서 1클릭으로 맞출 수 있습니다.
+            </div>
+          </div>`;
+      } else {
+        manualBox.style.display = 'none';
+      }
     }
   }
 
@@ -31204,7 +31311,44 @@
 
       const dbgBoxes = [];
       let bestOff = 0;
-      if (SS_SCANNER.opts.useSeqOrder) {
+      if (!SS_SCANNER.opts.unitAutoMode) {
+        // [수동 모드] 1번 스샷은 사용자가 지정한 시작 카드(manualStartIdx) 고정, 마지막 스샷은 끝 카드(manualEndIdx) 역산, 중간은 범위 내 자동 보정!
+        const sIdx = Math.max(0, Math.min(fullCat.length - 1, SS_SCANNER.opts.manualStartIdx || 0));
+        const eIdx = Math.max(sIdx, Math.min(fullCat.length - 1, SS_SCANNER.opts.manualEndIdx || (fullCat.length - 1)));
+        const maxGPos = obs.length ? Math.max(...obs.map(o => o.gPos)) : 0;
+
+        if (fi === 0) {
+          bestOff = sIdx;
+        } else if (fi === imgObjs.length - 1) {
+          bestOff = Math.max(sIdx, eIdx - maxGPos);
+        } else {
+          // 중간 스샷: [sIdx .. eIdx] 범위 내에서 등급·속성·아이콘 일치도가 가장 높은 위치 선택
+          let bestSc = -1e9;
+          const prevEnd = (pageGroups[fi - 1]?.startOff || sIdx) + 4;
+          for (let off = sIdx; off <= Math.max(sIdx, eIdx - maxGPos); off += 4) {
+            let sc = -Math.abs(off - prevEnd) * 0.08;
+            for (const o of obs) {
+              const ref = fullCat[off + o.gPos];
+              if (!ref) { sc -= 4; continue; }
+              sc += (ref.grade === o.grade) ? 3.5 : -3.0;
+              sc += (ref.attr === o.attr) ? 2.0 : -0.8;
+              const tFeat = tplMap.get(ref.uid);
+              if (tFeat && o.feat) sc += ssCompareIconFeat(tFeat, o.feat) * 5.0;
+            }
+            if (sc > bestSc) { bestSc = sc; bestOff = off; }
+          }
+        }
+        obs.forEach(o => {
+          const cIdx = bestOff + o.gPos;
+          const ref = (cIdx <= eIdx) ? fullCat[cIdx] : null;
+          if (!ref || ref.isLow || !o.owned) {
+            dbgBoxes.push({ ...o.cell, color: '#64748b', label: ref?.isLow ? '하급SKIP' : '범위외' });
+            return;
+          }
+          const tag = o.starInfo.awk > 0 ? `${o.starInfo.awk}각` : `${o.starInfo.brk}돌`;
+          dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${ref.cleanName.slice(0, 3)} ${tag}` });
+        });
+      } else if (SS_SCANNER.opts.useSeqOrder) {
         let bestSc = -1e9;
         for (let off = 0; off < fullCat.length; off += 4) {
           let sc = 0;
@@ -31542,7 +31686,7 @@
           </div>`
         : '';
 
-      body.innerHTML = ${pageShiftHtml}<div class="ss-review-grid">${res.items.map((it, idx) => {
+      body.innerHTML = `${pageShiftHtml}<div class="ss-review-grid">${res.items.map((it, idx) => {
         const opts = catalog.map(c => `<option value="${c.uid}" ${c.uid === it.unit.uid ? 'selected' : ''}>[${getGradeKrName(c.grade)}] ${c.name.split('(')[0]}</option>`).join('');
         const warn = it.conf < 0.45;
         return `<div class="ss-rev-card ${warn ? 'is-warn' : ''}">
