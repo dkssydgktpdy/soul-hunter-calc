@@ -30051,8 +30051,14 @@
 
   function getScannerFullUnitCatalog(type) {
     const low = SS_FULL_UNIT_SEQ[type].map((x, i) => ({ uid:`low_${type}_${i}`, cleanName:x.name, grade:x.grade, attr:x.attr, isLow:true, img:'' }));
-    const hi = getUnionCatalog(type).map(u => ({ ...u, cleanName: u.name.split('(')[0].trim(), isLow:false }));
-    return [...low, ...hi];
+    const allHi = getUnionCatalog(type).map(u => ({ ...u, cleanName: u.name.split('(')[0].trim(), isLow:false }));
+    // 인게임 편성창 실제 순서: 특급 -> 전설 -> 신화 (정순!)
+    const hiOrdered = [
+      ...allHi.filter(u => u.grade === 'unique'),
+      ...allHi.filter(u => u.grade === 'legend'),
+      ...allHi.filter(u => u.grade === 'mythic')
+    ];
+    return [...low, ...hiOrdered];
   }
 
   function openScreenshotScanner(mode = 'skill') {
@@ -30131,6 +30137,15 @@
     renderScannerThumbs();
   }
 
+  function moveScannerFile(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= SS_SCANNER.files.length) return;
+    const tmp = SS_SCANNER.files[idx];
+    SS_SCANNER.files[idx] = SS_SCANNER.files[target];
+    SS_SCANNER.files[target] = tmp;
+    renderScannerThumbs();
+  }
+
   function renderScannerThumbs() {
     const wrap = document.getElementById('ss_thumbs_wrap');
     const btnStart = document.getElementById('ss_btn_start_scan');
@@ -30142,6 +30157,11 @@
         <div class="ss-thumb-item">
           <img src="${it.url}" alt="스샷 ${i + 1}">
           <button type="button" class="ss-thumb-del" onclick="removeScannerFile('${it.id}')" title="제거">✕</button>
+          <div style="position:absolute; bottom:3px; left:3px; right:3px; display:flex; align-items:center; justify-content:space-between; background:rgba(9,14,26,0.82); border-radius:6px; padding:2px 4px; font-size:10px; font-weight:900; color:#fff;">
+            <button type="button" onclick="moveScannerFile(${i},-1)" ${i===0?'disabled':''} style="background:none; border:none; color:${i===0?'#475569':'#7dd3fc'}; font-weight:900; cursor:pointer; padding:0 4px;">◀</button>
+            <span style="color:#fde047;">#${i + 1}</span>
+            <button type="button" onclick="moveScannerFile(${i},1)" ${i===cnt-1?'disabled':''} style="background:none; border:none; color:${i===cnt-1?'#475569':'#7dd3fc'}; font-weight:900; cursor:pointer; padding:0 4px;">▶</button>
+          </div>
         </div>`).join('');
     }
     if (btnClear) btnClear.style.display = cnt ? 'inline-block' : 'none';
@@ -31040,8 +31060,8 @@
       return { blobs, spanRatio };
     };
 
-    // 1. 보라 각성 별 (1~3각)
-    if (pCnt / area > 0.020) {
+    // 1. 보라 각성 별 (1~3각): 반드시 하단 MAX 파란 바가 채워져 있을 때만 각성으로 인정! (보라색 스킬 이펙트 오판 0%)
+    if (cell.isMaxBar && pCnt / area > 0.020) {
       const { blobs, spanRatio } = countSpanAndBlobs(purpleCols, 2);
       let awk = spanRatio < 0.27 ? 1 : (spanRatio < 0.46 ? 2 : 3);
       if (blobs >= 1 && blobs <= 3 && Math.abs(blobs - awk) <= 1) awk = blobs;
@@ -31160,11 +31180,11 @@
     setScannerProgress(12, `${type === 'skill' ? '스킬' : '영웅'} 아이콘 템플릿 로드 중...`, 'images/ 공식 아이콘 캐시 생성');
     const fullCat = getScannerFullUnitCatalog(type);
     const tplMap = await ssLoadUnitTemplates(type);
-    const resultMap = new Map();
+    const pageGroups = [];
     const debugCanvases = [];
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(20 + (fi / imgObjs.length) * 74, `${type === 'skill' ? '스킬' : '영웅'} 편성 창 분석 중 (${fi + 1}/${imgObjs.length}장)`, '정사각형 테두리 정밀 검출 + 아이콘/히스토그램 매칭 + 별/MAX 판별');
+      setScannerProgress(20 + (fi / imgObjs.length) * 74, `${type === 'skill' ? '스킬' : '영웅'} 편성 창 분석 중 (${fi + 1}/${imgObjs.length}장)`, '정사각형 테두리 검출 + 정순 시퀀스/아이콘 매칭 + 별/MAX 판별');
       const imgObj = imgObjs[fi];
       const grid = ssDetectUnitSquareCells(imgObj, false);
       if (!grid.cells.length) continue;
@@ -31179,51 +31199,39 @@
         const feat = ssExtractIconFeature(imgObj.canvas, cell.x + cell.w * 0.16, cell.y + cell.h * 0.12, cell.w * 0.68, cell.h * 0.56);
         const owned = bodySt.v >= 0.30;
         const cropUrl = ssCropThumbDataUrl(imgObj.canvas, cell, 64, 64);
-        return { cell, grade, attr, starInfo, feat, owned, cropUrl };
+        return { cell, gPos: cell.rIdx * 4 + cell.cIdx, grade, attr, starInfo, feat, owned, cropUrl };
       });
 
       const dbgBoxes = [];
+      let bestOff = 0;
       if (SS_SCANNER.opts.useSeqOrder) {
-        const gPositions = obs.map(o => o.cell.rIdx * 4 + o.cell.cIdx);
-        let bestOff = 0, bestSc = -1e9;
+        let bestSc = -1e9;
         for (let off = 0; off < fullCat.length; off += 4) {
           let sc = 0;
-          for (let k = 0; k < obs.length; k++) {
-            const cIdx = off + gPositions[k];
+          for (const o of obs) {
+            const cIdx = off + o.gPos;
             if (cIdx >= fullCat.length) { sc -= 4.5; continue; }
             const ref = fullCat[cIdx];
-            sc += (ref.grade === obs[k].grade) ? 3.5 : -3.0;
-            sc += (ref.attr === obs[k].attr) ? 2.2 : -0.9;
+            sc += (ref.grade === o.grade) ? 3.8 : -3.2;
+            sc += (ref.attr === o.attr) ? 2.4 : -1.0;
             const tFeat = tplMap.get(ref.uid);
-            if (tFeat && obs[k].feat) sc += ssCompareIconFeat(tFeat, obs[k].feat) * 6.5;
+            if (tFeat && o.feat) sc += ssCompareIconFeat(tFeat, o.feat) * 6.5;
           }
           if (sc > bestSc) { bestSc = sc; bestOff = off; }
         }
-
-        obs.forEach((o, k) => {
-          const cIdx = bestOff + gPositions[k];
-          if (cIdx < 0 || cIdx >= fullCat.length) return;
-          const ref = fullCat[cIdx];
-          if (ref.isLow || !o.owned) {
-            dbgBoxes.push({ ...o.cell, color: '#64748b', label: ref.isLow ? '하급SKIP' : '미보유' });
+        obs.forEach(o => {
+          const ref = fullCat[bestOff + o.gPos];
+          if (!ref || ref.isLow || !o.owned) {
+            dbgBoxes.push({ ...o.cell, color: '#64748b', label: ref?.isLow ? '하급SKIP' : '미보유' });
             return;
           }
-          const tFeat = tplMap.get(ref.uid);
-          const sim = (tFeat && o.feat) ? ssCompareIconFeat(tFeat, o.feat) : 0.70;
-          const prev = resultMap.get(ref.uid);
-          if (!prev || sim >= prev.conf) {
-            resultMap.set(ref.uid, { unit: ref, brk: o.starInfo.brk, awk: o.starInfo.awk, conf: sim, cropUrl: o.cropUrl });
-          }
           const tag = o.starInfo.awk > 0 ? `${o.starInfo.awk}각` : `${o.starInfo.brk}돌`;
-          dbgBoxes.push({ ...o.cell, color: sim >= 0.42 ? '#34d399' : '#f59e0b', label: `${ref.cleanName.slice(0, 3)} ${tag}` });
+          dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${ref.cleanName.slice(0, 3)} ${tag}` });
         });
       } else {
         const hiCat = fullCat.filter(u => !u.isLow);
         obs.forEach(o => {
-          if (!o.owned || !['unique', 'legend', 'mythic'].includes(o.grade)) {
-            dbgBoxes.push({ ...o.cell, color: '#64748b', label: 'SKIP' });
-            return;
-          }
+          if (!o.owned || !['unique', 'legend', 'mythic'].includes(o.grade)) return;
           let bestU = null, bestSc = -1e9;
           for (const ref of hiCat) {
             if (ref.grade !== o.grade) continue;
@@ -31232,20 +31240,57 @@
             if (tFeat && o.feat) sc += ssCompareIconFeat(tFeat, o.feat);
             if (sc > bestSc) { bestSc = sc; bestU = ref; }
           }
-          if (bestU) {
-            const prev = resultMap.get(bestU.uid);
-            if (!prev || bestSc >= prev.conf) {
-              resultMap.set(bestU.uid, { unit: bestU, brk: o.starInfo.brk, awk: o.starInfo.awk, conf: bestSc, cropUrl: o.cropUrl });
-            }
-            const tag = o.starInfo.awk > 0 ? `${o.starInfo.awk}각` : `${o.starInfo.brk}돌`;
-            dbgBoxes.push({ ...o.cell, color: bestSc >= 0.50 ? '#34d399' : '#f59e0b', label: `${bestU.cleanName.slice(0, 3)} ${tag}` });
-          }
+          o.directUnit = bestU;
+          o.directConf = bestSc;
+          if (bestU) dbgBoxes.push({ ...o.cell, color: bestSc >= 0.45 ? '#34d399' : '#f59e0b', label: bestU.cleanName.slice(0, 3) });
         });
       }
+
+      pageGroups.push({ pageIdx: fi, startOff: bestOff, obs, firstCropUrl: obs[0]?.cropUrl || '' });
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
     }
 
-    return { type, items: Array.from(resultMap.values()), debugCanvases };
+    const resObj = { type, pageGroups, items: [], debugCanvases };
+    ssRebuildUnitItemsFromPageGroups(resObj);
+    return resObj;
+  }
+
+  // 스샷별 시작 오프셋(startOff)을 기준으로 전체 검수 아이템 리스트를 즉시 재구성
+  function ssRebuildUnitItemsFromPageGroups(resObj) {
+    const fullCat = getScannerFullUnitCatalog(resObj.type);
+    const tplMap = SS_SCANNER.unitTemplateCache[resObj.type] || new Map();
+    const map = new Map();
+    (resObj.pageGroups || []).forEach(pg => {
+      pg.obs.forEach(o => {
+        if (!o.owned) return;
+        let ref = null, conf = 0.85;
+        if (SS_SCANNER.opts.useSeqOrder) {
+          ref = fullCat[pg.startOff + o.gPos] || null;
+          if (ref && !ref.isLow) {
+            const tf = tplMap.get(ref.uid);
+            conf = (tf && o.feat) ? ssCompareIconFeat(tf, o.feat) : 0.75;
+          }
+        } else {
+          ref = o.directUnit || null;
+          conf = o.directConf || 0.5;
+        }
+        if (!ref || ref.isLow) return;
+        const prev = map.get(ref.uid);
+        // 중복 스샷이 겹친 경우 더 높은 신뢰도(또는 각성/돌파가 높은 쪽) 유지
+        if (!prev || conf > prev.conf) {
+          map.set(ref.uid, { unit: ref, brk: o.starInfo.brk, awk: o.starInfo.awk, conf, cropUrl: o.cropUrl });
+        }
+      });
+    });
+    resObj.items = Array.from(map.values());
+  }
+
+  function ssShiftUnitPageStart(pageIdx, newStartIdx) {
+    const res = SS_SCANNER.results;
+    if (!res || !res.pageGroups || !res.pageGroups[pageIdx]) return;
+    res.pageGroups[pageIdx].startOff = Math.max(0, parseInt(newStartIdx, 10) || 0);
+    ssRebuildUnitItemsFromPageGroups(res);
+    renderScannerReviewStep();
   }
 
   // ==================== [모드 4] 소울커넥트 보유 보석 스캐너 (증폭 라벨 2중 판별 + 사슬/P 아이콘 추적 OCR) ====================
@@ -31265,23 +31310,21 @@
     return 'skip_low';
   }
 
-  // 보석 2열 카드 정밀 행 검출 (반쪽 잘린 5번째 줄 자동 제거 + 카드 테두리 정밀 트림)
+  // 보석 2열 카드 정밀 행 검출 (성공 파라미터 복원 + 하단 잘린 5번째 줄만 제외)
   function ssDetectGemCards(imgObj) {
-    const { data, w, h } = imgObj;
-    const tryDetect = (roiX1, roiX2, roiY1, roiY2) => {
+    const { h } = imgObj;
+    const tryDetect = (roiX1, roiX2, roiY1, roiY2, clipBottom) => {
       const g = ssDetectPeriodicGridCore(imgObj, {
         roiX1, roiX2, roiY1, roiY2,
-        nCols: 2, cardFillRatio: 0.94, rowThresh: 0.16,
-        minH_ratio: 0.38, maxH_ratio: 0.62, squareCard: false, estRowH_ratio: 0.48, mergeGapRatio: 0.01, bgDistSq: 480
+        nCols: 2, cardFillRatio: 0.94, rowThresh: 0.20,
+        minH_ratio: 0.34, maxH_ratio: 0.68, squareCard: false, estRowH_ratio: 0.49, mergeGapRatio: 0.05, bgDistSq: 520
       });
       if (!g.cells.length) return [];
-      // 반쪽 잘린 상·하단 카드 제거: 정상 카드 높이(cardW * 0.41~0.58) 및 하단 경계 체크
-      const yMaxAllow = Math.floor(h * roiY2) - 4;
-      const yMinAllow = Math.floor(h * roiY1) + 2;
-      return g.cells.filter(c => c.h >= c.w * 0.40 && c.h <= c.w * 0.60 && c.y >= yMinAllow && (c.y + c.h) <= yMaxAllow);
+      const maxH = Math.max(...g.cells.map(c => c.h));
+      return g.cells.filter(c => c.h >= maxH * 0.78 && (!clipBottom || (c.y + c.h) <= Math.floor(h * 0.79)));
     };
-    let cells = tryDetect(0.57, 0.955, 0.27, 0.775);
-    if (cells.length < 2) cells = tryDetect(0.01, 0.99, 0.01, 0.99);
+    let cells = tryDetect(0.56, 0.96, 0.25, 0.80, true);
+    if (cells.length < 2) cells = tryDetect(0.01, 0.99, 0.01, 0.99, false);
     return cells;
   }
 
@@ -31381,7 +31424,7 @@
       for (const cell of cells) {
         // 1. 우측 중단 '보석 공격력 증폭(%)' 흰색 라벨 픽셀 존재 여부로 [고대/신화] vs [전설 이하] 완벽 분리!
         const ampLblSt = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.42, cell.y + cell.h * 0.51, cell.x + cell.w * 0.90, cell.y + cell.h * 0.68, 1);
-        const hasAmpLabel = ampLblSt.whiteRatio >= 0.045;
+        const hasAmpLabel = ampLblSt.whiteRatio >= 0.030 || ampLblSt.brightRatio >= 0.055;
 
         // 2. 좌측 보석 아이콘 중앙(잠금 아이콘 제외) 색상으로 등급 최종 판별
         const iconSt = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.10, cell.y + cell.h * 0.18, cell.x + cell.w * 0.29, cell.y + cell.h * 0.64, 2);
@@ -31481,7 +31524,25 @@
         body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 특급~신화 ${tpKr}이 없습니다. [감지 격자 보기]를 확인하거나 [편성 ▸ ${tpKr} ▸ ALL 탭] 화면인지 확인해 주세요.</div>`;
         return;
       }
-      body.innerHTML = `<div class="ss-review-grid">${res.items.map((it, idx) => {
+
+      const fullCat = getScannerFullUnitCatalog(res.type);
+      const pageShiftHtml = (SS_SCANNER.opts.useSeqOrder && res.pageGroups && res.pageGroups.length)
+        ? `<div style="background:#0b1120; border:1.5px solid #38bdf8; border-radius:10px; padding:9px 12px; margin-bottom:10px;">
+            <div style="font-size:11.5px; font-weight:900; color:#7dd3fc; margin-bottom:6px;">스샷별 1번 칸(맨 좌측 상단) 시작 위치 맞춤 — 1개만 맞추면 해당 스샷 전체 카드가 자동 정렬됩니다</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${res.pageGroups.map((pg, pi) => `
+                <div style="display:inline-flex; align-items:center; gap:6px; background:#131d33; border:1px solid #334155; border-radius:8px; padding:4px 8px;">
+                  ${pg.firstCropUrl ? `<img src="${pg.firstCropUrl}" style="width:28px; height:28px; border-radius:5px; object-fit:cover; border:1px solid #fde047;">` : ''}
+                  <span style="font-size:11px; font-weight:900; color:#fde047; white-space:nowrap;">스샷 #${pi + 1} 첫 칸:</span>
+                  <select onchange="ssShiftUnitPageStart(${pi}, this.value)" style="width:auto; max-width:170px; padding:3px 6px; font-size:11.5px; font-weight:800;">
+                    ${fullCat.map((u, ci) => `<option value="${ci}" ${pg.startOff === ci ? 'selected' : ''}>${ci % 4 === 0 ? '★ ' : ''}[${getGradeKrName(u.grade)}] ${u.cleanName}</option>`).join('')}
+                  </select>
+                </div>`).join('')}
+            </div>
+          </div>`
+        : '';
+
+      body.innerHTML = ${pageShiftHtml}<div class="ss-review-grid">${res.items.map((it, idx) => {
         const opts = catalog.map(c => `<option value="${c.uid}" ${c.uid === it.unit.uid ? 'selected' : ''}>[${getGradeKrName(c.grade)}] ${c.name.split('(')[0]}</option>`).join('');
         const warn = it.conf < 0.45;
         return `<div class="ss-rev-card ${warn ? 'is-warn' : ''}">
