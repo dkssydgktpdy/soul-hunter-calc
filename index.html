@@ -7023,6 +7023,122 @@
       color: #6ee7b7;
     }
 
+    /* 모바일 모달 터치 스크롤 고정 (배경 메인 창 밀림 원천 차단) & 상세보기 최상단 z-index */
+    html.shk-modal-open,
+    html.shk-modal-open body {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    .help-modal-overlay {
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    #help_modal_overlay {
+      z-index: 10035 !important;
+    }
+    .help-modal-box {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .help-modal-box * {
+      touch-action: pan-y;
+    }
+    .help-modal-box input[type="range"] {
+      touch-action: pan-x;
+    }
+
+    /* 상세 사용법 버튼 & 상세 사용법 모달 은은한 글로우 */
+    .ss-howto-glow-btn {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, #172554 100%) !important;
+      border: 1.5px solid #38bdf8 !important;
+      color: #e0f2fe !important;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .ss-howto-glow-btn:hover {
+      transform: translateY(-1px);
+      border-color: #fde047 !important;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), 0 0 8px rgba(250, 204, 21, 0.4);
+    }
+    html.theme-light .container .ss-howto-glow-btn,
+    html.theme-light .help-modal-box .ss-howto-glow-btn {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%) !important;
+      border: 1.5px solid #0284c7 !important;
+      color: #0369a1 !important;
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.28) !important;
+    }
+
+    .help-modal-box.is-howto-glow {
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.55), inset 0 0 16px rgba(56, 189, 248, 0.14) !important;
+    }
+    html.theme-light .help-modal-box.is-howto-glow {
+      border: 2px solid #0284c7 !important;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22), 0 0 24px rgba(2, 132, 199, 0.35) !important;
+    }
+
+    /* 스샷 촬영 예시 이미지 프레임 (클릭 시 크게 보기) */
+    .ss-example-card {
+      margin-top: 9px;
+      background: #090e1a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ss-example-card:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+    .ss-example-thumb {
+      width: 112px;
+      height: 64px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      flex-shrink: 0;
+      display: block;
+    }
+    .ss-inline-ex-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(56, 189, 248, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ss-inline-ex-thumb {
+      width: 84px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1.5px solid #38bdf8;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: block;
+    }
+    html.theme-light .ss-example-card {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .ss-example-card:hover {
+      border-color: #0284c7 !important;
+    }
+
     /* 라이트 모드 스캐너 전 구역 완벽 보정 (메인 배너 · 모달 1~3단계 · 토글 · 인라인 바) */
     html.theme-light .ss-home-entry-btn {
       background: linear-gradient(135deg, #e0f2fe 0%, #f4f7fb 55%, #e0e7ff 100%) !important;
@@ -12008,7 +12124,16 @@
   }
 
   function closeHelpModal() {
-    document.getElementById('help_modal_overlay').style.display = 'none';
+    const helpOverlay = document.getElementById('help_modal_overlay');
+    if (helpOverlay) {
+      helpOverlay.style.display = 'none';
+      helpOverlay.querySelector('.help-modal-box')?.classList.remove('is-howto-glow');
+    }
+    if (_ssReturnToScannerAfterHelp) {
+      _ssReturnToScannerAfterHelp = false;
+      const scModal = document.getElementById('ss_scanner_modal_overlay');
+      if (scModal) scModal.style.display = 'flex';
+    }
   }
 
   function switchMainMode(mode) {
@@ -19103,6 +19228,7 @@
     if (uInTitle) uInTitle.innerText = currentUnionType === 'skill' ? '[스킬 섹션 전용] 스킬 편성 스샷 자동 스캔' : '[영웅 섹션 전용] 영웅 편성 스샷 자동 스캔';
     if (uInSub)   uInSub.innerText   = currentUnionType === 'skill' ? '현재 선택된 [스킬] 탭의 돌파·각성만 따로 스캔합니다. 영웅을 스캔하려면 위 보드에서 [영웅] 탭을 선택하세요.' : '현재 선택된 [영웅] 탭의 돌파·각성만 따로 스캔합니다. 스킬을 스캔하려면 위 보드에서 [스킬] 탭을 선택하세요.';
     if (uInBtn)   uInBtn.innerText   = currentUnionType === 'skill' ? '스킬 스샷 업로드' : '영웅 스샷 업로드';
+    injectInlineScannerExamples();
     if (uInSt && !uInSt.classList.contains('is-scanning')) { uInSt.className = 'ss-inline-status'; uInSt.style.display = 'none'; }
     const catalog = getUnionCatalog(currentUnionType);
     const gradeMeta = [
@@ -29512,6 +29638,7 @@
     const dkInBtn   = document.getElementById('ss_deck_inline_btn');
     if (dkInTitle) dkInTitle.innerText = type === 'skill' ? '[스킬 편성 전용] 스크린샷 자동 스캔' : '[영웅 편성 전용] 스크린샷 자동 스캔';
     if (dkInBtn)   dkInBtn.innerText   = type === 'skill' ? '스킬 스샷 업로드' : '영웅 스샷 업로드';
+    injectInlineScannerExamples();
     ['mythic', 'legend', 'unique'].forEach(g => document.getElementById('dk_qgr_' + g)?.classList.toggle('active', g === grade));
 
     const container = document.getElementById('deck_quick_roster_container');
@@ -30059,24 +30186,24 @@
 
   const SS_MODE_META = {
     skill: {
-      title: '스킬 편성 창 스캔 (4열 · 특급~신화 · 돌파/각성 자동 판별)',
-      guide: '<strong>[편성 ▸ 스킬 ▸ ALL 탭]</strong> 화면을 스크롤하며 찍어 올려주세요. 하급·중급·상급은 자동 스킵되며, <strong>노랑(1~5돌) · 파랑(6~10돌) · 보라(1~3각)</strong> 별로 돌파/각성을 자동 인식합니다. (기본 정렬 상태면 99% 정확도로 보정됩니다)'
+      title: '스킬 편성 창 스캔 (4열 × 2줄 총 8개 · 특급~신화 돌파/각성 자동 판별)',
+      guide: '<strong>[편성 ▸ 스킬 ▸ ALL 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 보이도록</strong> 스크롤하며 촬영해 주세요. 하급·중급·상급은 자동 스킵되며, <strong>노랑(1~5돌)·파랑(6~10돌)·보라(1~3각)</strong> 별을 자동 인식합니다.'
     },
     hero: {
-      title: '영웅 편성 창 스캔 (4열 · 특급~신화 · 돌파/각성 자동 판별)',
-      guide: '<strong>[편성 ▸ 영웅 ▸ ALL 탭]</strong> 화면을 스크롤하며 찍어 올려주세요. 하급·중급·상급은 자동 스킵되며, 돌파/각성 별 색상과 아이콘 매칭으로 유니온·덱·룬 조건에 한 번에 반영됩니다.'
+      title: '영웅 편성 창 스캔 (4열 × 2줄 총 8개 · 특급~신화 돌파/각성 자동 판별)',
+      guide: '<strong>[편성 ▸ 영웅 ▸ ALL 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 보이도록</strong> 스크롤하며 촬영해 주세요. 하급·중급·상급은 자동 스킵되며 유니온·덱·룬 조건에 한 번에 반영됩니다.'
     },
     rune: {
       title: '룬 사전 스캔 (8열 · 고대/영원/불멸 · 자물쇠 자동 판별)',
-      guide: '<strong>[심연장비 ▸ 룬 사전 ▸ ALL 탭]</strong> 화면을 고대·영원·불멸 구간만 찍어 올려주세요. 카드 테두리 색으로 등급을, <strong>자물쇠+밝기</strong>로 보유 여부를 자동 판별합니다. (인게임 [보유 중인 룬만 표시]를 켜고 찍으셨다면 아래 옵션을 ON하세요)'
+      guide: '<strong>[심연장비 ▸ 룬 사전 ▸ ALL 탭]</strong>에서 <strong>위쪽 줄이 잘리지 않게 상단에 딱 맞춰</strong> 고대·영원·불멸 구간을 촬영해 주세요. 신화 이하 등급은 자동 SKIP 되며, <strong>자물쇠+밝기</strong>로 보유 여부를 판별합니다.'
     },
     core: {
-      title: '코어 도감 스캔 (7열 · 상급~고대 5등급 · 0.1초 무OCR 분석)',
-      guide: '<strong>[소울커넥트 ▸ 코어 도감]</strong> 화면을 스크롤하며 찍어 올려주세요. 5개 등급 테두리 + 6색 구체 + 20종 고정 순서로 <strong>OCR 없이 즉시 100% 식별</strong>합니다. (2개 중복 보유 코어는 검수 화면에서 [+중복]을 눌러주세요)'
+      title: '코어 도감 스캔 (7열 · 상급~고대 5등급 · 무OCR 분석)',
+      guide: '<strong>[소울커넥트 ▸ 코어 도감]</strong>에서 <strong>위쪽 줄이 잘리지 않게 상단에 딱 맞춰</strong> 스크롤하며 촬영해 주세요. 5등급 테두리 + 6색 구체로 즉시 식별하며, 2개 중복 보유 코어는 검수 화면에서 [+중복]을 눌러주세요.'
     },
     gem: {
-      title: '소울커넥트 보유 보석 스캔 (2열 · 사슬/포인트/공%/공증% 숫자 OCR)',
-      guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong> 우측 2열 리스트를 스크롤하며 올려주세요. 하급(갈색)·중급(초록)은 자동 무시하고 상급~고대 보석의 수치를 자동 추출합니다. (겹치지 않게 촬영하시고, 겹친 카드는 검수에서 ✕ 삭제하세요)'
+      title: '소울커넥트 보유 보석 스캔 (2열 × 4줄 총 8개 · 숫자 고정밀 OCR)',
+      guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 보이도록</strong> 촬영해 주세요. 하급·중급은 자동 스킵되며, <strong>맨 밑 촬영 시 윗줄이 겹쳐도 중복 줄은 자동 제외</strong>됩니다.'
     }
   };
 
@@ -30141,45 +30268,188 @@
     renderScannerModeHeader();
   }
 
+  // ==================== 5종 스캔 모드별 촬영 예시 이미지 (png / jpg / jpeg 자동 감지) ====================
+  const SS_EXAMPLE_IMG_META = {
+    skill: { base: 'ss_example_skill', label: '스킬 편성 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 뜨게 촬영해 주세요.' },
+    hero:  { base: 'ss_example_hero',  label: '영웅 편성 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 뜨게 촬영해 주세요.' },
+    rune:  { base: 'ss_example_rune',  label: '룬 사전 촬영 예시',   cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 촬영해 주세요. (신화 이하 자동 제외)' },
+    core:  { base: 'ss_example_core',  label: '코어 도감 촬영 예시', cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 스크롤하며 촬영해 주세요.' },
+    gem:   { base: 'ss_example_gem',   label: '보유 보석 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' }
+  };
+
+  let _ssReturnToScannerAfterHelp = false;
+
+  function handleSsExampleImgError(img, hideTargetSelector = '') {
+    const base = img.dataset.base || '';
+    const exts = ['png', 'jpg', 'jpeg', 'PNG', 'JPG', 'JPEG'];
+    const nextIdx = parseInt(img.dataset.tryIdx || '1', 10);
+    if (base && nextIdx < exts.length) {
+      img.dataset.tryIdx = String(nextIdx + 1);
+      img.src = `images/${base}.${exts[nextIdx]}`;
+    } else {
+      img.onerror = null;
+      const target = hideTargetSelector ? img.closest(hideTargetSelector) : img.parentElement;
+      if (target) target.style.display = 'none';
+      else img.style.display = 'none';
+    }
+  }
+
+  function buildSsExampleCardHtml(mode, isLarge = false) {
+    const meta = SS_EXAMPLE_IMG_META[mode];
+    if (!meta) return '';
+    if (isLarge) {
+      return `<div class="ss-example-large-wrap" style="background:#090e1a; border:1.5px solid #38bdf8; border-radius:11px; padding:10px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:11.5px; font-weight:900; color:#7dd3fc; margin-bottom:7px;">${meta.label} (클릭 시 크게 보기)</div>
+        <img src="images/${meta.base}.png" data-base="${meta.base}" data-try-idx="1" alt="${meta.label}"
+             onclick="openSsExampleLightbox(this.src, '${meta.label}')"
+             onerror="handleSsExampleImgError(this, '.ss-example-large-wrap')"
+             style="max-width:100%; max-height:220px; border-radius:8px; object-fit:contain; display:block; margin:0 auto; cursor:zoom-in; border:1px solid #334155;">
+        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">${meta.cap}</div>
+      </div>`;
+    }
+    return `<div class="ss-example-card" onclick="const im=this.querySelector('img'); if(im) openSsExampleLightbox(im.src, '${meta.label}');">
+      <img src="images/${meta.base}.png" data-base="${meta.base}" data-try-idx="1" alt="${meta.label}"
+           class="ss-example-thumb" onerror="handleSsExampleImgError(this, '.ss-example-card')">
+      <div style="flex:1; min-width:0; line-height:1.4;">
+        <div style="font-size:11.5px; font-weight:900; color:#7dd3fc;">${meta.label} <span style="font-size:10.5px; color:#fde047;">(클릭하여 확대)</span></div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${meta.cap}</div>
+      </div>
+    </div>`;
+  }
+
+  function openSsExampleLightbox(imgSrc, titleText) {
+    let lb = document.getElementById('ss_example_lightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'ss_example_lightbox';
+      lb.className = 'help-modal-overlay';
+      lb.style.zIndex = '10045';
+      lb.onclick = () => { lb.style.display = 'none'; };
+      document.body.appendChild(lb);
+    }
+    lb.innerHTML = `<div class="help-modal-box is-howto-glow" style="max-width:92vw; width:auto; max-height:90vh; padding:14px; text-align:center;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+        <strong style="font-size:14px; color:#7dd3fc;">${titleText || '스크린샷 촬영 예시'}</strong>
+        <button type="button" class="help-modal-close" onclick="document.getElementById('ss_example_lightbox').style.display='none'">✕</button>
+      </div>
+      <img src="${imgSrc}" alt="${titleText}" style="max-width:86vw; max-height:74vh; border-radius:9px; object-fit:contain; display:block; margin:0 auto; border:1px solid #475569;">
+    </div>`;
+    lb.style.display = 'flex';
+  }
+
+  // 도우미 인라인 스캔 바(룬 · 코어 · 유니온 · 덱 · 보석)에 예시 썸네일 & 글로우 [상세 사용법] 자동 주입
+  function injectInlineScannerExamples() {
+    const map = [
+      { boxId: 'ss_inline_box_rune',  modeFn: () => 'rune' },
+      { boxId: 'ss_inline_box_core',  modeFn: () => 'core' },
+      { boxId: 'ss_inline_box_gem',   modeFn: () => 'gem' },
+      { boxId: 'ss_inline_box_union', modeFn: () => (currentUnionType || 'skill') },
+      { boxId: 'ss_inline_box_deck',  modeFn: () => (deckHelperPref?.quickTab || 'skill') }
+    ];
+    map.forEach(({ boxId, modeFn }) => {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const mode = modeFn();
+      const meta = SS_EXAMPLE_IMG_META[mode];
+      if (!meta) return;
+      let exRow = box.querySelector('.ss-inline-ex-row');
+      if (!exRow) {
+        exRow = document.createElement('div');
+        exRow.className = 'ss-inline-ex-row';
+        const statusEl = box.querySelector('.ss-inline-status');
+        if (statusEl) box.insertBefore(exRow, statusEl);
+        else box.appendChild(exRow);
+      }
+      exRow.innerHTML = `
+        <div class="ss-inline-ex-media" style="display:flex; align-items:center; gap:9px; flex:1; min-width:180px;">
+          <img src="images/${meta.base}.png" data-base="${meta.base}" data-try-idx="1" alt="${meta.label}"
+               class="ss-inline-ex-thumb"
+               onclick="openSsExampleLightbox(this.src, '${meta.label}')"
+               onerror="handleSsExampleImgError(this, '.ss-inline-ex-media')">
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.35;">
+            <strong style="color:#7dd3fc;">${meta.label}</strong> <span style="color:#fde047;">(터치 시 확대)</span><br>
+            <span style="color:#94a3b8;">${meta.cap}</span>
+          </div>
+        </div>
+        <button type="button" class="ss-howto-glow-btn" onclick="openScannerHowToModal('${mode}')">상세 사용법 보기</button>`;
+    });
+  }
+
   function openScannerHowToModal(mode) {
     const m = mode || SS_SCANNER.mode || 'skill';
     const isUnit = (m === 'skill' || m === 'hero');
     const tpKr = m === 'hero' ? '영웅' : '스킬';
-    document.getElementById('help_modal_title').innerText = isUnit
-      ? `[${tpKr} 편성] 스크린샷 스캐너 상세 사용법 (BETA)`
-      : '스크린샷 자동 스캐너 상세 사용법 (BETA)';
 
+    // 스캐너 모달이 이미 열려 있다면 잠시 숨기고, 닫을 때 스캐너로 자동 복귀!
+    const scannerModal = document.getElementById('ss_scanner_modal_overlay');
+    if (scannerModal && scannerModal.style.display === 'flex') {
+      _ssReturnToScannerAfterHelp = true;
+      scannerModal.style.display = 'none';
+    } else {
+      _ssReturnToScannerAfterHelp = false;
+    }
+
+    const helpOverlay = document.getElementById('help_modal_overlay');
+    const helpBox = helpOverlay?.querySelector('.help-modal-box');
+    if (helpBox) helpBox.classList.add('is-howto-glow');
+
+    const titleMap = {
+      skill: '[스킬 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
+      hero:  '[영웅 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
+      rune:  '[룬 사전] 스크린샷 스캐너 상세 사용법 (BETA)',
+      core:  '[코어 도감] 스크린샷 스캐너 상세 사용법 (BETA)',
+      gem:   '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)'
+    };
+    document.getElementById('help_modal_title').innerText = titleMap[m] || '스크린샷 자동 스캐너 상세 사용법 (BETA)';
+
+    const exampleHtml = buildSsExampleCardHtml(m, true);
+    let guideHtml = '';
     if (isUnit) {
-      document.getElementById('help_modal_body').innerHTML = `
+      guideHtml = `
         <div style="font-size:13px; line-height:1.68;">
-          <p style="margin-bottom:10px;"><strong>1. 촬영 준비 (가장 중요)</strong></p>
+          <p style="margin-bottom:8px;"><strong>1. 촬영 준비 (가장 중요)</strong></p>
           <ol>
             <li>인게임 <strong>[편성 ▸ ${tpKr} ▸ ALL 탭]</strong>을 열어 기본 정렬(하급 ➔ 특급 ➔ 전설 ➔ 신화 순) 상태로 둡니다.</li>
-            <li>원하는 구간을 <strong>위에서 아래로 차례대로</strong> 스크린샷 찍어 여러 장 한 번에 업로드하세요. (순서가 섞였다면 썸네일 하단 <strong>◀ / ▶</strong> 버튼으로 순서를 맞추세요)</li>
-            <li>하급·중급·상급은 자동 제외되며, 각 카드 하단의 <strong>노란 별(1~5돌) · 파란 별(6~10돌) · 보라 별(1~3각) + MAX 파란 바</strong>로 돌파·각성을 자동 판별합니다.</li>
+            <li><strong>위쪽 카드가 잘리지 않게 상단에 맞춰 4열 × 2줄 (총 8개)이 온전하게 보이도록</strong> 위에서 아래로 차례대로 촬영해 업로드하세요. (순서가 섞였다면 썸네일 하단 <strong>◀ / ▶</strong> 버튼으로 순서를 맞추세요)</li>
+            <li>하급·중급·상급은 자동 제외되며, 각 카드 하단의 <strong>노란 별(1~5돌) · 파란 별(6~10돌) · 보라 별(1~3각)</strong>로 돌파·각성을 자동 판별합니다.</li>
           </ol>
-          <p style="margin:12px 0 8px 0;"><strong>2. [자동 모드 ON] vs [수동 시작·끝 지정 OFF] 선택법</strong></p>
+          <p style="margin:10px 0 6px 0;"><strong>2. [자동 모드 ON] vs [수동 시작·끝 지정 OFF]</strong></p>
           <ul>
-            <li><strong>자동 모드 ON (기본 추천):</strong> 스샷의 등급·속성·아이콘 순서를 분석해 어느 구간인지 자동 매칭합니다. 한 구간만 1장 올려도 자동 인식됩니다.</li>
-            <li><strong>수동 모드 OFF (100% 정확도 보장):</strong> 자동 인식이 1줄 밀리거나 아이콘이 헷갈릴 때 끄세요! <strong>[첫 스샷 맨 좌측 상단(시작)] ~ [마지막 스샷 맨 우측 하단(끝)]</strong>을 직접 지정하면 <strong>이름 매칭 없이 돌파·각성 별만 읽어 차례대로 1:1 매핑</strong>합니다.</li>
+            <li><strong>자동 모드 ON (기본 추천):</strong> 스샷의 등급·속성·아이콘을 분석해 위치를 자동 인식합니다.</li>
+            <li><strong>수동 모드 OFF:</strong> 시작 카드~끝 카드를 직접 지정하면 돌파·각성만 추출해 순서대로 1:1 매핑합니다.</li>
           </ul>
-          <p style="margin:12px 0 6px 0;"><strong>3. 검수 화면에서 1초 만에 오차 수정하기</strong></p>
+          <p style="margin:10px 0 6px 0;"><strong>3. 검수 화면 1초 보정</strong></p>
           <ul>
-            <li>검수 화면 맨 위 <strong>[스샷별 #1, #2 첫 칸 맞춤]</strong>에서 스샷의 1번 칸 이름만 1개 맞춰주면 해당 스샷의 <strong>8~12개 카드 이름이 통째로 자동 정렬</strong>됩니다.</li>
-            <li>각 카드 왼쪽에 잘린 원본 썸네일이 함께 표시되므로 돌파·각성만 확인 후 <strong>[내 인벤토리에 일괄 반영하기]</strong>를 누르면 유니온·덱·룬·전환판정기에 한 번에 저장됩니다.</li>
+            <li>검수 화면 맨 위 <strong>[스샷별 #1, #2 첫 칸 맞춤]</strong>에서 1번 칸 이름만 맞추면 해당 스샷 전체 카드가 자동 정렬됩니다.</li>
           </ul>
         </div>`;
+    } else if (m === 'rune') {
+      guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
+        <li>인게임 <strong>[심연장비 ▸ 룬 사전 ▸ ALL 탭]</strong>에서 고대·영원·불멸 구간을 위에서 아래로 촬영해 올리세요.</li>
+        <li>상단 <code>ALL</code> 탭과 우하단 <code>등급 선택</code> 박스가 함께 보이게 찍으면 8열 전체가 정확히 락온됩니다.</li>
+        <li>[보유 중인 룬만 표시]를 켜고 찍으셨다면 스캐너 상단 토글을 ON으로 전환해 주세요.</li>
+      </ul></div>`;
+    } else if (m === 'core') {
+      guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
+        <li>인게임 <strong>[소울커넥트 ▸ 코어 도감]</strong> 화면을 스크롤하며 찍어 올리세요.</li>
+        <li>5등급 테두리 + 6색 구체로 OCR 없이 즉시 판별되며, 2개 중복 보유 코어는 검수 화면에서 <strong>[+중복]</strong>을 클릭해 표시하세요.</li>
+      </ul></div>`;
     } else {
-      document.getElementById('help_modal_body').innerHTML = `
-        <div style="font-size:13px; line-height:1.68;">
-          <ul>
-            <li><strong>룬 사전:</strong> [심연장비 ▸ 룬 사전 ▸ ALL 탭]에서 고대·영원·불멸 구간을 찍어 올리세요. 테두리 색으로 등급을, 자물쇠+밝기로 보유 여부를 자동 판별합니다.</li>
-            <li><strong>코어 도감:</strong> [소울커넥트 ▸ 코어 도감] 화면을 올리면 5등급 테두리 + 6색 구체로 OCR 없이 즉시 판별합니다. 2개 중복 보유 코어는 검수에서 <strong>[+중복]</strong>을 클릭하세요.</li>
-            <li><strong>보유 보석:</strong> [소울커넥트 ▸ 커넥트 ▸ 보석 탭] 우측 2열 리스트를 겹치지 않게 찍어 올리세요. 하급(갈색)·중급(초록)은 자동 제외되며, 검수 화면의 원본 썸네일을 보고 숫자만 가볍게 확인 후 반영하세요.</li>
-          </ul>
-        </div>`;
+      guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
+        <li>인게임 <strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2열 × 4줄 (총 8칸)</strong>과 상단 흰색 <code>보석</code> 탭이 온전히 보이도록 촬영하세요.</li>
+        <li>하급(갈색)·중급(초록)과 아래 5번째 잘린 줄은 자동으로 스킵됩니다.</li>
+        <li>맨 아래 보석을 찍느라 <strong>이전 스샷의 아랫줄이 윗줄에 다시 찍혀도 스크롤 겹침을 자동 감지해 중복 제외</strong>합니다. (남은 예외만 검수에서 ✕ 삭제해 주세요)</li>
+      </ul></div>`;
     }
-    document.getElementById('help_modal_overlay').style.display = 'flex';
+
+    const backBtnHtml = _ssReturnToScannerAfterHelp
+      ? `<div style="margin-top:14px; padding-top:12px; border-top:1px dashed #334155;">
+           <button type="button" class="ss-primary-btn" onclick="closeHelpModal()" style="padding:10px;">← 스캐너로 돌아가기</button>
+         </div>`
+      : '';
+
+    document.getElementById('help_modal_body').innerHTML = exampleHtml + guideHtml + backBtnHtml;
+    if (helpOverlay) helpOverlay.style.display = 'flex';
   }
 
   function renderScannerModeHeader() {
@@ -30193,9 +30463,10 @@
       gBox.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
           <div style="font-weight:900; color:#fde047;">${m.title}</div>
-          <button type="button" class="deck-act-btn" onclick="openScannerHowToModal('${SS_SCANNER.mode}')" style="padding:3px 9px; font-size:11px;">상세 사용법 보기</button>
+          <button type="button" class="ss-howto-glow-btn" onclick="openScannerHowToModal('${SS_SCANNER.mode}')">상세 사용법 보기</button>
         </div>
-        <div>${m.guide}</div>`;
+        <div>${m.guide}</div>
+        ${buildSsExampleCardHtml(SS_SCANNER.mode, false)}`;
     }
 
     const optBox = document.getElementById('ss_mode_options_box');
@@ -30216,7 +30487,6 @@
       optBox.innerHTML = parts.join('');
     }
 
-    // 수동 시작~끝 지정 패널 (스킬/영웅 && unitAutoMode === false 일 때만 표시)
     const manualBox = document.getElementById('ss_manual_range_box');
     if (manualBox) {
       if (isUnit && !SS_SCANNER.opts.unitAutoMode) {
@@ -30920,9 +31190,12 @@
     const hb = border.domH;
     if ((h >= 168 && h <= 212) || (hb >= 170 && hb <= 210)) return 'ancient';
     if ((h >= 95 && h <= 167) || (hb >= 95 && hb <= 167)) return 'eternal';
-    if (h >= 322 || h <= 14 || hb >= 322 || hb <= 12) {
-      // 불멸(마젠타/크림슨) vs 신화(주황) 구분
-      if (botGlow.b > botGlow.g + 6 || h >= 325 || hb >= 325 || (botGlow.r > 130 && botGlow.g < 75)) return 'immortal';
+    // 신화(주황/다홍: H 14~42°, G가 B보다 뚜렷하게 높음)는 무조건 other(SKIP) 처리
+    if ((hb >= 14 && hb <= 42 && border.g > border.b + 14) || (h >= 15 && h <= 42 && botGlow.g > botGlow.b + 14)) {
+      return 'other';
+    }
+    if (h >= 320 || h <= 13 || hb >= 320 || hb <= 13) {
+      if (botGlow.b >= botGlow.g - 6 || h >= 322 || hb >= 322 || (botGlow.r > 130 && botGlow.g < 78)) return 'immortal';
       return 'other';
     }
     return 'other';
@@ -31026,6 +31299,16 @@
     const debugCanvases = [];
     const korWorker = await ssGetOcrWorker('kor');
 
+    // ★ 인게임 [룬 사전 ▸ ALL 탭] 실제 순서: 등급(고대 ➔ 영원 ➔ 불멸) > 부위(방어구 ➔ 반지 ➔ 목걸이 ➔ 엠블렘 ➔ 심연장식 ➔ 무기)
+    const RUNE_TIER_ORDER = ['ancient', 'eternal', 'immortal'];
+    const RUNE_PART_ORDER = ['armor', 'ring', 'neck', 'emblem', 'abyss', 'weapon'];
+    const RUNE_SCAN_SEQ = [];
+    RUNE_TIER_ORDER.forEach(t => {
+      RUNE_PART_ORDER.forEach(p => {
+        RUNE_DB.forEach(r => { if (r.tier === t && r.part === p) RUNE_SCAN_SEQ.push(r); });
+      });
+    });
+
     const runeNameClean = s => (s || '').replace(/[^가-힣A-Za-z0-9]/g, '').toLowerCase();
     const matchRuneNameInTier = (ocrTxt, tier) => {
       const q = runeNameClean(ocrTxt);
@@ -31101,41 +31384,45 @@
           const { data: { text } } = await korWorker.recognize(nameCv);
           const m = matchRuneNameInTier(text, o.tier);
           if (m) {
-            const dbIdx = RUNE_DB.findIndex(r => r.id === m.rune.id);
-            if (dbIdx !== -1) anchorMatches.push({ gPos: o.cell.rIdx * 8 + o.cell.cIdx, dbIdx, score: m.score });
+            const seqIdx = RUNE_SCAN_SEQ.findIndex(r => r.id === m.rune.id);
+            if (seqIdx !== -1) anchorMatches.push({ gPos: o.cell.rIdx * 8 + o.cell.cIdx, seqIdx, score: m.score });
           }
         }
 
         const candOffsets = new Set();
-        anchorMatches.forEach(a => candOffsets.add(a.dbIdx - a.gPos));
-        if (candOffsets.size === 0) {
-          for (let off = -16; off < RUNE_DB.length; off++) candOffsets.add(off);
-        }
+        anchorMatches.forEach(a => candOffsets.add(a.seqIdx - a.gPos));
+        // 앵커가 섞여도 전 구간(신화+고대 경계 -32 ~ 끝)을 함께 후보로 검증해 100% 최적 락온!
+        for (let off = -32; off < RUNE_SCAN_SEQ.length; off++) candOffsets.add(off);
 
         let bestOff = 0, bestScore = -1e9;
         candOffsets.forEach(off => {
           let sc = 0;
           for (const o of obs) {
             const gPos = o.cell.rIdx * 8 + o.cell.cIdx;
-            const dbIdx = off + gPos;
-            if (dbIdx < 0) { sc += (o.tier === 'other') ? 1.0 : -3.0; continue; }
-            if (dbIdx >= RUNE_DB.length) { sc -= 2.5; continue; }
-            const r = RUNE_DB[dbIdx];
-            sc += (r.tier === o.tier) ? 3.2 : -2.8;
-            if (r.part === 'weapon' && o.isWeapRed) sc += 2.2;
-            if (r.part !== 'weapon' && o.isWeapRed) sc -= 1.0;
+            const seqIdx = off + gPos;
+            if (seqIdx < 0) {
+              // 고대 이전(신화 등급 이하) 영역: other(신화)이면 가산, 고대/영원이면 큰 감점!
+              sc += (o.tier === 'other') ? 2.8 : -4.0;
+              continue;
+            }
+            if (seqIdx >= RUNE_SCAN_SEQ.length) { sc -= 3.0; continue; }
+            const r = RUNE_SCAN_SEQ[seqIdx];
+            sc += (r.tier === o.tier) ? 3.4 : -3.2;
+            if (r.part === 'weapon' && o.isWeapRed) sc += 2.6;
+            if (r.part !== 'weapon' && o.isWeapRed) sc -= 1.2;
           }
-          anchorMatches.forEach(a => { if (a.dbIdx - a.gPos === off) sc += 7.5 * a.score; });
+          anchorMatches.forEach(a => { if (a.seqIdx - a.gPos === off) sc += 8.0 * a.score; });
           if (sc > bestScore) { bestScore = sc; bestOff = off; }
         });
 
         obs.forEach(o => {
-          const dbIdx = bestOff + (o.cell.rIdx * 8 + o.cell.cIdx);
-          if (dbIdx < 0 || dbIdx >= RUNE_DB.length || o.tier === 'other') {
+          const seqIdx = bestOff + (o.cell.rIdx * 8 + o.cell.cIdx);
+          // 고대 이전(신화 등급 등 seqIdx < 0) 또는 미지원 등급은 자동 SKIP!
+          if (seqIdx < 0 || seqIdx >= RUNE_SCAN_SEQ.length || o.tier === 'other') {
             dbgBoxes.push({ ...o.cell, color: '#64748b', label: 'SKIP' });
             return;
           }
-          const r = RUNE_DB[dbIdx];
+          const r = RUNE_SCAN_SEQ[seqIdx];
           const prev = foundMap.get(r.id);
           foundMap.set(r.id, { rune: r, owned: prev ? (prev.owned || o.owned) : o.owned, conf: 0.95 });
           dbgBoxes.push({ ...o.cell, color: o.owned ? '#34d399' : '#ef4444', label: `${r.name.slice(0, 3)}${o.owned ? 'O' : '🔒'}` });
@@ -32394,9 +32681,32 @@
     return bestV;
   }
 
+  // 두 보석 카드가 동일 카드인지 판별 (5개 속성 중 4개 이상 일치 + 등급 일치 시 동일 취급 -> 미세 OCR 오차에도 겹침 정확 탐지)
+  function ssIsSameGemCard(a, b) {
+    if (!a || !b || a.tier !== b.tier) return false;
+    let score = 0;
+    if (a.chain === b.chain) score++;
+    if (a.pt === b.pt) score++;
+    if (a.atk === b.atk) score++;
+    if (a.amp === b.amp) score++;
+    return score >= 3; // 등급 포함 5개 중 4개 이상 일치
+  }
+
+  // 두 보석 행(각 1~2장)이 동일한 스크롤 줄인지 판별
+  function ssIsSameGemRow(rowA, rowB) {
+    if (!rowA || !rowB || !rowA.length || !rowB.length) return false;
+    const n = Math.min(rowA.length, rowB.length);
+    let hits = 0;
+    for (let i = 0; i < n; i++) if (ssIsSameGemCard(rowA[i], rowB[i])) hits++;
+    return hits === n;
+  }
+
   async function scanGemImages(imgObjs) {
     const items = [];
     const debugCanvases = [];
+    const pageRowsList = []; // 스샷별 행(Row) 단위 결과 저장 (스크롤 겹침 자동 제거용)
+    let overlapSkipped = 0;
+
     const VALID_GEM_ATK = [0, 10, 20, 40, 50, 80, 100, 160, 200, 250, 300, 400, 500, 800, 1000, 1600, 2000, 2500, 4000, 5000];
     const VALID_GEM_AMP = [0, 100, 200, 250, 400, 500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 10000];
 
@@ -32404,12 +32714,14 @@
     try { engWorker = await ssGetOcrWorker('eng'); } catch (e) { engWorker = null; }
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(16 + (fi / imgObjs.length) * 78, `보유 보석 고정밀 분석 중 (${fi + 1}/${imgObjs.length}장)`, '[보석]탭 기준 2×4 격자 락온 + 3-Pass 다수결 OCR');
+      setScannerProgress(16 + (fi / imgObjs.length) * 78, `보유 보석 고정밀 분석 중 (${fi + 1}/${imgObjs.length}장)`, '[보석]탭 기준 2×4 격자 락온 + 3-Pass 다수결 OCR + 겹침 자동 제거');
       const imgObj = imgObjs[fi];
       const cells = ssDetectGemCardsByAnchors(imgObj);
       if (!cells.length) continue;
 
       const dbgBoxes = [];
+      const rowMap = new Map(); // rIdx -> [gemObj, ...]
+
       for (const cell of cells) {
         const { cx, px, ay, rG, rY, D } = cell.anchor;
 
@@ -32432,7 +32744,6 @@
           continue;
         }
 
-        // 초록 사슬 & 노랑 P 원형 영역만 기하학적으로 소거하고 숫자 영역은 여유 있게 크롭!
         const circleMasks = [
           { x: cx, y: ay, r: rG * 1.06 },
           { x: px, y: ay, r: rY * 1.06 }
@@ -32467,13 +32778,79 @@
         const lowConf = (!cRes.ok || !pRes.ok);
         const tierShort = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' }[tier] || tier;
         const cropUrl = ssCropThumbDataUrl(imgObj.canvas, cell, 190, 88);
-        items.push({ id: `ssg_${Date.now()}_${items.length}`, tier, chain: cRes.val, pt: pRes.val, atk, amp: finalAmp, lowConf, cropUrl });
-        dbgBoxes.push({ ...cell, color: lowConf ? '#f59e0b' : '#34d399', label: `${tierShort} ${cRes.val}/${pRes.val}P` });
+        const gemObj = {
+          id: `ssg_${Date.now()}_${fi}_${cell.rIdx}_${cell.cIdx}`,
+          tier, chain: cRes.val, pt: pRes.val, atk, amp: finalAmp, lowConf, cropUrl,
+          _cell: cell, _tierShort: tierShort
+        };
+        if (!rowMap.has(cell.rIdx)) rowMap.set(cell.rIdx, []);
+        rowMap.get(cell.rIdx).push(gemObj);
+      }
+
+      const curRows = Array.from(rowMap.keys()).sort((a, b) => a - b).map(rk => rowMap.get(rk));
+
+      // ★ 스크롤 겹침 & 동일 스샷 중복 자동 탐지 (같은 스샷 내 동일 스펙 보석은 절대 건드리지 않음!)
+      let skipTopRows = 0;
+      if (pageRowsList.length > 0 && curRows.length > 0) {
+        // 1) 실수로 같은 스샷을 2번 올린 경우(이전 어느 스샷과 75% 이상 행 일치) 통째로 스킵
+        const isWholeDup = pageRowsList.some(prevRows => {
+          if (prevRows.length !== curRows.length) return false;
+          let sameR = 0;
+          for (let r = 0; r < curRows.length; r++) if (ssIsSameGemRow(prevRows[r], curRows[r])) sameR++;
+          return sameR >= Math.max(2, Math.ceil(curRows.length * 0.75));
+        });
+
+        if (isWholeDup) {
+          skipTopRows = curRows.length;
+        } else {
+          // 2) 직전 스샷의 아래 k줄(k = 최대 4줄..1줄)과 현재 스샷의 위 k줄이 순서대로 일치하면 겹친 앞 k줄 자동 스킵!
+          const prevRows = pageRowsList[pageRowsList.length - 1];
+          const maxK = Math.min(prevRows.length, curRows.length);
+          for (let k = maxK; k >= 1; k--) {
+            let matchRows = 0, exactCards = 0, totalCards = 0;
+            for (let j = 0; j < k; j++) {
+              const pRow = prevRows[prevRows.length - k + j];
+              const cRow = curRows[j];
+              if (ssIsSameGemRow(pRow, cRow)) matchRows++;
+              const m = Math.min(pRow.length, cRow.length);
+              for (let c = 0; c < m; c++) {
+                totalCards++;
+                if (pRow[c].tier === cRow[c].tier && pRow[c].chain === cRow[c].chain && pRow[c].pt === cRow[c].pt && pRow[c].atk === cRow[c].atk && pRow[c].amp === cRow[c].amp) {
+                  exactCards++;
+                }
+              }
+            }
+            // k>=2줄 연속 일치(1줄 미세 오차 허용) OR k=1줄(2개 카드 5속성 완전 일치) 시 스크롤 겹침 확정!
+            const isOverlap = (k >= 2 && matchRows >= k - (k >= 3 ? 1 : 0)) || (k === 1 && matchRows === 1 && exactCards === totalCards && totalCards >= 2);
+            if (isOverlap) {
+              skipTopRows = k;
+              break;
+            }
+          }
+        }
+      }
+
+      curRows.forEach((rowArr, rPos) => {
+        const isSkippedRow = rPos < skipTopRows;
+        rowArr.forEach(g => {
+          if (isSkippedRow) {
+            overlapSkipped++;
+            dbgBoxes.push({ ...g._cell, color: '#94a3b8', label: '겹침제외' });
+          } else {
+            const { _cell, _tierShort, ...cleanGem } = g;
+            items.push(cleanGem);
+            dbgBoxes.push({ ..._cell, color: g.lowConf ? '#f59e0b' : '#34d399', label: `${_tierShort} ${g.chain}/${g.pt}P` });
+          }
+        });
+      });
+
+      if (curRows.length > 0 && skipTopRows < curRows.length) {
+        pageRowsList.push(curRows);
       }
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
     }
 
-    return { type: 'gem', items, debugCanvases };
+    return { type: 'gem', items, overlapSkipped, debugCanvases };
   }
 
   // ==================== 메인 실행 파이프라인 & 3단계 검수 UI ====================
@@ -32515,9 +32892,13 @@
     const body = document.getElementById('ss_review_body');
     const titleEl = document.getElementById('ss_rev_summary_title');
     const dbgRow = document.getElementById('ss_debug_preview_row');
+    const dbgWrap = document.getElementById('ss_debug_canvas_wrap');
     if (dbgRow) {
       dbgRow.innerHTML = '';
       SS_SCANNER.debugCanvases.forEach(cv => dbgRow.appendChild(cv));
+    }
+    if (dbgWrap) {
+      dbgWrap.style.display = SS_SCANNER.debugCanvases.length ? 'block' : 'none';
     }
     if (!res || !body) return;
 
@@ -32596,7 +32977,8 @@
 
     if (res.type === 'gem') {
       const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
-      titleEl.innerText = `보유 보석 ${res.items.length}개 추출 완료 (노란 테두리는 숫자 확인 권장)`;
+      const ovTxt = res.overlapSkipped > 0 ? ` · 스크롤 겹침 ${res.overlapSkipped}개 자동 제외됨` : '';
+      titleEl.innerText = `보유 보석 ${res.items.length}개 추출 완료${ovTxt} (노란 테두리는 숫자 확인 권장)`;
       if (!res.items.length) {
         body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 상급~고대 보석이 없습니다. [소울커넥트 ▸ 커넥트 ▸ 보석 탭] 화면인지 확인해 주세요.</div>`;
         return;
@@ -32782,6 +33164,21 @@
     initPwaInstallPrompt();
     initMobileSwipeBackGesture();
     initSmartFloatingDrawers();
+    initModalScrollLockObserver();
+    injectInlineScannerExamples();
+  }
+
+  // 모든 팝업 모달(.help-modal-overlay) 열림 상태를 자동 감시해 뒷배경(body) 모바일 스크롤 밀림 100% 차단!
+  function initModalScrollLockObserver() {
+    const syncLock = () => {
+      const anyOpen = Array.from(document.querySelectorAll('.help-modal-overlay')).some(el => el.style.display === 'flex' || el.style.display === 'block');
+      document.documentElement.classList.toggle('shk-modal-open', anyOpen);
+    };
+    const obs = new MutationObserver(syncLock);
+    document.querySelectorAll('.help-modal-overlay').forEach(el => {
+      obs.observe(el, { attributes: true, attributeFilter: ['style'] });
+    });
+    syncLock();
   }
 
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initAllOnStartup);
