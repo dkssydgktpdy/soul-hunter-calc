@@ -51,7 +51,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -89,6 +89,14 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
@@ -19736,9 +19744,36 @@
     const tipAwk = (userSp && userSp.owned) ? userSp.awk : (awkNum > 0 ? awkNum : 3);
     const safeClean = cleanName.replace(/'/g, "\\'");
     const multBadgeTxt = GUIDE_UNIT_MULT_BADGE_MAP[cleanName] || '';
-    const multBadgeHtml = multBadgeTxt
+    let multBadgeHtml = multBadgeTxt
       ? `<div style="margin-top:3px; padding:1.5px 6px; border-radius:5px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:10px; font-weight:800; line-height:1.25;">${multBadgeTxt}</div>`
       : '';
+
+    if (!isSkill && cleanName === '솔라리스') {
+      // 솔라리스 단독(9돌 16배 · 3각 391배) vs 오버드라이브 동시 사용 시(패시브 1칸 환산 + 내 보유 스펙 계산)
+      const mySol = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName('hero', '솔라리스') : null;
+      const myOv  = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName('skill', '오버드라이브') : null;
+      const calcSolM = (b, a) => b < 9 ? 1.5 : (1 + 15 * (1 + (a >= 1 ? 2 : 0) + (a >= 2 ? 6 : 0) + (a >= 3 ? 17 : 0)));
+      const calcOvM  = (b, a) => {
+        const lv = calcAutoUnionLevel(b, a);
+        const base = 50 + 2.5 * lv;
+        const inc = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
+        const amp = 1 + (a >= 1 ? 1.0 : 0) + (a >= 2 ? 2.3 : 0) + (a >= 3 ? 5.0 : 0);
+        return 1 + (base * inc * amp) / 100;
+      };
+      const maxSol = 391, maxOv1 = calcOvM(10, 3); // 303.25배 (패시브 1칸 기준)
+      const maxComb1 = maxSol * maxOv1;            // 약 11.86만배 (패시브 1칸 환산)
+      let mySpecLine = '';
+      if (mySol?.owned && myOv?.owned) {
+        const ms = calcSolM(mySol.brk, mySol.awk);
+        const mo = calcOvM(myOv.brk, myOv.awk);
+        mySpecLine = `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed rgba(250,204,21,0.35); color:#fde047;">내 스펙: 단독 ${ms.toFixed(0)}배 × 옵드(1칸) ${mo.toFixed(1)}배 = <strong>${formatKoreanNumber(Math.round(ms * mo))}배</strong></div>`;
+      }
+      multBadgeHtml = `<div style="margin-top:4px; padding:4px 6px; border-radius:6px; background:rgba(15,23,42,0.72); border:1px solid rgba(52,211,153,0.45); font-size:9.5px; line-height:1.38; text-align:left; width:100%;">
+        <div style="color:#6ee7b7; font-weight:800;">• 솔라리스 단독 배율: 9돌 16배 · 3각 391배</div>
+        <div style="color:#7dd3fc; font-weight:800;">• 오버3각 동시 사용: 1패시브 환산 <strong>약 ${formatKoreanNumber(Math.round(maxComb1))}배</strong> <span style="opacity:0.85;">(391×303배 · 5고패 동시증폭)</span></div>
+        ${mySpecLine}
+      </div>`;
+    }
 
     return `<div class="build-slot-item deck-qcard-tip ${cls}" style="cursor:pointer;"
       onclick="showDeckTooltip(event,'${typeStr}','${safeClean}',${tipBrk},${tipAwk})"
@@ -30893,8 +30928,101 @@
     return 'other';
   }
 
+  // ★ [룬 사전] 8열 리스트 경계 랜드마크 검출: 좌상단 금색 [ALL] 탭 & 우하단 [등급 선택] 드롭다운
+  function ssDetectRuneListBounds(imgObj, tb) {
+    const { data, w, h } = imgObj;
+
+    // 1. 금색 테두리 [ALL] 필터 탭 검출 (x: 34%~56%, y: 10%~30%)
+    const ax1 = tb.x1 + Math.floor(tb.w * 0.34), ax2 = tb.x1 + Math.floor(tb.w * 0.56);
+    const ay1 = tb.y1 + Math.floor(tb.h * 0.10), ay2 = tb.y1 + Math.floor(tb.h * 0.30);
+    const isGoldPill = (x, y) => {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      return r >= 165 && g >= 140 && b >= 75 && b <= 155 && (r - b) >= 35;
+    };
+
+    const yGoldCnt = new Int32Array(h);
+    for (let y = ay1; y <= ay2; y++) {
+      let c = 0;
+      for (let x = ax1; x <= ax2; x += 2) if (isGoldPill(x, y)) c++;
+      yGoldCnt[y] = c * 2;
+    }
+
+    const minGoldW = Math.round(tb.w * 0.035);
+    let allLeft = -1, allBot = -1;
+    let gTop = -1;
+    for (let y = ay1; y <= ay2; y++) {
+      if (yGoldCnt[y] >= minGoldW) { gTop = y; break; }
+    }
+    if (gTop !== -1) {
+      let gBot = gTop;
+      const maxPillH = Math.round(tb.h * 0.082);
+      for (let y = gTop; y <= Math.min(ay2, gTop + maxPillH); y++) {
+        if (yGoldCnt[y] >= minGoldW) gBot = y;
+      }
+      if (gBot - gTop >= Math.max(10, Math.round(tb.h * 0.024))) {
+        allBot = gBot;
+        let minGX = ax2;
+        for (let y = gTop; y <= gBot; y += 2) {
+          for (let x = ax1; x <= ax2; x++) {
+            if (isGoldPill(x, y)) { if (x < minGX) minGX = x; break; }
+          }
+        }
+        if (minGX < ax2 - 10) allLeft = minGX;
+      }
+    }
+
+    // 2. 우하단 [등급 선택] 박스 우측 끝 & 상단선 검출 (x: 68%~96%, y: 78%~96%)
+    const dx1 = tb.x1 + Math.floor(tb.w * 0.68), dx2 = tb.x1 + Math.floor(tb.w * 0.96);
+    const dy1 = tb.y1 + Math.floor(tb.h * 0.78), dy2 = tb.y1 + Math.floor(tb.h * 0.96);
+    const isDropBorder = (x, y) => {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      return b >= r + 10 && b >= 95 && b <= 185 && g >= 72 && g <= 155 && r >= 52 && r <= 140;
+    };
+    const yDropCnt = new Int32Array(h);
+    for (let y = dy1; y <= dy2; y++) {
+      let c = 0;
+      for (let x = dx1; x <= dx2; x += 2) if (isDropBorder(x, y)) c++;
+      yDropCnt[y] = c * 2;
+    }
+    let dropTop = -1, dropRight = -1;
+    const minDropW = Math.round(tb.w * 0.11);
+    for (let y = dy1; y <= dy2; y++) {
+      if (yDropCnt[y] >= minDropW) {
+        dropTop = y;
+        let rx = dx2;
+        while (rx > dx1 && !isDropBorder(rx, y)) rx--;
+        dropRight = rx;
+        break;
+      }
+    }
+
+    // 3. 우측 상단 모달 닫기 노란 X 버튼 보조 검증 (모달 우측 끝선)
+    let modalXRight = -1;
+    const xbx1 = tb.x1 + Math.floor(tb.w * 0.80), xbx2 = tb.x1 + Math.floor(tb.w * 0.94);
+    const xby1 = tb.y1 + Math.floor(tb.h * 0.03), xby2 = tb.y1 + Math.floor(tb.h * 0.14);
+    for (let x = xbx2; x >= xbx1; x--) {
+      let hits = 0;
+      for (let y = xby1; y <= xby2; y += 2) {
+        const i = (y * w + x) * 4;
+        if (data[i] >= 200 && data[i + 1] >= 165 && data[i + 2] <= 110) hits++;
+      }
+      if (hits >= 4) { modalXRight = x; break; }
+    }
+
+    const roiX1 = allLeft !== -1 ? Math.max(tb.x1, allLeft - 2) : (tb.x1 + Math.floor(tb.w * 0.405));
+    let roiX2 = (dropRight !== -1 && dropRight > roiX1 + tb.w * 0.36) ? (dropRight + 2) : -1;
+    if (roiX2 === -1 && modalXRight !== -1 && modalXRight > roiX1 + tb.w * 0.36) roiX2 = modalXRight + 4;
+    if (roiX2 === -1) roiX2 = tb.x1 + Math.floor(tb.w * 0.908);
+
+    const roiY1 = allBot !== -1 ? (allBot + 4) : (tb.y1 + Math.floor(tb.h * 0.225));
+    const roiY2 = (dropTop !== -1 && dropTop > roiY1 + tb.h * 0.35) ? (dropTop - 10) : (tb.y1 + Math.floor(tb.h * 0.84));
+    return { roiX1: roiX1 / w, roiX2: Math.min(w - 1, roiX2) / w, roiY1: roiY1 / h, roiY2: Math.min(h - 1, roiY2) / h };
+  }
+
   async function scanRuneImages(imgObjs) {
-    const foundMap = new Map(); // runeId -> { rune, owned, conf }
+    const foundMap = new Map();
     const debugCanvases = [];
     const korWorker = await ssGetOcrWorker('kor');
 
@@ -30911,16 +31039,22 @@
         const sim = 1 - dist / Math.max(q.length, rn.length);
         if (sim > bestScore) { bestScore = sim; best = r; }
       }
-      return bestScore >= 0.42 ? { rune: best, score: bestScore } : null;
+      return bestScore >= 0.40 ? { rune: best, score: bestScore } : null;
     };
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(22 + (fi / imgObjs.length) * 72, `룬 사전 분석 중 (${fi + 1}/${imgObjs.length}장)`, '8열 격자 + 등급 프레임색 + 자물쇠 + 이름 앵커 매칭');
+      setScannerProgress(22 + (fi / imgObjs.length) * 72, `룬 사전 고정밀 분석 중 (${fi + 1}/${imgObjs.length}장)`, '[ALL]·[등급선택] 8열 락온 + 6-앵커 한글 매칭');
       const imgObj = imgObjs[fi];
+      const tb = ssTrimLetterbox(imgObj);
+      const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.20;
+      const rb = isFullLandscape
+        ? ssDetectRuneListBounds(imgObj, tb)
+        : { roiX1: 0.01, roiX2: 0.99, roiY1: 0.01, roiY2: 0.99 };
+
       const grid = ssDetectPeriodicGrid(imgObj, {
-        roiX1: 0.36, roiX2: 0.96, roiY1: 0.25, roiY2: 0.78,
-        nCols: 8, cardFillRatio: 0.85, rowThresh: 0.22,
-        minH_ratio: 0.85, maxH_ratio: 1.50, squareCard: true, squareAspect: 1.0, estRowH_ratio: 1.24
+        roiX1: rb.roiX1, roiX2: rb.roiX2, roiY1: rb.roiY1, roiY2: rb.roiY2,
+        nCols: 8, cardFillRatio: 0.86, rowThresh: 0.22,
+        minH_ratio: 0.82, maxH_ratio: 1.52, squareCard: true, squareAspect: 1.0, estRowH_ratio: 1.26
       });
       if (!grid.cells.length) continue;
 
@@ -30931,17 +31065,15 @@
         const overall = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.1, cell.y + cell.h * 0.1, cell.x + cell.w * 0.9, cell.y + cell.h * 0.9, 2);
         const tier = ssClassifyRuneTier(border, botGlow);
         const isWeapRed = (center.r > 135 && center.r - center.b > 45 && center.r - center.g > 35);
-        // 미보유 자물쇠: 전체 밝기 어둡고 중앙에 흰색 자물쇠 픽셀 집중
         const isLocked = !SS_SCANNER.opts.runeOwnedOnly && (overall.v < 0.44 || (overall.v < 0.54 && center.whiteRatio > 0.045));
         return { cell, tier, isWeapRed, owned: !isLocked };
       });
 
       const dbgBoxes = [];
       if (SS_SCANNER.opts.runeOwnedOnly) {
-        // [보유 중인 룬만 표시] 모드: 유효 등급 카드 이름 개별 OCR
         for (const o of obs) {
           if (o.tier === 'other') continue;
-          const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.28), 3, 150);
+          const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.30), 3, 145);
           const { data: { text } } = await korWorker.recognize(nameCv);
           const matched = matchRuneNameInTier(text, o.tier);
           if (matched) {
@@ -30952,18 +31084,20 @@
           }
         }
       } else {
-        // ALL 탭 기본 모드: 대표 4개 앵커 이름 OCR + RUNE_DB 전체 시퀀스(고대85+영원95+불멸89) 정밀 정렬!
         const validObs = obs.filter(o => o.tier !== 'other');
+        // 최대 6개 앵커 고르게 분산 OCR (정확도 극대화)
         const anchorIndices = [];
         if (validObs.length > 0) {
-          [0, Math.floor(validObs.length / 3), Math.floor(validObs.length * 2 / 3), validObs.length - 1].forEach(i => {
-            if (!anchorIndices.includes(i)) anchorIndices.push(i);
-          });
+          const sampleN = Math.min(6, validObs.length);
+          for (let k = 0; k < sampleN; k++) {
+            const idx = Math.round((k / Math.max(1, sampleN - 1)) * (validObs.length - 1));
+            if (!anchorIndices.includes(idx)) anchorIndices.push(idx);
+          }
         }
         const anchorMatches = [];
         for (const ai of anchorIndices) {
           const o = validObs[ai];
-          const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.28), 3, 150);
+          const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.30), 3, 145);
           const { data: { text } } = await korWorker.recognize(nameCv);
           const m = matchRuneNameInTier(text, o.tier);
           if (m) {
@@ -30972,10 +31106,8 @@
           }
         }
 
-        // 시퀀스 오프셋 결정 (앵커 + 전체 등급/무기 패턴 일치 점수)
         const candOffsets = new Set();
         anchorMatches.forEach(a => candOffsets.add(a.dbIdx - a.gPos));
-        // 앵커가 없더라도 등급 전환점 기준 전체 스캔 백업
         if (candOffsets.size === 0) {
           for (let off = -16; off < RUNE_DB.length; off++) candOffsets.add(off);
         }
@@ -30986,17 +31118,14 @@
           for (const o of obs) {
             const gPos = o.cell.rIdx * 8 + o.cell.cIdx;
             const dbIdx = off + gPos;
-            if (dbIdx < 0) {
-              sc += (o.tier === 'other') ? 1.0 : -3.0;
-              continue;
-            }
+            if (dbIdx < 0) { sc += (o.tier === 'other') ? 1.0 : -3.0; continue; }
             if (dbIdx >= RUNE_DB.length) { sc -= 2.5; continue; }
             const r = RUNE_DB[dbIdx];
-            sc += (r.tier === o.tier) ? 3.0 : -2.5;
-            if (r.part === 'weapon' && o.isWeapRed) sc += 2.0;
+            sc += (r.tier === o.tier) ? 3.2 : -2.8;
+            if (r.part === 'weapon' && o.isWeapRed) sc += 2.2;
             if (r.part !== 'weapon' && o.isWeapRed) sc -= 1.0;
           }
-          anchorMatches.forEach(a => { if (a.dbIdx - a.gPos === off) sc += 6.0 * a.score; });
+          anchorMatches.forEach(a => { if (a.dbIdx - a.gPos === off) sc += 7.5 * a.score; });
           if (sc > bestScore) { bestScore = sc; bestOff = off; }
         });
 
@@ -31042,13 +31171,13 @@
   function ssDetectUnitListBounds(imgObj, tb) {
     const { data, w, h } = imgObj;
 
-    // 1. 금색 테두리 [ALL] 필터 탭 검출 (x: 50%~72%, y: 14%~36%)
+    // 1. 베이지-골드 테두리 [ALL] 필터 탭 검출 (x: 50%~72%, y: 12%~30% · 신화 주황 테두리 b<75 완전 배제!)
     const ax1 = tb.x1 + Math.floor(tb.w * 0.50), ax2 = tb.x1 + Math.floor(tb.w * 0.72);
-    const ay1 = tb.y1 + Math.floor(tb.h * 0.14), ay2 = tb.y1 + Math.floor(tb.h * 0.36);
+    const ay1 = tb.y1 + Math.floor(tb.h * 0.12), ay2 = tb.y1 + Math.floor(tb.h * 0.30);
     const isGoldPill = (x, y) => {
       const i = (y * w + x) * 4;
       const r = data[i], g = data[i + 1], b = data[i + 2];
-      return r >= 158 && g >= 132 && b <= 135 && (r - b) >= 35;
+      return r >= 165 && g >= 140 && b >= 75 && b <= 155 && (r - b) >= 35;
     };
 
     const yGoldCnt = new Int32Array(h);
@@ -31058,22 +31187,19 @@
       yGoldCnt[y] = c * 2;
     }
 
-    // ALL 탭의 상단 금색선 + 하단 금색선 구간 찾기
-    const minGoldW = Math.round(tb.w * 0.045);
+    const minGoldW = Math.round(tb.w * 0.042);
     const goldRows = [];
     for (let y = ay1; y <= ay2; y++) if (yGoldCnt[y] >= minGoldW) goldRows.push(y);
 
     let allLeft = -1, allBot = -1;
     if (goldRows.length >= 2) {
       const gTop = goldRows[0];
-      // gTop에서 tb.h * 0.075 이내의 가장 아래 금색선 = ALL 알약 하단선
       let gBot = gTop;
       for (const y of goldRows) {
-        if (y - gTop <= Math.round(tb.h * 0.085)) gBot = y;
+        if (y - gTop <= Math.round(tb.h * 0.074)) gBot = y;
       }
       if (gBot - gTop >= Math.max(10, Math.round(tb.h * 0.022))) {
         allBot = gBot;
-        // 알약 좌측 끝 X 좌표 찾기
         let minGX = ax2;
         for (let y = gTop; y <= gBot; y += 2) {
           for (let x = ax1; x <= ax2; x++) {
@@ -31282,6 +31408,25 @@
       if (pickedYs.every(py => Math.abs(py - c.y) >= minRowDist)) pickedYs.push(c.y);
     }
     pickedYs.sort((a, b) => a - b);
+
+    // 1번째 줄이 roiY1에 바짝 붙어 놓친 경우, 행 간격(estStepY ≈ 1.38*bestCW)으로 위쪽 1번째 줄 자동 복원
+    if (pickedYs.length >= 1) {
+      let estStepY = Math.round(bestCW * 1.38);
+      if (pickedYs.length >= 2) estStepY = pickedYs[1] - pickedYs[0];
+      const candTopY = pickedYs[0] - estStepY;
+      if (candTopY >= roiY1 - 4 && candTopY < pickedYs[0] - minRowDist + 4) {
+        // 해당 위치 주변 ±10px에서 가장 강한 상단 테두리 스냅 후 카드 내부가 채워져 있으면 1번째 줄로 복원
+        let bestUpY = candTopY, bestUpSc = -1;
+        for (let y = Math.max(roiY1, candTopY - 12); y <= Math.min(h - bestCW - 2, candTopY + 12); y++) {
+          const fillAvg = (rowFill[y + Math.round(bestCW * 0.25)] + rowFill[y + Math.round(bestCW * 0.55)]) * 0.5;
+          const sc = rowBorder[y] * 1.8 + fillAvg * 2.0;
+          if (sc > bestUpSc) { bestUpSc = sc; bestUpY = y; }
+        }
+        if (bestUpSc >= 1.5 && rowFill[bestUpY + Math.round(bestCW * 0.45)] >= 0.45) {
+          pickedYs.unshift(bestUpY);
+        }
+      }
+    }
 
     if (!pickedYs.length) {
       return isFullLandscape ? ssDetectUnitSquareCells(imgObj, true) : { cells: [], cols: [], cardW: 0 };
