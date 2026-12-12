@@ -5829,6 +5829,67 @@
       color: revert !important;
     }
 
+    /* 조건 설정 배너 은은한 강조 글로우 (전 도우미 공용 · 다크/라이트 대응) */
+    .cond-banner-glow {
+      border: 1.5px solid #38bdf8 !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.24), 0 0 8px rgba(250, 204, 21, 0.14), inset 0 0 14px rgba(56, 189, 248, 0.08) !important;
+    }
+    html.theme-light .cond-banner-glow {
+      border: 1.5px solid #0284c7 !important;
+      background: linear-gradient(145deg, #f0f9ff 0%, #eff6ff 100%) !important;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14), 0 4px 16px rgba(2, 132, 199, 0.16) !important;
+    }
+
+    /* 1번 해결: 조건 설정 팝업 1·2·3탭 바 & 라디오 스위치 라이트 모드 완벽 보정 */
+    html.theme-light .cond-modal-tabs {
+      background: #dbe3ee !important;
+      border-color: #94a3b8 !important;
+    }
+    html.theme-light .cond-modal-tab-btn {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    html.theme-light .cond-modal-tab-btn:hover {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .cond-modal-tab-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
+    }
+    html.theme-light .help-modal-box .seg-pill-btn {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #1e293b !important;
+    }
+    html.theme-light .help-modal-box .seg-pill-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .help-modal-box .gem-tier-pill.selected {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #0369a1 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .help-modal-box .neon-toggle-track {
+      background: #cbd5e1 !important;
+      border-color: #94a3b8 !important;
+    }
+    html.theme-light .help-modal-box .neon-toggle-input:checked ~ .neon-toggle-right .neon-toggle-track {
+      background: #10b981 !important;
+      border-color: #059669 !important;
+    }
+    html.theme-light #helper_cond_guide_modal_overlay .help-modal-box {
+      background: #ffffff !important;
+      border: 2px solid #0284c7 !important;
+      color: #0f172a !important;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.24) !important;
+    }
+
     /* 2번 해결: 3각 필독 경고 모달 라이트 모드 고대비 스타일링 */
     html.theme-light #awk_1st_warn_modal_overlay .help-modal-box {
       background: #ffffff !important;
@@ -9835,10 +9896,13 @@
 
             <div class="grid-2" style="gap:10px; margin-bottom:4px;">
               <!-- 좌: 코어 조건 설정 카드 -->
-              <div class="cond-action-card" onclick="openScCondModal()">
+              <div class="cond-action-card cond-banner-glow" onclick="openScCondModal()">
                 <div class="cond-action-head">
                   <div>
-                    <div style="font-size:13.5px; font-weight:900; color:#ffffff;">1. 코어 발동 조건 설정</div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+                      <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
+                      <span style="font-size:13.5px; font-weight:900; color:#ffffff;">1. 코어 발동 조건 설정</span>
+                    </div>
                     <div style="font-size:11px; color:#94a3b8;">도감 · 전직 · 승급 · 보스 · 스테이지 · 던전</div>
                   </div>
                   <span class="cond-action-cta"><span class="cond-cta-dot"></span><span>조건 설정 ➔</span></span>
@@ -10046,9 +10110,12 @@
             </div>
 
             <!-- 조건 토글 & 자동 연동 바 -->
-            <div style="background:#0b1120; border:1.5px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+            <div class="cond-banner-glow" style="background:#0b1120; border-radius:12px; padding:12px 14px; margin-bottom:14px;">
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <strong style="font-size:13px; color:#fde047;">몬스터 카드 발동 조건 (인벤토리 · 유니온 · 소울커넥트 자동 연동)</strong>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
+                  <strong style="font-size:13px; color:#fde047;">몬스터 카드 발동 조건 (인벤토리 · 유니온 · 소울 자동 연동)</strong>
+                </div>
                 <button type="button" onclick="syncMcardCondFromInventory(true)" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:7px; cursor:pointer;">내 인벤토리/유니온/소울에서 다시 불러오기</button>
               </div>
               <div class="grid-3" style="gap:8px; margin-bottom:8px;">
@@ -10156,9 +10223,10 @@
             </div>
 
             <!-- 2. 캐릭터 레벨(CP) & 3차 전직 조건 토글 -->
-            <div style="background:#0b1120; border:1.5px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+            <div class="cond-banner-glow" style="background:#0b1120; border-radius:12px; padding:12px 14px; margin-bottom:14px;">
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
                   <strong style="font-size:13px; color:#fde047;">현재 캐릭터 레벨 (CP = 레벨×1):</strong>
                   <input type="number" id="bt_char_lv_input" value="25000" min="10000" max="50000" step="500" oninput="onBasicTraitLvInput(this.value)" onblur="onBasicTraitLvBlur(this)" style="width:104px; padding:6px 8px; font-size:14.5px; font-weight:900; text-align:center; color:#38bdf8;">
                   <span style="font-size:11px; color:#94a3b8;">(10,000 미만 입력 시 자동 10,000 보정 · 전체 해금 기준)</span>
@@ -10270,7 +10338,7 @@
             </div>
 
             <!-- 조건 토글 바 -->
-            <div style="background:#0b1120; padding:10px 12px; border-radius:10px; border:1px solid #334155; margin-bottom:14px;" id="deck_cond_controls_box"></div>
+            <div class="cond-banner-glow" style="background:#0b1120; padding:10px 12px; border-radius:10px; margin-bottom:14px;" id="deck_cond_controls_box"></div>
 
             <!-- 메인 추천 보드 (상단 액션 버튼 + 변경 글로우 배너 + 상태이상 3종 + PC 좌/우 분할) -->
             <div class="deck-board-panel">
@@ -10526,10 +10594,13 @@
             <span class="step-section-sub">정확한 룬 추천을 위해 먼저 설정하세요</span>
           </div>
 
-          <div class="cond-action-card" onclick="openRuneCondModal()" style="margin-bottom:10px;">
+          <div class="cond-action-card cond-banner-glow" onclick="openRuneCondModal()" style="margin-bottom:10px;">
             <div class="cond-action-head" style="flex-wrap:wrap;">
               <div>
-                <div style="font-size:13.5px; font-weight:900; color:#ffffff;">내 캐릭터 스펙 조건 <small style="color:#34d399; font-weight:700;">(자동저장 · 불멸도감 <span id="rc_imm_collect_display">0</span>종)</small></div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+                  <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
+                  <span style="font-size:13.5px; font-weight:900; color:#ffffff;">내 캐릭터 스펙 조건 <small style="color:#34d399; font-weight:700;">(불멸도감 <span id="rc_imm_collect_display">0</span>종)</small></span>
+                </div>
                 <div style="font-size:11px; color:#94a3b8;">엘리시아 · 오버드라이브 · 가호 · 연마 · 출혈 등 미달성 룬 자동 필터링</div>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -10762,6 +10833,28 @@
     </div>
 
   </div><!-- /.container -->
+
+  <!-- 도우미 진입 시 [조건 설정 필수 안내] 공용 모달 -->
+  <div class="help-modal-overlay" id="helper_cond_guide_modal_overlay" style="z-index: 10016;" onclick="if(event.target===this) closeHelperCondGuideModal(false)">
+    <div class="help-modal-box" style="max-width: 540px; max-height: 90vh; overflow-y: auto; border: 2px solid #38bdf8; background: linear-gradient(165deg, #0f172a 0%, #16223b 60%, #0b1120 100%); padding: 20px;" onclick="event.stopPropagation()">
+      <div class="help-modal-header" style="margin-bottom: 11px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="newbie-star-pill">★ 필수 확인</span>
+          <span class="help-modal-title" id="hcg_modal_title" style="font-size:16.5px; color:#fde047;">조건 설정을 먼저 맞춰주세요!</span>
+        </div>
+        <button type="button" class="help-modal-close" onclick="closeHelperCondGuideModal(false)">✕</button>
+      </div>
+      <div id="hcg_modal_desc" style="font-size:13px; color:#e2e8f0; line-height:1.65; background:rgba(15,23,42,0.75); border:1px solid #334155; border-radius:10px; padding:11px 13px; margin-bottom:12px;"></div>
+      <div id="hcg_modal_img_wrap" style="background:#090d16; border:1.5px solid #334155; border-radius:10px; padding:8px; margin-bottom:12px; text-align:center;">
+        <img id="hcg_modal_img" src="" alt="조건 설정 위치 안내" style="max-width:100%; max-height:280px; object-fit:contain; border-radius:7px; display:block; margin:0 auto;">
+        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">위 표시된 조건 설정 영역을 본인 스펙에 맞게 설정한 뒤 추천 결과를 확인해 주세요.</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="closeHelperCondGuideModal(true)" style="flex:0.85; background:#1e293b; border:1.5px solid #64748b; color:#cbd5e1; font-size:12.5px; font-weight:800; padding:11px 8px; border-radius:10px; cursor:pointer;">다시 보지 않기</button>
+        <button type="button" onclick="closeHelperCondGuideModal(false)" style="flex:1.35; background:linear-gradient(135deg, #0284c7 0%, #2563eb 100%); border:1.5px solid #7dd3fc; color:#ffffff; font-size:13px; font-weight:900; padding:11px 10px; border-radius:10px; cursor:pointer;">확인했습니다</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 각성 우선순위 진입 시 [1각 골고루 도배 필수] 필독 경고 모달 -->
     <div class="help-modal-overlay" id="awk_1st_warn_modal_overlay" style="z-index: 10015;" onclick="if(event.target===this) closeAwk1stWarnModal()">
@@ -11394,13 +11487,14 @@
     if (calcTabId === 'tab-connect') {
       renderConnectAccordions();
       calculateBestConnectLoadout();
+      maybeOpenHelperCondModal('connect');
     } else if (calcTabId === 'tab-union') {
       switchUnionType(currentUnionType || 'skill');
     }
     else if (calcTabId === 'tab-enchant') { initEnchantSystemUI(); }
-    else if (calcTabId === 'tab-mcard') { renderMcardAll(); }
-    else if (calcTabId === 'tab-btrait') { renderBasicTraitAll(); }
-    else if (calcTabId === 'tab-deck') { renderDeckHelperAll(); }
+    else if (calcTabId === 'tab-mcard') { renderMcardAll(); maybeOpenHelperCondModal('mcard'); }
+    else if (calcTabId === 'tab-btrait') { renderBasicTraitAll(); maybeOpenHelperCondModal('btrait'); }
+    else if (calcTabId === 'tab-deck') { renderDeckHelperAll(); maybeOpenHelperCondModal('deck'); }
     else if (calcTabId === 'tab-guardian-book') { renderGuardianBookAll(); }
     else if (calcTabId === 'tab-refine') { initRefSimUI(); }
     else if (calcTabId === 'tab-passive-break') { calculateAncientPassiveBreak(); }
@@ -15195,7 +15289,7 @@
     { id:"imm_ar_mh_orb", tier:"immortal", part:"armor", name:"명황의 오브", cat:"job", jobType:"mage", val:4400000, reqRune:"imm_ar_myeonghwang", desc:"'명황' 장착 시 룬 스킬 피해량 +4,400,000% (44,001배)", cond:"반드시 불멸 '명황' 룬과 함께 장착!" },
     { id:"imm_ar_mh_auth", tier:"immortal", part:"armor", name:"명황의 권세", cat:"job", jobType:"lord", val:4400000, reqRune:"imm_ar_myeonghwang", desc:"'명황' 장착 시 룬 영웅 스킬 피해량 +4,400,000% (44,001배)", cond:"반드시 불멸 '명황' 룬과 함께 장착!" },
     { id:"imm_ar_moheom2", tier:"immortal", part:"armor", name:"모험가 II", cat:"atk", val:2750000, desc:"룬 공격력 총 +2,750,000% (27,501배)", cond:"모험모드 Easy & Hard 모든 별 획득" },
-    { id:"imm_ar_yuhaeng", tier:"immortal", part:"armor", name:"유행", cat:"atk", val:2750000, desc:"특정 헤어 장착 시 룬 공격력 +2,750,000% (27,501배)", cond:"'심연의 기사 머리' 코스튬 착용 필수" },
+    { id:"imm_ar_yuhaeng", tier:"immortal", part:"armor", name:"유행", cat:"atk", val:2750000, desc:"특정 헤어 장착 시 룬 공격력 +2,750,000% (27,501배) · 팁: 특정 헤어는 '심연의 기사 머리' 코스튬입니다 (주의: 미착용 시 적용 안 됨!)", cond:"'심연의 기사 머리' 코스튬 착용 필수 (미착용 시 효과 0% · 중과부적 보유 시 중과부적 우선 추천)" },
     { id:"imm_ar_junggwabujeok", tier:"immortal", part:"armor", name:"중과부적", cat:"atk", val:2760000, desc:"길드원 1명당 룬공 92,000% (30명 기준 +2,760,000%, 27,601배)", cond:"길드원 30명 풀인원 유지" },
     { id:"imm_ar_gimyeon", tier:"immortal", part:"armor", name:"기면증", cat:"atk", val:1650000, desc:"기절 5중첩 시 룬 공격력 +1,650,000% (16,501배)", cond:"3초마다 1초 기절 페널티" },
     { id:"imm_ar_seongjwa2", tier:"immortal", part:"armor", name:"성좌 II", cat:"atk", val:1650000, desc:"별의 가호 40단계 이상 시 룬 공격력 총 +1,650,000% (16,501배)", cond:"별의 가호 40단계 이상" },
@@ -15430,6 +15524,7 @@
 
     renderRuneHelperAccordions();
     calculateBestRuneLoadout();
+    maybeOpenHelperCondModal('rune');
   }
 
   function switchRuneTierTab(tier) {
@@ -15771,7 +15866,9 @@
     const effJobMult = neckJobPct > 0
       ? ((1 + (neckJobPct + jobSum) / 100) / (1 + neckJobPct / 100))
       : (1 + jobSum / 100);
-    return (1 + effectiveAtkSum / 100) * ancSpecialMult * effJobMult * (1 + dmgDealSum / 100) * allDmgProduct * eternalBonus;
+    // 조건/페널티가 없는 중과부적(276만%) · 모험가 II(275만%)가 코스튬 제약이 있는 유행(275만%)보다 항상 우선 추천되도록 타이브레이크 적용
+    const costumeTieBreak = ids.has('imm_ar_yuhaeng') ? 0.9999 : 1.0;
+    return (1 + effectiveAtkSum / 100) * ancSpecialMult * effJobMult * (1 + dmgDealSum / 100) * allDmgProduct * eternalBonus * costumeTieBreak;
   }
 
   function assignArmorPositions(combo) {
@@ -16226,7 +16323,10 @@
       return;
     }
     el.className = `rune-slot-block tier-${runeObj.tier}` + diffCls;
-    el.innerHTML = `<div class="rune-slot-part-tag"><span>${partLabel}</span><span class="grade-badge ${getRuneTierBadgeClass(runeObj.tier)}" style="font-size:10px; padding:1px 5px;">${getRuneTierKr(runeObj.tier)}</span></div><div class="rune-slot-name">${runeObj.name}</div><div class="rune-slot-stat">${runeObj.desc.split(/\s*\(|,\s+/)[0]}</div>${diffTagHtml}`;
+    const yuhaengTipHtml = runeObj.id === 'imm_ar_yuhaeng'
+      ? `<div style="font-size:9.5px; color:#7dd3fc; font-weight:700; text-align:center; margin-top:2px; line-height:1.3;">팁: 특정 헤어는 '심연의 기사 머리' 코스튬입니다</div><div style="font-size:9.5px; color:#fda4af; font-weight:800; text-align:center; line-height:1.25;">주의: 미착용 시 효과 적용 안 됨!</div>`
+      : '';
+    el.innerHTML = `<div class="rune-slot-part-tag"><span>${partLabel}</span><span class="grade-badge ${getRuneTierBadgeClass(runeObj.tier)}" style="font-size:10px; padding:1px 5px;">${getRuneTierKr(runeObj.tier)}</span></div><div class="rune-slot-name">${runeObj.name}</div><div class="rune-slot-stat">${runeObj.desc.split(/\s*\(|,\s+|·/)[0]}</div>${yuhaengTipHtml}${diffTagHtml}`;
   }
 
   function getEmblemAmpTargetTier(emblemRune) {
@@ -20494,6 +20594,7 @@
     if (innerCtrl && currentGuideType === 'trait') innerCtrl.style.display = (step === 2 || step === 4) ? "none" : "block";
     updateJobHeaderAndTabs();
     renderBuildGuideContent();
+    if (step === 1 || step === 2 || step === 4) maybeOpenHelperCondModal('trait');
   }
   function changeTrait1stLevel(lv) {
     currentTrait1stLv = Math.max(1, Math.min(150, parseInt(lv, 10) || 1));
@@ -28392,6 +28493,10 @@
         `<button type="button" class="seg-pill-btn ${deckHelperPref.synPts===v?'active':''}" onclick="setDeckPref('synPts','${v}')" style="padding:3px 8px; font-size:11px;">${l}</button>`
       ).join('');
       condBox.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
+          <strong style="font-size:12px; color:#fde047;">내 캐릭터 룬 · 원소창조 · 수호신 조건 (스위치로 변경 가능)</strong>
+        </div>
         <div class="ios-cond-grid">
           ${mkIos('영원 과성장 룬', ctx.overgrowth==='eternal'?'ON · 엘리시아 1번':'OFF · 솔라리스 우위', ctx.overgrowth==='eternal', `toggleDeckOvergrowthIos('${ctx.overgrowth}')`)}
           ${mkIos('저주 / 저주II 룬', ctx.hasCurse?'ON · 3상태 자동':'OFF · 직접 부여', ctx.hasCurse, `toggleDeckIosBool('curseRune',${ctx.hasCurse})`)}
@@ -29133,6 +29238,79 @@
         </div>`;
       }).join('');
     }
+  }
+
+  // ==================== 도우미 진입 시 [조건 설정 필수 안내] 팝업 엔진 ====================
+  const HELPER_COND_GUIDE_DB = {
+    rune: {
+      title: '룬 착용 도우미 — 조건 설정을 꼭 먼저 맞춰주세요!',
+      img: 'images/cond_guide_rune.png',
+      desc: '상단 <strong>[STEP 02 · 내 캐릭터 스펙 조건]</strong>에서 <strong>별·달·해 가호 단계, 엘리시아/오버드라이브 각성, 출혈(크림슨), 영원 연마</strong>를 본인 스펙에 맞게 설정해야 <strong>별·달·해 3세트·과성장·저주II</strong>가 정확하게 추천됩니다!'
+    },
+    connect: {
+      title: '소울커넥트 도우미 — 코어 조건 & 보석을 먼저 맞춰주세요!',
+      img: 'images/cond_guide_connect.png',
+      desc: '상단 <strong>[STEP 02 · 코어 발동 조건 설정]</strong>에서 <strong>수호신 도감, 전직, 보스전, 룬던전, 스테이지 달성도</strong>와 <strong>보유 보석(24칸)</strong>을 먼저 설정하시면 실제 인게임 배율과 동일한 조합이 추천됩니다.'
+    },
+    deck: {
+      title: '스킬 & 영웅 도우미 — 룬·시너지 조건을 확인해 주세요!',
+      img: 'images/cond_guide_deck.png',
+      desc: '상단 조건 스위치에서 <strong>영원 과성장 룬 · 저주 룬 · 격화 룬 · 원소창조 10돌 · 각성 시너지 점수</strong>를 본인 스펙에 맞게 맞춘 뒤 추천 조합을 확인해 주세요.'
+    },
+    mcard: {
+      title: '몬스터 카드 도우미 — 발동 조건을 확인해 주세요!',
+      img: 'images/cond_guide_mcard.png',
+      desc: '상단 <strong>[몬스터 카드 발동 조건]</strong>에서 <strong>나리타 3각성 · 하크확 코어 · 총 카드 점수(500점 기준)</strong>를 맞춰야 티그론 / 드라카르고 / 치명 9세트 추천이 정확하게 계산됩니다.'
+    },
+    btrait: {
+      title: '기본 특성(CP) 도우미 — 레벨 & 3차 조건을 맞춰주세요!',
+      img: 'images/cond_guide_btrait.png',
+      desc: '상단에서 <strong>내 캐릭터 레벨(CP)</strong>과 <strong>3차 전직 Lv.10 / Lv.30 달성 여부</strong>를 먼저 설정하시면 남는 CP가 모든 피해량 고효율 노드에 자동 배분됩니다.'
+    },
+    trait: {
+      title: '전직 특성 도우미 — 1~4차 조건 토글을 확인해 주세요!',
+      img: 'images/cond_guide_trait.png',
+      desc: '각 전직 차수 상단의 <strong>과성장 여부 · 각성기 봉인 · 1차 Lv.80+ 버프 · 주력 스킬 3각 여부</strong> 토글을 본인 상태에 맞게 맞추셔야 정확한 최적 트리가 표시됩니다.'
+    }
+  };
+  let _activeCondGuideKey = null;
+  const _condGuideSeenSession = {};
+
+  function maybeOpenHelperCondModal(helperKey) {
+    const info = HELPER_COND_GUIDE_DB[helperKey];
+    if (!info || _condGuideSeenSession[helperKey]) return;
+    try { if (localStorage.getItem(`shk_cond_modal_hide_v1_${helperKey}`) === '1') return; } catch (e) {}
+
+    _activeCondGuideKey = helperKey;
+    const titleEl = document.getElementById('hcg_modal_title');
+    const descEl  = document.getElementById('hcg_modal_desc');
+    const imgWrap = document.getElementById('hcg_modal_img_wrap');
+    const imgEl   = document.getElementById('hcg_modal_img');
+    if (titleEl) titleEl.innerText = info.title;
+    if (descEl)  descEl.innerHTML  = info.desc;
+    if (imgEl && imgWrap) {
+      imgWrap.style.display = 'block';
+      imgEl.dataset.f = '';
+      imgEl.onerror = function () {
+        if (!this.dataset.f) { this.dataset.f = '1'; this.src = info.img.replace('.png', '.jpg'); }
+        else if (this.dataset.f === '1') { this.dataset.f = '2'; this.src = info.img.replace('.png', '.PNG'); }
+        else { this.onerror = null; imgWrap.style.display = 'none'; }
+      };
+      imgEl.src = info.img;
+    }
+    const overlay = document.getElementById('helper_cond_guide_modal_overlay');
+    if (overlay) overlay.style.display = 'flex';
+  }
+
+  function closeHelperCondGuideModal(neverAgain = false) {
+    if (_activeCondGuideKey) {
+      _condGuideSeenSession[_activeCondGuideKey] = true;
+      if (neverAgain) {
+        try { localStorage.setItem(`shk_cond_modal_hide_v1_${_activeCondGuideKey}`, '1'); } catch (e) {}
+      }
+    }
+    const overlay = document.getElementById('helper_cond_guide_modal_overlay');
+    if (overlay) overlay.style.display = 'none';
   }
 
   let hasBooted = false;
