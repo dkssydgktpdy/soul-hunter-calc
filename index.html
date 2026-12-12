@@ -31018,7 +31018,7 @@
     return { type: 'rune', items: Array.from(foundMap.values()), debugCanvases };
   }
 
-  // ==================== [모드 3] 스킬 & 영웅 편성 창 스캐너 (레터박스 정규화 + 프레임 경계 검출 + 11-가설 대칭 별 판별) ====================
+  // ==================== [모드 3] 스킬 & 영웅 편성 창 스캐너 (모달 5-틈 슬라이딩 락온 + 11-가설 대칭 별 판별) ====================
   function ssClassifyUnitGrade(b) {
     const h = b.domH;
     if (h >= 255 && h <= 332) return 'unique';
@@ -31038,37 +31038,101 @@
     return '⚪';
   }
 
-  // 기종/비율 무관 4열 스킬·영웅 정사각형 카드 검출 (하단 조각 게이지 바 완전 분리)
+  // 모달 바깥 게임 배경·하단 버튼을 완벽 차단하는 4열(5-틈) 슬라이딩 정사각형 카드 검출기
   function ssDetectUnitSquareCells(imgObj, isCropFallback = false) {
     const { data, w, h } = imgObj;
     const tb = ssTrimLetterbox(imgObj);
-    const isFullLandscape = !isCropFallback && (tb.w / Math.max(1, tb.h)) >= 1.25;
+    const isFullLandscape = !isCropFallback && (tb.w / Math.max(1, tb.h)) >= 1.20;
 
-    const roiX1 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.46)) : Math.floor(w * 0.01);
-    const roiX2 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.985)) : Math.floor(w * 0.99);
-    const roiY1 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.14)) : Math.floor(h * 0.01);
-    const roiY2 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.89)) : Math.floor(h * 0.99);
+    // 편성 모달 우측 보유 리스트 영역 (좌측 장착 슬롯 및 우측/하단 바깥 배경 제외)
+    const roiX1 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.44)) : Math.floor(w * 0.01);
+    const roiX2 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.915)) : Math.floor(w * 0.99);
+    const roiY1 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.165)) : Math.floor(h * 0.01);
+    const roiY2 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.785)) : Math.floor(h * 0.99);
 
-    const baseGrid = ssDetectPeriodicGridCore(imgObj, {
-      roiX1: roiX1 / w, roiX2: roiX2 / w, roiY1: roiY1 / h, roiY2: roiY2 / h,
-      nCols: 4, cardFillRatio: 0.86, rowThresh: 0.20,
-      minH_ratio: 0.65, maxH_ratio: 2.5, squareCard: true, squareAspect: 1.0
-    });
-    if (!baseGrid.cols || baseGrid.cols.length < 4) {
+    const bg = ssEstimateDarkBg(data, w, roiX1, roiY1, roiX2, roiY2);
+
+    const isPanelDark = (x, y) => {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const dr = r - bg.r, dg = g - bg.g, db = b - bg.b;
+      return (dr * dr + dg * dg + db * db) <= 720 && r < 52 && g < 68 && b < 112;
+    };
+    const isCardBright = (x, y) => {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const dr = r - bg.r, dg = g - bg.g, db = b - bg.b;
+      return (dr * dr + dg * dg + db * db) > 950;
+    };
+
+    // 1. X축 프로파일: 카드 내부 비율(colCard) vs 모달 어두운 틈 비율(colGap)
+    const colCard = new Float32Array(w);
+    const colGap  = new Float32Array(w);
+    const yStep = Math.max(2, Math.floor((roiY2 - roiY1) / 110));
+    let ySamples = 0;
+    for (let y = roiY1; y < roiY2; y += yStep) ySamples++;
+
+    for (let x = roiX1; x < roiX2; x++) {
+      let cHit = 0, gHit = 0;
+      for (let y = roiY1; y < roiY2; y += yStep) {
+        if (isCardBright(x, y)) cHit++;
+        else if (isPanelDark(x, y)) gHit++;
+      }
+      colCard[x] = cHit / Math.max(1, ySamples);
+      colGap[x]  = gHit / Math.max(1, ySamples);
+    }
+
+    // 2. 4열 + 5개 틈(좌외곽, 1-2사이, 2-3사이, 3-4사이, 우외곽) 슬라이딩 탐색
+    // 세로 높이(tb.h) 기준 물리적 카드 너비 제약 (아이패드 4:3 ≈ 0.095H, 아이폰 19.5:9 ≈ 0.13H)
+    const minCW = isFullLandscape ? Math.round(tb.h * 0.082) : Math.round((roiX2 - roiX1) * 0.19);
+    const maxCW = isFullLandscape ? Math.round(tb.h * 0.162) : Math.round((roiX2 - roiX1) * 0.245);
+    const cwStep = Math.max(2, Math.round((maxCW - minCW) / 28));
+
+    let bestSc = -1e9, bestX0 = roiX1, bestCW = minCW, bestGapX = Math.max(4, Math.round(minCW * 0.11));
+
+    const avgArr = (arr, a, b) => {
+      const sa = Math.max(roiX1, Math.round(a)), sb = Math.min(roiX2 - 1, Math.round(b));
+      if (sb <= sa) return 0;
+      let s = 0;
+      for (let k = sa; k <= sb; k++) s += arr[k];
+      return s / (sb - sa + 1);
+    };
+
+    for (let cw = minCW; cw <= maxCW; cw += cwStep) {
+      const gapRatios = [0.08, 0.11, 0.14, 0.18];
+      for (const gr of gapRatios) {
+        const gx = Math.max(3, Math.round(cw * gr));
+        const totalW = cw * 4 + gx * 3;
+        if (roiX1 + totalW >= roiX2) continue;
+
+        for (let x0 = roiX1 + 2; x0 <= roiX2 - totalW - 2; x0 += 2) {
+          let inCard = 0, inGap = 0;
+          for (let c = 0; c < 4; c++) {
+            const cx1 = x0 + c * (cw + gx);
+            inCard += avgArr(colCard, cx1 + cw * 0.12, cx1 + cw * 0.88);
+            if (c < 3) {
+              inGap += avgArr(colGap, cx1 + cw + 1, cx1 + cw + gx - 1);
+            }
+          }
+          // 좌·우 바깥 틈도 어두운 모달 배경이어야 우측 끝/좌측 슬롯으로 안 밀림!
+          const leftOut  = avgArr(colGap, x0 - gx, x0 - 1);
+          const rightOut = avgArr(colGap, x0 + totalW + 1, x0 + totalW + gx);
+          const sc = (inCard / 4) * 1.65 + (inGap / 3) * 2.40 + (leftOut + rightOut) * 0.65;
+          if (sc > bestSc) { bestSc = sc; bestX0 = x0; bestCW = cw; bestGapX = gx; }
+        }
+      }
+    }
+
+    if (bestSc < 1.2) {
       return isFullLandscape ? ssDetectUnitSquareCells(imgObj, true) : { cells: [], cols: [], cardW: 0 };
     }
 
-    const cols = baseGrid.cols;
-    const bg = baseGrid.bg;
-    const estCardW = Math.round(cols.reduce((a, c) => a + c.w, 0) / cols.length);
+    const cols = [0, 1, 2, 3].map(c => ({
+      x: Math.round(bestX0 + c * (bestCW + bestGapX)),
+      w: bestCW
+    }));
 
-    const distBg = (x, y) => {
-      const i = (y * w + x) * 4;
-      const dr = data[i] - bg.r, dg = data[i + 1] - bg.g, db = data[i + 2] - bg.b;
-      return dr * dr + dg * dg + db * db;
-    };
-
-    // 각 Y행에서 4열 카드 테두리/내부/틈 프로파일 계산 (게이지 바가 아닌 순수 카드 상단·하단 테두리선 포착)
+    // 3. Y축 정밀 프로파일 (확정된 4열 내부만 검사)
     const rowBorder = new Float32Array(h);
     const rowFill   = new Float32Array(h);
     const rowGap    = new Float32Array(h);
@@ -31076,16 +31140,17 @@
     for (let y = Math.max(0, roiY1 - 6); y < Math.min(h, roiY2 + 6); y++) {
       let bHit = 0, fHit = 0, gHit = 0, tot = 0;
       for (const col of cols) {
-        const xA = Math.round(col.x + col.w * 0.22), xB = Math.round(col.x + col.w * 0.82);
+        const xA = Math.round(col.x + col.w * 0.18), xB = Math.round(col.x + col.w * 0.82);
         for (let x = xA; x < xB; x += 2) {
           const i = (y * w + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
           const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-          const dSq = distBg(x, y);
-          // 카드 프레임 테두리: 배경과 확실히 다르고 채도·밝기가 있는 테두리선 (게이지 바 파랑 단일색 배제 X, 행 간격으로 분리)
-          if (dSq > 1100 && (mx >= 92 || (mx - mn) >= 34)) bHit++;
-          if (dSq > 750) fHit++;
-          else gHit++;
+          if (isCardBright(x, y)) {
+            fHit++;
+            if (mx >= 90 || (mx - mn) >= 34) bHit++;
+          } else if (isPanelDark(x, y)) {
+            gHit++;
+          }
           tot++;
         }
       }
@@ -31094,29 +31159,29 @@
       rowGap[y]    = gHit / Math.max(1, tot);
     }
 
-    // 상단 테두리 후보 점수: 바로 위(3~6px)는 어두운 틈, y~y+2는 강한 테두리선, 내부는 채워짐, +0.96~1.05*cardW에 하단 테두리+틈 존재
+    // 4. 정사각형 행 상단(ry) 검출 (상단 틈 + 상단 테두리 + 카드 내부 + 하단 테두리 + 게이지 바 사이 틈)
     const topScores = new Float32Array(h);
-    for (let y = roiY1 + 4; y <= roiY2 - Math.round(estCardW * 0.94); y++) {
-      const aboveGap = (rowGap[y - 2] + rowGap[y - 4] + rowGap[y - 5]) / 3;
+    const maxRy = roiY2 - Math.round(bestCW * 0.96);
+    for (let y = roiY1 + 2; y <= maxRy; y++) {
+      const aboveGap = (rowGap[Math.max(0, y - 2)] + rowGap[Math.max(0, y - 4)] + rowGap[Math.max(0, y - 5)]) / 3;
       const topEdge  = Math.max(rowBorder[y], rowBorder[y + 1], rowBorder[y + 2]);
-      const midFill  = (rowFill[y + Math.round(estCardW * 0.28)] + rowFill[y + Math.round(estCardW * 0.50)] + rowFill[y + Math.round(estCardW * 0.72)]) / 3;
+      const midFill  = (rowFill[y + Math.round(bestCW * 0.26)] + rowFill[y + Math.round(bestCW * 0.50)] + rowFill[y + Math.round(bestCW * 0.72)]) / 3;
 
-      // 예상 하단 테두리(0.92 ~ 1.07 * cardW)에서 가장 강한 하단 테두리+하단 틈 점수 탐색
       let bestBot = 0;
-      const bMin = y + Math.round(estCardW * 0.92), bMax = Math.min(h - 5, y + Math.round(estCardW * 1.07));
+      const bMin = y + Math.round(bestCW * 0.94), bMax = Math.min(h - 5, y + Math.round(bestCW * 1.07));
       for (let yb = bMin; yb <= bMax; yb++) {
         const bEdge = Math.max(rowBorder[yb], rowBorder[yb - 1]);
         const belowGap = (rowGap[yb + 2] + rowGap[yb + 3] + rowGap[yb + 4]) / 3;
-        const scB = bEdge * 1.6 + belowGap * 1.4;
+        const scB = bEdge * 1.6 + belowGap * 1.6;
         if (scB > bestBot) bestBot = scB;
       }
-      topScores[y] = aboveGap * 2.2 + topEdge * 2.1 + midFill * 1.6 + bestBot * 1.4;
+      topScores[y] = aboveGap * 2.1 + topEdge * 2.0 + midFill * 1.7 + bestBot * 1.5;
     }
 
-    const minRowDist = Math.round(estCardW * 1.16);
+    const minRowDist = Math.round(bestCW * 1.22);
     const candYs = [];
-    for (let y = roiY1 + 5; y <= roiY2 - Math.round(estCardW * 0.95); y++) {
-      if (topScores[y] < 4.2) continue;
+    for (let y = roiY1 + 3; y <= maxRy; y++) {
+      if (topScores[y] < 4.0) continue;
       if (topScores[y] >= topScores[y - 1] && topScores[y] >= topScores[y + 1] &&
           topScores[y] >= topScores[y - 2] && topScores[y] >= topScores[y + 2]) {
         candYs.push({ y, sc: topScores[y] });
@@ -31133,21 +31198,21 @@
       return isFullLandscape ? ssDetectUnitSquareCells(imgObj, true) : { cells: [], cols: [], cardW: 0 };
     }
 
-    // 열 좌/우 경계를 실제 카드 프레임 외곽선으로 정밀 스냅 (카드 중단 30~70% 기준)
+    // 5. 각 열의 좌·우 실제 프레임 외곽선 미세 스냅 (±4px 이내 안전 스냅)
     const snappedCols = cols.map(col => {
       let lSum = 0, rSum = 0, cnt = 0;
       for (const ry of pickedYs) {
-        const yA = ry + Math.round(estCardW * 0.30), yB = ry + Math.round(estCardW * 0.70);
+        const yA = ry + Math.round(bestCW * 0.25), yB = ry + Math.round(bestCW * 0.70);
         for (let y = yA; y <= yB; y += 4) {
           let lx = col.x;
-          for (let x = Math.max(0, col.x - 6); x < col.x + Math.round(col.w * 0.28); x++) {
-            if (distBg(x, y) > 950) { lx = x; break; }
+          for (let x = Math.max(roiX1, col.x - 5); x < col.x + Math.round(col.w * 0.20); x++) {
+            if (isCardBright(x, y)) { lx = x; break; }
           }
           let rx = col.x + col.w;
-          for (let x = Math.min(w - 1, col.x + col.w + 8); x > col.x + Math.round(col.w * 0.72); x--) {
-            if (distBg(x, y) > 950) { rx = x; break; }
+          for (let x = Math.min(roiX2 - 1, col.x + col.w + 5); x > col.x + Math.round(col.w * 0.80); x--) {
+            if (isCardBright(x, y)) { rx = x; break; }
           }
-          if (rx - lx >= estCardW * 0.84 && rx - lx <= estCardW * 1.14) {
+          if (rx - lx >= bestCW * 0.88 && rx - lx <= bestCW * 1.12) {
             lSum += lx; rSum += rx; cnt++;
           }
         }
@@ -31160,13 +31225,13 @@
     });
     const finalCardW = Math.round(snappedCols.reduce((a, c) => a + c.w, 0) / snappedCols.length);
 
-    // 각 행의 실제 하단 테두리 yBot을 찾아 전체 행 중앙 높이(medCardH) 산출
+    // 6. 각 행의 하단 테두리 스냅 + 중앙 높이 통일
     const botHeights = [];
     const refinedRows = pickedYs.map(ry => {
-      const bMin = ry + Math.round(finalCardW * 0.93), bMax = Math.min(h - 5, ry + Math.round(finalCardW * 1.07));
+      const bMin = ry + Math.round(finalCardW * 0.94), bMax = Math.min(h - 5, ry + Math.round(finalCardW * 1.07));
       let bestYb = ry + finalCardW, bestBSc = -1;
       for (let yb = bMin; yb <= bMax; yb++) {
-        const scB = rowBorder[yb] * 1.8 + (rowGap[yb + 2] + rowGap[yb + 3]) * 1.2;
+        const scB = rowBorder[yb] * 1.8 + (rowGap[yb + 2] + rowGap[yb + 3]) * 1.4;
         if (scB > bestBSc) { bestBSc = scB; bestYb = yb; }
       }
       botHeights.push(bestYb - ry + 1);
@@ -31174,23 +31239,23 @@
     });
     botHeights.sort((a, b) => a - b);
     const medCardH = Math.max(
-      Math.round(finalCardW * 0.95),
+      Math.round(finalCardW * 0.96),
       Math.min(Math.round(finalCardW * 1.06), botHeights[Math.floor(botHeights.length / 2)] || finalCardW)
     );
 
     const cells = [];
     refinedRows.forEach((row, rIdx) => {
-      // 하단 테두리 yb에서 medCardH만큼 역산하되, 원래 상단 ry와 평균 보정
       const exactY = Math.max(0, Math.round((row.ry + (row.yb - medCardH + 1)) * 0.5));
+      if (exactY + medCardH > roiY2 + 6) return;
       snappedCols.forEach((col, cIdx) => {
         let hit = 0, tot = 0;
-        for (let y = exactY + 6; y < exactY + medCardH - 6; y += 3) {
-          for (let x = col.x + 6; x < col.x + col.w - 6; x += 3) {
-            if (distBg(x, y) > 750) hit++;
+        for (let y = exactY + 5; y < exactY + medCardH - 5; y += 3) {
+          for (let x = col.x + 5; x < col.x + col.w - 5; x += 3) {
+            if (isCardBright(x, y)) hit++;
             tot++;
           }
         }
-        if (hit / Math.max(1, tot) >= 0.28) {
+        if (hit / Math.max(1, tot) >= 0.30) {
           cells.push({ rIdx, cIdx, x: col.x, y: exactY, w: col.w, h: medCardH });
         }
       });
@@ -31200,40 +31265,40 @@
     return { cells, cols: snappedCols, cardW: finalCardW };
   }
 
-  // ★ 돌파(0~10돌)·각성(1~3각) 11-가설 대칭 슬롯 판별기 (하단 게이지 바 완전 배제 + 하단 테두리선 물리 클리핑)
+  // ★ 돌파(0~10돌)·각성(1~3각) 11-가설 대칭 슬롯 판별기 (하단 게이지 바 완전 배제 + 0.80~0.96 별 띠 정밀 타격)
   function ssDetectUnitStars(imgObj, cell) {
     const { data, w, canvas } = imgObj;
     const borderSt = ssSampleBorderStats(data, w, cell);
     const frameH = borderSt.domH;
 
-    // 1. 카드 하단 테두리선(신화 주황 / 전설 노랑 / 특급 보라 등) 물리적 클리핑
-    const fx1 = Math.round(cell.x + cell.w * 0.18), fx2 = Math.round(cell.x + cell.w * 0.82);
-    let innerBotY = Math.round(cell.y + cell.h * 0.935);
-    const minBotClamp = Math.round(cell.y + cell.h * 0.89);
+    // 1. 카드 최하단 2~4px 등급 프레임 테두리만 물리적 클리핑 (별은 안 잘리도록 minBotClamp = 0.945)
+    const fx1 = Math.round(cell.x + cell.w * 0.20), fx2 = Math.round(cell.x + cell.w * 0.80);
+    let innerBotY = Math.round(cell.y + cell.h * 0.965);
+    const minBotClamp = Math.round(cell.y + cell.h * 0.935);
     for (let y = cell.y + cell.h - 1; y >= minBotClamp; y--) {
       let frameLike = 0, tot = 0;
       for (let x = fx1; x < fx2; x += 2) {
         const i = (y * w + x) * 4;
         const hsv = ssRgbToHsv(data[i], data[i + 1], data[i + 2]);
         const dH = Math.min(Math.abs(hsv.h - frameH), 360 - Math.abs(hsv.h - frameH));
-        if (hsv.s >= 0.25 && hsv.v >= 0.28 && dH <= 22) frameLike++;
+        if (hsv.s >= 0.25 && hsv.v >= 0.28 && dH <= 20) frameLike++;
         tot++;
       }
-      if (frameLike / Math.max(1, tot) >= 0.52) {
+      if (frameLike / Math.max(1, tot) >= 0.62) {
         innerBotY = y - 1;
       } else {
         break;
       }
     }
 
-    const sy1 = Math.round(cell.y + cell.h * 0.75);
-    const sy2 = Math.max(sy1 + 5, Math.min(Math.round(cell.y + cell.h * 0.93), innerBotY));
+    // 실제 인게임 별 위치: Lv.80(0.64~0.79) 바로 아래 0.80 ~ 0.96 구간!
+    const sy1 = Math.round(cell.y + cell.h * 0.795);
+    const sy2 = Math.max(sy1 + 5, Math.min(Math.round(cell.y + cell.h * 0.965), innerBotY));
     const sx1 = Math.round(cell.x + cell.w * 0.08);
     const sx2 = Math.round(cell.x + cell.w * 0.92);
     const sw = Math.max(12, sx2 - sx1);
     const sh = Math.max(5, sy2 - sy1);
 
-    // 2. 별 픽셀 3색 정밀 분류 (신화 주황 테두리 H<34° 및 G/R<0.71 완전 배제!)
     const pGrid = new Uint8Array(sw * sh);
     const bGrid = new Uint8Array(sw * sh);
     const yGrid = new Uint8Array(sw * sh);
@@ -31248,23 +31313,23 @@
         const hsv = ssRgbToHsv(r, g, b);
         const idx = ry * sw + rx;
 
-        // 보라/마젠타 각성 별 (밝고 선명한 형광 마젠타 + 밝은 핑크-화이트 중심부)
+        // 보라/마젠타 각성 별 (1~3각)
         const isPurple = (
-          hsv.h >= 268 && hsv.h <= 334 && hsv.v >= 0.52 &&
-          ((hsv.s >= 0.34 && b >= 145 && r >= 120 && (b - g) >= 34) ||
+          hsv.h >= 268 && hsv.h <= 336 && hsv.v >= 0.50 &&
+          ((hsv.s >= 0.32 && b >= 140 && r >= 115 && (b - g) >= 32) ||
            (hsv.s >= 0.16 && b >= 220 && r >= 200 && g < 215))
         );
         // 파란/시안 돌파 별 (6~10돌)
         const isBlue = !isPurple && (
-          hsv.h >= 180 && hsv.h <= 226 && hsv.v >= 0.60 &&
-          ((hsv.s >= 0.40 && b >= 160 && g >= 105 && (b - r) >= 46) ||
+          hsv.h >= 180 && hsv.h <= 228 && hsv.v >= 0.58 &&
+          ((hsv.s >= 0.38 && b >= 155 && g >= 100 && (b - r) >= 44) ||
            (hsv.s >= 0.18 && b >= 225 && g >= 210 && r < 200))
         );
-        // 노란/황금 돌파 별 (1~9돌 · 주황색 G/R<0.71 철저 배제)
+        // 노란/황금 돌파 별 (1~9돌 · 신화 주황 테두리 G/R<0.70 배제)
         const isYellow = !isPurple && !isBlue && (
-          hsv.h >= 37 && hsv.h <= 63 && hsv.v >= 0.70 &&
-          ((hsv.s >= 0.45 && r >= 190 && g >= 148 && b <= 118 && (g / Math.max(1, r)) >= 0.71) ||
-           (hsv.s >= 0.18 && r >= 232 && g >= 216 && b < 200))
+          hsv.h >= 36 && hsv.h <= 64 && hsv.v >= 0.68 &&
+          ((hsv.s >= 0.42 && r >= 185 && g >= 142 && b <= 122 && (g / Math.max(1, r)) >= 0.70) ||
+           (hsv.s >= 0.18 && r >= 230 && g >= 212 && b < 200))
         );
 
         if (isPurple) { pGrid[idx] = 1; rowSum[ry]++; }
@@ -31273,8 +31338,7 @@
       }
     }
 
-    // 3. 별이 일렬로 위치한 수평 중심 띠(bandY1 ~ bandY2) 자동 포착
-    const bandH = Math.max(4, Math.min(sh, Math.round(cell.h * 0.085)));
+    const bandH = Math.max(4, Math.min(sh, Math.round(cell.h * 0.105)));
     let bestBandY = Math.max(0, Math.floor((sh - bandH) / 2)), bestBandSum = -1;
     for (let y = 0; y <= sh - bandH; y++) {
       let s = 0;
@@ -31282,10 +31346,9 @@
       if (s > bestBandSum) { bestBandSum = s; bestBandY = y; }
     }
 
-    // 검수 화면용 실제 스캔된 별 영역 미니 썸네일 크롭
     const starCropUrl = ssCropThumbDataUrl(canvas, { x: sx1, y: sy1, w: sw, h: sh }, 110, 22);
 
-    if (bestBandSum < Math.max(6, bandH * 1.1)) {
+    if (bestBandSum < Math.max(6, bandH * 1.0)) {
       return { brk: 0, awk: 0, starKind: 'none', starCropUrl };
     }
 
@@ -31303,12 +31366,12 @@
     };
 
     const cxLocal = sw * 0.5;
-    const pitchList = [sw * 0.165, sw * 0.180, sw * 0.195];
+    const pitchList = [sw * 0.165, sw * 0.182, sw * 0.198];
 
-    // 4-A. 각성 보라별 (1~3각성) 가설 검정
+    // 1) 각성 보라별 (1~3각성) 가설 검정
     let bestAwk = 0, bestAwkScore = 0.08;
     for (const pitch of pitchList) {
-      const rad = pitch * 0.42;
+      const rad = pitch * 0.43;
       for (let k = 1; k <= 3; k++) {
         let minP = 1, sumP = 0, sumOther = 0;
         for (let i = 0; i < k; i++) {
@@ -31321,8 +31384,8 @@
         }
         const outL = fillAt(pGrid, cxLocal - (k / 2 + 0.5) * pitch, rad);
         const outR = fillAt(pGrid, cxLocal + (k / 2 + 0.5) * pitch, rad);
-        if (minP >= 0.13 && sumP > sumOther * 1.15) {
-          const sc = (sumP - k * 0.13) - (outL + outR) * 0.95 - sumOther * 0.4;
+        if (minP >= 0.12 && sumP > sumOther * 1.15) {
+          const sc = (sumP - k * 0.12) - (outL + outR) * 0.90 - sumOther * 0.4;
           if (sc > bestAwkScore) { bestAwkScore = sc; bestAwk = k; }
         }
       }
@@ -31331,12 +31394,11 @@
       return { brk: 10, awk: bestAwk, starKind: 'awk', starCropUrl };
     }
 
-    // 4-B. 돌파(0~5돌 노란별 / 6~10돌 왼쪽 파란별 + 오른쪽 노란별) 11-가설 통합 검정
-    let bestBrk = 0, bestBrkScore = 0.06;
+    // 2) 돌파 1~10돌 통합 11-가설 검정
+    let bestBrk = 0, bestBrkScore = 0.05;
     for (const pitch of pitchList) {
-      const rad = pitch * 0.42;
+      const rad = pitch * 0.43;
 
-      // 가설 1~5돌: 중앙 대칭 k개 노란별
       for (let k = 1; k <= 5; k++) {
         let minY = 1, sumY = 0, sumB = 0;
         for (let i = 0; i < k; i++) {
@@ -31349,13 +31411,12 @@
         }
         const outL = fillAt(yGrid, cxLocal - (k / 2 + 0.5) * pitch, rad) + fillAt(bGrid, cxLocal - (k / 2 + 0.5) * pitch, rad);
         const outR = fillAt(yGrid, cxLocal + (k / 2 + 0.5) * pitch, rad) + fillAt(bGrid, cxLocal + (k / 2 + 0.5) * pitch, rad);
-        if (minY >= 0.14) {
-          const sc = (sumY - k * 0.14) - (outL + outR) * 0.90 - sumB * 0.65;
+        if (minY >= 0.13) {
+          const sc = (sumY - k * 0.13) - (outL + outR) * 0.85 - sumB * 0.65;
           if (sc > bestBrkScore) { bestBrkScore = sc; bestBrk = k; }
         }
       }
 
-      // 가설 6~10돌: 고정 5슬롯 중 왼쪽 nBlue(1~5)개 파란별 + 오른쪽 (5-nBlue)개 노란별
       const bSlots = [0, 1, 2, 3, 4].map(s => fillAt(bGrid, cxLocal + (s - 2) * pitch, rad));
       const ySlots = [0, 1, 2, 3, 4].map(s => fillAt(yGrid, cxLocal + (s - 2) * pitch, rad));
 
@@ -31363,15 +31424,15 @@
         let valid = true, sc = 0, blueHits = 0;
         for (let s = 0; s < 5; s++) {
           if (s < nBlue) {
-            if (bSlots[s] >= 0.12) blueHits++;
-            else if (nBlue < 5 || bSlots[s] < 0.08) valid = false;
-            sc += (bSlots[s] * 1.15 - ySlots[s] * 0.55 - 0.13);
+            if (bSlots[s] >= 0.11) blueHits++;
+            else if (nBlue < 5 || bSlots[s] < 0.07) valid = false;
+            sc += (bSlots[s] * 1.15 - ySlots[s] * 0.55 - 0.12);
           } else {
-            if (ySlots[s] < 0.12) valid = false;
-            sc += (ySlots[s] - bSlots[s] * 0.55 - 0.13);
+            if (ySlots[s] < 0.11) valid = false;
+            sc += (ySlots[s] - bSlots[s] * 0.55 - 0.12);
           }
         }
-        if (nBlue === 5 && blueHits >= 4 && bSlots[0] >= 0.12 && bSlots[4] >= 0.12) valid = true;
+        if (nBlue === 5 && blueHits >= 4 && bSlots[0] >= 0.11 && bSlots[4] >= 0.11) valid = true;
         if (valid && sc > bestBrkScore) { bestBrkScore = sc; bestBrk = 5 + nBlue; }
       }
     }
@@ -31384,7 +31445,6 @@
     };
   }
 
-  // 아이콘 특징 추출: 20×20 정규화 RGB 벡터 + 24빈 HSV 색상 히스토그램 결합
   function ssExtractIconFeature(source, sx, sy, sw, sh) {
     const N = 20;
     const cv = document.createElement('canvas');
@@ -31472,7 +31532,7 @@
     const debugCanvases = [];
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(20 + (fi / imgObjs.length) * 74, `${type === 'skill' ? '스킬' : '영웅'} 편성 창 분석 중 (${fi + 1}/${imgObjs.length}장)`, '프레임 정사각형 검출 + 11-가설 대칭 별 판별');
+      setScannerProgress(20 + (fi / imgObjs.length) * 74, `${type === 'skill' ? '스킬' : '영웅'} 편성 창 분석 중 (${fi + 1}/${imgObjs.length}장)`, '모달 4열 락온 + 11-가설 대칭 별 판별');
       const imgObj = imgObjs[fi];
       const grid = ssDetectUnitSquareCells(imgObj, false);
       if (!grid.cells.length) continue;
@@ -31617,41 +31677,40 @@
     renderScannerReviewStep();
   }
 
-  // ==================== [모드 4] 소울커넥트 보유 보석 스캐너 (레터박스 정규화 + 1px HSV 앵커 + 위상수학·Tesseract 하이브리드) ====================
-  function ssClassifyGemTier(iconSt, hasAmpLabel) {
+  // ==================== [모드 4] 소울커넥트 보유 보석 스캐너 (8칸 완전 격자 복원 + Y-텍스트줄 분리 + 위상수학·OCR) ====================
+  function ssClassifyGemTier(iconSt, hasAmpLine) {
     const h = iconSt.domH;
-    // 중급(초록 다이아) 스킵
-    if (h >= 86 && h <= 162 && iconSt.g > iconSt.b + 10 && iconSt.g > iconSt.r + 12) return 'skip_mid';
-    // 고대(하늘/시안/민트)
-    if ((h >= 163 && h <= 208) || (iconSt.g >= 115 && iconSt.b >= 145 && iconSt.g > iconSt.r * 1.15)) return 'ancient';
-    // 진파랑: 공증 라벨이 존재하면 고대 보석(푸른빛)으로 자동 승격, 아니면 상급
-    if (h >= 209 && h <= 252) return hasAmpLabel ? 'ancient' : 'advanced';
-    // 특급(보라)
+    // 1. 중급(순수 초록 다이아) 스킵
+    if (h >= 86 && h <= 156 && iconSt.g > iconSt.b + 14 && iconSt.g > iconSt.r + 14) return 'skip_mid';
+    // 2. 고대(하늘/시안/민트)
+    if ((h >= 157 && h <= 208) || (iconSt.g >= 115 && iconSt.b >= 145 && iconSt.g > iconSt.r * 1.15)) return 'ancient';
+    // 3. 진파랑: 공증 라벨 줄이 있으면 고대(푸른빛), 없으면 상급
+    if (h >= 209 && h <= 252) return hasAmpLine ? 'ancient' : 'advanced';
+    // 4. 특급(보라)
     if (h >= 253 && h <= 322) return 'unique';
-    // 신화(빨강/다홍)
-    if (h <= 23 || h >= 323) return 'mythic';
-    // 전설(밝은 금색) vs 하급(어두운 갈색 세모)
-    if (h >= 24 && h <= 68) {
-      if (hasAmpLabel) return 'mythic';
-      return (iconSt.v >= 0.45 && iconSt.r >= 148) ? 'legend' : 'skip_low';
+    // 5. 신화(빨강/다홍 · G/R < 0.56)
+    if (h <= 25 || h >= 323) return 'mythic';
+    // 6. 전설(황금 노랑 · hasAmpLine이 false일 때 전설 유지!) vs 하급(어두운 갈색)
+    if (h >= 26 && h <= 68) {
+      return (iconSt.v >= 0.44 && iconSt.r >= 145) ? 'legend' : 'skip_low';
     }
-    return hasAmpLabel ? 'ancient' : 'skip_low';
+    return hasAmpLine ? 'ancient' : 'skip_low';
   }
 
-  // 1px 풀스캔 HSV [초록 사슬 🔗 — 노랑 P 🅿️] 앵커 쌍 + 2열 격자 일관성 검출
+  // 1px 순수 녹색(고대 시안 배제) + 노랑 P 앵커 검출 + 2열 × 4행 누락 카드 자동 격자 복원
   function ssDetectGemCardsByAnchors(imgObj) {
     const { data, w, h } = imgObj;
     const tb = ssTrimLetterbox(imgObj);
-    const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.25;
+    const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.20;
 
-    const scanX1 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.44)) : 0;
-    const scanX2 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.995)) : w;
-    const scanY1 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.16)) : 0;
-    const scanY2 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.94)) : h;
+    const scanX1 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.56)) : 0;
+    const scanX2 = isFullLandscape ? (tb.x1 + Math.floor(tb.w * 0.965)) : w;
+    const scanY1 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.23)) : 0;
+    const scanY2 = isFullLandscape ? (tb.y1 + Math.floor(tb.h * 0.80)) : h;
     const gw = scanX2 - scanX1, gh = scanY2 - scanY1;
     if (gw < 40 || gh < 40) return [];
 
-    // 1. 1px 풀스캔 HSV 마스크 (다운스케일링·안티앨리어싱 완전 대응)
+    // 1. 순수 녹색(H: 85~150°, g >= b + 20)으로 고대 보석의 시안(H >= 165°)과 100% 분리!
     const gMask = new Uint8Array(gw * gh);
     const yMask = new Uint8Array(gw * gh);
 
@@ -31663,18 +31722,17 @@
         const r = data[i], g = data[i + 1], b = data[i + 2];
         if (Math.max(r, g, b) < 75) continue;
         const hsv = ssRgbToHsv(r, g, b);
-        if (hsv.h >= 82 && hsv.h <= 168 && hsv.s >= 0.28 && hsv.v >= 0.30 && g >= r + 16 && g >= b + 6) {
+        if (hsv.h >= 84 && hsv.h <= 150 && hsv.s >= 0.30 && hsv.v >= 0.30 && g >= r + 18 && g >= b + 18) {
           gMask[y * gw + x] = 1;
-        } else if (hsv.h >= 28 && hsv.h <= 66 && hsv.s >= 0.34 && hsv.v >= 0.44 && r >= 128 && g >= 90 && (r - b) >= 52) {
+        } else if (hsv.h >= 28 && hsv.h <= 66 && hsv.s >= 0.36 && hsv.v >= 0.44 && r >= 132 && g >= 92 && (r - b) >= 56) {
           yMask[y * gw + x] = 1;
         }
       }
     }
 
-    // 2. 1px 4방향 BFS 연결 성분 (작은 원형 배지도 누락 0%)
-    const minDim = Math.max(5, Math.round(gw * 0.012));
-    const maxDim = Math.max(36, Math.round(gw * 0.095));
-    const minArea = Math.max(10, Math.round(minDim * minDim * 0.28));
+    const minDim = Math.max(5, Math.round(gw * 0.014));
+    const maxDim = Math.max(34, Math.round(gw * 0.095));
+    const minArea = Math.max(10, Math.round(minDim * minDim * 0.26));
 
     const findBlobs = (mask) => {
       const visited = new Uint8Array(gw * gh);
@@ -31718,9 +31776,8 @@
     const greenBlobs  = findBlobs(gMask);
     const yellowBlobs = findBlobs(yMask);
 
-    // 3. 같은 Y선상 [초록 🔗 — 노랑 🅿️] 쌍 매칭 (자물쇠·전설 보석 오매칭 차단)
-    const minD = Math.max(14, gw * 0.042);
-    const maxD = Math.max(64, gw * 0.19);
+    const minD = Math.max(14, gw * 0.055);
+    const maxD = Math.max(64, gw * 0.20);
     const rawPairs = [];
     const usedY = new Set();
 
@@ -31744,19 +31801,20 @@
           px: bestY.y.x, py: bestY.y.y,
           ay: (g.y + bestY.y.y) * 0.5,
           D: bestY.dx,
-          r: Math.max(g.w, g.h, bestY.y.w, bestY.y.h) * 0.52
+          r: Math.max(g.w, g.h, bestY.y.w, bestY.y.h) * 0.48
         });
       }
     }
 
     if (!rawPairs.length) return [];
 
-    // 4. 거리 D 중앙값 필터 & 2열 X 클러스터링
+    // 2. 거리 D & 반지름 r 중앙값 산출 + 2열 X 클러스터링
     const dSorted = rawPairs.map(p => p.D).sort((a, b) => a - b);
+    const rSorted = rawPairs.map(p => p.r).sort((a, b) => a - b);
     const medD = dSorted[Math.floor(dSorted.length / 2)];
-    let pairs = rawPairs.filter(p => Math.abs(p.D - medD) <= medD * 0.32);
+    const medR = rSorted[Math.floor(rSorted.length / 2)];
+    let pairs = rawPairs.filter(p => Math.abs(p.D - medD) <= medD * 0.30);
 
-    // X 좌표 클러스터링으로 1열·2열 기준선 확정
     const xClusters = [];
     pairs.forEach(p => {
       let cl = xClusters.find(c => Math.abs(c.mean - p.cx) <= medD * 0.65);
@@ -31768,7 +31826,15 @@
     pairs = topCols.flatMap(c => c.items);
     if (!pairs.length) return [];
 
-    // 5. 행(Row) 그룹핑 및 실제 행 간격(stepY) / 카드 크기(cardW, cardH) 자동 산출
+    // 3. 2열 기준 X좌표 & 행 간격(stepY) 정밀 계산
+    const colXs = topCols.length === 2
+      ? [topCols[0].mean, topCols[1].mean]
+      : (topCols[0].mean < (scanX1 + scanX2) * 0.5
+        ? [topCols[0].mean, topCols[0].mean + medD * 5.75]
+        : [topCols[0].mean - medD * 5.75, topCols[0].mean]);
+    const colSpanX = Math.max(medD * 4.8, colXs[1] - colXs[0]);
+    const cardW = Math.round(Math.max(medD * 5.0, Math.min(medD * 6.2, colSpanX * 0.96)));
+
     pairs.sort((a, b) => a.ay - b.ay);
     const rowGroups = [];
     for (const p of pairs) {
@@ -31781,33 +31847,58 @@
       }
     }
 
-    const colSpanX = topCols.length === 2 ? (topCols[1].mean - topCols[0].mean) : (medD * 5.75);
-    const cardW = Math.round(Math.max(medD * 4.9, Math.min(medD * 6.2, colSpanX * 0.94)));
-
     const dyList = [];
     for (let i = 1; i < rowGroups.length; i++) {
-      const dy = rowGroups[i].ay - rowGroups[i - 1].ay;
-      if (dy >= medD * 2.1 && dy <= medD * 3.4) dyList.push(dy);
+      const rawDy = rowGroups[i].ay - rowGroups[i - 1].ay;
+      const mult = Math.max(1, Math.round(rawDy / (medD * 2.68)));
+      const unitDy = rawDy / mult;
+      if (unitDy >= medD * 2.15 && unitDy <= medD * 3.30) dyList.push(unitDy);
     }
     dyList.sort((a, b) => a - b);
     const medStepY = dyList.length ? dyList[Math.floor(dyList.length / 2)] : (medD * 2.68);
-    const cardH = Math.round(Math.max(medD * 2.15, Math.min(medD * 2.85, medStepY * 0.91)));
+    const cardH = Math.round(Math.max(medD * 2.20, Math.min(medD * 2.90, medStepY * 0.93)));
+
+    // 4. ★ 격자 완전 복원: 검출된 기준 행으로부터 위·아래로 확장해 누락된 고대/신화 보석 행·열을 100% 복원!
+    const anchorY0 = rowGroups[0].ay;
+    const allRowYs = [];
+    for (let k = -4; k <= 5; k++) {
+      const candAy = anchorY0 + k * medStepY;
+      const candTop = candAy - cardH * 0.845;
+      const candBot = candTop + cardH;
+      if (candTop >= scanY1 - Math.round(cardH * 0.08) && candBot <= scanY2 + Math.round(cardH * 0.08)) {
+        // 기존 검출 행이 가까우면 그 실제 ay 사용
+        const matchedRg = rowGroups.find(rg => Math.abs(rg.ay - candAy) <= medD * 0.65);
+        allRowYs.push(matchedRg ? matchedRg.ay : candAy);
+      }
+    }
+
+    // 특정 가상 칸에 실제로 보석 카드가 존재하는지 검증 (우측 흰색 텍스트 '보석 공격력(%)' 존재 확인)
+    const hasGemCardContent = (cx, cy, cw, ch) => {
+      let brightCnt = 0, tot = 0;
+      const x1 = Math.max(0, Math.round(cx + cw * 0.38)), x2 = Math.min(w - 1, Math.round(cx + cw * 0.88));
+      const y1 = Math.max(0, Math.round(cy + ch * 0.08)), y2 = Math.min(h - 1, Math.round(cy + ch * 0.48));
+      for (let y = y1; y < y2; y += 2) {
+        for (let x = x1; x < x2; x += 2) {
+          const i = (y * w + x) * 4;
+          if (data[i] > 145 && data[i + 1] > 145 && data[i + 2] > 145) brightCnt++;
+          tot++;
+        }
+      }
+      return (brightCnt / Math.max(1, tot)) >= 0.035;
+    };
 
     const cells = [];
-    rowGroups.forEach((rg, rIdx) => {
-      rg.items.sort((a, b) => a.cx - b.cx);
-      rg.items.forEach((p, cIdx) => {
-        const cardX = Math.max(0, Math.round(p.cx - medD * 0.36));
-        const cardY = Math.round(p.ay - cardH * 0.82);
-        // 위/아래 잘린 반쪽 카드만 제외 (온전한 4줄 8카드는 100% 보존)
-        if (cardY >= scanY1 - Math.round(cardH * 0.12) && (cardY + cardH) <= scanY2 + Math.round(cardH * 0.14)) {
-          cells.push({
-            rIdx, cIdx,
-            x: cardX, y: Math.max(0, cardY),
-            w: Math.min(w - cardX, cardW),
-            h: Math.min(h - Math.max(0, cardY), cardH),
-            anchor: { ...p, D: medD }
-          });
+    allRowYs.forEach((rowAy, rIdx) => {
+      colXs.forEach((colCx, cIdx) => {
+        // 해당 위치에 실제 검출된 앵커가 있으면 사용, 없으면 격자 기준 좌표로 자동 합성
+        const realP = pairs.find(p => Math.abs(p.cx - colCx) <= medD * 0.65 && Math.abs(p.ay - rowAy) <= medD * 0.65);
+        const anchor = realP || { cx: colCx, cy: rowAy, px: colCx + medD, py: rowAy, ay: rowAy, D: medD, r: medR };
+        const cardX = Math.max(0, Math.round(anchor.cx - medD * 0.34));
+        const cardY = Math.max(0, Math.round(anchor.ay - cardH * 0.845));
+        const cw = Math.min(w - cardX, cardW);
+        const ch = Math.min(h - cardY, cardH);
+        if (realP || hasGemCardContent(cardX, cardY, cw, ch)) {
+          cells.push({ rIdx, cIdx, x: cardX, y: cardY, w: cw, h: ch, anchor: { ...anchor, D: medD } });
         }
       });
     });
@@ -31815,7 +31906,75 @@
     return cells;
   }
 
-  // 숫자 덩어리 내부의 닫힌 구멍(Hole) 개수 및 세로 중심 위치 계산 (폰트 무관 위상수학 특징!)
+  // 카드 우측 영역의 흰색 텍스트 줄을 Y축 프로파일로 직접 분리 (라벨1 / 공% 숫자 / 라벨2 / 공증% 숫자)
+  function ssSplitGemRightTextLines(imgObj, cell, cardBgLum) {
+    const { data, w } = imgObj;
+    const x1 = Math.max(0, Math.round(cell.x + cell.w * 0.37));
+    const x2 = Math.min(w - 1, Math.round(cell.x + cell.w * 0.95));
+    const y1 = Math.max(0, Math.round(cell.y + cell.h * 0.06));
+    const y2 = Math.min(imgObj.h - 1, Math.round(cell.y + cell.h * 0.96));
+    const rw = Math.max(1, x2 - x1);
+    const thresh = Math.max(120, cardBgLum + 48);
+
+    const rowCnt = new Int32Array(y2 - y1 + 1);
+    const rowMinX = new Int32Array(y2 - y1 + 1).fill(x2);
+    const rowMaxX = new Int32Array(y2 - y1 + 1).fill(x1);
+
+    for (let y = y1; y <= y2; y++) {
+      let c = 0;
+      for (let x = x1; x <= x2; x++) {
+        const i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = r * 0.299 + g * 0.587 + b * 0.114;
+        if (lum >= thresh && (Math.max(r, g, b) - Math.min(r, g, b)) < 58) {
+          c++;
+          if (x < rowMinX[y - y1]) rowMinX[y - y1] = x;
+          if (x > rowMaxX[y - y1]) rowMaxX[y - y1] = x;
+        }
+      }
+      rowCnt[y - y1] = c;
+    }
+
+    const lines = [];
+    let inRun = false, rStart = 0;
+    for (let k = 0; k <= y2 - y1 + 1; k++) {
+      const on = (k <= y2 - y1) && (rowCnt[k] >= 2);
+      if (on && !inRun) { inRun = true; rStart = k; }
+      else if (!on && inRun) {
+        inRun = false;
+        const rEnd = k - 1;
+        if (rEnd - rStart + 1 >= 4) {
+          let mnX = x2, mxX = x1;
+          for (let t = rStart; t <= rEnd; t++) {
+            if (rowMinX[t] < mnX) mnX = rowMinX[t];
+            if (rowMaxX[t] > mxX) mxX = rowMaxX[t];
+          }
+          const lineSpanRatio = (mxX - mnX + 1) / rw;
+          lines.push({
+            y: y1 + rStart - 2,
+            h: (rEnd - rStart + 1) + 4,
+            cyNorm: ((rStart + rEnd) * 0.5) / Math.max(1, y2 - y1),
+            spanRatio: lineSpanRatio
+          });
+        }
+      }
+    }
+
+    // 1px 미세 틈으로 갈라진 같은 글자 줄 병합
+    const merged = [];
+    for (const ln of lines) {
+      const prev = merged[merged.length - 1];
+      if (prev && (ln.y - (prev.y + prev.h)) <= 1) {
+        const ny2 = Math.max(prev.y + prev.h, ln.y + ln.h);
+        prev.h = ny2 - prev.y;
+        prev.spanRatio = Math.max(prev.spanRatio, ln.spanRatio);
+      } else {
+        merged.push({ ...ln });
+      }
+    }
+    return { lines: merged, x: x1, w: rw };
+  }
+
   function ssCountDigitHoles(grid, bw, bh) {
     const pw = bw + 2, ph = bh + 2;
     const pad = new Uint8Array(pw * ph);
@@ -31843,7 +32002,6 @@
       return { cnt, cyNorm: (sumY / Math.max(1, cnt)) / Math.max(1, bh) };
     };
 
-    // 외부 배경 채우기
     bfsZero(0, 0);
     const holes = [];
     const minHole = Math.max(2, Math.floor(bw * bh * 0.015));
@@ -31859,10 +32017,9 @@
     return holes;
   }
 
-  // 위상수학(구멍 개수·위치) + 7구역 기하학 단일 숫자 분류기 (0~9)
   function ssMatchSingleDigitTopo(blobGrid, bw, bh, allowedDigits) {
     const aspect = bw / Math.max(1, bh);
-    if (aspect < 0.49 && allowedDigits.includes(1)) return 1;
+    if (aspect < 0.49 && allowedDigits.includes(1)) return { digit: 1, holes: 0, score: 4.5 };
 
     const holes = ssCountDigitHoles(blobGrid, bw, bh);
     const nHoles = holes.length;
@@ -31919,7 +32076,7 @@
     return { digit: bestD, holes: nHoles, score: bestSc };
   }
 
-  // 흰색 숫자 덩어리 정밀 추출 + 유채색 아이콘 가장자리 팽창 제거 + Tesseract용 패딩 이진화 캔버스 동시 생성
+  // 순수 흰색 숫자 추출 (유채색 팽창 1px 최소화 -> 포인트 숫자 손상 0%!)
   function ssExtractWhiteDigitBlobs(imgObj, rx, ry, rw, rh, cardBgLum = 40) {
     const sx = Math.max(0, Math.round(rx)), sy = Math.max(0, Math.round(ry));
     const sw = Math.max(4, Math.min(imgObj.w - sx, Math.round(rw)));
@@ -31935,8 +32092,8 @@
     ctx.drawImage(imgObj.canvas, sx, sy, sw, sh, 0, 0, outW, outH);
     const d = ctx.getImageData(0, 0, outW, outH).data;
 
-    // 유채색(초록 사슬/노랑 P/등급 아이콘) 픽셀 마스크 후 좌우 5px 팽창 마스킹하여 테두리 '1' 노이즈 원천 제거
-    const colorMask = new Uint8Array(outW * outH);
+    // 진짜 원색(초록/노랑 배지) 픽셀만 1px 미세 마스킹
+    const blocked = new Uint8Array(outW * outH);
     let maxWhiteLum = 0;
     for (let y = 0; y < outH; y++) {
       for (let x = 0; x < outW; x++) {
@@ -31944,35 +32101,27 @@
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
         const sat = mx > 0 ? (mx - mn) / mx : 0;
-        if (sat >= 0.34 && mx >= 90) {
-          colorMask[y * outW + x] = 1;
-        } else if (mx - mn < 52) {
+        if (sat >= 0.44 && mx >= 105) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= outH) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx >= 0 && nx < outW) blocked[ny * outW + nx] = 1;
+            }
+          }
+        } else if (mx - mn < 56) {
           const lum = r * 0.299 + g * 0.587 + b * 0.114;
           if (lum > maxWhiteLum) maxWhiteLum = lum;
         }
       }
     }
 
-    const blocked = new Uint8Array(outW * outH);
-    for (let y = 0; y < outH; y++) {
-      for (let x = 0; x < outW; x++) {
-        if (!colorMask[y * outW + x]) continue;
-        for (let dy = -3; dy <= 3; dy++) {
-          const ny = y + dy;
-          if (ny < 0 || ny >= outH) continue;
-          for (let dx = -5; dx <= 5; dx++) {
-            const nx = x + dx;
-            if (nx >= 0 && nx < outW) blocked[ny * outW + nx] = 1;
-          }
-        }
-      }
-    }
-
-    if (maxWhiteLum < cardBgLum + 45) {
+    if (maxWhiteLum < cardBgLum + 42) {
       return { digits: [], hasComma: false, ocrCanvas: null };
     }
 
-    const thresh = Math.max(cardBgLum + 42, Math.min(185, maxWhiteLum * 0.62));
+    const thresh = Math.max(cardBgLum + 42, Math.min(182, maxWhiteLum * 0.60));
     const bin = new Uint8Array(outW * outH);
     const colCnt = new Int32Array(outW);
 
@@ -31982,14 +32131,13 @@
         const i = (y * outW + x) * 4;
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const lum = r * 0.299 + g * 0.587 + b * 0.114;
-        if (lum >= thresh && (Math.max(r, g, b) - Math.min(r, g, b)) < 56) {
+        if (lum >= thresh && (Math.max(r, g, b) - Math.min(r, g, b)) < 58) {
           bin[y * outW + x] = 1;
           colCnt[x]++;
         }
       }
     }
 
-    // X축 투영으로 개별 글자 덩어리 분리
     const runs = [];
     let inR = false, rX1 = 0;
     for (let x = 0; x <= outW; x++) {
@@ -32024,7 +32172,6 @@
     const digits = runs.filter(r => r.h >= Math.max(8, maxH * 0.55) && r.h >= outH * 0.26);
     const hasComma = runs.some(r => r.h < maxH * 0.55 && r.y1 > outH * 0.45);
 
-    // Tesseract용 넉넉한 여백(24px) 흑백 이진화 캔버스 생성 (순수 숫자 덩어리만 깔끔하게 그림)
     let ocrCanvas = null;
     if (digits.length) {
       const pad = 24;
@@ -32040,13 +32187,9 @@
       octx.fillRect(0, 0, ocv.width, ocv.height);
       octx.fillStyle = '#000000';
       digits.forEach(r => {
-        for (let yy = 0; yy < r.h; yy++) {
-          for (let xx = 0; xx < r.w; xx++) {
-            if (r.grid[yy * r.w + xx]) {
-              octx.fillRect(pad + (r.x1 - minDx) + xx, pad + (r.y1 - minDy) + yy, 1, 1);
-            }
-          }
-        }
+        for (let yy = 0; yy < r.h; yy++)
+          for (let xx = 0; xx < r.w; xx++)
+            if (r.grid[yy * r.w + xx]) octx.fillRect(pad + (r.x1 - minDx) + xx, pad + (r.y1 - minDy) + yy, 1, 1);
       });
       ocrCanvas = ocv;
     }
@@ -32054,7 +32197,6 @@
     return { digits, hasComma, ocrCanvas };
   }
 
-  // 사슬(1~8) / 포인트(4~12) 하이브리드 판별 (위상수학 구멍 검증 + Tesseract 앙상블)
   async function ssReadGemSmallNumber(imgObj, rx, ry, rw, rh, minV, maxV, cardBgLum, engWorker) {
     const ext = ssExtractWhiteDigitBlobs(imgObj, rx, ry, rw, rh, cardBgLum);
     if (!ext.digits.length) return { val: minV, ok: false };
@@ -32068,7 +32210,6 @@
       } catch (e) {}
     }
 
-    // 2자리 숫자 (10, 11, 12 — 포인트 전용)
     if (maxV >= 10 && ext.digits.length >= 2 && (ext.digits[0].w / Math.max(1, ext.digits[0].h)) < 0.58) {
       const allowed2 = [];
       for (let k = 0; k <= maxV - 10; k++) allowed2.push(k);
@@ -32081,14 +32222,12 @@
       return { val: topoVal, ok: true };
     }
 
-    // 1자리 숫자
     const allowed1 = [];
     for (let k = minV; k <= Math.min(9, maxV); k++) allowed1.push(k);
     const main = [...ext.digits].sort((a, b) => b.mass - a.mass)[0];
     const topo = ssMatchSingleDigitTopo(main.grid, main.w, main.h, allowed1);
 
     if (!isNaN(ocrNum) && ocrNum >= minV && ocrNum <= Math.min(9, maxV)) {
-      // 위상수학 구멍 개수 교차 검증 (구멍 2개=무조건 8, 구멍 1개인데 OCR이 3/5/7 오독 시 위상수학 우선!)
       if (topo.holes >= 2 && allowed1.includes(8)) return { val: 8, ok: true };
       if (topo.holes === 1 && ![0, 4, 6, 8, 9].includes(ocrNum)) return { val: topo.digit, ok: true };
       if (topo.holes === 0 && [6, 8, 9, 0].includes(ocrNum)) return { val: topo.digit, ok: true };
@@ -32097,13 +32236,10 @@
     return { val: topo.digit, ok: topo.score > 1.2 };
   }
 
-  // 공% / 공증% 하이브리드 판별 (Tesseract + 자릿수/위상수학 + 인게임 유효 이산값 스냅)
   async function ssReadGemStatHybrid(imgObj, rx, ry, rw, rh, validValues, cardBgLum, engWorker) {
     const ext = ssExtractWhiteDigitBlobs(imgObj, rx, ry, rw, rh, cardBgLum);
     if (!ext.digits.length) return 0;
-
-    // 1글자('0' 또는 'X') -> 0 확정!
-    if (ext.digits.length === 1) return 0;
+    if (ext.digits.length === 1) return 0; // '0' 또는 'X' 1글자 -> 0 확정!
 
     let ocrRaw = '';
     if (engWorker && ext.ocrCanvas) {
@@ -32114,22 +32250,23 @@
     }
     if (/^[xX0]+$/.test(ocrRaw)) return 0;
 
+    // Blob 개수(nDig)와 Tesseract 자릿수 일치 검증으로 오독 차단!
+    const nDig = ext.digits.length;
     const cleanDigits = ocrRaw.replace(/[^0-9]/g, '');
     if (cleanDigits.length >= 2) {
       const parsed = parseInt(cleanDigits, 10);
-      if (validValues.includes(parsed)) return parsed;
-      // 가장 가까운 유효 수치로 보정 (예: 1000 오독 -> 1000)
+      if (validValues.includes(parsed) && Math.abs(String(parsed).length - nDig) <= 1) return parsed;
       let nearest = 0, bestDiff = 1e9;
       for (const v of validValues) {
         if (v === 0) continue;
+        if (Math.abs(String(v).length - nDig) > 1) continue;
         const rel = Math.abs(v - parsed) / v;
-        if (rel < 0.26 && rel < bestDiff) { bestDiff = rel; nearest = v; }
+        if (rel < 0.25 && rel < bestDiff) { bestDiff = rel; nearest = v; }
       }
       if (nearest > 0) return nearest;
     }
 
-    // Tesseract 실패 시 자릿수 + 첫째/둘째 자리 위상수학 백업
-    const nDig = ext.digits.length;
+    // 위상수학 백업 (자릿수 고정)
     if (nDig === 2) {
       const t1 = ssMatchSingleDigitTopo(ext.digits[0].grid, ext.digits[0].w, ext.digits[0].h, [1, 2, 4, 5, 8]);
       return t1.digit * 10;
@@ -32160,7 +32297,7 @@
     try { engWorker = await ssGetOcrWorker('eng'); } catch (e) { engWorker = null; }
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(22 + (fi / imgObjs.length) * 72, `보유 보석 분석 중 (${fi + 1}/${imgObjs.length}장)`, '1px HSV [🔗—🅿️] 앵커 검출 + 위상수학·OCR 하이브리드');
+      setScannerProgress(22 + (fi / imgObjs.length) * 72, `보유 보석 분석 중 (${fi + 1}/${imgObjs.length}장)`, '8칸 격자 자동 복원 + 텍스트 줄 분리 OCR');
       const imgObj = imgObjs[fi];
       const cells = ssDetectGemCardsByAnchors(imgObj);
       if (!cells.length) continue;
@@ -32169,63 +32306,66 @@
       for (const cell of cells) {
         const { cx, px, ay, D, r } = cell.anchor;
 
-        // 1. 카드 내부 어두운 배경 평균 밝기 측정 (기종별 감마 차이 보정)
-        const bgSample = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.40, cell.y + cell.h * 0.05, cell.x + cell.w * 0.92, cell.y + cell.h * 0.14, 2);
-        const cardBgLum = Math.min(85, Math.max(18, bgSample.r * 0.3 + bgSample.g * 0.59 + bgSample.b * 0.11));
+        // 1. 카드 내부 어두운 배경 평균 밝기 측정
+        const bgSample = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.40, cell.y + cell.h * 0.03, cell.x + cell.w * 0.92, cell.y + cell.h * 0.10, 2);
+        const cardBgLum = Math.min(82, Math.max(18, bgSample.r * 0.3 + bgSample.g * 0.59 + bgSample.b * 0.11));
 
-        // 2. 보석 아이콘 중앙~우하단 색상 샘플링 (좌상단 자물쇠 완전 회피)
+        // 2. 카드 우측 흰색 텍스트 줄 직접 분리 (3줄=전설 이하 / 4줄=고대·신화!)
+        const txtInfo = ssSplitGemRightTextLines(imgObj, cell, cardBgLum);
+        const lines = txtInfo.lines;
+
+        // '보석 공격력 증폭(%)' 라벨 줄은 세로 48%~76% 사이 & 가로 폭 38% 이상 길게 뻗음 ('X'는 6%로 완전 배제!)
+        const ampLabelLine = lines.find(ln => ln.cyNorm >= 0.48 && ln.cyNorm <= 0.76 && ln.spanRatio >= 0.38);
+        const hasAmpLine = Boolean(ampLabelLine) || lines.length >= 4;
+
+        // 3. 보석 아이콘 중앙~우하단 색상 샘플링 (좌상단 자물쇠 회피)
         const iconSt = ssSampleRegionStats(
           imgObj.data, imgObj.w,
           cell.x + cell.w * 0.11, cell.y + cell.h * 0.22,
-          cell.x + cell.w * 0.31, cell.y + cell.h * 0.62, 1
+          cell.x + cell.w * 0.30, cell.y + cell.h * 0.62, 1
         );
-
-        // 3. 우측 중단 '보석 공격력 증폭(%)' 라벨 유무 (카드 배경 대비 상대 밝기 +38 기준!)
-        let ampTxtPx = 0, ampTotPx = 0;
-        const ax1 = Math.round(cell.x + cell.w * 0.38), ax2 = Math.round(cell.x + cell.w * 0.94);
-        const ay1 = Math.round(cell.y + cell.h * 0.50), ay2 = Math.round(cell.y + cell.h * 0.67);
-        for (let y = ay1; y < ay2; y += 2) {
-          for (let x = ax1; x < ax2; x += 2) {
-            const idx = (y * imgObj.w + x) * 4;
-            const lum = imgObj.data[idx] * 0.3 + imgObj.data[idx + 1] * 0.59 + imgObj.data[idx + 2] * 0.11;
-            if (lum >= cardBgLum + 38) ampTxtPx++;
-            ampTotPx++;
-          }
-        }
-        const hasAmpLabel = (ampTxtPx / Math.max(1, ampTotPx)) >= 0.035;
-
-        let tier = ssClassifyGemTier(iconSt, hasAmpLabel);
+        let tier = ssClassifyGemTier(iconSt, hasAmpLine);
         if (tier.startsWith('skip')) {
           dbgBoxes.push({ ...cell, color: '#64748b', label: '하/중SKIP' });
           continue;
         }
 
-        // 4. 사슬(1~8) · 포인트(4~12) · 공% · 공증% 하이브리드 추출
-        const padR = Math.max(2, r * 0.26);
+        // 4. 사슬(1~8) · 포인트(4~12) 추출 (아이콘 반지름 바깥쪽 정밀 크롭!)
+        const padR = Math.max(2, r * 0.20);
         const cX1 = cx + r + padR;
-        const cW  = Math.max(8, (px - r - padR * 0.6) - cX1);
+        const cW  = Math.max(10, (px - r - 1) - cX1);
         const pX1 = px + r + padR;
-        const pW  = Math.max(10, Math.min(cell.x + cell.w * 0.37, px + D * 1.05) - pX1);
-        const nY1 = ay - D * 0.32, nH = D * 0.64;
+        const pW  = Math.max(14, Math.min(cell.x + cell.w * 0.38, px + D * 1.12) - pX1);
+        const nY1 = ay - D * 0.34, nH = D * 0.68;
 
         const cRes = await ssReadGemSmallNumber(imgObj, cX1, nY1, cW, nH, 1, 8, cardBgLum, engWorker);
         const pRes = await ssReadGemSmallNumber(imgObj, pX1, nY1, pW, nH, 4, 12, cardBgLum, engWorker);
 
-        const statX = cell.x + cell.w * 0.38, statW = cell.w * 0.56;
-        const atk = await ssReadGemStatHybrid(imgObj, statX, cell.y + cell.h * 0.25, statW, cell.h * 0.26, VALID_GEM_ATK, cardBgLum, engWorker);
-        const amp = await ssReadGemStatHybrid(imgObj, statX, cell.y + cell.h * 0.67, statW, cell.h * 0.27, VALID_GEM_AMP, cardBgLum, engWorker);
+        // 5. 분리된 텍스트 줄(lines) 기반으로 순수 숫자 줄만 정확히 OCR (한글 라벨 혼입 0%!)
+        let atkBox = { y: cell.y + cell.h * 0.26, h: cell.h * 0.22 };
+        let ampBox = null;
 
-        // ★ 안전장치: 실제 공증 수치가 검출되었다면 고대/신화 보석이 확실하므로 상급·전설 오분류 자동 승격!
-        if (amp > 0 && tier !== 'ancient' && tier !== 'mythic') {
-          tier = (iconSt.r > iconSt.b * 1.15) ? 'mythic' : 'ancient';
+        if (lines.length >= 4) {
+          atkBox = lines[1];
+          ampBox = lines[3];
+        } else if (lines.length === 3) {
+          atkBox = lines[1];
+          // 3번째 줄이 X가 아니고 실제로 공증 라벨이 따로 있으면 공증으로
+          ampBox = hasAmpLine ? lines[2] : null;
+        } else if (lines.length === 2) {
+          atkBox = lines[1];
         }
-        const finalAtk = (tier === 'advanced' && atk === 0) ? 0 : atk;
-        const finalAmp = (tier === 'ancient' || tier === 'mythic') ? amp : 0;
 
+        const atk = await ssReadGemStatHybrid(imgObj, txtInfo.x, atkBox.y, txtInfo.w, atkBox.h, VALID_GEM_ATK, cardBgLum, engWorker);
+        const amp = (hasAmpLine && ampBox)
+          ? await ssReadGemStatHybrid(imgObj, txtInfo.x, ampBox.y, txtInfo.w, ampBox.h, VALID_GEM_AMP, cardBgLum, engWorker)
+          : 0;
+
+        const finalAmp = (tier === 'ancient' || tier === 'mythic') ? amp : 0;
         const lowConf = (!cRes.ok || !pRes.ok);
         const tierShort = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' }[tier] || tier;
         const cropUrl = ssCropThumbDataUrl(imgObj.canvas, cell, 190, 88);
-        items.push({ id: `ssg_${Date.now()}_${items.length}`, tier, chain: cRes.val, pt: pRes.val, atk: finalAtk, amp: finalAmp, lowConf, cropUrl });
+        items.push({ id: `ssg_${Date.now()}_${items.length}`, tier, chain: cRes.val, pt: pRes.val, atk, amp: finalAmp, lowConf, cropUrl });
         dbgBoxes.push({ ...cell, color: lowConf ? '#f59e0b' : '#34d399', label: `${tierShort} ${cRes.val}/${pRes.val}P` });
       }
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
