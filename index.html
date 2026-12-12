@@ -20934,7 +20934,7 @@
               ? mkBuildSlot('그림자 포효','★불앜메 유일 종결!','4차 Lv.80 혼돈의 낙인(51배) ➔ 5,661배!',true,'future')
               : mkBuildSlot('환영나비','번개·어둠 종결 241배','그림자 포효 완전 졸업 · 3각 241배!',true,'future');
             s5Slots = [
-              mkBuildSlot(mage4thDeal,'★4차 1번슬롯 메인딜','주기 전환 II 링크 종결!',true,'future'),
+              mkBuildSlot(mage4thDeal,'★4차 1번슬롯 메인딜','운명 전환 II (20%) 링크 종결!',true,'future'),
               mkBuildSlot('지옥불베기','직업 고정',guideElem==='fire'?'찰나의 집중 링크':'작열의 낙인 링크',true,'fix'),
               mkBuildSlot(elemDebuffSkill,'★원소창조 881배!','75렙 상위 낙인 + 원소창조 10돌 881배!',true,'future'),
               fourth,
@@ -21963,8 +21963,8 @@
     { id:'brand2_fire', name:'열상의 낙인',   reqLv:75, tier:'abyss',      desc:'화염 링크 시 화상 부여 · 모스피 +20,000% + 열상 적 추가 +80,000% (곱연산)' },
     { id:'brand2_light',name:'과부하의 낙인', reqLv:75, tier:'abyss',      desc:'번개 링크 시 감전 부여 · 모스피 +20,000% + 과부하 적 추가 +80,000% (곱연산)' },
     { id:'brand2_dark', name:'공포의 낙인',   reqLv:75, tier:'abyss',      desc:'어둠 링크 시 혼돈 부여 · 모스피 +20,000% + 공포 적 추가 +80,000% (곱연산)' },
-    { id:'fate_shift2', name:'운명 전환 II',  reqLv:80, tier:'origin',     desc:'발동 확률 20% 고정 · 링크된 스킬 피해량 극대화 곱연산 (운명 전환 상위)' },
-    { id:'cycle_shift2',name:'주기 전환 II',  reqLv:80, tier:'origin',     desc:'쿨타임 0.5초 고정 · 링크된 스킬 피해량 극대화 곱연산 (주기 전환 상위 종결!)' }
+    { id:'fate_shift2', name:'운명 전환 II',  reqLv:80, tier:'origin',     desc:'발동 확률 20% 고정 · 링크된 스킬 피해량 극대화 곱연산 (★슈프림 Lv.80 최종 종결 · 주기 전환 II보다 강력!)' },
+    { id:'cycle_shift2',name:'주기 전환 II',  reqLv:80, tier:'origin',     desc:'쿨타임 0.5초 고정 · 링크된 스킬 피해량 극대화 곱연산 (주기 전환 상위)' }
   ];
 
   function getTrait4LinkById(id) {
@@ -22465,52 +22465,123 @@
         { skill: debSk, linkId: brand1Id, note: '상태이상 + 모스피 +5,000%' }
       ];
       tip = 'Lv.60~64 (4슬롯): 60렙 [연쇄 시전]은 사용하지 않고, 4번째 슬롯에 주속성 디버프 스킬 + [낙인]을 추가합니다.';
-    } else if (lv < 70) {
-      slots = [
-        { skill: mainSk, linkId: 'cycle_shift', note: '주력기 +300,000% 곱연산' },
-        { skill: '오버드라이브', linkId: 'awk_amp', note: '각성 효과 +400%' },
-        { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
-        { skill: debSk, linkId: brand1Id, note: '모스피 +5,000% 곱연산' }
-      ];
-      tip = 'Lv.65~69 (4슬롯): 주력기 링크를 [주기 전환(+300,000% 곱연산)]으로 업그레이드합니다. (※ 스킬 발동 타입에 따라 운명/주기 전환 중 조건이 맞는 쪽 확인)';
-    } else if (lv < 75) {
-      slots = [
-        { skill: mainSk, linkId: 'cycle_shift', note: '주력기 +300,000% 곱연산' },
-        { skill: '오버드라이브', linkId: 'trans_limit', note: '돌파+100% · 각성+700%!' },
-        { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
-        { skill: debSk, linkId: brand1Id, note: '모스피 +5,000% 곱연산' }
-      ];
-      tip = 'Lv.70~74 (4슬롯): 오버드라이브의 [각성 증폭(+400%)]을 상위 종결 링크인 [한계 초월(돌파+100%·각성+700%)]로 교체합니다!';
     } else if (lv < 80) {
-      slots = [
-        { skill: mainSk, linkId: 'cycle_shift', note: '주력기 +300,000% 곱연산' },
-        { skill: '오버드라이브', linkId: 'trans_limit', note: '돌파+100% · 각성+700%' },
-        { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
-        { skill: debSk, linkId: brand2Id, note: '모스피 +2만% + 추가 +8만%' }
-      ];
-      tip = `Lv.75~79 (4슬롯): 4번 슬롯의 일반 낙인을 상위 75렙 [${getTrait4LinkById(brand2Id).name}(+2만% + 상태이상 +8만% 곱연산)]으로 교체합니다!`;
+      const is3rd55 = (currentTrait3rdLv >= 55);
+      const useCycle = is3rd55 || (mage4thOptionMode === 'opt1');
+      const mainLinkId = useCycle ? 'cycle_shift' : 'fixed_cd';
+      const mainLinkNote = is3rd55
+        ? '★3차 Lv.55+ 무조건 주기 전환! (+300,000%)'
+        : (useCycle
+          ? '옵션 1 (고점) · 3차 [2-3-3-3-1] 필수!'
+          : '옵션 2 (쾌적) · 일정한 주기 + 3차 [1-3-3-3-1]');
+
+      if (lv < 70) {
+        slots = [
+          { skill: mainSk, linkId: mainLinkId, note: mainLinkNote },
+          { skill: '오버드라이브', linkId: 'awk_amp', note: '각성 효과 +400%' },
+          { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
+          { skill: debSk, linkId: brand1Id, note: '모스피 +5,000% 곱연산' }
+        ];
+        tip = is3rd55
+          ? 'Lv.65~69 (3차 Lv.55+ 달성!): 3차 Lv.55 [속성 버프 +3개 추가 획득] 덕분에 주기 전환을 쾌적하게 쓸 수 있습니다! 바로 [Lv.70 한계 초월]로 넘어가세요.'
+          : (useCycle
+            ? 'Lv.65~69 [옵션 1 · 고점]: 주기 전환은 쿨 1초 고정이라 스택이 매우 느립니다. 3차 Lv.55 미만에서는 반드시 3차 특화 Lv.0을 2번으로 맞춰 [2-3-3-(속성)-3-1]로 사용하세요! (답답하면 위에서 옵션 2 선택)'
+            : 'Lv.65~69 [옵션 2 · 쾌적]: 주기 전환 대신 [일정한 주기]를 유지하고 3차 특화도 [1-3-3-(속성)-3-1] 그대로 쓰는 쾌적 세팅입니다. (옵션 1보다 아주 조금 약하지만 답답함 없음)');
+      } else if (lv < 75) {
+        slots = [
+          { skill: mainSk, linkId: mainLinkId, note: mainLinkNote },
+          { skill: '오버드라이브', linkId: 'trans_limit', note: '★한계 초월 (돌파+100% · 각성+700%!)' },
+          { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
+          { skill: debSk, linkId: brand1Id, note: '모스피 +5,000% 곱연산' }
+        ];
+        tip = 'Lv.70~74 (핵심 구간!): 오버드라이브를 [한계 초월]로 바로 넘긴 뒤, 종언의 정수를 모아 [Lv.80 운명 전환 II (확률 20%)]로 한 번에 점프하는 것이 정석 루트입니다!';
+      } else {
+        slots = [
+          { skill: mainSk, linkId: mainLinkId, note: mainLinkNote },
+          { skill: '오버드라이브', linkId: 'trans_limit', note: '돌파+100% · 각성+700%' },
+          { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
+          { skill: debSk, linkId: brand2Id, note: '모스피 +2만% + 추가 +8만%' }
+        ];
+        tip = `Lv.75~79 (4슬롯): 4번 슬롯에 75렙 상위 낙인 [${getTrait4LinkById(brand2Id).name}] 투입! Lv.80 달성 시 주력기를 [운명 전환 II (확률 20%)]로 최종 교체합니다.`;
+      }
     } else {
       if (elem === 'fire') {
         slots = [
-          { skill: mainSk, linkId: 'cycle_shift2', note: '4차 주력기 최종 종결' },
+          { skill: mainSk, linkId: 'fate_shift2', note: '★운명 전환 II (확률 20% · 주기전환II보다 강함!)' },
           { skill: '오버드라이브', linkId: 'trans_limit', note: '돌파+100% · 각성+700%' },
           { skill: debSk, linkId: brand2Id, note: '주속성 75렙 상위 낙인' },
           { skill: '지옥불베기', linkId: 'flash_focus', note: '확률형 발동으로 찰나 효율 극대화!' },
           { skill: '그림자 포효', linkId: 'brand_dark', note: '불앜메 종결! (발견: 탑팀x라온·탑팀x노자님)' }
         ];
-        tip = 'Lv.80 (5슬롯 불속성 최종 종결): 주스킬 [주기 전환 II] · 옵드 [한계 초월] · 불벼락 [열상의 낙인] · 4슬롯은 엘리멘탈 차지의 버프 지속시간 50% 손실을 피하고 확률형 발동으로 가동률을 챙기는 [지옥불베기 + 찰나의 집중], 5슬롯은 [그림자 포효 + 혼돈의 낙인(Lv.45)]으로 최종 완성됩니다! (발견 제보: 탑팀x라온님 · 탑팀x노자님)';
+        tip = 'Lv.80 (5슬롯 불속성 최종 종결): 주력기는 주기 전환 II보다 강한 [운명 전환 II (확률 20% 고정)]으로 교체하세요! (확률형 발동이라 3차 특화도 [1-3-3-(화염)-3-1] 고점으로 쾌적하게 굴릴 수 있습니다 · 4슬롯 지옥불베기+찰나 / 5슬롯 그림자 포효+혼돈의 낙인)';
       } else {
         slots = [
-          { skill: mainSk, linkId: 'cycle_shift2', note: '4차 주력기 최종 종결' },
+          { skill: mainSk, linkId: 'fate_shift2', note: '★운명 전환 II (확률 20% · 주기전환II보다 강함!)' },
           { skill: '오버드라이브', linkId: 'trans_limit', note: '돌파+100% · 각성+700%' },
           { skill: debSk, linkId: brand2Id, note: '주속성 75렙 상위 낙인' },
           { skill: '지옥불베기', linkId: 'brand_fire', note: '화염 스킬이라 전속성 발동!' },
           { skill: '엘리멘탈 차지', linkId: 'flash_focus', note: '5슬롯 모스피 +15,000%' }
         ];
-        tip = 'Lv.80 (5슬롯 최종 종결): 주스킬 [주기 전환 II] · 옵드 [한계 초월] · 주속성 디버프 [75렙 상위 낙인] · 지옥불베기 [작열의 낙인(불베기가 화염 속성이라 번개/어둠 앜메도 발동!)] · 5슬롯 [엘리멘탈 차지 + 찰나의 집중]으로 최종 완성됩니다!';
+        tip = 'Lv.80 (5슬롯 최종 종결): 주력기는 주기 전환 II보다 강한 [운명 전환 II (확률 20% 고정)]으로 교체하세요! (확률형 발동이라 3차 특화도 [1-3-3-(속성)-3-1] 고점 고정 · 지옥불베기 작열의 낙인 + 엘리멘탈 차지 찰나의 집중)';
       }
     }
     return { unlockedSlots, slots, tip, mainSk, use4th, has4thInInv, sk3, sk4 };
+  }
+
+  let mage4thOptionMode = 'opt1'; // 'opt1': 고점(주기 전환 + 3차 2-3-3-3-1) | 'opt2': 쾌적(일정한 주기 + 3차 1-3-3-3-1)
+  function setMage4thOptionMode(mode) {
+    mage4thOptionMode = (mode === 'opt2') ? 'opt2' : 'opt1';
+    if (document.getElementById('t4_cur_lv_text')) updateTrait4thBoardOnly();
+    else renderBuildGuideContent();
+    if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
+  }
+
+  function buildMage4th3rdSyncBannerHtml(lv4) {
+    const lv3 = currentTrait3rdLv || 0;
+    const is3rd55 = (lv3 >= 55);
+
+    if (lv4 >= 80) {
+      return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#e0f2fe; line-height:1.55;">
+        <div style="color:#fde047; font-weight:900; margin-bottom:2px;">★ Lv.80 최종 종결: [운명 전환 II (확률 20%)] · 주기 전환 II보다 강력!</div>
+        <div>• <strong>육성 루트:</strong> Lv.70 [한계 초월] 진입 후 재화를 모아 바로 Lv.80으로 점프해 [운명 전환 II]로 교체합니다.</div>
+        <div>• <strong>3차 특화 연동:</strong> <strong style="color:#6ee7b7;">1 - 3 - 3 - (주속성) - 3 - 1 - (주속성)</strong> (Lv.50 1번 고정)</div>
+      </div>
+      <button type="button" onclick="changeTraitTabStep(3);" style="background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#fff; font-size:11.5px; font-weight:900; padding:7px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인 ➔</button>`;
+    }
+
+    if (lv4 < 65) {
+      return `<div style="flex:1; min-width:220px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+        <strong style="color:#7dd3fc;">[슈프림 4차 육성 로드맵]</strong> Lv.65(주기 전환/옵션 선택) ➔ <strong>Lv.70 [한계 초월]</strong> ➔ 재화 모아서 바로 <strong>Lv.80 [운명 전환 II (20%)]</strong> 점프!
+      </div>
+      <span class="cond-chip is-on" style="color:#fde047;">현재 3차 Lv.${lv3} ${is3rd55 ? '(55+ 달성)' : '(55 미만)'}</span>`;
+    }
+
+    if (is3rd55) {
+      return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#d1fae5; line-height:1.55;">
+        <div style="color:#6ee7b7; font-weight:900; margin-bottom:2px;">✅ 3차 Lv.${lv3} (Lv.55+ 달성 · 속성 버프 획득 시 +3개 추가!)</div>
+        <div>• 55렙 추가 획득 덕분에 <strong>4차 [주기 전환] 무조건 고정!</strong> · <strong>3차 [1 - 3 - 3 - (주속성) - 3 - 1]</strong></div>
+        <div>• <strong>다음 목표:</strong> Lv.70 [한계 초월] ➔ 재화 모아서 바로 Lv.80 [운명 전환 II (20%)] 점프!</div>
+      </div>
+      <button type="button" onclick="changeTraitTabStep(3);" style="background:linear-gradient(135deg,#059669,#047857); border:1.5px solid #6ee7b7; color:#fff; font-size:11.5px; font-weight:900; padding:7px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인 ➔</button>`;
+    }
+
+    // 3차 Lv.55 미만 + 4차 Lv.65~79 -> 옵션 1 vs 옵션 2 직접 선택!
+    return `<div style="width:100%;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <strong style="font-size:13px; color:#fde047;">⚠️ 3차 Lv.${lv3} (Lv.55 미만) — 주기 전환 스택 분기 [옵션 1 / 옵션 2 선택]</strong>
+        <button type="button" onclick="changeTraitTabStep(3);" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; cursor:pointer;">3차 특화 탭에서 Lv.55 설정 ➔</button>
+      </div>
+      <div class="grid-2" style="gap:8px;">
+        <button type="button" onclick="setMage4thOptionMode('opt1')" style="text-align:left; padding:9px 11px; border-radius:10px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt1'?'#fde047':'#334155'}; background:${mage4thOptionMode==='opt1'?'linear-gradient(135deg, rgba(245,158,11,0.25), #0f172a)':'#0b1120'}; color:#f8fafc;">
+          <div style="font-size:12.5px; font-weight:900; color:${mage4thOptionMode==='opt1'?'#fde047':'#cbd5e1'};">옵션 1 (고점 추천) · 4차 [주기 전환] + 3차 [2-3-3-3-1]</div>
+          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">주기 전환이 느려 3차 Lv.0을 <strong>2번(획득확률 +50%)</strong>으로 고정 (Lv.50은 1번 고정)</div>
+        </button>
+        <button type="button" onclick="setMage4thOptionMode('opt2')" style="text-align:left; padding:9px 11px; border-radius:10px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt2'?'#38bdf8':'#334155'}; background:${mage4thOptionMode==='opt2'?'linear-gradient(135deg, rgba(56,189,248,0.24), #0f172a)':'#0b1120'}; color:#f8fafc;">
+          <div style="font-size:12.5px; font-weight:900; color:${mage4thOptionMode==='opt2'?'#7dd3fc':'#cbd5e1'};">옵션 2 (쾌적·안정) · 4차 [일정한 주기] + 3차 [1-3-3-3-1]</div>
+          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">아주 조금 덜 세지만 답답함 없는 난사! (3차 Lv.0 1번 유지 · Lv.50 1번 고정)</div>
+        </button>
+      </div>
+    </div>`;
   }
 
   function buildTrait4thDynamicHtml() {
@@ -22725,8 +22796,10 @@
           ? `소울이터 영웅 소울 링크 추천 (Lv.${currentTrait4thLv} · 주력 영웅: ${rec.mainHr})`
           : `소울 링크 추천 배치 (Lv.${currentTrait4thLv} · 주력기: ${rec.mainSk})`);
     }
-    const lordSyncEl = document.getElementById('t4_lord_3rd_sync_banner');
-    if (lordSyncEl && isLord) {
+    const mageSyncEl = document.getElementById('t4_mage_3rd_sync_banner');
+    if (mageSyncEl && !isReaper && !isLord) {
+      mageSyncEl.innerHTML = buildMage4th3rdSyncBannerHtml(currentTrait4thLv);
+    }
       const isChanged = Boolean(lord3rdSyncAlertMsg || lord2ndSyncAlertMsg);
       lordSyncEl.style.borderColor = isChanged ? '#facc15' : '#c084fc';
       lordSyncEl.style.background = isChanged ? 'linear-gradient(135deg, rgba(245,158,11,0.26) 0%, #1c1026 100%)' : 'linear-gradient(135deg, rgba(168,85,247,0.2) 0%, #161026 100%)';
@@ -22895,6 +22968,7 @@
 
       ${reaperSpeedAlertHtml}
       ${lord3rdSyncBannerHtml}
+      ${(!isReaper && !isLord) ? `<div id="t4_mage_3rd_sync_banner" style="margin-bottom:14px; padding:11px 14px; border-radius:12px; border:1.5px solid #38bdf8; background:linear-gradient(135deg, rgba(14,165,233,0.16) 0%, #0f172a 100%); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">${buildMage4th3rdSyncBannerHtml(clampedLv)}</div>` : ''}
       ${mage3AwkToggleHtml}
 
       <div class="trait4-link-board ${isReaper ? 'reaper-theme' : ''}" style="${boardStyleExtra}">
@@ -23078,10 +23152,14 @@
     
 
     if (currentTraitTabStep === 3) {
-      const lv3Btns = [{lv:0,l:"Lv.0"},{lv:10,l:"Lv.10"},{lv:15,l:"Lv.15"},{lv:20,l:"Lv.20"},{lv:30,l:"Lv.30"},{lv:40,l:"Lv.40"},{lv:50,l:"Lv.50"},{lv:60,l:"Lv.60"}].map(it => `<button type="button" onclick="changeTrait3rdLevel(${it.lv})" style="padding:8px 6px; font-size:12px; font-weight:800; border-radius:8px; cursor:pointer; border:1.5px solid ${currentTrait3rdLv===it.lv?'#f43f5e':'#334155'}; background:${currentTrait3rdLv===it.lv?'#e11d48':'#0f172a'}; color:#fff;">${it.l}</button>`).join('');
-      const u10 = currentTrait3rdLv >= 10, u20 = currentTrait3rdLv >= 20, u30 = currentTrait3rdLv >= 30, u40 = currentTrait3rdLv >= 40, u50 = currentTrait3rdLv >= 50, u60 = currentTrait3rdLv >= 60;
+      const lv3Btns = [{lv:0,l:"Lv.0"},{lv:10,l:"Lv.10"},{lv:15,l:"Lv.15"},{lv:20,l:"Lv.20"},{lv:30,l:"Lv.30"},{lv:40,l:"Lv.40"},{lv:50,l:"Lv.50"},{lv:55,l:"Lv.55 (+3스택)"},{lv:60,l:"Lv.60"}].map(it => `<button type="button" onclick="changeTrait3rdLevel(${it.lv})" style="padding:8px 5px; font-size:11.5px; font-weight:800; border-radius:8px; cursor:pointer; border:1.5px solid ${currentTrait3rdLv===it.lv?'#f43f5e':'#334155'}; background:${currentTrait3rdLv===it.lv?'#e11d48':'#0f172a'}; color:#fff;">${it.l}</button>`).join('');
+      const u10 = currentTrait3rdLv >= 10, u20 = currentTrait3rdLv >= 20, u30 = currentTrait3rdLv >= 30, u40 = currentTrait3rdLv >= 40, u50 = currentTrait3rdLv >= 50, u55 = currentTrait3rdLv >= 55, u60 = currentTrait3rdLv >= 60;
       const lord4thPreset = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
       const isLord1333 = (guideJob === 'lord' && lord4thPreset === '1333');
+      // 아크메이지(슈프림): 3차 Lv.55 미만 & 4차 Lv.65~79 & 옵션 1(주기 전환)일 때 Lv.0 = 2번 (2-3-3-3-1)!
+      const isMageNeed2333 = (guideJob === 'mage' && !u55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
+      const isMage1333 = (guideJob === 'mage' && !isMageNeed2333 && currentTrait3rdLv >= 15);
+
       const lordModeHtml = guideJob === 'lord'
         ? `<div style="background:linear-gradient(135deg, ${isLord1333 ? 'rgba(245,158,11,0.22)' : 'rgba(168,85,247,0.22)'} 0%, #161026 100%); border:2px solid ${isLord1333 ? '#facc15' : '#c084fc'}; border-radius:14px; padding:12px 15px; margin-bottom:14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
@@ -23092,16 +23170,39 @@
           </div>`
         : '';
 
+      const mageModeHtml = guideJob === 'mage'
+        ? `<div style="background:linear-gradient(135deg, ${u55 ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)'} 0%, #0f172a 100%); border:1.5px solid ${u55 ? '#34d399' : '#38bdf8'}; border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:#e2e8f0; line-height:1.55;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:7px;">
+              <strong style="font-size:13px; color:${u55 ? '#6ee7b7' : '#fde047'};">
+                ${u55
+                  ? `✅ 3차 Lv.${currentTrait3rdLv} (Lv.55+ 속성 버프 +3개 추가 획득 달성) ➔ [1-3-3-(주속성)-3-1] & 4차 주기전환 고정!`
+                  : `🔗 [아크메이지 3차 Lv.55 미만 · 4차 Lv.${currentTrait4thLv} 연동] 4차 주기 전환(Lv.65~79) 옵션 선택`}
+              </strong>
+              <button type="button" onclick="changeTraitTabStep(4)" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; cursor:pointer;">4차 링크 탭 보기 ➔</button>
+            </div>
+            ${!u55 ? `<div class="grid-2" style="gap:8px;">
+              <button type="button" onclick="setMage4thOptionMode('opt1')" style="text-align:left; padding:8px 10px; border-radius:9px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt1'?'#fde047':'#334155'}; background:${mage4thOptionMode==='opt1'?'rgba(245,158,11,0.22)':'#0b1120'}; color:#fff;">
+                <div style="font-size:12px; font-weight:900; color:${mage4thOptionMode==='opt1'?'#fde047':'#cbd5e1'};">옵션 1 (고점) · 3차 [2-3-3-3-1] + 4차 [주기 전환]</div>
+                <div style="font-size:11px; color:#cbd5e1;">55렙 미만에서 주기전환 사용 시 Lv.0을 <strong>2번</strong>으로 고정</div>
+              </button>
+              <button type="button" onclick="setMage4thOptionMode('opt2')" style="text-align:left; padding:8px 10px; border-radius:9px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt2'?'#38bdf8':'#334155'}; background:${mage4thOptionMode==='opt2'?'rgba(56,189,248,0.22)':'#0b1120'}; color:#fff;">
+                <div style="font-size:12px; font-weight:900; color:${mage4thOptionMode==='opt2'?'#7dd3fc':'#cbd5e1'};">옵션 2 (쾌적) · 3차 [1-3-3-3-1] + 4차 [일정한 주기]</div>
+                <div style="font-size:11px; color:#cbd5e1;">답답함 싫을 때 일정한 주기 유지 + 3차 1-3-3-3-1</div>
+              </button>
+            </div>` : `<div style="font-size:11.5px; color:#a7f3d0;">• 3차 Lv.50은 <strong>1번 무조건 고정</strong> · 4차는 <strong>Lv.70 한계초월 ➔ Lv.80 [운명 전환 II (확률 20%)]</strong> 점프!</div>`}
+          </div>`
+        : '';
+
       container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:#f43f5e;">
         <div class="stage-build-header"><span class="stage-build-title">🔥 3차 전직 (${jMeta.c3}) 레벨별 특화 트리 추천표 (Lv.0~60)</span><span class="grade-badge" style="background:rgba(251,191,36,0.2); color:#fde047; border:1px solid #fbbf24;">🟡 주력 채택 / 🔵 비교 선택</span></div>
-        ${lordModeHtml}
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:14px;">${lv3Btns}</div>
+        ${lordModeHtml}${mageModeHtml}
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap:6px; margin-bottom:14px;">${lv3Btns}</div>
         <div style="overflow-x:auto;"><table class="spec-3rd-table"><tbody>
           <tr>
             <td style="width:70px; font-weight:900; color:#fde047; text-align:center;">Lv.0</td>
-            <td class="spec-3rd-cell ${(guideJob==='reaper'||isLord1333||(guideJob==='mage'&&currentTrait3rdLv>=15))?'recommended':''}">속성 버프 최대 중첩 +30${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 1번)</small>':(isLord1333?'<br><small style="color:#fde68a;">★닼로 4차 각증 연동 (1-3-3-3)</small>':'')}</td>
-            <td class="spec-3rd-cell ${(guideJob==='reaper'||guideJob==='lord')?'compare-pick':''}">속성 버프 획득 확률 +50%${(guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(스택 느릴 때 비석 비교)</small>':''}</td>
-            <td class="spec-3rd-cell ${((guideJob==='lord'&&!isLord1333)||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':((guideJob==='mage'||isLord1333)?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%${(guideJob==='lord'&&!isLord1333)?'<br><small style="color:#fde68a;">★닼로 4차 연동 (3-3-3-3)</small>':''}</td>
+            <td class="spec-3rd-cell ${(guideJob==='reaper'||isLord1333||isMage1333)?'recommended':(isMageNeed2333?'compare-pick':'')}">속성 버프 최대 중첩 +30${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 1번)</small>':(isLord1333?'<br><small style="color:#fde68a;">★닼로 4차 각증 연동 (1-3-3-3)</small>':(isMage1333?'<br><small style="color:#fde68a;">★앜메 1-3-3-3 (55+/옵션2/80)</small>':(isMageNeed2333?'<br><small style="color:#bae6fd;">(옵션2 일정한주기 시 1번)</small>':'')))}</td>
+            <td class="spec-3rd-cell ${isMageNeed2333?'recommended':((guideJob==='reaper'||guideJob==='lord')?'compare-pick':'')}">속성 버프 획득 확률 +50%${isMageNeed2333?'<br><small style="color:#fde68a;">★옵션1(주기전환·55미만) 필수!</small>':((guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(스택 느릴 때 비석 비교)</small>':'')}</td>
+            <td class="spec-3rd-cell ${((guideJob==='lord'&&!isLord1333)||(guideJob==='mage'&&currentTrait3rdLv<15))?'recommended':((guideJob==='lord'&&isLord1333)?'compare-pick':'')}">속성 버프 중첩당 피해량 +75%${(guideJob==='lord'&&!isLord1333)?'<br><small style="color:#fde68a;">★닼로 4차 연동 (3-3-3-3)</small>':''}</td>
           </tr>
           <tr class="${u10?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u10?'#fde047':'#64748b'}; text-align:center;">Lv.10</td>
@@ -23124,14 +23225,14 @@
           <tr class="${u40?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u40?'#fde047':'#64748b'}; text-align:center;">Lv.40</td>
             <td class="spec-3rd-cell ${u40&&guideJob==='lord'?'compare-pick':''}">획득 확률 +20% / 증폭 +250%${guideJob==='lord'?'<br><small style="color:#bae6fd;">(스택 부족 시 비교)</small>':''}</td>
-            <td class="spec-3rd-cell ${u40&&guideJob==='mage'?'recommended':(u40&&(guideJob==='reaper'||guideJob==='lord')?'compare-pick':'')}">획득 확률 -20% / 증폭 +1,000%${(guideJob==='reaper'||guideJob==='lord')?'<br><small style="color:#bae6fd;">(3번과 비석 비교)</small>':''}</td>
-            <td class="spec-3rd-cell ${u40&&(guideJob==='reaper'||guideJob==='lord')?'recommended':(u40&&guideJob==='mage'?'compare-pick':'')}">최대 중첩 -30 / 증폭 +1,500%${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 3번)</small>':(guideJob==='lord'?'<br><small style="color:#fde68a;">★닼로 국룰 3번 (70스택 압축!)</small>':'')}</td>
+            <td class="spec-3rd-cell ${u40?'compare-pick':''}">획득 확률 -20% / 증폭 +1,000%<br><small style="color:#bae6fd;">(3번과 비석 비교)</small></td>
+            <td class="spec-3rd-cell ${u40?'recommended':''}">최대 중첩 -30 / 증폭 +1,500%${guideJob==='reaper'?'<br><small style="color:#fde68a;">(사신 국룰 3번)</small>':(guideJob==='lord'?'<br><small style="color:#fde68a;">★닼로 국룰 3번 (70스택 압축!)</small>':'<br><small style="color:#fde68a;">★앜메 국룰 3번 (스택 압축+고점!)</small>')}</td>
           </tr>
           <tr class="${u50?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u50?'#fde047':'#64748b'}; text-align:center;">Lv.50</td>
-            <td class="spec-3rd-cell ${u50?'recommended':''}">최대 중첩 +70% · 중첩당 피해 +1,500% (곱)<br><small style="color:#fde68a;">★풀스택 27.2배! (아우렐 무조건 고정)</small></td>
+            <td class="spec-3rd-cell ${u50?'recommended':''}">최대 중첩 +70% · 중첩당 피해 +1,500% (곱)<br><small style="color:#fde68a;">★풀스택 27.2배! (아크메이지 1번 무조건 고정)</small></td>
             <td class="spec-3rd-cell">속성 버프 획득 시 +1개 추가 획득<br><small style="color:#94a3b8;">(스택 2배속 · 딜배율 1배)</small></td>
-            <td class="spec-3rd-cell ${u50?'compare-pick':''}">최대 중첩 시 모든 피해량 +2,000% (곱)<br><small style="color:#bae6fd;">21배 · 연나래 단기전 비석 비교!</small></td>
+            <td class="spec-3rd-cell ${u50&&guideJob!=='mage'?'compare-pick':''}">최대 중첩 시 모든 피해량 +2,000% (곱)<br><small style="color:#bae6fd;">${guideJob==='mage'?'(아크메이지는 1번 고정)':'21배 · 연나래 단기전 비석 비교!'}</small></td>
           </tr>
           <tr class="${u60?'':'spec-3rd-row-locked'}">
             <td style="font-weight:900; color:${u60?'#fde047':'#64748b'}; text-align:center;">Lv.60</td>
@@ -24690,14 +24791,18 @@
   }
 
   function getRecommended3rdSpecPicks() {
-    const isLCave = guideJob === 'lord' && currentLord3rdMode === 'cave';
     const isLOther = guideJob === 'lord' && currentLord3rdMode === 'other';
     const lordP = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
-    const r0 = guideJob === 'reaper' ? [0, 1] : (guideJob === 'mage' ? (currentTrait3rdLv >= 15 ? [0] : [2]) : (lordP === '1333' ? [0] : [2]));
+    const isMage2333 = (guideJob === 'mage' && currentTrait3rdLv < 55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
+    const r0 = guideJob === 'reaper'
+      ? [0, 1]
+      : (guideJob === 'mage'
+        ? (isMage2333 ? [1] : (currentTrait3rdLv >= 15 ? [0] : [2]))
+        : (lordP === '1333' ? [0] : [2]));
     const r1 = guideJob === 'reaper' ? [0, 1] : [2];
     const r2 = (guideJob !== 'lord' || isLOther) ? [2] : [1];
     const r3 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
-    const r4 = guideJob === 'lord' ? [2, 1, 0] : (guideJob === 'mage' ? [1, 2] : [2, 1]);
+    const r4 = guideJob === 'lord' ? [2, 1, 0] : [2, 1];
     return [r0, r1, r2, r3, r4];
   }
 
