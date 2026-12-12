@@ -31010,8 +31010,8 @@
     const { data, w, h } = imgObj;
     const roiX1 = isCropFallback ? 0.01 : 0.50;
     const roiX2 = isCropFallback ? 0.99 : 0.96;
-    const roiY1 = isCropFallback ? 0.01 : 0.27;
-    const roiY2 = isCropFallback ? 0.99 : 0.77;
+    const roiY1 = isCropFallback ? 0.01 : 0.16;
+    const roiY2 = isCropFallback ? 0.99 : 0.85;
 
     const baseGrid = ssDetectPeriodicGridCore(imgObj, {
       roiX1, roiX2, roiY1, roiY2,
@@ -31126,27 +31126,8 @@
           }
         }
         if (hit / Math.max(1, tot) >= 0.30) {
-          // 아이폰/폰 비율에서 하단 파란/검은 조각 게이지 바(MAX, 4/7 등)가 카드 안에 들어오지 않도록 게이지 바 시작선(barTopY)을 찾아 위쪽만 카드로 자름!
-          let realH = finalCardW;
-          const scanY1 = ry + Math.round(finalCardW * 0.80);
-          const scanY2 = Math.min(h - 1, ry + Math.round(finalCardW * 1.15));
-          for (let y = scanY1; y <= scanY2; y++) {
-            let barPx = 0, rowTot = 0;
-            for (let x = col.x + Math.round(col.w * 0.12); x < col.x + Math.round(col.w * 0.88); x += 2) {
-              const i = (y * w + x) * 4;
-              const r = data[i], g = data[i + 1], b = data[i + 2];
-              // 조각 게이지 바의 파란색(R<75, G:100~170, B>180) 또는 검은색 빈칸(R<28, G<32, B<48)
-              const isGaugeBlue = (r < 75 && g >= 95 && g <= 175 && b >= 175 && (b - r) > 110);
-              const isGaugeBlack = (r < 26 && g < 30 && b < 45);
-              if (isGaugeBlue || isGaugeBlack) barPx++;
-              rowTot++;
-            }
-            if (barPx / Math.max(1, rowTot) >= 0.72) {
-              realH = Math.max(Math.round(finalCardW * 0.82), y - ry - 2);
-              break;
-            }
-          }
-          cells.push({ rIdx, cIdx, x: col.x, y: ry, w: col.w, h: realH });
+          // 카드 본체는 정확한 정사각형(finalCardW × finalCardW)으로 유지! (하단 별이 잘리지 않게 보존)
+          cells.push({ rIdx, cIdx, x: col.x, y: ry, w: col.w, h: finalCardW });
         }
       });
     });
@@ -31155,12 +31136,12 @@
     return { cells, cols: snappedCols, cardW: finalCardW };
   }
 
-  // 오직 카드 하단 별(노란별 1~5개 / 파란별 1~5개 / 보라별 1~3개)의 색상과 개수로만 돌파·각성 판별! (% 게이지 바 사용 안 함)
+  // 카드 하단 테두리(93%~100%)와 Lv.글자(62%~78%)를 완벽히 피한 순수 별 중심 띠(80%~91.5%)에서만 별 색상·개수 판별!
   function ssDetectUnitStars(data, w, cell) {
-    const sy1 = Math.round(cell.y + cell.h * 0.74);
-    const sy2 = Math.round(cell.y + cell.h * 0.97);
-    const sx1 = Math.round(cell.x + cell.w * 0.07);
-    const sx2 = Math.round(cell.x + cell.w * 0.93);
+    const sy1 = Math.round(cell.y + cell.h * 0.80);
+    const sy2 = Math.round(cell.y + cell.h * 0.915);
+    const sx1 = Math.round(cell.x + cell.w * 0.11);
+    const sx2 = Math.round(cell.x + cell.w * 0.89);
     const sw = Math.max(10, sx2 - sx1);
     const sh = Math.max(4, sy2 - sy1);
 
@@ -31174,16 +31155,16 @@
         const i = (y * w + x) * 4;
         const r = data[i], g = data[i + 1], b = data[i + 2];
         const colIdx = x - sx1;
-        // 1) 보라/마젠타 각성 별 (R과 B가 모두 높고 G보다 뚜렷하게 큼)
-        if (r >= 145 && b >= 165 && g < 155 && (r - g) >= 28 && (b - g) >= 42) {
+        // 1) 보라/마젠타 각성 별 (1~3각성: R과 B가 모두 높고 G가 낮음)
+        if (r >= 145 && b >= 168 && g < 145 && (b - g) >= 42 && (r - g) >= 25) {
           purpleCols[colIdx]++; pCnt++;
         }
-        // 2) 하늘/파란 돌파 별 (6~10돌: 밝은 시안-블루)
-        else if (b >= 165 && g >= 110 && r < 140 && (b - r) >= 48) {
+        // 2) 하늘/파란 돌파 별 (6~10돌파: B가 R보다 월등히 높고 밝은 시안-블루)
+        else if (b >= 165 && g >= 110 && r < 135 && (b - r) >= 52) {
           blueCols[colIdx]++; bCnt++;
         }
-        // 3) 노란/금색 돌파 별 (1~5돌 및 6~9돌의 우측 별)
-        else if (r >= 190 && g >= 125 && b < 120 && (r - b) >= 80) {
+        // 3) 노란/금색 돌파 별 (1~5돌파 및 6~9돌파의 우측 별)
+        else if (r >= 195 && g >= 130 && b < 115 && (r - b) >= 90) {
           yellowCols[colIdx]++; yCnt++;
         }
       }
@@ -31206,40 +31187,44 @@
       return { blobs, spanRatio, first, last };
     };
 
-    // 1. 보라 각성 별 판별 (1~3각성: 중앙 정렬되어 있으므로 폭 비율과 덩어리 개수로 판별)
-    // 단, 어둠 속성 스킬 그림의 보라색 배경과 구분하기 위해 보라 별이 중앙(20%~80%) 안에 모여 있고 노란/파란 별이 없을 때만 인정
-    const pInfo = countSpanAndPeaks(purpleCols, 2);
-    if (pCnt >= Math.max(8, sh * 1.4) && pCnt > yCnt * 1.2 && pInfo.first >= sw * 0.14 && pInfo.last <= sw * 0.86) {
-      let awk = pInfo.spanRatio < 0.25 ? 1 : (pInfo.spanRatio < 0.45 ? 2 : 3);
+    // 1. 보라 각성 별 (1~3각성): 중앙(15%~85%) 영역 안에서 보라색 별 픽셀을 직접 카운트 (불꽃 배경 노란색에 방해받지 않음!)
+    let centerPurplePx = 0;
+    const cA = Math.floor(sw * 0.15), cB = Math.floor(sw * 0.85);
+    for (let k = cA; k < cB; k++) centerPurplePx += purpleCols[k];
+
+    if (centerPurplePx >= Math.max(6, sh * 1.1) && bCnt < centerPurplePx) {
+      const pInfo = countSpanAndPeaks(purpleCols, 1);
+      let awk = pInfo.spanRatio < 0.24 ? 1 : (pInfo.spanRatio < 0.44 ? 2 : 3);
       if (pInfo.blobs >= 1 && pInfo.blobs <= 3 && Math.abs(pInfo.blobs - awk) <= 1) awk = pInfo.blobs;
       return { brk: 10, awk: Math.max(1, Math.min(3, awk)), starKind: 'awk' };
     }
 
-    // 2. 5개 별 슬롯(좌 ➔ 우 5등분) 각각의 파란 별 vs 노란 별 픽셀 비교
+    // 2. 파란 돌파 별 (6~10돌파): 5개 별 슬롯(0..4) 각각에서 파란 별 픽셀 존재 여부를 독립 판별!
+    // (어둠 방출·뇌전검무·심판의 인장·암흑붕괴 등 7돌=파2+노3에서 노란 배경에 깎이지 않고 정확히 파란 별 개수만 카운트!)
     const slotB = [0, 0, 0, 0, 0], slotY = [0, 0, 0, 0, 0];
     for (let s = 0; s < 5; s++) {
       const a = Math.floor((s / 5) * sw), b = Math.floor(((s + 1) / 5) * sw);
       for (let k = a; k < b; k++) { slotB[s] += blueCols[k]; slotY[s] += yellowCols[k]; }
     }
-    const minStarPx = Math.max(3, Math.round(sh * 0.20));
+    const minBluePx = Math.max(3, Math.round(sh * 0.42));
+    if (slotB[0] >= minBluePx) {
+      let blueCnt = 0;
+      for (let s = 0; s < 5; s++) {
+        // 해당 슬롯에 파란 별 픽셀이 충분하면 카운트
+        if (slotB[s] >= minBluePx) blueCnt = s + 1;
+      }
+      return { brk: Math.max(6, Math.min(10, 5 + Math.max(1, blueCnt))), awk: 0, starKind: 'blue' };
+    }
 
-    // 6~10돌파는 왼쪽 1번 슬롯(s=0)부터 연속으로 파란 별이 채워지고 나머지는 노란 별임!
-    let blueSlotCnt = 0;
+    // 3. 노란 돌파 별 (1~5돌파)
+    const minYellowPx = Math.max(3, Math.round(sh * 0.42));
+    let yellowSlots = 0;
     for (let s = 0; s < 5; s++) {
-      if (slotB[s] >= minStarPx && slotB[s] >= slotY[s] * 0.5) blueSlotCnt++;
+      if (slotY[s] >= minYellowPx) yellowSlots++;
     }
-    if (blueSlotCnt >= 1 && slotB[0] >= minStarPx) {
-      return { brk: Math.max(6, Math.min(10, 5 + blueSlotCnt)), awk: 0, starKind: 'blue' };
-    }
-
-    // 3. 노란 별만 있는 경우 (1~5돌파)
-    let yellowSlotCnt = 0;
-    for (let s = 0; s < 5; s++) {
-      if (slotY[s] >= minStarPx) yellowSlotCnt++;
-    }
-    if (yellowSlotCnt >= 1 || yCnt >= Math.max(6, sh)) {
+    if (yellowSlots >= 1 || yCnt >= Math.max(6, sh)) {
       const yInfo = countSpanAndPeaks(yellowCols, 2);
-      const bySpan = Math.max(1, Math.min(5, Math.round(yInfo.spanRatio / 0.18)));
+      const bySpan = Math.max(1, Math.min(5, Math.round(yInfo.spanRatio / 0.185)));
       const brk = (yInfo.blobs >= 1 && yInfo.blobs <= 5 && Math.abs(yInfo.blobs - bySpan) <= 1) ? yInfo.blobs : bySpan;
       return { brk, awk: 0, starKind: 'yellow' };
     }
@@ -31481,72 +31466,80 @@
     renderScannerReviewStep();
   }
 
-  // ==================== [모드 4] 소울커넥트 보유 보석 스캐너 (증폭 라벨 2중 판별 + 사슬/P 아이콘 추적 OCR) ====================
+  // ==================== [모드 4] 소울커넥트 보유 보석 스캐너 (고대/상급 정밀 구분 + 아이콘 노이즈 완전 제거 OCR) ====================
   function ssClassifyGemTier(iconSt, hasAmpLabel) {
     const h = iconSt.domH;
-    // 핵심 인게임 규칙: [보석 공격력 증폭(%)] 라벨은 오직 신화 & 고대에만 존재!
+    // 고대 보석은 밝은 민트/하늘색(G 성분이 높음: G >= 110 && B >= 145 또는 Hue 160~205)
+    const isCyanAncient = (h >= 160 && h <= 206) || (iconSt.g >= 110 && iconSt.b >= 145 && iconSt.g > iconSt.r * 1.3);
+    if (isCyanAncient) return 'ancient';
+
     if (hasAmpLabel) {
-      if (h >= 150 && h <= 255) return 'ancient'; // 증폭이 있는 파랑/하늘 = 100% 고대!
-      if (h <= 38 || h >= 325)  return 'mythic';  // 증폭이 있는 빨강/주황 = 100% 신화!
-      return iconSt.b > iconSt.r ? 'ancient' : 'mythic';
+      if (h <= 42 || h >= 320 || iconSt.r > iconSt.b * 1.2) return 'mythic';
+      return 'ancient';
     }
-    // 증폭 라벨이 없는 경우: 전설 / 특급 / 상급 / 중급(스킵) / 하급(스킵)
-    if (h >= 82 && h <= 168)  return 'skip_mid'; // 중급 초록 다이아 무시
-    if (h >= 24 && h <= 65)   return iconSt.v > 0.46 ? 'legend' : 'skip_low'; // 노랑/금색=전설, 어두운 갈색=하급
-    if (h >= 256 && h <= 332) return 'unique';
-    if (h >= 170 && h <= 255) return 'advanced';
+    if (h >= 82 && h <= 159) return 'skip_mid'; // 중급 초록 다이아 무시
+    if (h >= 24 && h <= 65)  return iconSt.v > 0.44 ? 'legend' : 'skip_low'; // 노랑=전설, 갈색=하급
+    if (h <= 23 || h >= 325) return 'mythic';
+    if (h >= 256 && h <= 324) return 'unique';
+    if (h >= 207 && h <= 255) return 'advanced';
     return 'skip_low';
   }
 
-  // 보석 2열 카드 1px 테두리+주기 피팅 검출 (고대/신화/전설 색상 무관 · 4줄 8칸 100% 포착!)
+  // 보석 2열 카드 검출 (아이폰 레터박스 & 아이패드 모두 대응)
   function ssDetectGemCards(imgObj) {
     const { data, w, h } = imgObj;
 
-    // 1. 우측 상단 활성화된 흰색 [보석] 탭의 아래쪽 경계선(yTabBot) 자동 탐지
-    let yTabBot = -1;
-    const tabX1 = Math.floor(w * 0.75), tabX2 = Math.floor(w * 0.93);
-    for (let y = Math.floor(h * 0.14); y < Math.floor(h * 0.36); y++) {
-      let wHit = 0, tot = 0;
-      for (let x = tabX1; x < tabX2; x += 3) {
+    // 1. 우측 상단 흰색 [보석] 활성 탭의 아래쪽 경계선(yTabBot) 및 X범위 자동 탐지
+    let yTabBot = -1, tabMinX = w, tabMaxX = 0;
+    for (let y = Math.floor(h * 0.10); y < Math.floor(h * 0.36); y++) {
+      let wHit = 0, rowMinX = w, rowMaxX = 0;
+      for (let x = Math.floor(w * 0.62); x < Math.floor(w * 0.96); x += 2) {
         const i = (y * w + x) * 4;
-        if (data[i] > 195 && data[i + 1] > 195 && data[i + 2] > 210) wHit++;
-        tot++;
+        if (data[i] > 195 && data[i + 1] > 195 && data[i + 2] > 210) {
+          wHit++;
+          if (x < rowMinX) rowMinX = x;
+          if (x > rowMaxX) rowMaxX = x;
+        }
       }
-      if (wHit / Math.max(1, tot) > 0.55) yTabBot = y;
+      if (wHit * 2 >= w * 0.08) {
+        yTabBot = y;
+        if (rowMinX < tabMinX) tabMinX = rowMinX;
+        if (rowMaxX > tabMaxX) tabMaxX = rowMaxX;
+      }
     }
 
     // 2. 우측 하단 회색 [장착] 버튼의 위쪽 경계선(yBtnTop) 자동 탐지
     let yBtnTop = -1;
-    const btnX1 = Math.floor(w * 0.80), btnX2 = Math.floor(w * 0.92);
-    for (let y = Math.floor(h * 0.68); y < Math.floor(h * 0.88); y++) {
+    const searchX1 = tabMinX < w ? tabMinX : Math.floor(w * 0.72);
+    const searchX2 = tabMaxX > 0 ? tabMaxX : Math.floor(w * 0.93);
+    for (let y = Math.floor(h * 0.66); y < Math.floor(h * 0.92); y++) {
       let gHit = 0, tot = 0;
-      for (let x = btnX1; x < btnX2; x += 3) {
+      for (let x = searchX1; x < searchX2; x += 3) {
         const i = (y * w + x) * 4;
         const r = data[i], g = data[i + 1], b = data[i + 2];
-        if (r > 100 && r < 175 && Math.abs(r - g) < 16 && Math.abs(g - b) < 22) gHit++;
+        if (r > 95 && r < 175 && Math.abs(r - g) < 16 && Math.abs(g - b) < 22) gHit++;
         tot++;
       }
-      if (gHit / Math.max(1, tot) > 0.55) { yBtnTop = y; break; }
+      if (gHit / Math.max(1, tot) > 0.52) { yBtnTop = y; break; }
     }
 
-    const isFullScreen = (yTabBot > 0);
-    const roiX1 = isFullScreen ? 0.57 : 0.01;
-    const roiX2 = isFullScreen ? 0.955 : 0.99;
+    // [보석] 탭 폭이 곧 우측 리스트 절반(2열 중 오른쪽 열) 폭이므로, 기기 레터박스와 무관하게 정확한 리스트 X범위 산출!
+    const isFullScreen = (yTabBot > 0 && tabMaxX > tabMinX + 30);
+    const tabW = tabMaxX - tabMinX;
+    const listX1 = isFullScreen ? Math.max(Math.floor(w * 0.48), Math.round(tabMaxX - tabW * 2.12)) : Math.floor(w * 0.01);
+    const listX2 = isFullScreen ? Math.min(w - 4, Math.round(tabMaxX + tabW * 0.06)) : Math.floor(w * 0.99);
     const yStart = isFullScreen ? (yTabBot + 8) : Math.floor(h * 0.01);
-    const yEnd   = isFullScreen ? (yBtnTop > yStart + 60 ? yBtnTop - 5 : Math.floor(h * 0.77)) : Math.floor(h * 0.99);
+    const yEnd   = isFullScreen ? (yBtnTop > yStart + 60 ? yBtnTop - 5 : Math.floor(h * 0.78)) : Math.floor(h * 0.99);
 
-    // 3. 2열 X좌표 검출 (우측 리스트 2열)
     const colRes = ssDetectPeriodicGridCore(imgObj, {
-      roiX1, roiX2, roiY1: yStart / h, roiY2: yEnd / h,
+      roiX1: listX1 / w, roiX2: listX2 / w, roiY1: yStart / h, roiY2: yEnd / h,
       nCols: 2, cardFillRatio: 0.95, rowThresh: 0.14,
-      minH_ratio: 0.30, maxH_ratio: 0.85, squareCard: false, bgDistSq: 450
+      minH_ratio: 0.30, maxH_ratio: 0.85, squareCard: false, bgDistSq: 420
     });
     if (!colRes.cols || colRes.cols.length < 2) return [];
     const cols = colRes.cols;
     const cardW = Math.round((cols[0].w + cols[1].w) / 2);
 
-    // 4. 각 y행의 [파란색 수평 테두리선 점수] 및 [어두운 카드 사이 틈(Gap) 점수] 계산
-    // 보석 등급(고대/신화/전설)과 무관하게 모든 카드는 동일한 밝은 청회색 테두리 + 어두운 틈을 가짐!
     const borderProf = new Float32Array(h);
     const gapProf    = new Float32Array(h);
     const whiteProf  = new Float32Array(h);
@@ -31559,12 +31552,9 @@
         for (let x = xA; x < xB; x += 2) {
           const i = (y * w + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
-          // 파란/회청 테두리선 픽셀 (카드 상/하단 1~2px 라인)
-          if (b >= 78 && b <= 185 && (b - r) >= 18 && g >= 48 && g <= 145) bHit++;
-          // 카드 사이 완전히 어두운 틈 픽셀
-          if (r < 22 && g < 30 && b < 52) gHit++;
-          // 카드 우측 내부 흰색 텍스트(보석 공격력%)
-          if (x > col.x + col.w * 0.44 && r > 175 && g > 175 && b > 175) wHit++;
+          if (b >= 75 && b <= 190 && (b - r) >= 16 && g >= 45 && g <= 150) bHit++;
+          if (r < 24 && g < 32 && b < 54) gHit++;
+          if (x > col.x + col.w * 0.44 && r > 165 && g > 165 && b > 165) wHit++;
           tot++;
         }
       }
@@ -31573,48 +31563,44 @@
       whiteProf[y]  = wHit / Math.max(1, tot);
     }
 
-    // 5. 주기적 행 피팅: (y0, stepY, cardH) 최적화 — 1~4줄 모든 카드가 색상 무관 100% 칼같이 정렬!
-    const minCardH = Math.round(cardW * 0.43);
+    const minCardH = Math.round(cardW * 0.42);
     const maxCardH = Math.round(cardW * 0.56);
-    let bestScore = -1e9, bestY0 = yStart + 6, bestH = Math.round(cardW * 0.48), bestStep = Math.round(cardW * 0.52);
+    let bestScore = -1e9, bestY0 = yStart + 6, bestH = Math.round(cardW * 0.47), bestStep = Math.round(cardW * 0.51);
 
     for (let ch = minCardH; ch <= maxCardH; ch += 2) {
-      for (let gap = 4; gap <= Math.max(10, Math.round(cardW * 0.065)); gap += 2) {
+      for (let gap = 4; gap <= Math.max(10, Math.round(cardW * 0.07)); gap += 2) {
         const st = ch + gap;
-        const maxY0 = Math.min(yEnd - ch, yStart + st);
+        const maxY0 = Math.min(yEnd - ch, yStart + Math.round(st * 0.45));
         for (let y0 = yStart; y0 <= maxY0; y0 += 2) {
           let sc = 0, rowCnt = 0;
           for (let ry = y0; ry + ch <= yEnd + 2; ry += st) {
-            // 상단/하단 테두리선(3px 범위 최대값) + 위/아래 어두운 틈 + 내부 텍스트 존재
             const topB = Math.max(borderProf[ry], borderProf[ry + 1] || 0, borderProf[Math.max(0, ry - 1)] || 0);
             const botB = Math.max(borderProf[ry + ch - 1] || 0, borderProf[ry + ch] || 0, borderProf[ry + ch - 2] || 0);
             const gapBelow = (ry + ch + 2 < h) ? Math.max(gapProf[ry + ch + 1] || 0, gapProf[ry + ch + 2] || 0, gapProf[ry + ch + 3] || 0) : 0.5;
             const gapAbove = (ry - 2 >= 0) ? Math.max(gapProf[ry - 1] || 0, gapProf[ry - 2] || 0, gapProf[ry - 3] || 0) : 0.5;
-            // 카드 상단(10~35%)에 흰색 '보석 공격력(%)' 라벨이 반드시 존재함!
             let txtHit = 0;
             for (let ty = ry + Math.round(ch * 0.10); ty <= ry + Math.round(ch * 0.36); ty += 2) {
-              if (whiteProf[ty] > 0.025) txtHit++;
+              if (whiteProf[ty] > 0.02) txtHit++;
             }
             const hasTxt = txtHit >= 2 ? 1.0 : -0.8;
-            sc += (topB * 2.5 + botB * 2.5 + gapBelow * 2.0 + gapAbove * 1.4 + hasTxt * 1.5);
+            sc += (topB * 2.5 + botB * 2.5 + gapBelow * 2.2 + gapAbove * 1.5 + hasTxt * 1.5);
             rowCnt++;
           }
-          if (rowCnt >= 2 && (sc / rowCnt + rowCnt * 0.25) > bestScore) {
-            bestScore = sc / rowCnt + rowCnt * 0.25;
+          if (rowCnt >= 2 && (sc / rowCnt + rowCnt * 0.35) > bestScore) {
+            bestScore = sc / rowCnt + rowCnt * 0.35;
             bestY0 = y0; bestH = ch; bestStep = st;
           }
         }
       }
     }
 
-    // 6. 피팅된 (bestY0, bestH, bestStep)으로 온전한 모든 행 생성 (반쪽 잘린 5번째 줄 자동 제외!)
     const cells = [];
     let rIdx = 0;
     for (let ry = bestY0; ry + bestH <= yEnd + 3; ry += bestStep) {
       cols.forEach((col, cIdx) => {
         const iconCheck = ssSampleRegionStats(data, w, col.x + col.w * 0.07, ry + bestH * 0.14, col.x + col.w * 0.34, ry + bestH * 0.72, 2);
         const txtCheck  = ssSampleRegionStats(data, w, col.x + col.w * 0.45, ry + bestH * 0.08, col.x + col.w * 0.94, ry + bestH * 0.45, 2);
-        if (iconCheck.v >= 0.20 && (txtCheck.whiteRatio >= 0.015 || txtCheck.brightRatio >= 0.03)) {
+        if (iconCheck.v >= 0.20 && (txtCheck.whiteRatio >= 0.01 || txtCheck.brightRatio >= 0.02 || txtCheck.v >= 0.22)) {
           cells.push({ rIdx, cIdx, x: col.x, y: ry, w: col.w, h: bestH });
         }
       });
@@ -31645,7 +31631,7 @@
     return isNaN(n) ? 0 : Math.min(maxV, n);
   }
 
-  // 좌하단 영역에서 초록 사슬 원형 아이콘 & 노랑 P 원형 아이콘(내부 흰색 P 포함)의 X 범위를 정확히 찾아 그 사이의 순수 흰색 숫자만 추출!
+  // 유색 아이콘 주변 ±14px까지 넉넉히 마스킹해 아이콘 안티앨리어싱 테두리('1' 노이즈)를 100% 제거하고 중앙 글자 Blob만 추출!
   function ssExtractGemDigitCanvas(imgObj, rx, ry, rw, rh, repeatCnt = 3, isBold = false) {
     const sx = Math.max(0, Math.round(rx)), sy = Math.max(0, Math.round(ry));
     const sw = Math.max(4, Math.min(imgObj.w - sx, Math.round(rw)));
@@ -31663,56 +31649,106 @@
     const id = uctx.getImageData(0, 0, outW, outH);
     const d = id.data;
 
-    // 1. 유색 아이콘(초록 사슬 / 노랑 P / 주황 테두리) 픽셀 열(column) 마스킹
-    const coloredCol = new Uint8Array(outW);
+    // 1. 유색 아이콘(초록 사슬 / 노랑 P) 픽셀 열 탐색 + 좌우 ±14px 확장 마스킹(아이콘 테두리 잔상 완전 제거!)
+    const rawColorCol = new Uint8Array(outW);
     let maxWhiteLum = 0;
     for (let y = 0; y < outH; y++) {
       for (let x = 0; x < outW; x++) {
         const i = (y * outW + x) * 4;
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const diff = Math.max(r, g, b) - Math.min(r, g, b);
-        if (diff > 55 && (g > 115 || r > 140)) {
-          coloredCol[x]++;
-        } else if (diff < 50) {
+        if (diff > 42 && (g > 105 || r > 130)) {
+          rawColorCol[x]++;
+        } else if (diff < 45) {
           const lum = r * 0.299 + g * 0.587 + b * 0.114;
           if (lum > maxWhiteLum) maxWhiteLum = lum;
         }
       }
     }
 
-    const thresh = isBold
-      ? Math.max(142, Math.min(188, maxWhiteLum * 0.64))
-      : Math.max(115, Math.min(152, maxWhiteLum * 0.55));
+    const maskCol = new Uint8Array(outW);
+    if (isBold) {
+      const minColHit = Math.max(2, Math.floor(outH * 0.12));
+      const expandPx = 12; // 원본 기준 3px 여유 마스킹
+      for (let x = 0; x < outW; x++) {
+        if (rawColorCol[x] >= minColHit) {
+          for (let dx = -expandPx; dx <= expandPx; dx++) {
+            if (x + dx >= 0 && x + dx < outW) maskCol[x + dx] = 1;
+          }
+        }
+      }
+    }
 
-    let minX = outW, maxX = -1, minY = outH, maxY = -1, inkPx = 0;
+    const thresh = isBold
+      ? Math.max(138, Math.min(184, maxWhiteLum * 0.62))
+      : Math.max(112, Math.min(150, maxWhiteLum * 0.54));
+
+    const colInk = new Int32Array(outW);
     for (let y = 0; y < outH; y++) {
       for (let x = 0; x < outW; x++) {
         const i = (y * outW + x) * 4;
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const lum = r * 0.299 + g * 0.587 + b * 0.114;
         const diff = Math.max(r, g, b) - Math.min(r, g, b);
-        // 유색 아이콘이 있는 X열(노랑 P 동그라미 내부 흰색 'P' 포함!)은 강제로 흰 배경 처리
-        const isIconCol = isBold && (coloredCol[x] >= Math.max(3, outH * 0.16));
         const isEdge = (y < 2 || y >= outH - 2 || x < 2 || x >= outW - 2);
-        const isTxt = !isIconCol && !isEdge && lum >= thresh && diff < 60;
-        if (isTxt) {
+        const isTxt = !maskCol[x] && !isEdge && lum >= thresh && diff < 58;
+        if (isTxt) colInk[x]++;
+        d[i] = d[i + 1] = d[i + 2] = isTxt ? 0 : 255;
+        d[i + 3] = 255;
+      }
+    }
+
+    // 2. X축 글자 덩어리(Run) 중 가장자리에 붙은 얇은 노이즈 막대('1' 오인식 원인)를 버리고 가장 굵은 메인 숫자 구간만 채택!
+    let bestRunX1 = 0, bestRunX2 = outW - 1;
+    if (isBold) {
+      const runs = [];
+      let inR = false, rStart = 0, rMass = 0;
+      for (let x = 0; x <= outW; x++) {
+        const on = (x < outW) && (colInk[x] >= 2);
+        if (on && !inR) { inR = true; rStart = x; rMass = colInk[x]; }
+        else if (on && inR) { rMass += colInk[x]; }
+        else if (!on && inR) { inR = false; runs.push({ x1: rStart, x2: x - 1, mass: rMass, w: x - rStart }); }
+      }
+      // 아주 얇은 노이즈(폭 < 4px) 제거 후 가장 잉크량이 많은 숫자 구간 선택
+      const validRuns = runs.filter(r => r.w >= 4 && r.mass >= 10);
+      if (validRuns.length > 0) {
+        validRuns.sort((a, b) => b.mass - a.mass);
+        const mainRun = validRuns[0];
+        bestRunX1 = Math.max(0, mainRun.x1 - 2);
+        bestRunX2 = Math.min(outW - 1, mainRun.x2 + 2);
+        // 10~12처럼 두 자리 숫자인 경우 바로 옆 유효 덩어리까지 병합
+        for (const r of validRuns.slice(1)) {
+          if (r.mass >= mainRun.mass * 0.35 && Math.abs(r.x1 - mainRun.x2) < outH * 0.45 && Math.abs(mainRun.x1 - r.x2) < outH * 0.45) {
+            bestRunX1 = Math.min(bestRunX1, r.x1);
+            bestRunX2 = Math.max(bestRunX2, r.x2);
+          }
+        }
+      }
+    }
+
+    let minX = outW, maxX = -1, minY = outH, maxY = -1, inkPx = 0;
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        const i = (y * outW + x) * 4;
+        if (isBold && (x < bestRunX1 || x > bestRunX2)) {
+          d[i] = d[i + 1] = d[i + 2] = 255;
+          continue;
+        }
+        if (d[i] === 0) {
           inkPx++;
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
         }
-        d[i] = d[i + 1] = d[i + 2] = isTxt ? 0 : 255;
-        d[i + 3] = 255;
       }
     }
     uctx.putImageData(id, 0, 0);
 
     if (inkPx < 8 || maxX <= minX) {
-      return { canvas: up, hasInk: false, lowerLeftInk: 0, upperRightInk: 0 };
+      return { canvas: up, hasInk: false, lowerLeftInk: 0, upperRightInk: 0, aspect: 0 };
     }
 
-    // 5↔6, 8↔9 구분용 바운딩 박스 좌하단/우상단 잉크 밀도 측정
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
     let llHit = 0, llTot = 0, urHit = 0, urTot = 0;
     for (let y = minY + Math.floor(bh * 0.54); y <= minY + Math.floor(bh * 0.85); y++) {
@@ -31728,7 +31764,6 @@
       }
     }
 
-    // 핵심 트릭: Tesseract가 1자리 숫자를 무시하지 않도록 숫자 패치를 가로로 repeatCnt(3회) 반복해 "6  6  6" 한 줄로 생성!
     const pad = 22, gap = 26;
     const cv = document.createElement('canvas');
     cv.width = pad * 2 + bw * repeatCnt + gap * (repeatCnt - 1);
@@ -31749,7 +31784,6 @@
     };
   }
 
-  // 3회 반복된 OCR 텍스트(예: "6 6 6" 또는 "100 100")에서 다수결 정수를 추출
   function ssParseRepeatedOcrInt(txt, maxV, isSingleDigit = false) {
     if (!txt || /X/i.test(txt)) return 0;
     if (isSingleDigit) {
@@ -31787,17 +31821,16 @@
     const debugCanvases = [];
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(22 + (fi / imgObjs.length) * 74, `보유 보석 분석 중 (${fi + 1}/${imgObjs.length}장)`, '아이콘 색상 마스킹 + 3회 반복 라인 OCR');
+      setScannerProgress(22 + (fi / imgObjs.length) * 74, `보유 보석 분석 중 (${fi + 1}/${imgObjs.length}장)`, '고대/상급 분리 + 아이콘 노이즈 제거 + 3회 반복 OCR');
       const imgObj = imgObjs[fi];
       const cells = ssDetectGemCards(imgObj);
       if (!cells.length) continue;
 
       const dbgBoxes = [];
       for (const cell of cells) {
-        // 다음 줄 카드 상단선이 끼어들지 않도록 카드 하단 3px 여유 컷
-        const safeH = Math.max(20, cell.h - 3);
-        const ampLblSt = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.45, cell.y + safeH * 0.51, cell.x + cell.w * 0.94, cell.y + safeH * 0.69, 1);
-        const hasAmpLabel = ampLblSt.whiteRatio >= 0.030 || ampLblSt.brightRatio >= 0.055;
+        const safeH = Math.max(20, cell.h - 2);
+        const ampLblSt = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.45, cell.y + safeH * 0.50, cell.x + cell.w * 0.94, cell.y + safeH * 0.69, 1);
+        const hasAmpLabel = ampLblSt.whiteRatio >= 0.012 || ampLblSt.brightRatio >= 0.025 || ampLblSt.v >= 0.24;
 
         const iconSt = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.09, cell.y + safeH * 0.16, cell.x + cell.w * 0.30, cell.y + safeH * 0.66, 2);
         const tier = ssClassifyGemTier(iconSt, hasAmpLabel);
@@ -31806,9 +31839,9 @@
           continue;
         }
 
-        // 좌하단 사슬(x: 0.08~0.22) & 포인트(x: 0.24~0.43) — 유색 아이콘 자동 마스킹 + 3회 반복 라인 이미지 생성!
-        const cObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.08, cell.y + safeH * 0.70, cell.w * 0.145, safeH * 0.27, 3, true);
-        const pObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.24, cell.y + safeH * 0.70, cell.w * 0.195, safeH * 0.27, 3, true);
+        // 사슬(x: 0.105~0.215) & 포인트(x: 0.275~0.425): 아이콘 본체를 피하고 글자 덩어리만 클린 추출!
+        const cObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.105, cell.y + safeH * 0.70, cell.w * 0.115, safeH * 0.27, 3, true);
+        const pObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.275, cell.y + safeH * 0.70, cell.w * 0.155, safeH * 0.27, 3, true);
         const aObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.455, cell.y + safeH * 0.26, cell.w * 0.46, safeH * 0.24, 2, false);
 
         const rC = cObj.hasInk ? await worker.recognize(cObj.canvas) : { data: { text: '', confidence: 0 } };
@@ -31818,7 +31851,7 @@
         let chainRaw = ssParseRepeatedOcrInt(rC.data.text, 8, true);
         chainRaw = ssFixBoldDigitConfusion(chainRaw, cObj);
 
-        const isTwoDigitPt = pObj.aspect >= 1.05;
+        const isTwoDigitPt = pObj.aspect >= 1.10;
         let ptRaw = ssParseRepeatedOcrInt(rP.data.text, 12, !isTwoDigitPt);
         if (ptRaw > 0 && ptRaw < 10) ptRaw = ssFixBoldDigitConfusion(ptRaw, pObj);
 
@@ -31826,17 +31859,19 @@
         const pt    = (ptRaw >= 1 && ptRaw <= 12) ? ptRaw : 7;
         const atk   = (tier === 'advanced') ? 0 : ssSnapGemStat(ssParseRepeatedOcrInt(rA.data.text, 500000, false));
 
+        // 고대 또는 신화 보석은 무조건 보석 공격력 증폭(%) OCR 수행! (강제 0 초기화 버그 완전 해결)
         let amp = 0;
-        if (hasAmpLabel) {
+        if (tier === 'ancient' || tier === 'mythic' || hasAmpLabel) {
           const mObj = ssExtractGemDigitCanvas(imgObj, cell.x + cell.w * 0.455, cell.y + safeH * 0.69, cell.w * 0.46, safeH * 0.26, 2, false);
           const rM = mObj.hasInk ? await worker.recognize(mObj.canvas) : { data: { text: '0', confidence: 90 } };
           amp = ssSnapGemStat(ssParseRepeatedOcrInt(rM.data.text, 500000, false));
         }
 
         const lowConf = (chainRaw === 0 || ptRaw === 0);
+        const tierShort = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' }[tier] || tier;
         const cropUrl = ssCropThumbDataUrl(imgObj.canvas, { ...cell, h: safeH }, 190, 88);
         items.push({ id: `ssg_${Date.now()}_${items.length}`, tier, chain, pt, atk, amp, lowConf, cropUrl });
-        dbgBoxes.push({ ...cell, h: safeH, color: lowConf ? '#f59e0b' : '#34d399', label: `${tier[0].toUpperCase()} ${chain}/${pt}P` });
+        dbgBoxes.push({ ...cell, h: safeH, color: lowConf ? '#f59e0b' : '#34d399', label: `${tierShort} ${chain}/${pt}P` });
       }
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
     }
