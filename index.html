@@ -28777,7 +28777,7 @@
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 2. 크림슨 웨이브 (+2%/Lv · 100 + 2*Lv -> Lv.140=380%, Lv.180=460%) -> 1각 67.5배 / 3각 423.63배
+    // 2. 크림슨 웨이브 (+2%/Lv · 100 + 2*Lv -> Lv.140=380%, Lv.180=460%) -> 1각 67.5배 / 2각 151.9배 / 3각 423.6배
     if (cleanName === '크림슨 웨이브') {
       const basePct = 100 + 2 * lv;
       const incMult = 1 + (b >= 3 ? 0.75 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 5.0 : 0);
@@ -28793,7 +28793,7 @@
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 4. 지옥불베기 (+0.025배/Lv -> ×(2.0 + 0.025*Lv), 추가분 = 100 + 2.5*Lv% -> Lv.180=+550%) -> 1각 14.5배 / 3각 124.75배
+    // 4. 지옥불베기 (+0.025배/Lv -> 추가분 = 100 + 2.5*Lv% -> Lv.180=+550%) -> 1각 14.5배 / 3각 124.75배
     if (cleanName === '지옥불베기') {
       const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
@@ -28881,12 +28881,12 @@
       return 1 + (baseAddPct * incMult * ampMult) / 100;
     }
 
-    if (cleanName === '나리타') return a >= 3 ? 501 : 1.0;
-    if (cleanName === '백운귀') return (job === 'lord' && a >= 3 && synPts >= 300) ? 501 : 1.25;
+    if (cleanName === '나리타') return a >= 3 ? 501 : (1 + (10 + 0.1 * lv) / 100);
+    if (cleanName === '백운귀') return (job === 'lord' && a >= 3 && synPts >= 300) ? 501 : (1 + ((150 + 2.5 * lv) * (1 + (b >= 9 ? 2.5 : 0))) / 2500);
 
     // 4. 솔라리스: 9돌 붕괴 +1,500% × 증폭(×26) -> 391배
     if (cleanName === '솔라리스') {
-      if (b < 9) return 1.5;
+      if (b < 9) return 1 + (1000 + 10 * lv) / 5000;
       const ampMult = 1 + (a >= 1 && synPts >= 100 ? 2.0 : 0) + (a >= 2 && synPts >= 300 ? 6.0 : 0) + (a >= 3 && synPts >= 600 ? 17.0 : 0);
       return 1 + 15 * ampMult;
     }
@@ -28895,12 +28895,13 @@
     if (cleanName === newElemHr) {
       const incPct = (a >= 1 && synPts >= 200 ? 300 : 0) + (a >= 2 && synPts >= 400 ? 1200 : 0);
       const ampM = (a >= 3 && synPts >= 600) ? 26 : 1;
-      return Math.max(1.25, 1 + (incPct * ampM) / 100);
+      if (incPct > 0) return 1 + (incPct * ampM) / 100;
+      return 1.3 + b * 0.08 + a * 0.25;
     }
 
     // 6. 구영웅 (플레어/프레이야/엘리제): 9돌 +700% × 각성 증폭(×15) -> 106배
     if (cleanName === oldElemHr) {
-      if (b < 9) return 1.0;
+      if (b < 9) return 1.1 + b * 0.05;
       const hasElemSt = activeStatusSet.has(elemStatus);
       const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 ? (4.0 + (synPts >= 150 ? 8.0 : 0)) : 0);
       const m = 1 + 7 * ampMult;
@@ -28908,25 +28909,42 @@
     }
 
     if (cleanName === '루비') {
-      if (b < 9 || stCnt < 3) return 1.25;
+      if (b < 9 || stCnt < 3) return 1.35 + b * 0.05;
       const pct = 1000 + (a >= 1 ? 1000 : 0) + (a >= 2 && hasGyeokhwa ? 4000 : 0) + (a >= 3 ? 10000 : 0);
       return 1 + pct / 100;
     }
-    if (cleanName === '케인') return a === 3 ? 101 : (a === 2 ? 41 : (a === 1 ? 11 : (b >= 9 ? 3.2 : 1.5)));
 
-    // 7. 세리아 (+10%/Lv · 800 + 10*Lv -> Lv.30=1,100%, Lv.180=2,600%) + 변신 수호신 각성 모피 증폭(3각 19.5배)
+    // 7. 케인: 1~3각 모속피 증폭(11배 / 41배 / 101배), 0각일 때도 액티브 모속피+최피 버프 정확히 계산
+    if (cleanName === '케인') {
+      const baseAdd = (1 + ((250 + 3 * lv) * (1 + (b >= 6 ? 1.0 : 0))) / 3500) + (b >= 9 ? 1.0 : 0);
+      if (a >= 1) {
+        const awkM = a === 3 ? 101 : (a === 2 ? 41 : 11);
+        return awkM;
+      }
+      return Math.max(1.6, +baseAdd.toFixed(2));
+    }
+
+    // 8. 세리아 (+10%/Lv · 800 + 10*Lv -> Lv.110=1,900%, Lv.180=2,600%) × 돌파(3돌+50%, 9돌+300% = ×4.5) × 각성 모피 증폭(1각 2배 / 2각 4.5배 / 3각 19.5배)
     if (cleanName === '세리아') {
       if (guardianType !== 'trans') return 1.1;
       const basePct = 800 + 10 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
-      const awkM = a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.5 : 1.0));
-      return (1 + (basePct * incMult) / 5000) * awkM;
+      const activeFinalPct = basePct * incMult; // 9돌 Lv.110 = +8,550%
+      const awkM = a === 3 ? 19.5 : (a === 2 ? 4.5 : (a === 1 ? 2.0 : 1.0));
+      return +((1 + activeFinalPct / 5000) * awkM).toFixed(2);
     }
 
-    // 8. 현묵 (+15%/Lv · 1,200 + 15*Lv -> Lv.50=1,950%, Lv.180=3,900%)
-    if (cleanName === '현묵') return 1 + (1200 + 15 * lv) / 5000;
+    // 9. 현묵 장착 액티브 버프 (+15%/Lv · 1,200 + 15*Lv -> Lv.110=2,850%, Lv.160=3,600%, Lv.180=3,900%) × 돌파(3돌+50%, 9돌+300% = ×4.5)
+    // (※ 각성 1~3각은 미장착 보유효과이므로 슬롯 장착 시 추가되는 순수 액티브 최종피해량만 세리아와 동일 기준으로 비교!)
+    if (cleanName === '현묵') {
+      const basePct = 1200 + 15 * lv;
+      const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
+      const activeFinalPct = basePct * incMult; // 9돌 Lv.110 = +12,825%, 2각 Lv.160 = +16,200%
+      const brk10Bonus = b >= 10 ? 1.12 : 1.0;
+      return +((1 + activeFinalPct / 5000) * brk10Bonus).toFixed(2);
+    }
 
-    return 1 + b * 0.04 + a * 0.15;
+    return 1 + b * 0.05 + a * 0.18;
   }
 
   function scoreSingleDeckSkill(u, ctx, activeStatusSet, bestMageMainUid) {
@@ -28940,39 +28958,59 @@
       const pInfo = calcMageMainSkillPower(u, ctx);
       return { score: 990000, role: `1번 ${pInfo.tierLbl}`, pinFirst: true, multTxt: `${b}돌·${a}각 주력` };
     }
-    if (job === 'reaper' && n === '썬더 오빗') return { score: m * 5, role: '사신 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'mage' && n === '지옥불베기')  return { score: m * 7, role: '앜메 전용 (화상)', multTxt: `타수곱 · ${m.toFixed(1)}배` };
-    if (job === 'lord' && n === '보이드 펄스') return { score: m * 5, role: '닼로 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
+    if (job === 'reaper' && n === '썬더 오빗') return { score: 400000 + m, role: '사신 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
+    if (job === 'mage' && n === '지옥불베기')  return { score: 400000 + m, role: '앜메 전용 (화상)', multTxt: `타수곱 · ${m.toFixed(1)}배` };
+    if (job === 'lord' && n === '보이드 펄스') return { score: 400000 + m, role: '닼로 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
 
-    if (n === '오버드라이브') return { score: m * 3.5, role: '전직업 최우선 버프', multTxt: '패시브 효율 증폭' };
-    if (n === '크림슨 웨이브') {
-      const eqRuneSlots = window._latestBestRuneEval?.slots || {};
-      const hasJeoju2 = (eqRuneSlots.abyss === 'imm_ab_jeoju2');
-      const anyEternal = eternalWeaps.scythe || eternalWeaps.orb || eternalWeaps.acc;
-      return {
-        score: m * (anyEternal ? 3.5 : 2.2) + (hasJeoju2 ? 50000 : 0),
-        role: hasJeoju2 ? '출혈 고정 (저주II 120만배!)' : '출혈 받피증 (곱)',
-        multTxt: `약 ${m.toFixed(1)}배`
-      };
-    }
-    if (n === '엘리멘탈 차지') return { score: m * 1.8, role: is3rdPlus ? '3차 핵심 버프' : '3차 전직 시 발동', multTxt: `약 ${Math.round(m)}배` };
-    if (n === '환영나비') {
-      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
-      return { score: m * 1.7, role: stCnt >= 2 ? '2상태이상 취약' : '상태이상 2종 필요', multTxt: stCnt >= 2 ? `${Math.round(m)}배` : '조건 미달' };
-    }
+    if (n === '오버드라이브') return { score: 350000 + m, role: '전직업 최우선 버프', multTxt: '패시브 효율 증폭' };
+
+    // ★ 주속성 디버프 스킬(불벼락 / 뇌전검무 / 암흑붕괴 · 9돌+):
+    // - 사신 & 아크메이지: 공략 탭과 동일하게 1~4차 전 구간 필수 고정 코어 (4차 소울 링크 맹위/낙인 & 초전도·홍염·절망 반지 룬 필수 트리거!)
+    // - 다크로드(5슬롯): 원소창조 10돌 ON(881배) 시 환영나비(241배)를 제치고 자동 투입!
     if (n === elemDebSk) {
       if (b < 9) return { score: 0.5, role: '9돌 미만 제외', multTxt: '9돌 필수' };
-      const lv75 = (is4th && lv4 >= 75 && job !== 'lord');
-      return { score: m * 1.75 * (lv75 ? 25 : 1), role: lv75 ? '4차 Lv.75 낙인' : (ec10 ? '원소창조 881배' : '주속성 디버프'), multTxt: `${Math.round(m)}배` };
+      const eqRuneSlots = window._latestBestRuneEval?.slots || {};
+      const hasElemRing = ['ete_rg_hongyeom','ete_rg_chojeondo','ete_rg_jeolmang','imm_rg_hongyeom','imm_rg_chojeondo','imm_rg_jeolmang'].includes(eqRuneSlots.ring);
+      if (job === 'mage' || job === 'reaper') {
+        // 3차 화염 아크메이지(저주 룬 보유 & 4차 미만 & 원소창조 10돌 미만 & 불벼락 1각 이하)만 나비+포효와 순수 배율 비교, 그 외엔 주속성 필수 고정!
+        const isFireMage3rdFlex = (job === 'mage' && elem === 'fire' && !is4th && !ec10 && !hasElemRing && ctx.hasCurse && a <= 1);
+        const corePinBonus = isFireMage3rdFlex ? 0 : 180000;
+        const roleTxt = is4th
+          ? (lv4 >= 75 ? '4차 상위낙인 필수' : '4차 소울링크 필수')
+          : (ec10 ? '원소창조 881배' : (hasElemRing ? '반지룬 필수 트리거' : '주속성 디버프 필수'));
+        return { score: corePinBonus + m, role: roleTxt, multTxt: `${Math.round(m)}배${a >= 2 ? ' (+상태)' : ''}` };
+      }
+      // 다크로드: 순수 배율(111배 vs 원소창조 881배)로 환영나비(241배)와 공정 비교!
+      return { score: m, role: ec10 ? '원소창조 881배!' : '주속성 디버프', multTxt: `${Math.round(m)}배` };
+    }
+
+    // ★ 엘리멘탈 차지 · 환영나비 · 그림자 포효 · 크림슨 웨이브: 인위적 가중치 왜곡 없이 실제 실효 배율(m)로 1:1 공정 비교!
+    if (n === '엘리멘탈 차지') {
+      return { score: m, role: is3rdPlus ? '3차 핵심 버프' : '3차 전직 시 발동', multTxt: `약 ${Math.round(m)}배` };
+    }
+    if (n === '환영나비') {
+      if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
+      return { score: m, role: stCnt >= 2 ? '2상태이상 취약' : '상태이상 2종 필요', multTxt: stCnt >= 2 ? `${Math.round(m)}배` : '조건 미달' };
     }
     if (n === '그림자 포효') {
       if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
       const fireMage80 = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80);
-      return { score: m * 1.5, role: fireMage80 ? '불앜메 Lv.80 종결' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80 ? '5,661배' : `${Math.round(m)}배` };
+      return { score: m, role: fireMage80 ? '불앜메 Lv.80 종결' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80 ? '5,661배' : `${Math.round(m)}배` };
     }
-    if (n === '원소돌파') return { score: m * 1.35, role: a >= 1 ? '최피 증폭 버프' : '모속피 버프', multTxt: a >= 1 ? `${Math.round(m)}배` : '모속피 +750%' };
-    if (n === '심판의 인장') return { score: 4.5 + b * 0.45 + a * 2.5, role: '최종피해 국밥', multTxt: '명함 사용 가능' };
-    if (n === '레디언스') return { score: m * 1.2, role: guardianType === 'mark' ? '표식 수호신 버프' : '표식 전용(비추천)', multTxt: guardianType === 'mark' ? `약 ${m.toFixed(1)}배` : '변신 미적용' };
+    if (n === '크림슨 웨이브') {
+      const eqRuneSlots = window._latestBestRuneEval?.slots || {};
+      const hasJeoju2 = (eqRuneSlots.abyss === 'imm_ab_jeoju2');
+      // 저주 II 착용 시 심연장식 3배 증폭(×3.0) 반영, 미착용 시 평타 출혈 실전 가동률(0.82)을 반영해 상시 디버프(포효 3각 111배 · 나비 2각 61배)와 공정 비교!
+      const effScore = hasJeoju2 ? (m * 3.0 + 120000) : (m * 0.82);
+      return {
+        score: effScore,
+        role: hasJeoju2 ? '출혈 고정 (저주II 120만배!)' : '출혈 받피증 (평타)',
+        multTxt: `약 ${m.toFixed(1)}배`
+      };
+    }
+    if (n === '원소돌파') return { score: m, role: a >= 1 ? '최피 증폭 버프' : '모속피 버프', multTxt: a >= 1 ? `${Math.round(m)}배` : '모속피 +750%' };
+    if (n === '심판의 인장') return { score: m, role: '최종피해 국밥', multTxt: `약 ${m.toFixed(1)}배` };
+    if (n === '레디언스') return { score: m, role: guardianType === 'mark' ? '표식 수호신 버프' : '표식 전용(비추천)', multTxt: guardianType === 'mark' ? `약 ${m.toFixed(1)}배` : '변신 미적용' };
     if (n === '전투태세') return { score: 6.5 + b * 0.2, role: '초반 공증·이속', multTxt: '공 +9,800%' };
     if (n === '집중모드') return { score: 6.0 + b * 0.2, role: '초반 크피 버프', multTxt: '크피 +200%' };
     if (n === '불기둥' || n === '신속베기') return { score: 4.5 + b * 0.15, role: '초반 확률형 딜', multTxt: '초반 딜링' };
@@ -28981,7 +29019,7 @@
   }
 
   function scoreSingleDeckHero(u, ctx, activeStatusSet, allOwnedHeroes, allOwnedSkills, bestLordMainUid) {
-    const n = u.cleanName, b = u.brk, a = u.awk;
+    const n = u.cleanName, b = u.brk, a = u.awk, lv = Math.max(1, u.lv || calcAutoUnionLevel(b, a));
     const { job, elem, is4th, overgrowth, guardianType, synPts } = ctx;
     const oldElemHr = elem === 'fire' ? '플레어' : (elem === 'light' ? '프레이야' : '엘리제');
     const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
@@ -28994,11 +29032,9 @@
     const eliAwk = elisiaHr ? elisiaHr.awk : -1;
     const isOvergrowthGrad = (overgrowth === 'off') || (solarisHr && solarisHr.brk >= 9 && (overAwk >= 3 || overAwk > eliAwk));
 
-    // ★ 4번 피드백 해결: 영원/고대 과성장 활성화 시, 나머지 슬롯 영웅의 레벨(u.lv)이 엘리시아 레벨(×100 / ×40)을 뻥튀기하는 실제 기여도 반영!
-    // (레벨 140 나찰/바토리가 레벨 70~80 무각성 이그니스/케인보다 엘리시아 버프를 약 1.75배 더 증폭시키므로 자체 배율과 곱연산 비교!)
     const usingElisiaOvergrowth = !isOvergrowthGrad && elisiaHr && elisiaHr.brk >= 3 && (overgrowth === 'eternal' || overgrowth === 'ancient');
     const lvFactorForOvergrowth = (usingElisiaOvergrowth && n !== '엘리시아')
-      ? Math.pow(Math.max(20, u.lv || 20) / 100, overgrowth === 'eternal' ? 1.85 : 1.15)
+      ? Math.pow(Math.max(20, lv) / 100, overgrowth === 'eternal' ? 1.85 : 1.15)
       : 1.0;
 
     if (job === 'lord' && bestLordMainUid && u.uid === bestLordMainUid) {
@@ -29022,54 +29058,78 @@
     const m = calcExactHeroBuffMult(n, b, a, ctx, activeStatusSet);
 
     if (n === '솔라리스') {
-      if (b < 9) return { score: (1.5 + b * 0.1) * lvFactorForOvergrowth, role: '9돌 미만 (육성중)', multTxt: '9돌 붕괴(16배) 필수' };
-      return { score: m * (isOvergrowthGrad ? 2.5 : 1.1) * lvFactorForOvergrowth, role: isOvergrowthGrad ? '과성장 졸업 종결' : '붕괴 디버퍼', multTxt: `약 ${Math.round(m)}배` };
+      if (b < 9) return { score: m * lvFactorForOvergrowth, role: '9돌 미만 (육성중)', multTxt: `약 ${m.toFixed(1)}배 (9돌 16배)` };
+      return { score: (isOvergrowthGrad ? 300000 + m : m) * lvFactorForOvergrowth, role: isOvergrowthGrad ? '과성장 졸업 종결' : '붕괴 디버퍼', multTxt: `약 ${Math.round(m)}배` };
     }
 
-    if (job === 'reaper' && n === '셀렌') return { score: m * 3.8 * lvFactorForOvergrowth, role: '사신 전용 (감전)', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'mage' && n === '카엔')   return { score: m * 3.8 * lvFactorForOvergrowth, role: '앜메 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'lord' && n === '카엘')   return { score: m * 3.8 * lvFactorForOvergrowth, role: '닼로 전용 (혼돈)', multTxt: `약 ${m.toFixed(1)}배` };
+    if (job === 'reaper' && n === '셀렌') return { score: (350000 + m) * lvFactorForOvergrowth, role: '사신 전용 (감전)', multTxt: `약 ${m.toFixed(1)}배` };
+    if (job === 'mage' && n === '카엔')   return { score: (350000 + m) * lvFactorForOvergrowth, role: '앜메 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
+    if (job === 'lord' && n === '카엘')   return { score: (350000 + m) * lvFactorForOvergrowth, role: '닼로 전용 (혼돈)', multTxt: `약 ${m.toFixed(1)}배` };
     if (job === 'lord' && n === '백운귀') {
-      if (a < 3 || synPts < 300) return { score: 1.5 * lvFactorForOvergrowth, role: '3각·시너지300 필수', multTxt: a >= 3 ? '시너지 300↓' : '감전 유틸' };
-      return { score: 501 * 2.8 * lvFactorForOvergrowth, role: '닼로 필수 (감전)', multTxt: '상시 501배' };
+      if (a < 3 || synPts < 300) return { score: m * lvFactorForOvergrowth, role: '3각·시너지300 필수', multTxt: `약 ${m.toFixed(1)}배 (3각 501배)` };
+      return { score: (320000 + 501) * lvFactorForOvergrowth, role: '닼로 필수 (감전)', multTxt: '상시 501배' };
     }
     if (n === '나리타') {
-      if (a < 3) return { score: 0.9 * lvFactorForOvergrowth, role: '3각 미만 미발동', multTxt: '3각 필수' };
-      return { score: 501 * 2.8 * lvFactorForOvergrowth, role: '전직업 필수 3각', multTxt: '상시 501배' };
+      if (a < 3) return { score: m * lvFactorForOvergrowth, role: '3각 미만 미발동', multTxt: `약 ${m.toFixed(1)}배 (3각 501배)` };
+      return { score: (340000 + 501) * lvFactorForOvergrowth, role: '전직업 필수 3각', multTxt: '상시 501배' };
     }
 
     if (n === newElemHr) {
-      const lord70Boost = (job === 'lord' && is4th && ctx.lv4 >= 70 && b >= 9) ? 120 : 1;
-      const effSc = m * (lord70Boost > 1 ? 15 : 1.65) * lvFactorForOvergrowth;
-      return { score: effSc, role: lord70Boost > 1 ? '4차 한계초월 난사' : '신영웅 (+상태)', multTxt: m > 1.5 ? `약 ${Math.round(m)}배` : `Lv.${u.lv} (시너지 미달)` };
+      const lord70Boost = (job === 'lord' && is4th && ctx.lv4 >= 70 && b >= 9) ? 120000 : 0;
+      const elemStNeeded = !activeStatusSet.has(elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos')) ? 1.35 : 1.15;
+      return {
+        score: (lord70Boost + m * elemStNeeded) * lvFactorForOvergrowth,
+        role: lord70Boost > 0 ? '4차 한계초월 난사' : '신영웅 (+상태)',
+        multTxt: a >= 1 && synPts >= 200 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (상태부여)`
+      };
     }
     if (n === oldElemHr) {
-      if (b < 9) return { score: 0.9 * lvFactorForOvergrowth, role: '9돌 미만 제외', multTxt: '9돌 필수' };
-      return { score: m * 1.75 * lvFactorForOvergrowth, role: '주속성 디버퍼', multTxt: `약 ${Math.round(m)}배` };
+      if (b < 9) return { score: m * lvFactorForOvergrowth, role: '9돌 미만 제외', multTxt: `약 ${m.toFixed(1)}배 (9돌 필수)` };
+      return { score: m * 1.15 * lvFactorForOvergrowth, role: '주속성 디버퍼', multTxt: `약 ${Math.round(m)}배` };
     }
     if (n === '루비') {
-      if (b < 9) return { score: 1.15 * lvFactorForOvergrowth, role: '화상 유틸 (9돌↓)', multTxt: '9돌·3상태 필수' };
+      if (b < 9) return { score: m * lvFactorForOvergrowth, role: '화상 유틸 (9돌↓)', multTxt: `약 ${m.toFixed(1)}배 (9돌 필수)` };
       if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse) {
-        return { score: 1.1 * lvFactorForOvergrowth, role: '포효 제거 ➔ 케인 교체', multTxt: '3상태 미달' };
+        return { score: 1.5 * lvFactorForOvergrowth, role: '포효 제거 ➔ 케인 교체', multTxt: '3상태 미달' };
       }
-      return { score: m * 1.65 * lvFactorForOvergrowth, role: stCnt >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)', multTxt: stCnt >= 3 ? `${Math.round(m)}배` : '3상태 미달' };
+      return { score: m * lvFactorForOvergrowth, role: stCnt >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)', multTxt: stCnt >= 3 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (3상태 미달)` };
     }
     if (n === '케인') {
-      const bonus = (job === 'reaper' && elem !== 'dark') ? 1.85 : 1.5;
-      return { score: m * bonus * lvFactorForOvergrowth, role: (job === 'reaper' && elem !== 'dark') ? '화염·번개사신 고정' : '화상 + 모속피 증폭', multTxt: a >= 1 ? `누적 ${Math.round(m)}배` : `Lv.${u.lv} (미각성)` };
+      const reaperFireLightBonus = (job === 'reaper' && elem !== 'dark') ? 1.45 : 1.05;
+      return {
+        score: m * reaperFireLightBonus * lvFactorForOvergrowth,
+        role: (job === 'reaper' && elem !== 'dark') ? '화염·번개사신 고정' : '화상 + 모속피 증폭',
+        multTxt: a >= 1 ? `누적 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (화상+모속피)`
+      };
     }
-    if (n === '세리아') {
-      return { score: m * 1.45 * lvFactorForOvergrowth, role: guardianType === 'trans' ? '변신 모피 증폭' : '변신 수호신 전용', multTxt: a >= 1 ? `${m}배` : `Lv.${u.lv}` };
-    }
-    if (n === '현묵') return { score: 0.2, role: '미장착 보유효과', multTxt: '장착 불필요' };
 
-    // 특급·전설 고레벨(Lv.140~180) 영웅: 영원 과성장 착용 시 레벨 합(×100) 기여도가 높고 상태이상까지 부여!
+    // ★ 세리아 vs 현묵 장착 비교:
+    // - 세리아: 0각일 때는 액티브 최종피해량(+8,550% ≈ 2.71배), 1~3각일 때 모피 증폭 곱연산(5.96배 / 14.2배 / 65.1배) 발동!
+    // - 현묵: 각성 효과는 미장착 보유효과이지만, 슬롯 장착 시 액티브 최종피해량(2각 Lv.160 기준 +16,200% ≈ 4.24배)이 발동하므로 미각성 세리아(2.71배)보다 실제로 더 강함!
+    if (n === '세리아') {
+      const activeFinalPct = (800 + 10 * lv) * (1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0));
+      const awkTxt = a >= 1 ? `모피 ${a===3?'19.5':(a===2?'4.5':'2')}배` : `최피 +${formatKoreanNumber(activeFinalPct)}%`;
+      return {
+        score: m * lvFactorForOvergrowth,
+        role: guardianType === 'trans' ? (a >= 1 ? '변신 모피 증폭' : '변신 최피 버프(미각성)') : '변신 수호신 전용',
+        multTxt: `약 ${m}배 (${awkTxt})`
+      };
+    }
+    if (n === '현묵') {
+      const activeFinalPct = (1200 + 15 * lv) * (1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0));
+      return {
+        score: m * lvFactorForOvergrowth,
+        role: '장착 최피 버프 (보유효과 별도)',
+        multTxt: `약 ${m}배 (최피 +${formatKoreanNumber(activeFinalPct)}%)`
+      };
+    }
+
     if (n === '바토리' || n === '나찰' || n === '오로라') {
       const baseUtil = (n === '나찰' && job === 'reaper' && !ctx.is3rdPlus) ? 2.6 : 1.75;
-      const overNote = usingElisiaOvergrowth ? `과성장 Lv.${u.lv} 증폭` : '초반 상태이상';
-      return { score: baseUtil * lvFactorForOvergrowth, role: overNote, multTxt: `Lv.${u.lv} (+${(u.lv || 0) * (overgrowth === 'eternal' ? 100 : 40)}렙)` };
+      const overNote = usingElisiaOvergrowth ? `과성장 Lv.${lv} 증폭` : '초반 상태이상';
+      return { score: baseUtil * lvFactorForOvergrowth, role: overNote, multTxt: `Lv.${lv} (+${lv * (overgrowth === 'eternal' ? 100 : 40)}렙)` };
     }
-    return { score: (1.2 + a * 0.35) * lvFactorForOvergrowth, role: usingElisiaOvergrowth ? `과성장 Lv.${u.lv} 보조` : '일반 영웅', multTxt: `Lv.${u.lv} · ${b}돌` };
+    return { score: m * lvFactorForOvergrowth, role: usingElisiaOvergrowth ? `과성장 Lv.${lv} 보조` : '일반 영웅', multTxt: `약 ${m.toFixed(1)}배 (${b}돌)` };
   }
 
   function getDeckUnitRealMult(u, isSkill, ctx, activeStatusSet, allOwnedHeroes, allOwnedSkills, bestMainUid, equippedHeroesForOvergrowth = null) {
@@ -29094,7 +29154,6 @@
         const baseM = overgrowth === 'eternal'
           ? (a === 3 ? 2428037 : (a === 2 ? 659425 : (a === 1 ? 237783 : (b >= 10 ? 105898 : 3000 * b))))
           : (a === 3 ? 85 : (a === 2 ? 30 : (a === 1 ? 14 : 6 + b * 0.4)));
-        // 실제 나머지 장착 영웅들의 레벨 합(sumOtherLv)을 기준(540렙)과 비교해 엘리시아 과성장 실배율 동적 연동!
         if (Array.isArray(equippedHeroesForOvergrowth)) {
           const otherHolders = equippedHeroesForOvergrowth.filter(h => h && h.cleanName !== '엘리시아');
           const sumOtherLv = otherHolders.reduce((acc, h) => acc + (h.lv || 120), 0);
