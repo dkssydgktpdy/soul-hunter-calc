@@ -1594,9 +1594,7 @@
       for (const cid in themePctByCoreId) themeTotalMult *= themePctByCoreId[cid];
 
       if (num === 6 && hasHyperRate && hasHyperDmg && hyperDmgMult > 1) {
-        const bothLow = (hyperRateTier !== 'ancient' && hyperRateTier !== 'mythic') && (hyperDmgTier !== 'ancient' && hyperDmgTier !== 'mythic');
-        if (bothLow && groups[5].length >= 2 && groups[6].length >= 2) themeTotalMult = Math.max(themeTotalMult, hyperDmgMult * 0.001);
-        else themeTotalMult *= hyperDmgMult * 500;
+        themeTotalMult *= hyperDmgMult;
       }
 
       const gMult = atkMult * ampMult * themeTotalMult;
