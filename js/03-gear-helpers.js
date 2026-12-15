@@ -2775,73 +2775,123 @@
     renderHelperBenchmarkBar('connect', 'sc_diff_summary_bar', bestEval.totalLog10 + scBenchGemLog, curCoreSnap);
     renderHelperDiffBanner('sc_diff_summary_bar', 'connect', HELPER_DIFF_STATE.connect.diffs);
 
+    // 인게임 1~6번 슬롯별 4개 보석 실제 궤도 좌표 (left%, top%)
+    const SC_SLOT_GEM_COORDS = {
+      1: [[29, 16], [71, 16], [12, 52], [88, 52]], // 1번(우상단): 상좌·상우·좌·우
+      2: [[30, 16], [71, 16], [88, 52], [70, 84]], // 2번(우중단): 상좌·상우·우·하우
+      3: [[50, 14], [88, 48], [71, 84], [29, 84]], // 3번(우하단): 상·우·하우·하좌
+      4: [[12, 48], [88, 48], [29, 84], [71, 84]], // 4번(좌하단): 좌·우·하좌·하우
+      5: [[30, 16], [12, 52], [30, 84], [70, 84]], // 5번(좌중단): 상좌·좌·하좌·하우
+      6: [[29, 16], [71, 16], [12, 52], [30, 84]]  // 6번(좌상단): 상좌·상우·좌·하좌
+    };
+    window._scOrbitRenderCache = {};
+
     const unlockReqText = { 1:"기본 오픈(220-1)", 2:"기본 오픈(220-1)", 3:"300-1 해금", 4:"400-1 해금", 5:"500-1 해금", 6:"800-1 해금" };
     for (let s = 1; s <= 6; s++) {
       const slotEl = document.getElementById(`sc_slot_${s}`);
       if (!slotEl) continue;
+      slotEl.onclick = null;
+
       if (s > currentConnectStageSlots) {
-        slotEl.className = 'connect-slot-card locked-slot';
-        slotEl.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b; font-weight:800;"><span>${s}번 슬롯</span><span>🔒 잠김</span></div><div style="text-align:center; font-size:13.5px; font-weight:800; color:#94a3b8; margin:8px 0;">스테이지 ${unlockReqText[s]} 필요</div><div style="text-align:center; font-size:11px; color:#475569;">미개방 슬롯</div>`;
+        slotEl.className = 'connect-slot-card sc-orbit-mode locked-slot';
+        slotEl.innerHTML = `<div class="sc-orbit-head" style="font-size:11px; color:#64748b; font-weight:800;"><span>${s}번 슬롯</span><span>🔒 잠김</span></div><div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;"><div style="font-size:13px; font-weight:800; color:#94a3b8;">스테이지 ${unlockReqText[s]} 필요</div><div style="font-size:11px; color:#64748b;">미개방 슬롯</div></div>`;
         continue;
       }
       const inst = bestCombo[s - 1] || null;
       if (!inst) {
-        slotEl.className = 'connect-slot-card';
-        slotEl.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; font-weight:800;"><span>${s}번 슬롯 (${unlockReqText[s]})</span><span>빈 슬롯</span></div><div style="text-align:center; font-size:13.5px; font-weight:800; color:#64748b; margin:8px 0;">보유 코어를 선택하세요</div><div style="text-align:center; font-size:11px; color:#475569;">-</div>`;
+        slotEl.className = 'connect-slot-card sc-orbit-mode';
+        slotEl.innerHTML = `<div class="sc-orbit-head" style="font-size:11px; color:#94a3b8; font-weight:800;"><span>${s}번 슬롯</span><span>빈 슬롯</span></div><div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;"><div style="font-size:13px; font-weight:800; color:#64748b;">보유 코어를 선택하세요</div><div style="font-size:11px; color:#475569;">(${unlockReqText[s]})</div></div>`;
         continue;
       }
+
       const tMeta = CORE_TIER_META[inst.tier], c = inst.core, isValid = isCoreValidForUser(c);
       const dupCnt = bestCombo.filter(x => x.core.num === c.num).length;
-
-      // 4개 보석 소켓 궤도 렌더링
       const assignedGems = gemAssignments ? (gemAssignments[s - 1] || []) : [];
       const curChainSum = gemAssignments ? assignedGems.reduce((a, g) => a + g.chain, 0) : tMeta.maxCap;
       const curPtSum = gemAssignments ? assignedGems.reduce((a, g) => a + g.pt, 0) : tMeta.maxP;
 
       const prevSlotGemSet = new Set(HELPER_DIFF_STATE.connect.prev?.[s]?.gemIds || []);
       const cDiffForGem = HELPER_DIFF_STATE.connect.diffs[s];
-      const socketsHtml = [0, 1, 2, 3].map(gIdx => {
+      const coords = SC_SLOT_GEM_COORDS[s] || SC_SLOT_GEM_COORDS[1];
+
+      const fmtMiniNum = v => v >= 10000 ? `${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만` : (v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}천` : String(v));
+
+      const orbitGemsHtml = [0, 1, 2, 3].map(gIdx => {
+        const [lx, ty] = coords[gIdx];
         const g = assignedGems[gIdx];
         if (g) {
           const isGemChanged = Boolean(cDiffForGem && !prevSlotGemSet.has(g.id));
-          const hasStat = (g.atk > 0 || g.amp > 0);
-          const statRow = hasStat
-            ? `<div style="font-size:9px; font-weight:800; display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; line-height:1.15; margin-top:2px; border-top:1px dashed rgba(148,163,184,0.22); padding-top:2px;">
-                ${g.atk > 0 ? `<span style="color:#7dd3fc;">공+${formatKoreanNumber(g.atk)}%</span>` : ''}
-                ${g.amp > 0 ? `<span style="color:#f0abfc;">증+${formatKoreanNumber(g.amp)}%</span>` : ''}
-              </div>`
-            : '';
-          return `<div class="sc-gem-socket filled ${isGemChanged ? 'is-gem-changed' : ''}" style="flex-direction:column; align-items:stretch;">
-            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-              <span style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;"><span class="sc-gem-dot g-${g.tier}"></span>${tierKrMap[g.tier]}${isGemChanged ? '<span class="mini-tag" style="background:#059669;color:#fef08a;font-size:7.5px;padding:0 3px;">NEW</span>' : ''}</span>
-              <span><strong style="color:#86efac;">🔗${g.chain}</strong> <strong style="color:#fde047;">🅿️${g.pt}</strong></span>
+          const statParts = [];
+          if (g.atk > 0) statParts.push(`공${fmtMiniNum(g.atk)}`);
+          if (g.amp > 0) statParts.push(`증${fmtMiniNum(g.amp)}`);
+          const tipStr = `${tierKrMap[g.tier]} 보석 · 사슬 ${g.chain} · ${g.pt}P${g.atk > 0 ? ` · 공 +${g.atk.toLocaleString()}%` : ''}${g.amp > 0 ? ` · 공증 +${g.amp.toLocaleString()}%` : ''}`;
+          return `<div class="sc-gem-orb-node" style="left:${lx}%; top:${ty}%;" title="${tipStr}">
+            <div class="sc-gem-orb-ring ${isGemChanged ? 'is-gem-changed' : ''}">
+              <div class="sc-gem-orb-crystal g-${g.tier}"></div>
+              ${isGemChanged ? '<span class="sc-gem-orb-new-dot">N</span>' : ''}
             </div>
-            ${statRow}
+            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">🔗${g.chain}</span> <span class="c-pt" style="color:#fde047;">P${g.pt}</span></div>
+            ${statParts.length ? `<div class="sc-gem-orb-stat">${statParts.join('·')}</div>` : ''}
           </div>`;
         }
         if (!gemAssignments) {
           const avgC = Math.floor(tMeta.maxCap / 4), avgP = Math.ceil(tMeta.maxP / 4);
-          return `<div class="sc-gem-socket filled" style="opacity:0.75;"><span style="display:inline-flex;align-items:center;"><span class="sc-gem-dot g-${inst.tier}"></span>보석${gIdx + 1}</span><span>🔗${avgC} 🅿️${avgP}</span></div>`;
+          return `<div class="sc-gem-orb-node" style="left:${lx}%; top:${ty}%; opacity:0.82;">
+            <div class="sc-gem-orb-ring"><div class="sc-gem-orb-crystal g-${inst.tier}"></div></div>
+            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">🔗${avgC}</span> <span class="c-pt" style="color:#fde047;">P${avgP}</span></div>
+          </div>`;
         }
-        return `<div class="sc-gem-socket"><span>+ 빈 소켓</span><span>-</span></div>`;
+        return `<div class="sc-gem-orb-node" style="left:${lx}%; top:${ty}%;">
+          <div class="sc-gem-orb-ring is-empty">+</div>
+        </div>`;
       }).join('');
 
-      const ptColor = curPtSum >= tMeta.maxP ? '#fde047' : '#f87171';
+      window._scOrbitRenderCache[s] = { s, inst, tMeta, c, isValid, assignedGems, curChainSum, curPtSum };
+
+      const ptOk = curPtSum >= tMeta.maxP;
       const cDiff = HELPER_DIFF_STATE.connect.diffs[s];
       const cDiffCls = cDiff ? (cDiff.gemOnly ? ' slot-diff-gem-only' : ' slot-diff-changed') : '';
       const cDiffPill = cDiff
         ? `<div class="slot-diff-pill ${cDiff.gemOnly ? 'is-gem' : (cDiff.oldName ? '' : 'is-new')}">${cDiff.gemOnly ? '보석 배분 변경됨' : (cDiff.oldName ? `변경 · 이전: ${cDiff.oldName}` : '신규 추천')}</div>`
         : '';
 
-      slotEl.className = `connect-slot-card tier-${inst.tier}` + cDiffCls;
+      slotEl.className = `connect-slot-card sc-orbit-mode tier-${inst.tier}` + cDiffCls;
+      slotEl.onclick = () => toggleScOrbitSlotInspect(s);
       slotEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:800; color:#94a3b8;">${s}번 슬롯</span><div style="display:flex; gap:4px;">${dupCnt >= 2 ? '<span class="mini-tag" style="background:#e11d48; color:#fff;">코어중복 합연산</span>' : ''}<span class="grade-badge ${tMeta.badge}" style="font-size:10.5px; padding:1px 6px;">${tMeta.kr} ${tMeta.maxP}P</span></div></div>
-        <div style="display:flex; align-items:center; gap:10px; margin:5px 0;"><div class="core-hex-badge core-color-${c.num}">코어${c.num}</div><div style="text-align:left;"><div style="font-size:14.5px; font-weight:900; color:#ffffff; line-height:1.2;">${c.name}</div><div style="font-size:11px; color:${isValid ? '#34d399' : '#f87171'}; font-weight:700; margin-top:2px;">${isValid ? '✅ 유효 코어 발동' : '⚠️ 잡코어 (공격력·증폭만 적용)'}</div></div></div>
-        <div class="sc-gem-orbit-grid">${socketsHtml}</div>
-        <div style="font-size:11px; color:${ptColor}; background:rgba(0,0,0,0.45); padding:4px 8px; border-radius:6px; text-align:center; font-weight:800; margin-top:6px;">🔗 ${curChainSum}/${tMeta.maxCap} · 🅿️ ${curPtSum}/${tMeta.maxP} | ${getCoreThemeSummary(c, inst.tier)}</div>
+        <div class="sc-orbit-head">
+          <span style="font-size:11px; font-weight:800; color:#94a3b8;">${s}번 슬롯</span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            ${dupCnt >= 2 ? '<span class="mini-tag" style="background:#e11d48; color:#fff;">중복</span>' : ''}
+            <span class="grade-badge ${tMeta.badge}" style="font-size:10px; padding:1px 6px;">${tMeta.kr} ${tMeta.maxP}P</span>
+          </div>
+        </div>
+        <div class="sc-orbit-title-row">
+          <div class="sc-orbit-core-name">${c.name}</div>
+          <div class="sc-orbit-valid-txt" style="color:${isValid ? '#10b981' : '#f43f5e'};">${isValid ? '유효 코어 발동' : '잡코어 (깡공·증폭)'}</div>
+        </div>
+        <div class="sc-orbit-arena">
+          <div class="sc-orbit-ring-track"></div>
+          <div class="sc-orbit-ring-inner"></div>
+          <div class="sc-hex-core-wrap">
+            <div class="sc-hex-frame tier-${inst.tier}">
+              <div class="sc-hex-inner">
+                <div class="sc-core-orb-ball cnum-${c.num}">코어${c.num}</div>
+              </div>
+            </div>
+          </div>
+          ${orbitGemsHtml}
+        </div>
+        <div class="sc-orbit-footer-pill">
+          <span class="c-ch" style="color:#86efac;">🔗 ${curChainSum}/${tMeta.maxCap}</span>
+          <span style="margin:0 5px; opacity:0.5;">·</span>
+          <span class="${ptOk ? 'c-pt' : 'c-pt-low'}" style="color:${ptOk ? '#fde047' : '#f87171'};">🅿️ ${curPtSum}/${tMeta.maxP}</span>
+        </div>
+        <div class="sc-orbit-theme-sub">${getCoreThemeSummary(c, inst.tier)}</div>
         ${cDiffPill}`;
-    
     }
+
+    // 슬롯 클릭 상세 패널이 열려 있으면 최신 데이터로 자동 갱신
+    if (window._activeScInspectSlot) toggleScOrbitSlotInspect(window._activeScInspectSlot, true);
 
     // 보석 24개 합연산 총합 보너스 계산
     let totalGemAtk = 0, totalGemAmp = 0, totalEquippedGems = 0;
@@ -2906,6 +2956,52 @@
       if (typeof calculateBestMcardLoadout === 'function') calculateBestMcardLoadout();
     }
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
+  }
+
+  function toggleScOrbitSlotInspect(slotNum, forceRefresh = false) {
+    const stage = document.querySelector('#tab-connect .connect-hex-stage');
+    if (!stage) return;
+    let panel = document.getElementById('sc_orbit_inspect_panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'sc_orbit_inspect_panel';
+      stage.appendChild(panel);
+    }
+    if (!forceRefresh && window._activeScInspectSlot === slotNum && panel.style.display === 'block') {
+      window._activeScInspectSlot = null;
+      panel.style.display = 'none';
+      return;
+    }
+    const info = (window._scOrbitRenderCache || {})[slotNum];
+    if (!info) { panel.style.display = 'none'; window._activeScInspectSlot = null; return; }
+    window._activeScInspectSlot = slotNum;
+
+    const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
+    const gemsHtml = info.assignedGems.length
+      ? info.assignedGems.map((g, i) => `
+          <div style="background:rgba(15,23,42,0.75); border:1px solid #334155; border-radius:9px; padding:7px 9px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <div class="sc-gem-orb-crystal g-${g.tier}" style="width:18px; height:18px; flex-shrink:0;"></div>
+              <div>
+                <div style="font-size:12px; font-weight:900; color:#ffffff;">${i + 1}번 · ${tierKr[g.tier]} 보석</div>
+                <div style="font-size:11px; color:#94a3b8;">${g.atk > 0 ? `보석공 +${g.atk.toLocaleString()}%` : '보석공 0%'}${g.amp > 0 ? ` · 공증 +${g.amp.toLocaleString()}%` : ''}</div>
+              </div>
+            </div>
+            <strong style="font-size:12px; color:#fde047; white-space:nowrap;">🔗${g.chain} · P${g.pt}</strong>
+          </div>`).join('')
+      : `<div style="grid-column:1/-1; font-size:12px; color:#94a3b8; text-align:center; padding:8px;">등록된 보석이 없어 코어 최대 포인트(${info.tMeta.maxP}P) 기준 자동 가정 중입니다.</div>`;
+
+    panel.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:9px; padding-bottom:7px; border-bottom:1px dashed #334155;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="grade-badge ${info.tMeta.badge}">${info.tMeta.kr} ${info.tMeta.maxP}P</span>
+          <strong style="font-size:14px; color:#ffffff;">${slotNum}번 슬롯 · 코어${info.c.num} ${info.c.name}</strong>
+          <span style="font-size:12px; color:#fde047; font-weight:800;">(🔗 ${info.curChainSum}/${info.tMeta.maxCap} · 🅿️ ${info.curPtSum}/${info.tMeta.maxP})</span>
+        </div>
+        <button type="button" onclick="window._activeScInspectSlot=null; document.getElementById('sc_orbit_inspect_panel').style.display='none';" style="background:#334155; border:none; color:#fff; padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">닫기 ✕</button>
+      </div>
+      <div class="grid-2" style="gap:7px;">${gemsHtml}</div>`;
+    panel.style.display = 'block';
   }
 
   // =========================================================================
