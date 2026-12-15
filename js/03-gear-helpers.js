@@ -2647,152 +2647,170 @@
   }
 
   // ==================== 20종 코어 인게임 네온 심볼 SVG & 네온 컷 보석 SVG ====================
+  // ==================== 20종 코어 인게임 플라즈마 오브 SVG & 8각 파셋 보석 SVG ====================
   function getSoulCoreEmblemSvg(coreId, coreNum) {
+    const uid = (window._scSvgSeq = (window._scSvgSeq || 0) + 1);
     const pal = {
-      1: { stroke:'#38bdf8', glow:'rgba(56,189,248,0.95)',  bg:'rgba(37,99,235,0.38)',  ring:'#93c5fd' }, // 파랑
-      2: { stroke:'#fbbf24', glow:'rgba(251,191,36,0.95)',  bg:'rgba(217,119,6,0.40)',  ring:'#fde68a' }, // 주황·노랑
-      3: { stroke:'#f87171', glow:'rgba(244,63,94,0.95)',   bg:'rgba(185,28,28,0.42)',  ring:'#fecdd3' }, // 빨강
-      4: { stroke:'#4ade80', glow:'rgba(34,197,94,0.95)',   bg:'rgba(21,128,61,0.40)',  ring:'#bbf7d0' }, // 초록
-      5: { stroke:'#f472b6', glow:'rgba(236,72,153,0.95)',  bg:'rgba(190,24,93,0.42)',  ring:'#fbcfe8' }, // 핑크
-      6: { stroke:'#c084fc', glow:'rgba(168,85,247,0.95)',  bg:'rgba(107,33,168,0.44)', ring:'#e9d5ff' }  // 보라
-    }[coreNum] || { stroke:'#38bdf8', glow:'rgba(56,189,248,0.9)', bg:'rgba(37,99,235,0.35)', ring:'#93c5fd' };
+      1: { hi:'#e0f2fe', mid:'#3b82f6', deep:'#1e3a8a', rim:'#60a5fa', glow:'rgba(56,189,248,0.95)' },
+      2: { hi:'#fef9c3', mid:'#f59e0b', deep:'#78350f', rim:'#fbbf24', glow:'rgba(251,191,36,0.95)' },
+      3: { hi:'#ffe4e6', mid:'#ef4444', deep:'#7f1d1d', rim:'#f87171', glow:'rgba(244,63,94,0.95)' },
+      4: { hi:'#dcfce7', mid:'#22c55e', deep:'#14532d', rim:'#4ade80', glow:'rgba(34,197,94,0.95)' },
+      5: { hi:'#fce7f3', mid:'#ec4899', deep:'#831843', rim:'#f472b6', glow:'rgba(236,72,153,0.95)' },
+      6: { hi:'#f3e8ff', mid:'#a855f7', deep:'#4c1d95', rim:'#c084fc', glow:'rgba(168,85,247,0.95)' }
+    }[coreNum] || { hi:'#e0f2fe', mid:'#3b82f6', deep:'#1e3a8a', rim:'#60a5fa', glow:'rgba(56,189,248,0.9)' };
 
     let art = '';
     switch (coreId) {
-      // 코어 1 (파랑): 소울 강타 / 소울 스킬 / 소울 영웅 스킬
-      case 'c1_strike':
-        art = `<path d="M20 8L26.5 29L20 23.5L13.5 29L20 8Z" fill="#ffffff"/>
-               <path d="M9.5 20L16 17M30.5 20L24 17M12.5 12.5L16.8 15.2M27.5 12.5L23.2 15.2" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
-               <circle cx="20" cy="18.5" r="2.1" fill="${pal.stroke}"/>`;
+      case 'c1_strike': // 소울 강타: 솟구치는 별날개 일격 + 충격파
+        art = `<path d="M24 9L32 34L24 27.5L16 34L24 9Z" fill="#ffffff"/>
+               <path d="M24 12L28 28L24 24.5L20 28L24 12Z" fill="${pal.mid}" fill-opacity="0.45"/>
+               <path d="M10 25L18.5 21M38 25L29.5 21M12.5 16L19 19M35.5 16L29 19" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+               <circle cx="24" cy="21" r="2.2" fill="#ffffff"/>`;
         break;
-      case 'c1_skill':
-        art = `<path d="M22 9.5C15.5 10.5 11.5 15.5 12 21.5C12.4 26.2 16 29.5 21 29.5C25.5 29.5 28.5 26 28.2 21.8C27.8 17.5 24 15.5 20.5 17C17.8 18.2 17.5 21.8 20.2 23C22.2 23.8 24 22 23.2 20" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-               <path d="M21 9.5L25.5 12L23 15.2M13 14.5L11 11.5M28 16L30.5 13.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      case 'c1_skill': // 소울 스킬: 용오름 마력 소용돌이 + 스파크
+        art = `<path d="M26 11C18.5 11.5 13 17 13.5 24.5C14 31 19.5 35.5 26 35C31.5 34.5 35 30 34.5 24.5C34 19.5 29.5 17 25 18.8C21.5 20.2 21 24.5 24.5 26C27 27 29.5 25 28.5 22.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+               <path d="M26 11L32 14L28 18.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+               <polygon points="15,13 16.2,15.5 19,16.5 16.2,17.5 15,20 13.8,17.5 11,16.5 13.8,15.5" fill="#ffffff"/>`;
         break;
-      case 'c1_hero':
-        art = `<path d="M13 15.5C13 11.8 16 9.5 20 9.5C24 9.5 27 11.8 27 15.5V24.5L20 29L13 24.5V15.5Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-               <path d="M13 15.5L8.5 12L10 18L13 19.5M27 15.5L31.5 12L30 18L27 19.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-               <path d="M15.5 17.5H24.5M20 17.5V25.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
-        break;
-
-      // 코어 2 (노랑): 불 / 번개 / 어둠
-      case 'c2_fire':
-        art = `<path d="M20.5 8.5C20.5 8.5 26.5 14 26.5 21C26.5 25.5 23.5 29 19.5 29C15.5 29 12.5 25.8 12.5 21.5C12.5 18 14.2 15.5 15.5 13.8C15.5 16.5 16.8 17.8 17.8 17.8C16.8 14.5 18.2 11 20.5 8.5Z" fill="#ffffff"/>
-               <path d="M19.8 18.5C21.5 20.5 22.4 22.2 22.2 24.2C22 26 20.8 27 19.5 27C18.2 27 17.2 26 17.2 24.4C17.2 22.8 18.3 20.5 19.8 18.5Z" fill="${pal.stroke}"/>`;
-        break;
-      case 'c2_light':
-        art = `<path d="M20 8.5L28 11.8V19.5C28 24.5 24.5 27.8 20 30C15.5 27.8 12 24.5 12 19.5V11.8L20 8.5Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-               <path d="M21.5 12.2L15.8 20.2H20L18.5 26.8L24.5 18.5H20.2L21.5 12.2Z" fill="#ffffff"/>`;
-        break;
-      case 'c2_dark':
-        art = `<path d="M20 8.5L28 12V20.5C28 24.8 24.5 28 20 30C15.5 28 12 24.8 12 20.5V12L20 8.5Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-               <path d="M23.5 18.8A5.2 5.2 0 1 1 17.8 13.5A4.1 4.1 0 0 0 23.5 18.8Z" fill="#ffffff"/>`;
+      case 'c1_hero': // 소울 영웅 스킬: 날개 볏 팔라딘 투구
+        art = `<path d="M16 17C16 12.8 19.5 10.5 24 10.5C28.5 10.5 32 12.8 32 17V29L24 35L16 29V17Z" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <path d="M16 18L9.5 13.5L11.5 21L16 23M32 18L38.5 13.5L36.5 21L32 23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+               <path d="M18.5 20H29.5M24 20V31.5M19 25L21.5 26M29 25L26.5 26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
         break;
 
-      // 코어 3 (빨강): 표식 / 변신 / 도감
-      case 'c3_mark':
-        art = `<ellipse cx="20" cy="10.2" rx="4.5" ry="1.6" stroke="#ffffff" stroke-width="1.6" fill="none"/>
-               <path d="M13 14.5L20 12.5L27 14.5V21.5C27 25.5 24 28.5 20 30.2C16 28.5 13 25.5 13 21.5V14.5Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <path d="M20 15.8V26.5M16.5 18.2L23.5 23.8M23.5 18.2L16.5 23.8" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>`;
+      case 'c2_fire': // 속성: 불
+        art = `<path d="M24.5 9.5C24.5 9.5 32.5 16.5 32.5 25.5C32.5 31.2 28.5 35.5 23.5 35.5C18.5 35.5 14.5 31.5 14.5 26C14.5 21.8 16.5 18.5 18.2 16.5C18.2 19.8 19.8 21.5 21 21.5C19.8 17.5 21.5 12.8 24.5 9.5Z" fill="#ffffff"/>
+               <path d="M23.8 21.5C26 24 27 26.2 26.8 28.8C26.5 31 25 32.5 23.5 32.5C22 32.5 20.6 31 20.6 29C20.6 26.8 22 24 23.8 21.5Z" fill="${pal.mid}"/>`;
         break;
-      case 'c3_trans':
-        art = `<path d="M20 8.5L22.2 21.5H17.8L20 8.5Z" fill="#ffffff"/>
-               <path d="M16.2 22H23.8M20 22V29.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
-               <path d="M16.5 15.5L9.5 11.5L11 17.5L15.5 20M23.5 15.5L30.5 11.5L29 17.5L24.5 20" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+      case 'c2_light': // 속성: 번개 (방패 + 번개)
+        art = `<path d="M24 10L34 14V23.5C34 29.8 29.5 33.8 24 36.5C18.5 33.8 14 29.8 14 23.5V14L24 10Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+               <path d="M25.8 14.5L19 24.2H24L22.2 32.5L29.5 22.2H24.4L25.8 14.5Z" fill="#ffffff"/>`;
         break;
-      case 'c3_book':
-        art = `<path d="M20 27.5V15.5M20 17.5L14.5 13.5M20 17.5L25.5 13.5M20 21.5L13 19M20 21.5L27 19M15.5 28.5C17.5 27 22.5 27 24.5 28.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-               <circle cx="20" cy="11" r="2.2" fill="#ffffff"/><circle cx="13.5" cy="13" r="2" fill="#ffffff"/><circle cx="26.5" cy="13" r="2" fill="#ffffff"/>
-               <circle cx="11.5" cy="18.2" r="1.8" fill="#ffffff"/><circle cx="28.5" cy="18.2" r="1.8" fill="#ffffff"/>`;
+      case 'c2_dark': // 속성: 어둠 (고딕 방패 + 초승달)
+        art = `<path d="M24 10L34 14V24.5C34 30 29.5 34 24 36.5C18.5 34 14 30 14 24.5V14L24 10Z" fill="rgba(255,255,255,0.20)" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+               <path d="M28.5 22.5A6.2 6.2 0 1 1 21.5 16A4.9 4.9 0 0 0 28.5 22.5Z" fill="#ffffff"/>`;
         break;
 
-      // 코어 4 (초록): 각성기 / 대사신 / 미스틱 / 팬텀 / 레벨
-      case 'c4_awk':
-        art = `<path d="M11.5 12.5C17.5 8.5 26 9.5 29.5 15.5C24.5 13.2 19 13.5 14.5 16L11.5 12.5Z" fill="#ffffff"/>
-               <line x1="13" y1="13.5" x2="26" y2="29" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
-               <polygon points="16.5,20.5 19.5,24 16.5,27.5 13.5,24" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.6"/>`;
+      case 'c3_mark': // 수호신: 표식 (후광 + 룬 문양 방패)
+        art = `<ellipse cx="24" cy="11.5" rx="5.5" ry="1.8" stroke="#ffffff" stroke-width="1.7" fill="none"/>
+               <path d="M15.5 16.5L24 14L32.5 16.5V25C32.5 30 28.8 33.8 24 36C19.2 33.8 15.5 30 15.5 25V16.5Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <path d="M24 18V32M19.5 21L28.5 28M28.5 21L19.5 28" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>`;
         break;
-      case 'c4_reaper':
-        art = `<path d="M10.5 14.5C14 10 26 10 29.5 14.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-               <line x1="11.5" y1="13.5" x2="27" y2="28" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
-               <line x1="28.5" y1="13.5" x2="13" y2="28" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
-               <path d="M16 17.5C16 14.5 17.8 13 20 13C22.2 13 24 14.5 24 17.5L22.5 22.5H17.5L16 17.5Z" fill="#ffffff"/>`;
+      case 'c3_trans': // 수호신: 변신 (성검 + 이중 깃털 날개)
+        art = `<path d="M24 10L26.5 25.5H21.5L24 10Z" fill="#ffffff"/>
+               <path d="M19.5 26H28.5M24 26V36" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+               <path d="M19.5 18L10.5 13L12.5 20.5L18.5 23.5M28.5 18L37.5 13L35.5 20.5L29.5 23.5M18 22.5L12.5 24.5L15 28M30 22.5L35.5 24.5L33 28" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
         break;
-      case 'c4_mystic':
-        art = `<path d="M9.5 16.5C13 15 17 15.8 20 18.2C23 15.8 27 15 30.5 16.5V27.2C27 25.6 23 26.4 20 28.5C17 26.4 13 25.6 9.5 27.2V16.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <line x1="20" y1="18.2" x2="20" y2="28.5" stroke="#ffffff" stroke-width="1.7"/>
-               <path d="M20 8.5L21.5 12L25 13.2L21.5 14.4L20 17.5L18.5 14.4L15 13.2L18.5 12L20 8.5Z" fill="#ffffff"/>`;
-        break;
-      case 'c4_phantom':
-        art = `<path d="M13 14L15.5 10L18 13.5L20 9.5L22 13.5L24.5 10L27 14V21C27 25 24 28.5 20 29.5C16 28.5 13 25 13 21V14Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <circle cx="17" cy="19.5" r="1.8" fill="#ffffff"/><circle cx="23" cy="19.5" r="1.8" fill="#ffffff"/>
-               <path d="M17.5 24.5H22.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`;
-        break;
-      case 'c4_level':
-        art = `<path d="M20 7.5L23.2 16.8L32.5 20L23.2 23.2L20 32.5L16.8 23.2L7.5 20L16.8 16.8L20 7.5Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-               <polygon points="20,15 24.5,20 20,25 15.5,20" fill="#ffffff"/>
-               <circle cx="20" cy="20" r="2" fill="${pal.stroke}"/>`;
+      case 'c3_book': // 수호신: 도감 (세계수)
+        art = `<path d="M24 33.5V19M24 21.5L17 16M24 21.5L31 16M24 26L15 23M24 26L33 23M18 35C20.5 33 27.5 33 30 35" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+               <circle cx="24" cy="13" r="2.7" fill="#ffffff"/><circle cx="15.5" cy="15.5" r="2.3" fill="#ffffff"/><circle cx="32.5" cy="15.5" r="2.3" fill="#ffffff"/>
+               <circle cx="13.5" cy="22" r="2.1" fill="#ffffff"/><circle cx="34.5" cy="22" r="2.1" fill="#ffffff"/>`;
         break;
 
-      // 코어 5 (핑크): 승급전 / 보스전 / 하이퍼 크리티컬 확률
-      case 'c5_promo':
-        art = `<path d="M14.5 13.5H25.5V23.5L20 29L14.5 23.5V13.5Z" fill="rgba(255,255,255,0.24)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <path d="M14.5 15L9 11.5L10.5 17.5L14.5 19.5M25.5 15L31 11.5L29.5 17.5L25.5 19.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-               <path d="M17.2 18.5L20 15.8L22.8 18.5M17.2 22.5L20 19.8L22.8 22.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      case 'c4_awk': // 전직: 각성기 (대낫 + 룬 보석)
+        art = `<path d="M13 15C20.5 10 31 11.5 35.5 18.5C29.5 15.8 22.5 16 17 19L13 15Z" fill="#ffffff"/>
+               <line x1="15" y1="16.5" x2="31.5" y2="35" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+               <polygon points="19.5,25 23,29 19.5,33 16,29" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="1.7"/>`;
         break;
-      case 'c5_boss':
-        art = `<path d="M10.5 13.5C13.5 9.5 18 9.5 21 12.5L15 15.5L10.5 13.5Z" fill="#ffffff"/>
-               <path d="M29.5 13.5C26.5 9.5 22 9.5 19 12.5L25 15.5L29.5 13.5Z" fill="#ffffff"/>
-               <line x1="12" y1="13" x2="27.5" y2="28.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-               <line x1="28" y1="13" x2="12.5" y2="28.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
+      case 'c4_reaper': // 전직: 대사신 (후드 + 쌍낫 교차)
+        art = `<path d="M12.5 16.5C17 11 31 11 35.5 16.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+               <line x1="13.5" y1="15.5" x2="33" y2="34" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+               <line x1="34.5" y1="15.5" x2="15" y2="34" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+               <path d="M19 21C19 17 21.2 15 24 15C26.8 15 29 17 29 21L27 27.5H21L19 21Z" fill="#ffffff"/>`;
         break;
-      case 'c5_hcrit_rate':
-        art = `<path d="M12 11.5C18.5 8 27 9.5 30 16C25 13.2 19 13.5 14 16L12 11.5Z" fill="#ffffff"/>
-               <circle cx="20" cy="22.5" r="6" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.9"/>
-               <path d="M21 18.2L17.5 23H20.5L19 26.8L23 22H20L21 18.2Z" fill="#ffffff"/>`;
+      case 'c4_mystic': // 전직: 미스틱 (펼쳐진 마법서 + 별빛)
+        art = `<path d="M11 20C15 18 19.8 19 24 22C28.2 19 33 18 37 20V32.5C33 30.5 28.2 31.5 24 34C19.8 31.5 15 30.5 11 32.5V20Z" fill="rgba(255,255,255,0.24)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <line x1="24" y1="22" x2="24" y2="34" stroke="#ffffff" stroke-width="1.8"/>
+               <path d="M24 10L25.8 14.2L30 15.8L25.8 17.4L24 21L22.2 17.4L18 15.8L22.2 14.2L24 10Z" fill="#ffffff"/>`;
+        break;
+      case 'c4_phantom': // 전직: 팬텀 (왕관 + 팬텀 가면)
+        art = `<path d="M15.5 16.5L18.5 11.5L21.5 16L24 10.5L26.5 16L29.5 11.5L32.5 16.5V25.5C32.5 30.2 28.8 34.2 24 35.5C19.2 34.2 15.5 30.2 15.5 25.5V16.5Z" fill="rgba(255,255,255,0.26)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <circle cx="20.2" cy="23.5" r="2" fill="#ffffff"/><circle cx="27.8" cy="23.5" r="2" fill="#ffffff"/>
+               <path d="M20.8 29.5H27.2" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>`;
+        break;
+      case 'c4_level': // 전직: 레벨 (4각 별나침반)
+        art = `<path d="M24 9L28 20L39 24L28 28L24 39L20 28L9 24L20 20L24 9Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <polygon points="24,17.5 29.5,24 24,30.5 18.5,24" fill="#ffffff"/>
+               <circle cx="24" cy="24" r="2.3" fill="${pal.mid}"/>`;
         break;
 
-      // 코어 6 (보라): 스테이지 / 룬 던전 / 하이퍼 크리티컬 피해
-      case 'c6_stage':
-        art = `<path d="M10.5 25.5L15.5 22.5L24.5 25.5L29.5 22.5V28L24.5 30.5L15.5 28L10.5 30.5V25.5Z" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-               <path d="M20 9.5C16.4 9.5 13.8 12.2 13.8 15.5C13.8 19.5 20 25 20 25C20 25 26.2 19.5 26.2 15.5C26.2 12.2 23.6 9.5 20 9.5Z" fill="#ffffff"/>
-               <circle cx="20" cy="15.3" r="2.5" fill="${pal.stroke}"/>`;
+      case 'c5_promo': // 콘텐츠: 승급전 (승급 날개 문장)
+        art = `<path d="M17.5 16H30.5V28L24 35L17.5 28V16Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <path d="M17.5 17.5L10.5 13.5L12.5 20.5L17.5 23M30.5 17.5L37.5 13.5L35.5 20.5L30.5 23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+               <path d="M20.5 22L24 18.5L27.5 22M20.5 26.8L24 23.3L27.5 26.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
         break;
-      case 'c6_dungeon':
-        art = `<path d="M13 12.5L17.5 9.5L26 11L28.5 20L25.5 28.5L15.5 29.5L11.5 21.5L13 12.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <path d="M20.5 15.2C17 15.2 15.2 17.8 15.8 20.8C16.4 23.8 19.5 25 22.2 23.8C24.5 22.8 25 19.8 23.2 18.5C21.5 17.4 19.2 18.5 19.8 20.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+      case 'c5_boss': // 콘텐츠: 보스전 (교차 쌍낫)
+        art = `<path d="M12.5 16C16.2 11.2 21.8 11.2 25.2 14.8L18 18.5L12.5 16Z" fill="#ffffff"/>
+               <path d="M35.5 16C31.8 11.2 26.2 11.2 22.8 14.8L30 18.5L35.5 16Z" fill="#ffffff"/>
+               <line x1="14.5" y1="15.5" x2="33.5" y2="34.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+               <line x1="33.5" y1="15.5" x2="14.5" y2="34.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`;
         break;
-      case 'c6_hcrit_dmg':
-        art = `<line x1="10.5" y1="28.5" x2="28.5" y2="10.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-               <path d="M20 10C15.5 10 13 13.5 13 18.2C13 21.2 14.5 23.2 16 24.2V27.5H24V24.2C25.5 23.2 27 21.2 27 18.2C27 13.5 24.5 10 20 10Z" fill="rgba(255,255,255,0.26)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-               <circle cx="17.5" cy="18.8" r="1.7" fill="#ffffff"/><circle cx="22.5" cy="18.8" r="1.7" fill="#ffffff"/>
-               <path d="M18 24V27M20 24V27M22 24V27" stroke="#ffffff" stroke-width="1.4"/>`;
+      case 'c5_hcrit_rate': // 하이퍼 크리티컬 확률 (대낫 + 번개 구체)
+        art = `<path d="M14 13.5C22 9.5 32.5 11.2 36 19C30 15.8 22.5 16 16.5 19L14 13.5Z" fill="#ffffff"/>
+               <circle cx="24" cy="27" r="7.2" fill="rgba(255,255,255,0.26)" stroke="#ffffff" stroke-width="2"/>
+               <path d="M25.2 22L21 27.5H24.5L22.8 32.2L27.5 26.5H24L25.2 22Z" fill="#ffffff"/>`;
+        break;
+
+      case 'c6_stage': // 콘텐츠: 스테이지 (지도 + 핀)
+        art = `<path d="M12.5 30.5L18.5 27L29.5 30.5L35.5 27V33.5L29.5 36.5L18.5 33.5L12.5 36.5V30.5Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+               <path d="M24 11C19.6 11 16.5 14.2 16.5 18.2C16.5 23 24 30 24 30C24 30 31.5 23 31.5 18.2C31.5 14.2 28.4 11 24 11Z" fill="#ffffff"/>
+               <circle cx="24" cy="18" r="3" fill="${pal.mid}"/>`;
+        break;
+      case 'c6_dungeon': // 룬 던전 (고대 룬 석판 + 소용돌이)
+        art = `<path d="M15.5 14.5L21 11L31.5 12.8L34.5 24L30.5 34.5L18.5 35.5L13.5 25.5L15.5 14.5Z" fill="rgba(255,255,255,0.24)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <path d="M24.8 18C20.5 18 18.2 21.2 19 25C19.8 28.6 23.5 30 26.8 28.5C29.5 27.2 30 23.6 27.8 22C25.8 20.8 23 22 23.8 24.4" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" fill="none"/>`;
+        break;
+      case 'c6_hcrit_dmg': // 하이퍼 크리티컬 피해 (사신 해골 + 대각 낫자루)
+        art = `<line x1="12.5" y1="34.5" x2="34.5" y2="12.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+               <path d="M24 11.5C18.5 11.5 15.5 15.8 15.5 21.8C15.5 25.4 17.2 27.8 19 29V33H29V29C30.8 27.8 32.5 25.4 32.5 21.8C32.5 15.8 29.5 11.5 24 11.5Z" fill="rgba(255,255,255,0.30)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+               <circle cx="20.8" cy="22.5" r="2.1" fill="#ffffff"/><circle cx="27.2" cy="22.5" r="2.1" fill="#ffffff"/>
+               <path d="M21.5 29V32.5M24 29V32.5M26.5 29V32.5" stroke="#ffffff" stroke-width="1.6"/>`;
         break;
       default:
-        art = `<circle cx="20" cy="20" r="7" stroke="#ffffff" stroke-width="2"/>`;
+        art = `<circle cx="24" cy="24" r="8" stroke="#ffffff" stroke-width="2.2"/>`;
     }
 
-    return `<svg class="sc-core-neon-svg" viewBox="0 0 40 40" fill="none" style="filter:drop-shadow(0 0 5px ${pal.glow});">
-      <circle cx="20" cy="20" r="17.2" fill="${pal.bg}" stroke="${pal.stroke}" stroke-width="2"/>
-      <circle cx="20" cy="20" r="14.5" stroke="${pal.ring}" stroke-width="0.9" stroke-opacity="0.65" stroke-dasharray="10 4"/>
+    return `<svg class="sc-core-neon-svg" viewBox="0 0 48 48" fill="none" style="filter:drop-shadow(0 0 5px ${pal.glow});">
+      <defs>
+        <radialGradient id="scOG_${uid}" cx="36%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="${pal.hi}" stop-opacity="0.72"/>
+          <stop offset="42%" stop-color="${pal.mid}" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="${pal.deep}" stop-opacity="1"/>
+        </radialGradient>
+      </defs>
+      <circle cx="24" cy="24" r="21" fill="url(#scOG_${uid})" stroke="${pal.rim}" stroke-width="2"/>
+      <circle cx="24" cy="24" r="18" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.45" stroke-dasharray="10 4"/>
+      <path d="M10.5 15.5C13.5 9.5 20.5 6.8 27 8" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.55" stroke-linecap="round"/>
       ${art}
     </svg>`;
   }
 
-  function getSoulGemCrystalSvg(tier, size = 24) {
+  function getSoulGemCrystalSvg(tier, size = 26) {
+    const uid = (window._scSvgSeq = (window._scSvgSeq || 0) + 1);
     const p = {
-      ancient:  { out:'#22d3ee', fill:'rgba(6,182,212,0.42)',   core:'#ecfeff', glow:'rgba(34,211,238,0.95)' },
-      mythic:   { out:'#fb7185', fill:'rgba(244,63,94,0.44)',   core:'#ffe4e6', glow:'rgba(244,63,94,0.92)' },
-      legend:   { out:'#fbbf24', fill:'rgba(245,158,11,0.44)',  core:'#fef9c3', glow:'rgba(251,191,36,0.92)' },
-      unique:   { out:'#c084fc', fill:'rgba(168,85,247,0.44)',  core:'#f3e8ff', glow:'rgba(192,132,252,0.90)' },
-      advanced: { out:'#60a5fa', fill:'rgba(59,130,246,0.42)',  core:'#dbeafe', glow:'rgba(96,165,250,0.90)' }
-    }[tier] || { out:'#22d3ee', fill:'rgba(6,182,212,0.42)', core:'#ecfeff', glow:'rgba(34,211,238,0.9)' };
+      ancient:  { hi:'#ecfeff', mid:'#06b6d4', deep:'#0e7490', rim:'#67e8f9', glow:'rgba(34,211,238,0.92)' },
+      mythic:   { hi:'#ffe4e6', mid:'#f43f5e', deep:'#9f1239', rim:'#fda4af', glow:'rgba(244,63,94,0.90)' },
+      legend:   { hi:'#fef9c3', mid:'#f59e0b', deep:'#92400e', rim:'#fde047', glow:'rgba(251,191,36,0.90)' },
+      unique:   { hi:'#f3e8ff', mid:'#a855f7', deep:'#581c87', rim:'#d8b4fe', glow:'rgba(192,132,252,0.88)' },
+      advanced: { hi:'#dbeafe', mid:'#3b82f6', deep:'#1e3a8a', rim:'#93c5fd', glow:'rgba(96,165,250,0.88)' }
+    }[tier] || { hi:'#ecfeff', mid:'#06b6d4', deep:'#0e7490', rim:'#67e8f9', glow:'rgba(34,211,238,0.9)' };
 
-    return `<svg class="sc-gem-neon-svg" width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" style="filter:drop-shadow(0 0 4px ${p.glow});">
-      <polygon points="10,2.5 18,2.5 25.5,10 25.5,18 18,25.5 10,25.5 2.5,18 2.5,10" fill="${p.fill}" stroke="${p.out}" stroke-width="1.8" stroke-linejoin="round"/>
-      <polygon points="11.5,7.5 16.5,7.5 20.5,11.5 20.5,16.5 16.5,20.5 11.5,20.5 7.5,16.5 7.5,11.5" fill="${p.core}" fill-opacity="0.28" stroke="${p.core}" stroke-width="1.1"/>
-      <path d="M10 2.5L11.5 7.5M18 2.5L16.5 7.5M25.5 10L20.5 11.5M25.5 18L20.5 16.5M18 25.5L16.5 20.5M10 25.5L11.5 20.5M2.5 18L7.5 16.5M2.5 10L7.5 11.5" stroke="${p.out}" stroke-width="0.95" stroke-opacity="0.8"/>
-      <polygon points="14,10 17.5,14 14,18 10.5,14" fill="${p.core}"/>
+    return `<svg class="sc-gem-neon-svg" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" style="filter:drop-shadow(0 0 3.5px ${p.glow});">
+      <defs>
+        <radialGradient id="scGG_${uid}" cx="35%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="${p.hi}"/>
+          <stop offset="50%" stop-color="${p.mid}"/>
+          <stop offset="100%" stop-color="${p.deep}"/>
+        </radialGradient>
+      </defs>
+      <polygon points="11,2.5 21,2.5 29.5,11 29.5,21 21,29.5 11,29.5 2.5,21 2.5,11" fill="url(#scGG_${uid})" stroke="${p.rim}" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="11,2.5 21,2.5 18.5,8.5 13.5,8.5" fill="#ffffff" fill-opacity="0.45"/>
+      <polygon points="2.5,11 11,2.5 13.5,8.5 8.5,13.5" fill="#ffffff" fill-opacity="0.30"/>
+      <polygon points="29.5,11 29.5,21 23.5,18.5 23.5,13.5" fill="#000000" fill-opacity="0.22"/>
+      <polygon points="11,29.5 21,29.5 18.5,23.5 13.5,23.5" fill="#000000" fill-opacity="0.32"/>
+      <polygon points="13.5,8.5 18.5,8.5 23.5,13.5 23.5,18.5 18.5,23.5 13.5,23.5 8.5,18.5 8.5,13.5" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.8"/>
+      <polygon points="16,11.2 20,16 16,20.8 12,16" fill="#ffffff" fill-opacity="0.72"/>
+      <circle cx="10.5" cy="10.5" r="1.4" fill="#ffffff"/>
     </svg>`;
   }
 
@@ -2927,12 +2945,12 @@
 
     // 인게임 1~6번 슬롯별 4개 보석 실제 궤도 좌표 (left%, top%)
     const SC_SLOT_GEM_COORDS = {
-      1: [[29, 16], [71, 16], [12, 52], [88, 52]], // 1번(우상단): 상좌·상우·좌·우
-      2: [[30, 16], [71, 16], [88, 52], [70, 84]], // 2번(우중단): 상좌·상우·우·하우
-      3: [[50, 14], [88, 48], [71, 84], [29, 84]], // 3번(우하단): 상·우·하우·하좌
-      4: [[12, 48], [88, 48], [29, 84], [71, 84]], // 4번(좌하단): 좌·우·하좌·하우
-      5: [[30, 16], [12, 52], [30, 84], [70, 84]], // 5번(좌중단): 상좌·좌·하좌·하우
-      6: [[29, 16], [71, 16], [12, 52], [30, 84]]  // 6번(좌상단): 상좌·상우·좌·하좌
+      1: [[30, 16], [70, 16], [16, 52], [84, 52]],
+      2: [[31, 16], [70, 16], [84, 52], [69, 84]],
+      3: [[50, 14], [84, 49], [69, 84], [31, 84]],
+      4: [[16, 49], [84, 49], [31, 84], [69, 84]],
+      5: [[31, 16], [16, 52], [31, 84], [69, 84]],
+      6: [[30, 16], [70, 16], [16, 52], [31, 84]]
     };
     window._scOrbitRenderCache = {};
 
@@ -3129,15 +3147,15 @@
     const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
     const gemsHtml = info.assignedGems.length
       ? info.assignedGems.map((g, i) => `
-          <div style="background:rgba(15,23,42,0.75); border:1px solid #334155; border-radius:9px; padding:7px 9px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <div class="sc-inspect-gem-row">
             <div style="display:flex; align-items:center; gap:7px;">
               ${getSoulGemCrystalSvg(g.tier, 22)}
               <div>
-                <div style="font-size:12px; font-weight:900; color:#ffffff;">${i + 1}번 · ${tierKr[g.tier]} 보석</div>
-                <div style="font-size:11px; color:#94a3b8;">${g.atk > 0 ? `보석공 +${g.atk.toLocaleString()}%` : '보석공 0%'}${g.amp > 0 ? ` · 공증 +${g.amp.toLocaleString()}%` : ''}</div>
+                <div class="sc-inspect-gem-name">${i + 1}번 · ${tierKr[g.tier]} 보석</div>
+                <div class="sc-inspect-gem-stat">${g.atk > 0 ? `보석공 +${g.atk.toLocaleString()}%` : '보석공 0%'}${g.amp > 0 ? ` · 공증 +${g.amp.toLocaleString()}%` : ''}</div>
               </div>
             </div>
-            <strong style="font-size:12px; color:#fde047; white-space:nowrap;">🔗${g.chain} · P${g.pt}</strong>
+            <strong class="sc-inspect-gem-pt">🔗${g.chain} · P${g.pt}</strong>
           </div>`).join('')
       : `<div style="grid-column:1/-1; font-size:12px; color:#94a3b8; text-align:center; padding:8px;">등록된 보석이 없어 코어 최대 포인트(${info.tMeta.maxP}P) 기준 자동 가정 중입니다.</div>`;
 
