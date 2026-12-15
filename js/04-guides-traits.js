@@ -2213,7 +2213,7 @@
     if (bdg) {
       bdg.style.background = trait4thMainSkill3Awk ? '#059669' : '#1e293b';
       bdg.style.color = trait4thMainSkill3Awk ? '#fff' : '#94a3b8';
-      bdg.innerText = trait4thMainSkill3Awk ? 'ON · 고양 I·II 우선' : 'OFF · 한계돌파/증명';
+      bdg.innerText = trait4thMainSkill3Awk ? 'ON · Lv.15+ 각성의 증명' : 'OFF · 한계돌파 / 고양 II';
     }
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
   }
@@ -2656,56 +2656,54 @@
       tip = '4차 전직 Lv.5 달성 시 1단계 소울 링크 슬롯이 최초로 해금됩니다. Lv.5까지 먼저 육성해 주세요.';
     } else if (lv < 15) {
       if (trait4thMainSkill3Awk) {
-        slots = [{ skill: mainSk, linkId: 'goyang1', note: '주스킬 3각↑ · 한계돌파보다 고양 I 우세!' }];
-        tip = 'Lv.5~14 (1슬롯): 주력 스킬이 3각성 이상이면 [한계 돌파]보다 [고양 I (+300%)]이 더 강력합니다.';
+        slots = [{ skill: mainSk, linkId: 'goyang1', note: '주스킬 3각↑ · 한계돌파보다 고양 I (4배) 우세!' }];
+        tip = 'Lv.5~14 (1슬롯): 주력 스킬이 3각성 이상이면 [한계 돌파]보다 4차 스킬 피해 +300%(4배)인 [고양 I]이 더 강력합니다.';
       } else {
         slots = [{ skill: mainSk, linkId: 'limit_brk', note: '3각 미만 · 돌파 효과 +50%' }];
         tip = 'Lv.5~14 (1슬롯): 주력 스킬이 3각성 미만일 때는 [한계 돌파]를 사용합니다. (3각 달성 시 위 토글을 켜서 [고양 I]으로 변경)';
       }
     } else if (lv < 20) {
       if (trait4thMainSkill3Awk) {
-        slots = [{ skill: mainSk, linkId: 'goyang2', note: '주스킬 3각↑ · 각성의 증명보다 고양 II 우세!' }];
-        tip = 'Lv.15~19 (1슬롯): 주력 스킬이 3각성 이상이면 [각성의 증명(+1,000%)]보다 [고양 II (+500%)]이 더 강력합니다!';
+        slots = [{ skill: mainSk, linkId: 'awk_proof', note: '★주스킬 3각↑ · 각성의 증명 (+1,000% · 11배!)' }];
+        tip = 'Lv.15~19 (1슬롯): 주력 스킬이 3각성 이상이면 [각성의 증명(+1,000% 곱연산 · 11배)]이 [고양 II(+500% · 6배)]보다 압도적으로 강력합니다!';
       } else {
-        slots = [{ skill: mainSk, linkId: 'awk_proof', note: '3각 미만 · 3각 보유 스킬에 연결 (+1,000%)' }];
-        tip = 'Lv.15~19 (1슬롯): [각성의 증명(+1,000%)]을 사용하거나, 주력 스킬이 3각 미만이면 [한계 돌파]를 유지합니다.';
+        slots = [{ skill: mainSk, linkId: 'goyang2', note: '3각 미만 · 고양 II (+500% · 6배)' }];
+        tip = 'Lv.15~19 (1슬롯): 주력 스킬이 3각성 미만이면 [각성의 증명]이 발동하지 않으므로 [고양 II(+500% · 6배)]를 장착합니다.';
       }
     } else if (lv < 25) {
       if (trait4thMainSkill3Awk) {
         slots = [
-          { skill: mainSk, linkId: 'goyang2', note: '주스킬 3각↑ · 고양 II 최우선' },
-          { skill: '지옥불베기', linkId: 'awk_proof', note: '2슬롯 3각 곱연산 (+1,000%)' }
+          { skill: mainSk, linkId: 'awk_proof', note: '★메인딜 필수 · 3각 곱연산 (+1,000% · 11배)' },
+          { skill: '지옥불베기', linkId: 'goyang2', note: '2슬롯 · 4차 스킬 피해 +500% (6배)' }
         ];
-        tip = 'Lv.20~24 (2슬롯): 주력 스킬에 [고양 II]를 유지하고, 2번째 슬롯에 [지옥불베기 + 각성의 증명(미3각 시 고양 I)]을 추가합니다.';
+        tip = 'Lv.20~24 (2슬롯): [각성의 증명(+1,000% 곱)]은 링크된 스킬 본인 딜만 올리므로 반드시 메인딜에, 어느 스킬이 발동해도 전체 적용되는 [고양 II(+500%)]는 지옥불베기에 배치합니다! (11×6 = 66배)';
       } else {
         slots = [
-          { skill: mainSk, linkId: 'limit_brk', note: '주력기 돌파 +50%' },
-          { skill: '지옥불베기', linkId: 'goyang2', note: '2슬롯 4차 피해 +500%' }
+          { skill: mainSk, linkId: 'limit_brk', note: '3각 미만 · 주력기 돌파 +50%' },
+          { skill: '지옥불베기', linkId: 'goyang2', note: '2슬롯 · 4차 스킬 피해 +500% (6배)' }
         ];
-        tip = 'Lv.20~24 (2슬롯): 2번째 슬롯이 해금되어 [한계 돌파 + 고양 II] 조합을 사용합니다.';
+        tip = 'Lv.20~24 (2슬롯 · 3각 미만): 메인딜에 [한계 돌파], 2번 지옥불베기에 [고양 II(+500%)]를 배치합니다.';
       }
     } else if (lv < 35) {
       if (trait4thMainSkill3Awk) {
         slots = [
-          { skill: mainSk, linkId: 'goyang2', note: '주스킬 3각↑ · 고양 II 우세' },
-          { skill: mightSkill, linkId: mightId, note: '주속성 +1,500% 곱연산' }
+          { skill: mainSk, linkId: 'awk_proof', note: '★메인딜 필수 · 3각 곱연산 (+1,000% · 11배)' },
+          { skill: mightSkill, linkId: mightId, note: '2슬롯 · 주속성 +1,500% 곱연산 (16배)' }
         ];
-        tip = `Lv.25~34 (2슬롯): 주력 스킬은 [고양 II]를 유지하고, 2번 칸에 주속성 맹위(+1,500% 곱연산)인 [${getTrait4LinkById(mightId).name}]를 연결합니다.`;
+        tip = `Lv.25~34 (2슬롯): 메인딜에 [각성의 증명(11배)]을 유지하고, 2번 칸의 고양 II(6배)를 상급 속성 맹위 [${getTrait4LinkById(mightId).name}(+1,500% 곱 · 16배)]로 업그레이드합니다! (11×16 = 176배)`;
       } else {
         slots = [
-          { skill: mainSk, linkId: 'awk_proof', note: '주력기 곱연산 (미3각 시 한계돌파)' },
-          { skill: mightSkill, linkId: mightId, note: '주속성 +1,500% 곱연산' }
+          { skill: mainSk, linkId: 'goyang2', note: '3각 미만 · 4차 스킬 피해 +500% (6배)' },
+          { skill: mightSkill, linkId: mightId, note: '2슬롯 · 주속성 +1,500% 곱연산 (16배)' }
         ];
-        tip = `Lv.25~34 (2슬롯): 상급 속성 맹위(+1,500% 곱연산) 개방! ${elem === 'fire' ? '지옥불베기(화염)에 그대로 화염의 맹위를' : `주속성 스킬(${mightSkill})에 ${getTrait4LinkById(mightId).name}를`} 연결하세요.`;
+        tip = `Lv.25~34 (2슬롯 · 3각 미만): 메인딜에 [고양 II(6배)], 2번 칸에 주속성 맹위 [${getTrait4LinkById(mightId).name}(16배)]를 연결합니다.`;
       }
-
     } else if (lv < 40) {
       slots = [
         { skill: mainSk, linkId: 'stack_pow', note: '기운 100스택 +3,000%' },
         { skill: '오버드라이브', linkId: 'awk_amp', note: '옵드 3각×고패 95배↑' }
       ];
       tip = 'Lv.35~39 (2슬롯 핵심 구간): 주력기에 [쌓이는 힘]을 고정하고, 2번 칸은 [오버드라이브 + 각성 증폭]이 3고패 기준 약 95배~1,994배로 [임계점(51배)]을 압도합니다. (※ 단, 옵드 미각성 시 지옥불베기+임계점 사용)';
-      
     } else if (lv < 45) {
       slots = [
         { skill: mainSk, linkId: 'stack_pow', note: '기운 100스택 생성' },
@@ -2745,14 +2743,17 @@
       ];
       tip = 'Lv.60~64 (4슬롯): 60렙 [연쇄 시전]은 사용하지 않고, 4번째 슬롯에 주속성 디버프 스킬 + [낙인]을 추가합니다.';
     } else if (lv < 80) {
+      const isFire = (elem === 'fire');
       const is3rd55 = (currentTrait3rdLv >= 55);
-      const useCycle = is3rd55 || (mage4thOptionMode === 'opt1');
+      const useCycle = isFire || is3rd55 || (mage4thOptionMode === 'opt1');
       const mainLinkId = useCycle ? 'cycle_shift' : 'fixed_cd';
-      const mainLinkNote = is3rd55
-        ? '★3차 Lv.55+ 무조건 주기 전환! (+300,000%)'
-        : (useCycle
-          ? '옵션 1 (고점) · 3차 [2-3-3-3-1] 필수!'
-          : '옵션 2 (쾌적) · 일정한 주기 + 3차 [1-3-3-3-1]');
+      const mainLinkNote = isFire
+        ? '★화염 고정 주기 전환 (+300,000% · 불베기 스택 쾌적 · 3차 1-3-3-3-1)'
+        : (is3rd55
+          ? '★3차 Lv.55+ 무조건 주기 전환! (+300,000%)'
+          : (useCycle
+            ? '옵션 1 (고점) · 주기 전환 + 3차 [2-3-3-3-1]'
+            : '옵션 2 (쾌적) · 일정한 주기 + 3차 [1-3-3-3-1]'));
 
       if (lv < 70) {
         slots = [
@@ -2761,11 +2762,13 @@
           { skill: '지옥불베기', linkId: 'flash_focus', note: '모스피 +15,000% 곱연산' },
           { skill: debSk, linkId: brand1Id, note: '모스피 +5,000% 곱연산' }
         ];
-        tip = is3rd55
-          ? 'Lv.65~69 (3차 Lv.55+ 달성!): 3차 Lv.55 [속성 버프 +3개 추가 획득] 덕분에 주기 전환을 쾌적하게 쓸 수 있습니다! 바로 [Lv.70 한계 초월]로 넘어가세요.'
-          : (useCycle
-            ? 'Lv.65~69 [옵션 1 · 고점]: 주기 전환은 쿨 1초 고정이라 스택이 매우 느립니다. 3차 Lv.55 미만에서는 반드시 3차 특화 Lv.0을 2번으로 맞춰 [2-3-3-(속성)-3-1]로 사용하세요! (답답하면 위에서 옵션 2 선택)'
-            : 'Lv.65~69 [옵션 2 · 쾌적]: 주기 전환 대신 [일정한 주기]를 유지하고 3차 특화도 [1-3-3-(속성)-3-1] 그대로 쓰는 쾌적 세팅입니다. (옵션 1보다 아주 조금 약하지만 답답함 없음)');
+        tip = isFire
+          ? 'Lv.65~69 (화염 아크메이지 고정): 화염 속성은 [지옥불베기]가 화염 속성이라 3차 속성 스택이 빠르게 쌓입니다. 분기 고민 없이 더 강한 [주기 전환(1초 고정)] + 3차 50스택 고점([1-3-3-화염-3-1])을 그대로 유지하세요!'
+          : (is3rd55
+            ? 'Lv.65~69 (3차 Lv.55+ 달성!): 3차 Lv.55 [속성 버프 +3개 추가 획득] 덕분에 주기 전환을 쾌적하게 쓸 수 있습니다! 바로 [Lv.70 한계 초월]로 넘어가세요.'
+            : (useCycle
+              ? 'Lv.65~69 [옵션 1 · 고점]: 주기 전환은 쿨 1초 고정이라 번개·어둠 스택이 느립니다. 3차 Lv.55 미만에서는 3차 특화 Lv.0을 2번으로 맞춰 [2-3-3-(속성)-3-1]로 사용하세요! (답답하면 위 버튼에서 옵션 2 선택)'
+              : 'Lv.65~69 [옵션 2 · 쾌적]: 주기 전환 대신 [일정한 주기]를 유지하고 3차 특화도 [1-3-3-(속성)-3-1] 그대로 쓰는 쾌적 세팅입니다.'));
       } else if (lv < 75) {
         slots = [
           { skill: mainSk, linkId: mainLinkId, note: mainLinkNote },
@@ -2818,6 +2821,7 @@
   function buildMage4th3rdSyncBannerHtml(lv4) {
     const lv3 = currentTrait3rdLv || 0;
     const is3rd55 = (lv3 >= 55);
+    const isFire = (guideElem === 'fire');
 
     if (lv4 >= 80) {
       return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#e0f2fe; line-height:1.55;">
@@ -2830,34 +2834,53 @@
 
     if (lv4 < 65) {
       return `<div style="flex:1; min-width:220px; font-size:12px; color:#cbd5e1; line-height:1.5;">
-        <strong style="color:#7dd3fc;">[슈프림 4차 육성 로드맵]</strong> Lv.65(주기 전환/옵션 선택) ➔ <strong>Lv.70 [한계 초월]</strong> ➔ 재화 모아서 바로 <strong>Lv.80 [운명 전환 II (20%)]</strong> 점프!
+        <strong style="color:#7dd3fc;">[슈프림 4차 육성 로드맵]</strong> Lv.65(주기 전환) ➔ <strong>Lv.70 [한계 초월]</strong> ➔ 재화 모아서 바로 <strong>Lv.80 [운명 전환 II (20%)]</strong> 점프!
       </div>
       <span class="cond-chip is-on" style="color:#fde047;">현재 3차 Lv.${lv3} ${is3rd55 ? '(55+ 달성)' : '(55 미만)'}</span>`;
     }
 
+    // ★ 화염 아크메이지(Lv.65~79): 지옥불베기가 화염 속성이라 스택이 잘 차므로 분기 없이 주기 전환 + 3차 1-3-3-3-1 고정!
+    if (isFire) {
+      return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#ffedd5; line-height:1.55;">
+        <div style="color:#fde047; font-weight:900; margin-bottom:2px;">화염 아크메이지 고정 추천 — 분기 없이 [주기 전환 (1초)] + 3차 [1-3-3-(화염)-3-1]</div>
+        <div>• 화염 속성은 <strong>[지옥불베기] 자체가 화염 속성</strong>이라 3차 속성 스택이 잘 쌓입니다.</div>
+        <div>• 따라서 별도 분기 없이 더 강한 <strong>4차 [주기 전환 (+300,000%)]</strong>과 <strong>3차 50스택 고점([1-3-3-3-1])</strong>을 그대로 유지하세요!</div>
+      </div>
+      <button type="button" onclick="changeTraitTabStep(3);" style="background:linear-gradient(135deg,#ea580c,#c2410c); border:1.5px solid #fde047; color:#fff; font-size:11.5px; font-weight:900; padding:7px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인 ➔</button>`;
+    }
+
     if (is3rd55) {
       return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#d1fae5; line-height:1.55;">
-        <div style="color:#6ee7b7; font-weight:900; margin-bottom:2px;">✅ 3차 Lv.${lv3} (Lv.55+ 달성 · 속성 버프 획득 시 +3개 추가!)</div>
+        <div style="color:#6ee7b7; font-weight:900; margin-bottom:2px;">3차 Lv.${lv3} (Lv.55+ 속성 버프 +3개 추가 획득 달성!)</div>
         <div>• 55렙 추가 획득 덕분에 <strong>4차 [주기 전환] 무조건 고정!</strong> · <strong>3차 [1 - 3 - 3 - (주속성) - 3 - 1]</strong></div>
         <div>• <strong>다음 목표:</strong> Lv.70 [한계 초월] ➔ 재화 모아서 바로 Lv.80 [운명 전환 II (20%)] 점프!</div>
       </div>
       <button type="button" onclick="changeTraitTabStep(3);" style="background:linear-gradient(135deg,#059669,#047857); border:1.5px solid #6ee7b7; color:#fff; font-size:11.5px; font-weight:900; padding:7px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;">3차 특화 확인 ➔</button>`;
     }
 
-    // 3차 Lv.55 미만 + 4차 Lv.65~79 -> 옵션 1 vs 옵션 2 직접 선택!
+    // 번개 · 어둠 아크메이지 (3차 Lv.55 미만 + 4차 Lv.65~79) -> 명확한 클릭 버튼 + 딜 비교 안내!
+    const isOpt1 = (mage4thOptionMode === 'opt1');
     return `<div style="width:100%;">
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-        <strong style="font-size:13px; color:#fde047;">⚠️ 3차 Lv.${lv3} (Lv.55 미만) — 주기 전환 스택 분기 [옵션 1 / 옵션 2 선택]</strong>
-        <button type="button" onclick="changeTraitTabStep(3);" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; cursor:pointer;">3차 특화 탭에서 Lv.55 설정 ➔</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+        <strong style="font-size:13px; color:#fde047;">[${guideElem==='light'?'번개':'어둠'} 아크메이지 · 3차 Lv.${lv3} (55 미만)] 아래 2개 버튼 중 하나를 클릭해 선택하세요</strong>
+        <button type="button" onclick="changeTraitTabStep(3);" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; cursor:pointer;">3차 특화 탭 이동 ➔</button>
       </div>
-      <div class="grid-2" style="gap:8px;">
-        <button type="button" onclick="setMage4thOptionMode('opt1')" style="text-align:left; padding:9px 11px; border-radius:10px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt1'?'#fde047':'#334155'}; background:${mage4thOptionMode==='opt1'?'linear-gradient(135deg, rgba(245,158,11,0.25), #0f172a)':'#0b1120'}; color:#f8fafc;">
-          <div style="font-size:12.5px; font-weight:900; color:${mage4thOptionMode==='opt1'?'#fde047':'#cbd5e1'};">옵션 1 (고점 추천) · 4차 [주기 전환] + 3차 [2-3-3-3-1]</div>
-          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">주기 전환이 느려 3차 Lv.0을 <strong>2번(획득확률 +50%)</strong>으로 고정 (Lv.50은 1번 고정)</div>
+      <div class="mage-opt-choice-grid">
+        <button type="button" class="mage-opt-btn is-opt1 ${isOpt1 ? 'is-active' : ''}" onclick="setMage4thOptionMode('opt1')">
+          <div>
+            <div class="mage-opt-head"><span class="mage-opt-title">옵션 1 (고점 추천) · 주기 전환 + 3차 [2-3-3-3-1]</span></div>
+            <div class="mage-opt-desc" style="margin-top:4px;">4차 <strong>[주기 전환 (쿨 1초)]</strong>을 쓰면서 느린 스택을 보완하기 위해 3차 Lv.0을 <strong>2번(획득확률 +50%)</strong>으로 변경</div>
+          </div>
+          <div class="mage-opt-deal">딜 비교: 링크 자체 배율 30배↑ (타수 보정 후 실전 고점 약 1.2~1.5배 우세 · 단, 예열 느림)</div>
+          <span class="mage-opt-cta">${isOpt1 ? '✓ 현재 적용 중' : '클릭해서 옵션 1 적용 ➔'}</span>
         </button>
-        <button type="button" onclick="setMage4thOptionMode('opt2')" style="text-align:left; padding:9px 11px; border-radius:10px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt2'?'#38bdf8':'#334155'}; background:${mage4thOptionMode==='opt2'?'linear-gradient(135deg, rgba(56,189,248,0.24), #0f172a)':'#0b1120'}; color:#f8fafc;">
-          <div style="font-size:12.5px; font-weight:900; color:${mage4thOptionMode==='opt2'?'#7dd3fc':'#cbd5e1'};">옵션 2 (쾌적·안정) · 4차 [일정한 주기] + 3차 [1-3-3-3-1]</div>
-          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">아주 조금 덜 세지만 답답함 없는 난사! (3차 Lv.0 1번 유지 · Lv.50 1번 고정)</div>
+        <button type="button" class="mage-opt-btn is-opt2 ${!isOpt1 ? 'is-active' : ''}" onclick="setMage4thOptionMode('opt2')">
+          <div>
+            <div class="mage-opt-head"><span class="mage-opt-title">옵션 2 (쾌적·안정) · 일정한 주기 + 3차 [1-3-3-3-1]</span></div>
+            <div class="mage-opt-desc" style="margin-top:4px;">4차 <strong>[일정한 주기 (+10,000%)]</strong>를 유지해 확률 난사로 3차 50스택([1-3-3-3-1])을 빠르게 채우는 세팅</div>
+          </div>
+          <div class="mage-opt-deal">딜 비교: 옵션 1 대비 고점은 소폭 낮지만 스택 즉발 충전으로 단기전·보스전 체감 쾌적</div>
+          <span class="mage-opt-cta">${!isOpt1 ? '✓ 현재 적용 중' : '클릭해서 옵션 2 적용 ➔'}</span>
         </button>
       </div>
     </div>`;
@@ -3194,9 +3217,9 @@
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong style="color:#f8fafc; font-size:13px;">주력 스킬 (${rec.mainSk}) 3각성 이상 달성</strong>
-              <span id="t4_cond_badge_3awk" class="grade-badge" style="background:${trait4thMainSkill3Awk?'#059669':'#1e293b'}; color:${trait4thMainSkill3Awk?'#fff':'#94a3b8'};">${trait4thMainSkill3Awk?'ON · 고양 I·II 우선':'OFF · 한계돌파/증명'}</span>
+              <span id="t4_cond_badge_3awk" class="grade-badge" style="background:${trait4thMainSkill3Awk?'#059669':'#1e293b'}; color:${trait4thMainSkill3Awk?'#fff':'#94a3b8'};">${trait4thMainSkill3Awk?'ON · Lv.15+ 각성의 증명':'OFF · 한계돌파 / 고양 II'}</span>
             </div>
-            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Lv.5~34 구간: 주력 스킬이 3각성 이상이면 [한계 돌파 · 각성의 증명]보다 [고양 I · 고양 II]가 더 강력합니다.</div>
+            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Lv.5~14는 3각↑ 시 [고양 I(4배)] 우세 / Lv.15~34는 주력 스킬 3각↑ 시 메인딜에 [각성의 증명(11배)]을, 2슬롯(지옥불베기)에 [고양 II(6배)]를 배치합니다.</div>
           </div>
           <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
         </label>`
@@ -3438,7 +3461,8 @@
       const lord4thPreset = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
       const isLord1333 = (guideJob === 'lord' && lord4thPreset === '1333');
       // 아크메이지(슈프림): 3차 Lv.55 미만 & 4차 Lv.65~79 & 옵션 1(주기 전환)일 때 Lv.0 = 2번 (2-3-3-3-1)!
-      const isMageNeed2333 = (guideJob === 'mage' && !u55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
+      // 번개·어둠 아크메이지(슈프림): 3차 Lv.55 미만 & 4차 Lv.65~79 & 옵션 1(주기 전환)일 때만 Lv.0 = 2번 (2-3-3-3-1)! 화염은 불베기 스택 덕분에 항상 1-3-3-3-1!
+      const isMageNeed2333 = (guideJob === 'mage' && guideElem !== 'fire' && !u55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
       const isMage1333 = (guideJob === 'mage' && !isMageNeed2333 && currentTrait3rdLv >= 15);
 
       const lordModeHtml = guideJob === 'lord'
@@ -3451,24 +3475,30 @@
           </div>`
         : '';
 
+      const isFireMage3 = (guideElem === 'fire');
+      const isOpt1M3 = (mage4thOptionMode === 'opt1');
       const mageModeHtml = guideJob === 'mage'
-        ? `<div style="background:linear-gradient(135deg, ${u55 ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)'} 0%, #0f172a 100%); border:1.5px solid ${u55 ? '#34d399' : '#38bdf8'}; border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:#e2e8f0; line-height:1.55;">
+        ? `<div style="background:linear-gradient(135deg, ${(u55 || isFireMage3) ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)'} 0%, #0f172a 100%); border:1.5px solid ${(u55 || isFireMage3) ? '#34d399' : '#38bdf8'}; border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:#e2e8f0; line-height:1.55;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:7px;">
-              <strong style="font-size:13px; color:${u55 ? '#6ee7b7' : '#fde047'};">
-                ${u55
-                  ? `✅ 3차 Lv.${currentTrait3rdLv} (Lv.55+ 속성 버프 +3개 추가 획득 달성) ➔ [1-3-3-(주속성)-3-1] & 4차 주기전환 고정!`
-                  : `🔗 [아크메이지 3차 Lv.55 미만 · 4차 Lv.${currentTrait4thLv} 연동] 4차 주기 전환(Lv.65~79) 옵션 선택`}
+              <strong style="font-size:13px; color:${(u55 || isFireMage3) ? '#6ee7b7' : '#fde047'};">
+                ${isFireMage3
+                  ? `화염 아크메이지 고정 — 지옥불베기(화염) 스택 덕분에 3차 [1-3-3-(화염)-3-1] &amp; 4차 [주기 전환] 고정!`
+                  : (u55
+                    ? `3차 Lv.${currentTrait3rdLv} (Lv.55+ 속성 버프 +3개 추가 획득 달성) ➔ [1-3-3-(주속성)-3-1] &amp; 4차 주기전환 고정!`
+                    : `[${guideElem==='light'?'번개':'어둠'} 아크메이지 · 3차 Lv.55 미만 · 4차 Lv.${currentTrait4thLv}] 4차 주기 전환(Lv.65~79) 옵션 선택`)}
               </strong>
               <button type="button" onclick="changeTraitTabStep(4)" style="background:#172554; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; cursor:pointer;">4차 링크 탭 보기 ➔</button>
             </div>
-            ${!u55 ? `<div class="grid-2" style="gap:8px;">
-              <button type="button" onclick="setMage4thOptionMode('opt1')" style="text-align:left; padding:8px 10px; border-radius:9px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt1'?'#fde047':'#334155'}; background:${mage4thOptionMode==='opt1'?'rgba(245,158,11,0.22)':'#0b1120'}; color:#fff;">
-                <div style="font-size:12px; font-weight:900; color:${mage4thOptionMode==='opt1'?'#fde047':'#cbd5e1'};">옵션 1 (고점) · 3차 [2-3-3-3-1] + 4차 [주기 전환]</div>
-                <div style="font-size:11px; color:#cbd5e1;">55렙 미만에서 주기전환 사용 시 Lv.0을 <strong>2번</strong>으로 고정</div>
+            ${(!u55 && !isFireMage3) ? `<div class="mage-opt-choice-grid">
+              <button type="button" class="mage-opt-btn is-opt1 ${isOpt1M3 ? 'is-active' : ''}" onclick="setMage4thOptionMode('opt1')">
+                <div class="mage-opt-title">옵션 1 (고점) · 3차 [2-3-3-3-1] + 4차 [주기 전환]</div>
+                <div class="mage-opt-desc">55렙 미만에서 주기전환 사용 시 Lv.0을 <strong>2번(획득확률 +50%)</strong>으로 고정 · 실전 고점 우세</div>
+                <span class="mage-opt-cta">${isOpt1M3 ? '✓ 현재 적용 중' : '클릭해서 적용 ➔'}</span>
               </button>
-              <button type="button" onclick="setMage4thOptionMode('opt2')" style="text-align:left; padding:8px 10px; border-radius:9px; cursor:pointer; border:2px solid ${mage4thOptionMode==='opt2'?'#38bdf8':'#334155'}; background:${mage4thOptionMode==='opt2'?'rgba(56,189,248,0.22)':'#0b1120'}; color:#fff;">
-                <div style="font-size:12px; font-weight:900; color:${mage4thOptionMode==='opt2'?'#7dd3fc':'#cbd5e1'};">옵션 2 (쾌적) · 3차 [1-3-3-3-1] + 4차 [일정한 주기]</div>
-                <div style="font-size:11px; color:#cbd5e1;">답답함 싫을 때 일정한 주기 유지 + 3차 1-3-3-3-1</div>
+              <button type="button" class="mage-opt-btn is-opt2 ${!isOpt1M3 ? 'is-active' : ''}" onclick="setMage4thOptionMode('opt2')">
+                <div class="mage-opt-title">옵션 2 (쾌적) · 3차 [1-3-3-3-1] + 4차 [일정한 주기]</div>
+                <div class="mage-opt-desc">스택 답답함 없이 일정한 주기 유지 + 3차 1-3-3-3-1 50스택 그대로 사용</div>
+                <span class="mage-opt-cta">${!isOpt1M3 ? '✓ 현재 적용 중' : '클릭해서 적용 ➔'}</span>
               </button>
             </div>` : `<div style="font-size:11.5px; color:#a7f3d0;">• 3차 Lv.50은 <strong>1번 무조건 고정</strong> · 4차는 <strong>Lv.70 한계초월 ➔ Lv.80 [운명 전환 II (확률 20%)]</strong> 점프!</div>`}
           </div>`

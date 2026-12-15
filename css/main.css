@@ -1924,6 +1924,137 @@
       line-height: 1.38;
       word-break: keep-all;
     }
+    /* [모바일 좁은 화면(안드로이드 등) 4차 링크 아이콘 박스 이탈 방지] */
+    .trait4-slot-card { overflow: hidden; min-width: 0; }
+    .trait4-link-pair { width: 100%; max-width: 100%; }
+    .trait4-link-pair > div { min-width: 0 !important; flex: 1 1 0; }
+    @media (max-width: 520px) {
+      .trait4-link-board { padding: 11px 9px; }
+      .trait4-slot-grid { gap: 6px; }
+      .trait4-slot-card { padding: 8px 6px; gap: 6px; }
+      .trait4-link-pair { gap: 3px; padding: 2px 0; }
+      .trait4-link-pair > svg { width: 13px; height: 13px; margin-bottom: 12px !important; }
+      .trait4-icon-box { width: 38px; height: 38px; border-radius: 8px; }
+      .trait4-link-pair span { font-size: 10px !important; word-break: keep-all; }
+      .trait4-slot-card .trait-tier-badge { font-size: 9px !important; padding: 1px 4px !important; white-space: nowrap; }
+    }
+
+    /* [4차 아크메이지(번개·어둠) 주기전환 vs 일정한주기 분기 선택 버튼 — 다크/라이트 공용] */
+    .mage-opt-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    @media (max-width: 680px) {
+      .mage-opt-choice-grid { grid-template-columns: 1fr; }
+    }
+    .mage-opt-btn {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      border: 2px solid #475569;
+      background: #0b1120;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .mage-opt-btn:hover { transform: translateY(-1px); border-color: #94a3b8; }
+    .mage-opt-btn.is-opt1.is-active {
+      border-color: #fde047;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24) 0%, #131c31 100%);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28);
+    }
+    .mage-opt-btn.is-opt2.is-active {
+      border-color: #38bdf8;
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.24) 0%, #131c31 100%);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+    }
+    .mage-opt-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mage-opt-title { font-size: 13px; font-weight: 900; color: #f8fafc; }
+    .mage-opt-btn.is-opt1.is-active .mage-opt-title { color: #fde047; }
+    .mage-opt-btn.is-opt2.is-active .mage-opt-title { color: #7dd3fc; }
+    .mage-opt-desc { font-size: 11.5px; color: #cbd5e1; line-height: 1.48; word-break: keep-all; }
+    .mage-opt-deal {
+      font-size: 11px;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 4px 8px;
+      line-height: 1.4;
+    }
+    .mage-opt-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 900;
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #e2e8f0;
+      align-self: flex-end;
+    }
+    .mage-opt-btn.is-opt1.is-active .mage-opt-cta {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+    }
+    .mage-opt-btn.is-opt2.is-active .mage-opt-cta {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
+    /* 라이트 모드 4차 분기 선택 버튼 고대비 전용 스타일 */
+    html.theme-light .container .mage-opt-btn {
+      background: #ffffff !important;
+      border: 2px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.theme-light .container .mage-opt-btn:hover { border-color: #64748b !important; }
+    html.theme-light .container .mage-opt-btn.is-opt1.is-active {
+      background: linear-gradient(145deg, #fef9c3 0%, #fffbeb 100%) !important;
+      border: 2.5px solid #d97706 !important;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.22) !important;
+    }
+    html.theme-light .container .mage-opt-btn.is-opt2.is-active {
+      background: linear-gradient(145deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+      border: 2.5px solid #0284c7 !important;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22) !important;
+    }
+    html.theme-light .container .mage-opt-title { color: #0f172a !important; }
+    html.theme-light .container .mage-opt-btn.is-opt1.is-active .mage-opt-title { color: #92400e !important; }
+    html.theme-light .container .mage-opt-btn.is-opt2.is-active .mage-opt-title { color: #0369a1 !important; }
+    html.theme-light .container .mage-opt-desc { color: #334155 !important; }
+    html.theme-light .container .mage-opt-deal {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #047857 !important;
+    }
+    html.theme-light .container .mage-opt-cta {
+      background: #e2e8f0 !important;
+      border-color: #94a3b8 !important;
+      color: #1e293b !important;
+    }
+    html.theme-light .container .mage-opt-btn.is-opt1.is-active .mage-opt-cta {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      border-color: #92400e !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .container .mage-opt-btn.is-opt2.is-active .mage-opt-cta {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+      border-color: #075985 !important;
+      color: #ffffff !important;
+    }
 
     /* 링크 네모 박스: 하급~전설은 차분하게 / 고대~기원(Lv.75~80)으로 갈수록 압도적 광채! */
     .t4-box-normal   { border: 1.5px solid #a16207 !important; background: radial-gradient(circle at 30% 25%, #78350f 0%, #361504 88%) !important; }

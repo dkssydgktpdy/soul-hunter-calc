@@ -3425,7 +3425,8 @@
         let sum = 0;
         for (let c = 0; c < 4; c++) if (grid[r][c]) sum += grid[r][c].score;
         const pct = getUnionNormalSynergyPct(sum);
-        prod *= (pct > 0 ? pct / 100 : 0.01);
+        // ★ 인게임 실제 곱연산 배율: (1 + 시너지% / 100)
+        prod *= (1 + pct / 100);
         const cut = getAchievedCut(sum), rem = sum - cut;
         tie += (cut * 1e-6) + (rem * rem * 1e-10);
       }
@@ -3440,7 +3441,7 @@
     const optimizeGrid = startGrid => {
       const g = startGrid.map(row => [...row]);
       let curEv = evalGridScore(g), improved = true, guard = 0;
-      while (improved && guard++ < 80) {
+      while (improved && guard++ < 100) {
         improved = false;
         for (let r1 = 0; r1 < unlockedRows; r1++)
           for (let r2 = r1 + 1; r2 < unlockedRows; r2++) {
@@ -3450,7 +3451,7 @@
                 if (v1 === v2 || (v1 && v2 && v1.score === v2.score)) continue;
                 g[r1][c1] = v2; g[r2][c2] = v1;
                 const cand = evalGridScore(g);
-                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12 && !prevMap)) {
+                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12)) {
                   curEv = cand; improved = true;
                 } else { g[r1][c1] = v1; g[r2][c2] = v2; }
               }
@@ -3459,7 +3460,7 @@
                 const v1a = g[r1][a], v1b = g[r1][b], v2x = g[r2][x], v2y = g[r2][y];
                 g[r1][a] = v2x; g[r1][b] = v2y; g[r2][x] = v1a; g[r2][y] = v1b;
                 const cand = evalGridScore(g);
-                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12 && !prevMap)) {
+                if (cand.prod > curEv.prod + 1e-9 || (Math.abs(cand.prod - curEv.prod) <= 1e-9 && cand.totalVal > curEv.totalVal + 1e-12)) {
                   curEv = cand; improved = true;
                 } else { g[r1][a] = v1a; g[r1][b] = v1b; g[r2][x] = v2x; g[r2][y] = v2y; }
               }
@@ -3484,7 +3485,7 @@
       return g;
     };
 
-    const buildCutSeed = () => {
+    const buildCutSeed = (preferHighCut = false) => {
       const rem = [...normalCandidates], seed = [];
       for (let r = 0; r < unlockedRows; r++) {
         const n = rem.length;
@@ -3493,7 +3494,10 @@
         for (let i = 0; i < n - 3; i++) for (let j = i + 1; j < n - 2; j++)
           for (let k = j + 1; k < n - 1; k++) for (let l = k + 1; l < n; l++) {
             const s = (rem[i]?.score||0) + (rem[j]?.score||0) + (rem[k]?.score||0) + (rem[l]?.score||0);
-            const cut = getAchievedCut(s), val = cut * 100 - (s - cut) * 15;
+            const cut = getAchievedCut(s);
+            const val = preferHighCut
+              ? (getUnionNormalSynergyPct(s) * 1000 - (s - cut) * 18)
+              : (cut * 100 - (s - cut) * 15);
             if (val > bestV) { bestV = val; bestQ = [i, j, k, l]; }
           }
         const picked = [];
@@ -3510,16 +3514,16 @@
     const pSeed = buildPrevSeed();
     const pSeedRawEv = pSeed ? evalGridScore(pSeed) : null;
     const pSeedOpt = pSeed ? optimizeGrid(pSeed) : null;
-    let bestResult = pSeedOpt || optimizeGrid(buildCutSeed());
+    let bestResult = pSeedOpt || optimizeGrid(buildCutSeed(true));
 
-    const seeds = [buildCutSeed()];
+    const seeds = [buildCutSeed(false), buildCutSeed(true)];
     seeds.push(Array.from({ length: unlockedRows }, (_, r) => normalCandidates.slice(r * 4, r * 4 + 4)));
     const gridB = Array.from({ length: unlockedRows }, () => []);
     normalCandidates.forEach((it, i) => gridB[i % unlockedRows].push(it));
     seeds.push(gridB);
     seeds.forEach(gr => { const res = optimizeGrid(gr); if (isBetter(res.evalObj, bestResult.evalObj, res.ret, bestResult.ret)) bestResult = res; });
 
-    for (let s = 0; s < 24; s++) {
+    for (let s = 0; s < 48; s++) {
       const sh = [...normalCandidates];
       for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(nextDetRand() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; }
       const res = optimizeGrid(Array.from({ length: unlockedRows }, (_, r) => sh.slice(r * 4, r * 4 + 4)));
@@ -3599,8 +3603,8 @@
       rowObj.specialScore = rowObj.specialSlot ? rowObj.specialSlot.score : 0;
       rowObj.normalPct = rowObj.unlocked ? getUnionNormalSynergyPct(rowObj.normalSum) : 0;
       rowObj.specialPct = rowObj.unlocked ? getUnionSpecialSynergyPct(rowObj.rowNum, rowObj.specialScore) : 0;
-      const nM = rowObj.normalPct > 0 ? (rowObj.normalPct / 100) : 1;
-      const sM = rowObj.specialPct > 0 ? (rowObj.specialPct / 100) : 1;
+      const nM = 1 + (rowObj.normalPct / 100);
+      const sM = 1 + (rowObj.specialPct / 100);
       rowObj.rowMult = nM * sM;
       if (rowObj.unlocked) { normalMultTotal *= nM; specialMultTotal *= sM; totalMult *= rowObj.rowMult; }
     });
@@ -3667,11 +3671,11 @@
       rightPanel.innerHTML = `
         <div>
           <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:5px; text-align:center; background:#172554; padding:4px; border-radius:6px;">⬜ 일반 유니온 시너지 (총 ${fmtMult(activeRes.normalMultTotal || 1)})</div>
-          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}번 일반 공격력</div><div style="font-size:15px; font-weight:900; color:#38bdf8; margin:2px 0;">${r.normalPct.toLocaleString()}% <span style="font-size:10.5px; color:#bae6fd;">(×${(r.normalPct / 100).toFixed(r.normalPct % 10 === 0 ? 2 : 3)})</span></div><div style="font-size:10px; color:#94a3b8;">(합산 <strong style="color:#cbd5e1;">${r.normalSum}점</strong>)</div></div>`).join('')}</div>
+          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}번 일반 공격력</div><div style="font-size:15px; font-weight:900; color:#38bdf8; margin:2px 0;">${r.normalPct.toLocaleString()}% <span style="font-size:10.5px; color:#bae6fd;">(×${(1 + r.normalPct / 100).toFixed(r.normalPct % 10 === 0 ? 2 : 3)})</span></div><div style="font-size:10px; color:#94a3b8;">(합산 <strong style="color:#cbd5e1;">${r.normalSum}점</strong>)</div></div>`).join('')}</div>
         </div>
         <div style="margin-top:6px;">
           <div style="font-size:11.5px; font-weight:900; color:#f0abfc; margin-bottom:5px; text-align:center; background:#3b0764; padding:4px; border-radius:6px;">🟪 특수 유니온 시너지 (총 ${fmtMult(activeRes.specialMultTotal || 1)})</div>
-          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box special-syn" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#f0abfc; font-weight:800;">${r.rowNum}번 특수 공격력</div><div style="font-size:15px; font-weight:900; color:#fde047; margin:2px 0;">${r.specialPct.toLocaleString()}% <span style="font-size:10.5px; color:#fef08a;">(×${(r.specialPct / 100).toFixed(2)})</span></div><div style="font-size:10px; color:#cbd5e1;">(단독 <strong style="color:#f8fafc;">${r.specialScore}점</strong>)</div></div>`).join('')}</div>
+          <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box special-syn" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#f0abfc; font-weight:800;">${r.rowNum}번 특수 공격력</div><div style="font-size:15px; font-weight:900; color:#fde047; margin:2px 0;">${r.specialPct.toLocaleString()}% <span style="font-size:10.5px; color:#fef08a;">(×${(1 + r.specialPct / 100).toFixed(2)})</span></div><div style="font-size:10px; color:#cbd5e1;">(단독 <strong style="color:#f8fafc;">${r.specialScore}점</strong>)</div></div>`).join('')}</div>
         </div>`;
     }
 

@@ -1827,16 +1827,25 @@
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 3. 썬더 오빗 / 보이드 펄스 (+3%/Lv · 200 + 3*Lv -> Lv.80=440%, Lv.180=740%) -> 1각 42.9배 / 3각 267.4배
-    if (cleanName === '썬더 오빗' || cleanName === '보이드 펄스') {
+    // 3. 썬더 오빗(사신 전용) / 보이드 펄스(다크로드 전용) (+3%/Lv · 200 + 3*Lv -> Lv.180=740%)
+    if (cleanName === '썬더 오빗') {
+      if (job !== 'reaper') return 1.05;
+      const basePct = 200 + 3 * lv;
+      const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 10 ? 3.0 : 0);
+      const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
+      return 1 + (basePct * incMult * ampMult) / 100;
+    }
+    if (cleanName === '보이드 펄스') {
+      if (job !== 'lord') return 1.05;
       const basePct = 200 + 3 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 10 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 4. 지옥불베기 (+0.025배/Lv -> 추가분 = 100 + 2.5*Lv% -> Lv.180=+550%) -> 1각 14.5배 / 3각 124.75배
+    // 4. 지옥불베기 (아크메이지 전용 — 타직업은 타수곱 미적용)
     if (cleanName === '지옥불베기') {
+      if (job !== 'mage') return 1.05;
       const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
@@ -1898,16 +1907,18 @@
     const newElemHr = elem === 'fire' ? '이그니스' : (elem === 'light' ? '제논' : '다미안');
     const elemStatus = elem === 'fire' ? 'burn' : (elem === 'light' ? 'shock' : 'chaos');
 
-    // 1. 카엔 (+3%/Lv · 200 + 3*Lv -> Lv.180=740%) -> 1각 42.9배 / 3각 267.4배
+    // 1. 카엔 (아크메이지 전용) -> 1각 42.9배 / 3각 267.4배
     if (cleanName === '카엔') {
+      if (job !== 'mage') return 1.05;
       const basePct = 200 + 3 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 ? 0.5 : 0) + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
       return 1 + (basePct * incMult * ampMult) / 100;
     }
 
-    // 2. 셀렌 (+0.025배/Lv -> 추가분 100 + 2.5*Lv% -> Lv.90=×4.25, Lv.180=×6.5) × 단일강타(×6) -> 1각 14.5배 / 3각 748.5배
+    // 2. 셀렌 (사신 전용 — 타직업 강타 버프 미적용!) -> 1각 14.5배 / 3각 748.5배
     if (cleanName === '셀렌') {
+      if (job !== 'reaper') return 1.05;
       const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
@@ -1915,8 +1926,9 @@
       return (1 + (baseAddPct * incMult * ampMult) / 100) * singleMult;
     }
 
-    // 3. 카엘 (+0.025배/Lv -> 추가분 100 + 2.5*Lv% -> Lv.60=×3.5, Lv.180=×6.5) -> 1각 14.5배 / 3각 124.75배
+    // 3. 카엘 (다크로드 전용) -> 1각 14.5배 / 3각 124.75배
     if (cleanName === '카엘') {
+      if (job !== 'lord') return 1.05;
       const baseAddPct = 100 + 2.5 * lv;
       const incMult = 1 + (b >= 9 ? 1.0 : 0) + (a >= 1 ? 1.0 : 0);
       const ampMult = 1 + (a >= 2 ? 1.5 : 0) + (a >= 3 && synPts >= 100 ? 5.0 : 0);
@@ -1924,7 +1936,10 @@
     }
 
     if (cleanName === '나리타') return a >= 3 ? 501 : (1 + (10 + 0.1 * lv) / 100);
-    if (cleanName === '백운귀') return (job === 'lord' && a >= 3 && synPts >= 300) ? 501 : (1 + ((150 + 2.5 * lv) * (1 + (b >= 9 ? 2.5 : 0))) / 2500);
+    if (cleanName === '백운귀') {
+      if (job !== 'lord') return 1.05;
+      return (a >= 3 && synPts >= 300) ? 501 : (1 + ((150 + 2.5 * lv) * (1 + (b >= 9 ? 2.5 : 0))) / 2500);
+    }
 
     // 4. 솔라리스: 9돌 붕괴 +1,500% × 증폭(×26) -> 391배
     if (cleanName === '솔라리스') {
@@ -1951,7 +1966,9 @@
     }
 
     if (cleanName === '루비') {
-      if (b < 9 || stCnt < 3) return 1.35 + b * 0.05;
+      // 루비 자체가 100% 화상 부여하므로 본인 투입 시 기준 상태이상 개수로 판정
+      const stWithRuby = new Set([...activeStatusSet, 'burn']).size;
+      if (b < 9 || stWithRuby < 3) return 1.35 + b * 0.05;
       const pct = 1000 + (a >= 1 ? 1000 : 0) + (a >= 2 && hasGyeokhwa ? 4000 : 0) + (a >= 3 ? 10000 : 0);
       return 1 + pct / 100;
     }
@@ -2000,9 +2017,9 @@
       const pInfo = calcMageMainSkillPower(u, ctx);
       return { score: 990000, role: `1번 ${pInfo.tierLbl}`, pinFirst: true, multTxt: `${b}돌·${a}각 주력` };
     }
-    if (job === 'reaper' && n === '썬더 오빗') return { score: 400000 + m, role: '사신 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'mage' && n === '지옥불베기')  return { score: 400000 + m, role: '앜메 전용 (화상)', multTxt: `타수곱 · ${m.toFixed(1)}배` };
-    if (job === 'lord' && n === '보이드 펄스') return { score: 400000 + m, role: '닼로 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
+    if (n === '썬더 오빗')  return job === 'reaper' ? { score: 400000 + m, role: '사신 전용 필수', multTxt: `약 ${m.toFixed(1)}배` } : { score: 0.2, role: '사신 전용', multTxt: '타직업 미적용' };
+    if (n === '지옥불베기') return job === 'mage'   ? { score: 400000 + m, role: '앜메 전용 (화상)', multTxt: `타수곱 · ${m.toFixed(1)}배` } : { score: 0.2, role: '앜메 전용', multTxt: '타직업 미적용' };
+    if (n === '보이드 펄스') return job === 'lord'   ? { score: 400000 + m, role: '닼로 전용 필수', multTxt: `약 ${m.toFixed(1)}배` } : { score: 0.2, role: '닼로 전용', multTxt: '타직업 미적용' };
 
     if (n === '오버드라이브') return { score: 350000 + m, role: '전직업 최우선 버프', multTxt: '패시브 효율 증폭' };
 
@@ -2104,10 +2121,11 @@
       return { score: (isOvergrowthGrad ? 300000 + m : m) * lvFactorForOvergrowth, role: isOvergrowthGrad ? '과성장 졸업 종결' : '붕괴 디버퍼', multTxt: `약 ${Math.round(m)}배` };
     }
 
-    if (job === 'reaper' && n === '셀렌') return { score: (350000 + m) * lvFactorForOvergrowth, role: '사신 전용 (감전)', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'mage' && n === '카엔')   return { score: (350000 + m) * lvFactorForOvergrowth, role: '앜메 전용 필수', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'lord' && n === '카엘')   return { score: (350000 + m) * lvFactorForOvergrowth, role: '닼로 전용 (혼돈)', multTxt: `약 ${m.toFixed(1)}배` };
-    if (job === 'lord' && n === '백운귀') {
+    if (n === '셀렌')   return job === 'reaper' ? { score: (350000 + m) * lvFactorForOvergrowth, role: '사신 전용 (감전)', multTxt: `약 ${m.toFixed(1)}배` } : { score: 0.2, role: '사신 전용', multTxt: '타직업 미적용' };
+    if (n === '카엔')   return job === 'mage'   ? { score: (350000 + m) * lvFactorForOvergrowth, role: '앜메 전용 필수', multTxt: `약 ${m.toFixed(1)}배` } : { score: 0.2, role: '앜메 전용', multTxt: '타직업 미적용' };
+    if (n === '카엘')   return job === 'lord'   ? { score: (350000 + m) * lvFactorForOvergrowth, role: '닼로 전용 (혼돈)', multTxt: `약 ${m.toFixed(1)}배` } : { score: 0.2, role: '닼로 전용', multTxt: '타직업 미적용' };
+    if (n === '백운귀') {
+      if (job !== 'lord') return { score: 0.2, role: '닼로 전용', multTxt: '타직업 미적용' };
       if (a < 3 || synPts < 300) return { score: m * lvFactorForOvergrowth, role: '3각·시너지300 필수', multTxt: `약 ${m.toFixed(1)}배 (3각 501배)` };
       return { score: (320000 + 501) * lvFactorForOvergrowth, role: '닼로 필수 (감전)', multTxt: '상시 501배' };
     }
@@ -2131,10 +2149,11 @@
     }
     if (n === '루비') {
       if (b < 9) return { score: m * lvFactorForOvergrowth, role: '화상 유틸 (9돌↓)', multTxt: `약 ${m.toFixed(1)}배 (9돌 필수)` };
-      if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse) {
+      const stWithRuby = new Set([...activeStatusSet, 'burn']).size;
+      if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse && stWithRuby < 3) {
         return { score: 1.5 * lvFactorForOvergrowth, role: '포효 제거 ➔ 케인 교체', multTxt: '3상태 미달' };
       }
-      return { score: m * lvFactorForOvergrowth, role: stCnt >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)', multTxt: stCnt >= 3 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (3상태 미달)` };
+      return { score: m * lvFactorForOvergrowth, role: stWithRuby >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)', multTxt: stWithRuby >= 3 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (3상태 미달)` };
     }
     if (n === '케인') {
       const reaperFireLightBonus = (job === 'reaper' && elem !== 'dark') ? 1.45 : 1.05;
@@ -2236,8 +2255,17 @@
   }
 
   function solveOptimalDeck(rawCtx, useIdeal = false, alignToPrevSnap = null) {
+    // 4차 최고 종결 비교 시: 별·달·해 + 낮·밤 + 마녀 종결 룬 기준 적용 (저주·격화·과성장 간섭 원천 차단!)
     const ctx = useIdeal
-      ? { ...rawCtx, synPts: Math.max(rawCtx.synPts || 0, 600), eternalWeaps: { scythe: true, orb: true, acc: true }, lv4: rawCtx.is4th ? Math.max(rawCtx.lv4 || 0, 80) : rawCtx.lv4 }
+      ? {
+          ...rawCtx,
+          synPts: Math.max(rawCtx.synPts || 0, 600),
+          eternalWeaps: { scythe: true, orb: true, acc: true },
+          overgrowth: 'off',
+          hasCurse: rawCtx.is4th ? false : rawCtx.hasCurse,
+          hasGyeokhwa: rawCtx.is4th ? false : rawCtx.hasGyeokhwa,
+          lv4: rawCtx.is4th ? Math.max(rawCtx.lv4 || 0, 80) : rawCtx.lv4
+        }
       : rawCtx;
     const ownedSkills = getDeckUnitCatalogWithSpecs('skill', useIdeal);
     const ownedHeroes = getDeckUnitCatalogWithSpecs('hero', useIdeal);

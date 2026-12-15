@@ -714,7 +714,7 @@
   function getRecommended3rdSpecPicks() {
     const isLOther = guideJob === 'lord' && currentLord3rdMode === 'other';
     const lordP = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
-    const isMage2333 = (guideJob === 'mage' && currentTrait3rdLv < 55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
+    const isMage2333 = (guideJob === 'mage' && guideElem !== 'fire' && currentTrait3rdLv < 55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
     const r0 = guideJob === 'reaper'
       ? [0, 1]
       : (guideJob === 'mage'
