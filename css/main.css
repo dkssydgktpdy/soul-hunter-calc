@@ -1500,11 +1500,38 @@
       transition: all 0.2s;
     }
     .connect-slot-card.locked-slot { opacity: 0.45; border-style: dashed; border-color: #475569; background: #090d16; }
-    .connect-slot-card.tier-ancient  { border-color: #06b6d4; box-shadow: 0 0 15px rgba(6, 182, 212, 0.3); }
-    .connect-slot-card.tier-mythic   { border-color: #f43f5e; box-shadow: 0 0 15px rgba(244, 63, 94, 0.3); }
-    .connect-slot-card.tier-legend   { border-color: #f97316; box-shadow: 0 0 12px rgba(249, 115, 22, 0.25); }
-    .connect-slot-card.tier-unique   { border-color: #a855f7; }
-    .connect-slot-card.tier-advanced { border-color: #3b82f6; }
+    @keyframes coreShimmerDark {
+      0%, 100% { filter: brightness(1) saturate(1.04); }
+      50%      { filter: brightness(1.12) saturate(1.18); }
+    }
+    .connect-slot-card.tier-ancient {
+      border: 2.5px solid #22d3ee;
+      background: linear-gradient(150deg, rgba(6, 182, 212, 0.30) 0%, rgba(14, 116, 144, 0.16) 46%, rgba(11, 18, 34, 0.96) 100%);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.48), inset 0 0 18px rgba(103, 232, 249, 0.22);
+      animation: coreShimmerDark 3.2s ease-in-out infinite;
+    }
+    .connect-slot-card.tier-mythic {
+      border: 2.5px solid #fb7185;
+      background: linear-gradient(150deg, rgba(244, 63, 94, 0.30) 0%, rgba(159, 18, 57, 0.18) 46%, rgba(20, 11, 24, 0.96) 100%);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.44), inset 0 0 16px rgba(253, 164, 175, 0.20);
+      animation: coreShimmerDark 3.5s ease-in-out infinite;
+    }
+    .connect-slot-card.tier-legend {
+      border: 2.5px solid #fb923c;
+      background: linear-gradient(150deg, rgba(249, 115, 22, 0.28) 0%, rgba(180, 83, 9, 0.16) 46%, rgba(22, 15, 11, 0.96) 100%);
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.38), inset 0 0 14px rgba(253, 186, 116, 0.18);
+      animation: coreShimmerDark 3.8s ease-in-out infinite;
+    }
+    .connect-slot-card.tier-unique {
+      border: 2px solid #c084fc;
+      background: linear-gradient(150deg, rgba(168, 85, 247, 0.26) 0%, rgba(88, 28, 135, 0.16) 46%, rgba(16, 12, 28, 0.96) 100%);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.34), inset 0 0 12px rgba(216, 180, 254, 0.16);
+    }
+    .connect-slot-card.tier-advanced {
+      border: 2px solid #60a5fa;
+      background: linear-gradient(150deg, rgba(59, 130, 246, 0.24) 0%, rgba(29, 78, 216, 0.14) 46%, rgba(11, 18, 34, 0.96) 100%);
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.28), inset 0 0 10px rgba(147, 197, 253, 0.14);
+    }
 
     .core-hex-badge {
       width: 38px;
@@ -5818,6 +5845,48 @@
       border-color: #a855f7 !important;
     }
     html.theme-light .sc-gem-socket.filled { background: #e9eff7 !important; border-color: #94a3b8 !important; }
+    /* [라이트 모드 소울커넥트 코어 5등급 크리스탈 반짝임 & 우선순위 보정] */
+    @keyframes coreShimmerLight {
+      0%, 100% { filter: brightness(1) saturate(1.02); }
+      50%      { filter: brightness(1.04) saturate(1.16); }
+    }
+    html.theme-light .connect-slot-card.tier-ancient:not(.slot-diff-changed):not(.slot-diff-gem-only) {
+      border: 2.5px solid #06b6d4 !important;
+      background: linear-gradient(150deg, #a5f3fc 0%, #e0f9fe 42%, #ffffff 100%) !important;
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.34), 0 0 0 1px rgba(6, 182, 212, 0.24), inset 0 1px 0 #ffffff !important;
+      animation: coreShimmerLight 3.2s ease-in-out infinite;
+    }
+    html.theme-light .connect-slot-card.tier-mythic:not(.slot-diff-changed):not(.slot-diff-gem-only) {
+      border: 2.5px solid #f43f5e !important;
+      background: linear-gradient(150deg, #fecdd3 0%, #fff1f2 44%, #ffffff 100%) !important;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.30), 0 0 0 1px rgba(244, 63, 94, 0.22), inset 0 1px 0 #ffffff !important;
+      animation: coreShimmerLight 3.5s ease-in-out infinite;
+    }
+    html.theme-light .connect-slot-card.tier-legend:not(.slot-diff-changed):not(.slot-diff-gem-only) {
+      border: 2.5px solid #f59e0b !important;
+      background: linear-gradient(150deg, #fde68a 0%, #fffbeb 44%, #ffffff 100%) !important;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28), 0 0 0 1px rgba(245, 158, 11, 0.22), inset 0 1px 0 #ffffff !important;
+      animation: coreShimmerLight 3.8s ease-in-out infinite;
+    }
+    html.theme-light .connect-slot-card.tier-unique:not(.slot-diff-changed):not(.slot-diff-gem-only) {
+      border: 2px solid #a855f7 !important;
+      background: linear-gradient(150deg, #e9d5ff 0%, #faf5ff 44%, #ffffff 100%) !important;
+      box-shadow: 0 5px 14px rgba(168, 85, 247, 0.24), inset 0 1px 0 #ffffff !important;
+    }
+    html.theme-light .connect-slot-card.tier-advanced:not(.slot-diff-changed):not(.slot-diff-gem-only) {
+      border: 2px solid #3b82f6 !important;
+      background: linear-gradient(150deg, #bfdbfe 0%, #eff6ff 44%, #ffffff 100%) !important;
+      box-shadow: 0 5px 14px rgba(59, 130, 246, 0.22), inset 0 1px 0 #ffffff !important;
+    }
+    /* 라이트 모드 코어 카드 내부 보석 소켓 & 하단 요약바 선명화 */
+    html.theme-light .connect-slot-card .sc-gem-socket.filled:not(.is-gem-changed) {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border-color: rgba(100, 116, 139, 0.35) !important;
+    }
+    html.theme-light .connect-slot-card > div[style*="rgba(0,0,0,0.45)"] {
+      background: rgba(255, 255, 255, 0.86) !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    }
     html.theme-light .sc-gem-socket.is-gem-changed { background: #dcfce7 !important; border-color: #10b981 !important; }
     html.theme-light .union-row-lock-overlay { background: rgba(226, 232, 240, 0.92) !important; color: #334155 !important; }
     html.theme-light .union-row-num { color: #1e293b !important; text-shadow: none !important; }
