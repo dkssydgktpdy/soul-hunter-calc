@@ -1316,7 +1316,7 @@
     { num: 3, colorName: "빨간색", title: "코어 3 (수호신 : 표식 / 변신 / 도감)", accCls: "acc-mythic", badgeCls: "grade-mythic" },
     { num: 4, colorName: "초록색", title: "코어 4 (전직/직업 : 각성기 / 대사신 / 미스틱 / 팬텀 / 레벨)", accCls: "acc-middle", badgeCls: "grade-middle" },
     { num: 5, colorName: "핑크색", title: "코어 5 (보스/확률 : 승급전 / 보스전 / 하이퍼 크리티컬 확률)", accCls: "acc-mythic", badgeCls: "grade-mythic" },
-    { num: 6, colorName: "보라색", title: "코어 6 (던전/피해 : 스테이지 / 던전 / 하이퍼 크리티컬 피해)", accCls: "acc-unique", badgeCls: "grade-unique" }
+    { num: 6, colorName: "보라색", title: "코어 6 (룬 던전/피해 : 스테이지 / 룬 던전 / 하이퍼 크리티컬 피해)", accCls: "acc-unique", badgeCls: "grade-unique" }
   ];
 
   const CORE_TYPES_DB = [
@@ -1338,7 +1338,7 @@
     { id:"c5_boss", num:5, name:"콘텐츠 : 보스전", p12:500, p16:3000, p20:35000, unit:"모든 피해량(곱연산)", cond:"하데스 10단계 클리어 (단독 385배 고효율!)" },
     { id:"c5_hcrit_rate", num:5, name:"하이퍼 크리티컬 확률", isHyperRate:true, p12:15, p16:35, p20:50, unit:"하이퍼 크리티컬 확률(%)", cond:"⚠️ 코어6 '하이퍼 크리티컬 피해'와 세트 장착 시 최종 종결!" },
     { id:"c6_stage", num:6, name:"콘텐츠 : 스테이지", p12:200, p16:1200, p20:14000, unit:"모든 피해량(곱연산)", cond:"스테이지 350챕터 도달 (총 154배)" },
-    { id:"c6_dungeon", num:6, name:"콘텐츠 : 던전", p12:300, p16:1800, p20:21000, unit:"모든 피해량(곱연산)", cond:"룬 던전 154단계 클리어 (단독 231배)" },
+    { id:"c6_dungeon", num:6, name:"룬 던전", p12:300, p16:1800, p20:21000, unit:"모든 피해량(곱연산)", cond:"룬 던전 154단계 클리어 (단독 231배)" },
     { id:"c6_hcrit_dmg", num:6, name:"하이퍼 크리티컬 피해", isHyperDmg:true, p12:2500, p16:90000, p20:12250000, unit:"하이퍼 크리티컬 피해(%)", cond:"⚠️ 코어5 '하이퍼 크리티컬 확률' 미장착 시 하크확 0%로 무효!" }
   ];
 
