@@ -3331,55 +3331,157 @@
             </div>
 
             <!-- STEP 3 -->
-          <div class="step-section-divider">
-            <span class="step-num-badge">STEP 03</span>
-            <span class="step-section-title">보유 중인 룬 · 마법석 선택</span>
-            <span class="step-section-sub">클릭 시 아래 10칸 추천 배치도가 자동 계산됩니다</span>
-          </div>
-
-          <div class="radio-pill-group" id="rune_step3_mode_bar" style="margin-bottom:12px;">
-            <div class="radio-pill cat-skill selected" id="rune_step3_tab_rune" onclick="switchRuneStep3Mode('rune')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 룬 선택 (고대 · 영원 · 불멸)</div>
-            <div class="radio-pill tier-step-2" id="rune_step3_tab_ms" onclick="switchRuneStep3Mode('ms')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 마법석 선택 (64종 · 불멸 전용)</div>
-          </div>
-
-          <div id="rune_step3_panel_rune">
-            <div class="rune-tier-tabs">
-              <div class="rune-tier-tab active-ancient" id="rtab_ancient" onclick="switchRuneTierTab('ancient')">고대 등급 룬</div>
-              <div class="rune-tier-tab" id="rtab_eternal" onclick="switchRuneTierTab('eternal')">영원 등급 룬</div>
-              <div class="rune-tier-tab" id="rtab_immortal" onclick="switchRuneTierTab('immortal')">불멸 등급 룬</div>
+            <div class="step-section-divider">
+              <span class="step-num-badge">STEP 03</span>
+              <span class="step-section-title">보유 중인 코어 선택</span>
+              <span class="step-section-sub">클릭 시 아래 추천 배치도가 자동 갱신됩니다</span>
             </div>
 
-            <div class="search-input-wrapper">
-              <span class="search-icon-prefix">🔍</span>
-              <input type="text" id="rune_search_input" placeholder="찾으시는 룬 이름이나 옵션(예: 명황, 과성장, 양날검, 마녀)을 검색하세요 (자동 펼침)" oninput="filterRuneCards(this.value)">
+            <div class="connect-tier-tabs">
+              <div class="connect-tier-tab active-ancient" id="sctab_ancient" onclick="switchConnectTierTab('ancient')"><span class="neon-orb orb-ancient"></span>고대 코어 (32P)</div>
+              <div class="connect-tier-tab" id="sctab_mythic" onclick="switchConnectTierTab('mythic')"><span class="neon-orb orb-mythic"></span>신화 코어 (28P)</div>
+              <div class="connect-tier-tab" id="sctab_legend" onclick="switchConnectTierTab('legend')"><span class="neon-orb orb-legend"></span>전설 코어 (20P)</div>
+              <div class="connect-tier-tab" id="sctab_unique" onclick="switchConnectTierTab('unique')"><span class="neon-orb orb-unique"></span>특급 코어 (16P)</div>
+              <div class="connect-tier-tab" id="sctab_advanced" onclick="switchConnectTierTab('advanced')"><span class="neon-orb orb-advanced"></span>상급 코어 (12P)</div>
             </div>
 
-            <div id="rune_accordion_container" class="accordion-group"></div>
+            <div id="connect_accordion_container" class="accordion-group"></div>
             <div class="step-section-divider">
               <span class="step-num-badge" style="border-color:#f59e0b; color:#fde047; background:#451a03;">STEP 3.1</span>
-              <span class="step-section-title">룬 사전 스크린샷 자동 스캔</span>
+              <span class="step-section-title">코어 도감 스크린샷 자동 스캔</span>
               <span class="ss-beta-pill">BETA</span>
             </div>
-            <div class="ss-inline-box" id="ss_inline_box_rune"
+            <div class="ss-inline-box" id="ss_inline_box_core"
                  ondragover="event.preventDefault(); this.classList.add('is-dragover');"
                  ondragleave="this.classList.remove('is-dragover');"
-                 ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('rune', event.dataTransfer.files, 'ss_inline_status_rune');">
+                 ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('core', event.dataTransfer.files, 'ss_inline_status_core');">
               <div class="ss-inline-top">
                 <div style="flex:1; min-width:210px;">
-                  <strong style="font-size:13px; color:#ffffff;">룬 사전(고대 · 영원 · 불멸) 스샷을 올리면 자물쇠로 보유 여부를 자동 판별합니다</strong>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[심연장비 ▸ 룬 사전 ▸ ALL 탭] 화면 여러 장을 한 번에 선택하거나 끌어다 놓으세요.</div>
+                  <strong style="font-size:13px; color:#ffffff;">코어 도감 스샷을 올리면 보유 코어를 자동 체크합니다</strong>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[소울커넥트 ▸ 코어 도감] 화면을 여러 장 올려도 한 번에 자동 병합됩니다.</div>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="file" id="ss_inline_file_rune" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('rune', this.files, 'ss_inline_status_rune'); this.value='';">
-                  <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_rune').click()" style="padding:7px 12px;">룬 스샷 업로드</button>
+                  <input type="file" id="ss_inline_file_core" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('core', this.files, 'ss_inline_status_core'); this.value='';">
+                  <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_core').click()" style="padding:7px 12px;">코어 스샷 업로드</button>
                 </div>
               </div>
-              <div class="ss-inline-status" id="ss_inline_status_rune"></div>
+              <div class="ss-inline-status" id="ss_inline_status_core"></div>
             </div>
           </div>
 
-          <div id="rune_step3_panel_ms" style="display:none;"></div>
+          <div class="card" style="border-left: 4px solid #06b6d4;">
+            <div class="card-title">
+              <span>👑 소울커넥트 최고 배율 추천 배치도 (시계방향 1~6번 슬롯)</span>
+              <span class="grade-badge grade-ancient" id="connect_owned_count_badge">총 보유 선택: 0개</span>
+            </div>
+            <p class="card-subtitle">슬롯 해금 순서는 시계방향으로 <strong>[1번(기본) ➔ 2번(기본) ➔ 3번(300-1) ➔ 4번(400-1) ➔ 5번(500-1) ➔ 6번(800-1)]</strong>입니다.</p>
+            <div style="background:linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.28) 100%); border:2px solid #fbbf24; border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:13.5px; color:#fef08a; font-weight:800; text-align:center;">
+              ✨ <strong style="color:#ffffff; text-decoration:underline;">[코어 장착 위치 중요 안내]</strong> 소울커넥트 코어는 <strong style="color:#34d399;">어느 위치(1~6번 슬롯 중 아무 칸)에 장착하든 대미지 배율과 효과가 100% 동일</strong>합니다!
+            </div>
+
+            <div id="sc_diff_summary_bar" class="diff-summary-banner"></div>
+
+            <div class="connect-hex-stage">
+              <div class="connect-hex-row"><div id="sc_slot_6" class="connect-slot-card"></div><div id="sc_slot_1" class="connect-slot-card"></div></div>
+              <div class="connect-hex-row mid-row">
+                <div id="sc_slot_5" class="connect-slot-card"></div>
+                <div class="connect-center-emblem">
+                  <svg width="120" height="120" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 0 16px rgba(168,85,247,0.65));">
+                    <circle cx="18" cy="18" r="13.5" stroke="#7e22ce" stroke-width="1.8" fill="rgba(168,85,247,0.22)"/>
+                    <path d="M18 2L19.6 5.2L16.4 5.2L18 2ZM18 34L19.6 30.8L16.4 30.8L18 34ZM2 18L5.2 16.4L5.2 19.6L2 18ZM34 18L30.8 16.4L30.8 19.6L34 18ZM6.5 6.5L9.5 8L8 9.5L6.5 6.5ZM29.5 6.5L28 9.5L26.5 8L29.5 6.5ZM6.5 29.5L8 26.5L9.5 28L6.5 29.5ZM29.5 29.5L26.5 28L28 26.5L29.5 29.5Z" fill="#6d28d9"/>
+                    <circle cx="18" cy="18" r="9.5" fill="url(#scBodyG)" stroke="#6d28d9" stroke-width="1.3"/>
+                    <path d="M18 8.5C13.5 8.5 12.5 14 16 17C19.5 20 20 25.5 15.5 27.2C21.5 27.5 26.5 23 26.5 17.5C26.5 12.5 22.5 8.5 18 8.5Z" fill="#9333ea" fill-opacity="0.48"/>
+                    <circle cx="14.2" cy="15.2" r="1.4" fill="#581c87"/><circle cx="21.2" cy="15.2" r="1.4" fill="#581c87"/>
+                    <path d="M18 12.2L19.5 16.2L23.5 17.8L19.5 19.4L18 23.4L16.5 19.4L12.5 17.8L16.5 16.2L18 12.2Z" fill="#ffffff" stroke="#6d28d9" stroke-width="1"/>
+                    <ellipse cx="18" cy="18.5" rx="15" ry="4.2" transform="rotate(-18 18 18.5)" stroke="#ffffff" stroke-width="2" fill="none"/>
+                    <ellipse cx="18" cy="18.5" rx="15" ry="4.2" transform="rotate(-18 18 18.5)" stroke="#9333ea" stroke-width="0.9" fill="none"/>
+                  </svg>
+                </div>
+                <div id="sc_slot_2" class="connect-slot-card"></div>
+              </div>
+              <div class="connect-hex-row"><div id="sc_slot_4" class="connect-slot-card"></div><div id="sc_slot_3" class="connect-slot-card"></div></div>
+            </div>
+
+            <div class="result-dashboard" style="margin-top:18px;">
+              <div class="res-label">추천 코어 세팅 총합 대미지 배율 (보석 등록 시 보석 합연산 스탯 자동 반영)</div>
+              <div class="res-value" id="sc_grand_total_mult" style="font-size:30px; color:#38bdf8;">1배</div>
+              <div class="rune-mult-breakdown-list" id="sc_mult_breakdown"></div>
+            </div>
+
+            <div style="margin-top:22px;">
+              <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #334155;">📋 장착 슬롯별 포인트(P) 해금 효과 상세 리포트</h3>
+              <div id="sc_detail_report_list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
         </div>
+
+        <!-- 7. 유니온 세팅 도우미 -->
+        <div id="tab-union" class="tab-content" style="display:none;">
+          <div class="card" style="border-left: 4px solid #c084fc;">
+            <div class="card-title">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span> 유니온 세팅 도우미 (v.1.1.0)</span>
+                <span style="font-size:11px; background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.45); color:#fde047; padding:2px 8px; border-radius:12px; font-weight:700;">🔄 일부 신규 스킬·영웅 이미지는 순차 업데이트 중입니다</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner(currentUnionType || 'skill')">스샷 스캔</button>
+                <button type="button" onclick="openUnionGuideModal()" style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:800;">📊 점수표 &amp; 배치원리</button>
+                <button type="button" onclick="batchSetUnionTier(currentUnionType, 'mythic', 180, 10, 1)" style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">신화 일괄 1각·10돌</button>
+                <button type="button" onclick="batchSetUnionTier(currentUnionType, 'all', 120, 10, 0)" style="background:#334155; border:1px solid #64748b; color:#e2e8f0; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">전설·특급 일괄 10돌(Lv.120)</button>
+                <button type="button" onclick="resetUnionOwned(currentUnionType)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">초기화</button>
+              </div>
+            </div>
+
+            <div style="background:#131d33; padding:10px 14px; border-radius:12px; border:1.5px solid #334155; margin-bottom:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+                <label style="color:#38bdf8; margin:0; font-size:12.5px;">🚩 내 스테이지 진행도 클릭 (클릭 시 인게임 보드의 🔒 잠금이 즉시 풀립니다!)</label>
+                <span style="font-size:11px; color:#34d399; font-weight:800;">💾 설정 스펙 자동 저장</span>
+              </div>
+              <div id="union_stage_btns_container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap:5px;"></div>
+            </div>
+
+            <div class="union-ingame-window">
+              <div class="union-ingame-topbar">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">👥</span>
+                  <strong style="font-size:16px; color:#ffffff; letter-spacing:-0.3px;">편성 ▸ 유니온</strong>
+                  <span id="union_board_title" style="font-size:12.5px; color:#7dd3fc; font-weight:800; margin-left:4px;">[스킬 유니온]</span>
+                </div>
+                <div style="font-size:11.5px; color:#fde047; font-weight:700;">💡 보라색 특수칸(5➔1번 역순) &amp; 회색 일반칸(구간 컷 스왑) 자동 배치 완료</div>
+              </div>
+
+              <div id="union_diff_summary_bar" class="diff-summary-banner"></div>
+              
+              <div class="union-ingame-body">
+                <div class="union-left-nav">
+                  <div style="width:100%;">
+                    <div style="font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:6px; padding-left:4px;">🌐 유니온 탭</div>
+                    <button type="button" id="u_tab_btn_skill" class="union-nav-type-btn active" onclick="switchUnionType('skill')"><span>⚡</span><span>스킬</span></button>
+                    <button type="button" id="u_tab_btn_hero" class="union-nav-type-btn" onclick="switchUnionType('hero')"><span>🦸</span><span>영웅</span></button>
+                  </div>
+                  <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; background:rgba(0,0,0,0.35); padding:6px; border-radius:6px;">
+                    • 일반(4칸): 합산 2,000점 만점<br>• 특수(1칸): 단독 500점 만점
+                  </div>
+                </div>
+                <div class="union-center-rows" id="union_ingame_rows_container"></div>
+                <div class="union-right-synergy-panel" id="union_right_synergy_panel"></div>
+              </div>
+            </div>
+
+            <div class="union-compact-mult-bar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px;">현재 탭 배율</span>
+                <strong id="union_current_tab_mult" style="font-size:17px; color:#38bdf8; font-weight:900;">1.00배</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.5px; color:#cbd5e1;">
+                <span>⚡ 스킬: <strong id="u_sum_skill_mult" style="color:#7dd3fc;">1.00배</strong></span>
+                <span>×</span>
+                <span>🦸 영웅: <strong id="u_sum_hero_mult" style="color:#fda4af;">1.00배</strong></span>
+                <span>=</span>
+                <span style="background:rgba(250,204,21,0.15); border:1px solid rgba(250,204,21,0.45); padding:3px 10px; border-radius:6px; color:#ffffff;">👑 통합 최종 곱연산: <strong id="u_sum_grand_mult" style="color:#fde047; font-size:14.5px;">1.00배</strong></span>
+              </div>
+            </div>
+          </div>
 
         <div class="card" style="border-left: 4px solid #38bdf8;">
             <div class="card-title">
@@ -3992,43 +4094,52 @@
           <!-- STEP 3 -->
           <div class="step-section-divider">
             <span class="step-num-badge">STEP 03</span>
-            <span class="step-section-title">보유 중인 룬 선택</span>
+            <span class="step-section-title">보유 중인 룬 · 마법석 선택</span>
             <span class="step-section-sub">클릭 시 아래 10칸 추천 배치도가 자동 계산됩니다</span>
           </div>
 
-          <div class="rune-tier-tabs">
-            <div class="rune-tier-tab active-ancient" id="rtab_ancient" onclick="switchRuneTierTab('ancient')">🔵 고대 등급 룬</div>
-            <div class="rune-tier-tab" id="rtab_eternal" onclick="switchRuneTierTab('eternal')">🟢 영원 등급 룬</div>
-            <div class="rune-tier-tab" id="rtab_immortal" onclick="switchRuneTierTab('immortal')">🔴 불멸 등급 룬</div>
+          <div class="radio-pill-group" id="rune_step3_mode_bar" style="margin-bottom:12px;">
+            <div class="radio-pill cat-skill selected" id="rune_step3_tab_rune" onclick="switchRuneStep3Mode('rune')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 룬 선택 (고대 · 영원 · 불멸)</div>
+            <div class="radio-pill tier-step-2" id="rune_step3_tab_ms" onclick="switchRuneStep3Mode('ms')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 마법석 선택 (64종 · 불멸 전용)</div>
           </div>
 
-          <div class="search-input-wrapper">
-            <span class="search-icon-prefix">🔍</span>
-            <input type="text" id="rune_search_input" placeholder="찾으시는 룬 이름이나 옵션(예: 명황, 과성장, 양날검, 마녀)을 검색하세요 (자동 펼침)" oninput="filterRuneCards(this.value)">
-          </div>
-
-          <div id="rune_accordion_container" class="accordion-group"></div>
-          <div class="step-section-divider">
-            <span class="step-num-badge" style="border-color:#f59e0b; color:#fde047; background:#451a03;">STEP 3.1</span>
-            <span class="step-section-title">룬 사전 스크린샷 자동 스캔</span>
-            <span class="ss-beta-pill">BETA</span>
-          </div>
-          <div class="ss-inline-box" id="ss_inline_box_rune"
-               ondragover="event.preventDefault(); this.classList.add('is-dragover');"
-               ondragleave="this.classList.remove('is-dragover');"
-               ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('rune', event.dataTransfer.files, 'ss_inline_status_rune');">
-            <div class="ss-inline-top">
-              <div style="flex:1; min-width:210px;">
-                <strong style="font-size:13px; color:#ffffff;">룬 사전(고대 · 영원 · 불멸) 스샷을 올리면 자물쇠로 보유 여부를 자동 판별합니다</strong>
-                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[심연장비 ▸ 룬 사전 ▸ ALL 탭] 화면 여러 장을 한 번에 선택하거나 끌어다 놓으세요.</div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input type="file" id="ss_inline_file_rune" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('rune', this.files, 'ss_inline_status_rune'); this.value='';">
-                <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_rune').click()" style="padding:7px 12px;">룬 스샷 업로드</button>
-              </div>
+          <div id="rune_step3_panel_rune">
+            <div class="rune-tier-tabs">
+              <div class="rune-tier-tab active-ancient" id="rtab_ancient" onclick="switchRuneTierTab('ancient')">🔵 고대 등급 룬</div>
+              <div class="rune-tier-tab" id="rtab_eternal" onclick="switchRuneTierTab('eternal')">🟢 영원 등급 룬</div>
+              <div class="rune-tier-tab" id="rtab_immortal" onclick="switchRuneTierTab('immortal')">🔴 불멸 등급 룬</div>
             </div>
-            <div class="ss-inline-status" id="ss_inline_status_rune"></div>
+
+            <div class="search-input-wrapper">
+              <span class="search-icon-prefix">🔍</span>
+              <input type="text" id="rune_search_input" placeholder="찾으시는 룬 이름이나 옵션(예: 명황, 과성장, 양날검, 마녀)을 검색하세요 (자동 펼침)" oninput="filterRuneCards(this.value)">
+            </div>
+
+            <div id="rune_accordion_container" class="accordion-group"></div>
+            <div class="step-section-divider">
+              <span class="step-num-badge" style="border-color:#f59e0b; color:#fde047; background:#451a03;">STEP 3.1</span>
+              <span class="step-section-title">룬 사전 스크린샷 자동 스캔</span>
+              <span class="ss-beta-pill">BETA</span>
+            </div>
+            <div class="ss-inline-box" id="ss_inline_box_rune"
+                 ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+                 ondragleave="this.classList.remove('is-dragover');"
+                 ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('rune', event.dataTransfer.files, 'ss_inline_status_rune');">
+              <div class="ss-inline-top">
+                <div style="flex:1; min-width:210px;">
+                  <strong style="font-size:13px; color:#ffffff;">룬 사전(고대 · 영원 · 불멸) 스샷을 올리면 자물쇠로 보유 여부를 자동 판별합니다</strong>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[심연장비 ▸ 룬 사전 ▸ ALL 탭] 화면 여러 장을 한 번에 선택하거나 끌어다 놓으세요.</div>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="file" id="ss_inline_file_rune" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('rune', this.files, 'ss_inline_status_rune'); this.value='';">
+                  <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_rune').click()" style="padding:7px 12px;">룬 스샷 업로드</button>
+                </div>
+              </div>
+              <div class="ss-inline-status" id="ss_inline_status_rune"></div>
+            </div>
           </div>
+
+          <div id="rune_step3_panel_ms" style="display:none;"></div>
         </div>
 
         <div class="card" style="border-left: 4px solid #38bdf8;">
