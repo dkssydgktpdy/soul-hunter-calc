@@ -10,7 +10,8 @@
       useSeqOrder: true,    // 스킬·영웅 기본 정렬 시퀀스 보정
       manualStartIdx: 16,   // 수동 모드 시작 인덱스 (기본: 신화 1번)
       manualEndIdx: 49,     // 수동 모드 끝 인덱스 (기본: 마지막 신화)
-      runeOwnedOnly: false  // 룬 사전 [보유 중인 룬만 표시] 체크 여부
+      runeOwnedOnly: false, // 룬 사전 [보유 중인 룬만 표시] 체크 여부
+      msScanSource: 'dict'  // 'dict': 마법석 도감(8×3 · 24칸) | 'inventory': 보유 인벤토리(4×2 · 8칸)
     },
     debugCanvases: [],
     results: null,
@@ -113,9 +114,24 @@
     hero:  { base: 'ss_example_hero',  label: '영웅 편성 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 뜨게 촬영해 주세요.' },
     rune:  { base: 'ss_example_rune',  label: '룬 사전 촬영 예시',   cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 촬영해 주세요. (신화 이하 자동 제외)' },
     core:  { base: 'ss_example_core',  label: '코어 도감 촬영 예시', cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 스크롤하며 촬영해 주세요.' },
-    gem:        { base: 'ss_example_gem',        label: '보유 보석 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' },
-    magicstone: { base: 'ss_example_magicstone', label: '마법석 인벤토리 촬영 예시', cap: '[심연 장비 ▸ 마법석 ▸ ALL 탭] 우측 4열 보유 리스트를 스크롤하며 촬영해 주세요.' }
+    gem:             { base: 'ss_example_gem',        label: '보유 보석 촬영 예시',       cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' },
+    magicstone:      { base: 'ss_example_magicstone', label: '마법석 인벤토리 촬영 예시', cap: '[심연 장비 ▸ 마법석 ▸ ALL 탭] 우측 4×2(8칸) 보유 리스트를 스크롤하며 촬영해 주세요.' },
+    magicstone_dict: { base: 'ss_ex_ms_dict',         label: '마법석 도감(사전) 촬영 예시', cap: '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 8열×3줄(24칸)이 위쪽 잘림 없이 보이게 촬영해 주세요.' }
   };
+
+  function setMsScanSource(src) {
+    SS_SCANNER.opts.msScanSource = (src === 'inventory') ? 'inventory' : 'dict';
+    renderScannerModeHeader();
+    if (typeof renderMsModalContent === 'function' && document.getElementById('rune_step3_panel_ms')) {
+      renderMsModalContent();
+    }
+    if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
+  }
+
+  function getActiveExampleKey(mode) {
+    if (mode === 'magicstone' && SS_SCANNER.opts.msScanSource === 'dict') return 'magicstone_dict';
+    return mode;
+  }
 
   let _ssReturnToScannerAfterHelp = false;
 
@@ -135,7 +151,7 @@
   }
 
   function buildSsExampleCardHtml(mode, isLarge = false) {
-    const meta = SS_EXAMPLE_IMG_META[mode];
+    const meta = SS_EXAMPLE_IMG_META[getActiveExampleKey(mode)];
     if (!meta) return '';
     if (isLarge) {
       return `<div class="ss-example-large-wrap" style="background:#090e1a; border:1.5px solid #38bdf8; border-radius:11px; padding:10px; margin-bottom:12px; text-align:center;">
@@ -190,7 +206,7 @@
       const box = document.getElementById(boxId);
       if (!box) return;
       const mode = modeFn();
-      const meta = SS_EXAMPLE_IMG_META[mode];
+      const meta = SS_EXAMPLE_IMG_META[getActiveExampleKey(mode)];
       if (!meta) return;
       let exRow = box.querySelector('.ss-inline-ex-row');
       if (!exRow) {
@@ -329,6 +345,13 @@
         parts.push(mkSw('unitAutoMode', '위치 자동 인식 모드', SS_SCANNER.opts.unitAutoMode ? 'ON · 아이콘·순서 자동 인식' : 'OFF · 수동 시작~끝 지정 (돌파·각성만 스캔)', SS_SCANNER.opts.unitAutoMode));
       } else if (SS_SCANNER.mode === 'rune') {
         parts.push(mkSw('runeOwnedOnly', '보유 중인 룬만 표시 ON 촬영', SS_SCANNER.opts.runeOwnedOnly ? 'ON · 화면의 모든 룬을 보유로 인식' : 'OFF · 자물쇠/밝기로 자동 판별', SS_SCANNER.opts.runeOwnedOnly));
+      } else if (SS_SCANNER.mode === 'magicstone') {
+        const isDict = SS_SCANNER.opts.msScanSource === 'dict';
+        parts.push(`
+          <div style="grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:10px; border:1px solid #334155;">
+            <button type="button" class="seg-pill-btn ${isDict ? 'active' : ''}" onclick="setMsScanSource('dict')" style="padding:7px 6px; font-size:12px;">마법석 도감 스캔 (8×3 · 24칸 추천)</button>
+            <button type="button" class="seg-pill-btn ${!isDict ? 'active' : ''}" onclick="setMsScanSource('inventory')" style="padding:7px 6px; font-size:12px;">마법석 인벤토리 스캔 (4×2 · 8칸)</button>
+          </div>`);
       }
       optBox.innerHTML = parts.join('');
     }

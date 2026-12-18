@@ -872,8 +872,25 @@ window.calculateBestRuneLoadout = function () {
     }).join('') || `<div style="text-align:center; padding:24px; color:#94a3b8; background:#0f172a; border-radius:10px; border:1px dashed #334155;">위 목록에서 보유 중인 룬을 클릭해 주세요.</div>`;
   }
 
+  // 진단실 비교용은 마법석 제외 순수 10칸 룬 배율로 계산 (세팅 저장 후 유령 알림 방지)
+  let diagRuneOnlyLog10 = combinedLog10;
+  const _prevMsEnabled = msEnabled;
+  try {
+    msEnabled = false;
+    const baseArmorM = evaluateArmorCombo(finalArmor.slots, other7AllEternal, embTargetTier, neckJobPct);
+    const baseAccM   = findBestRingAndNeckWithMS(finalAcc.ring ? [finalAcc.ring] : [], finalAcc.neck ? [finalAcc.neck] : [], finalEmbAb.emblem?.tier || null, msCtx).mult;
+    const baseEmbM   = findBestEmblemAndAbyssWithMS(finalEmbAb.emblem ? [finalEmbAb.emblem] : [], finalEmbAb.abyss ? [finalEmbAb.abyss] : [], finalWeap.slots, msCtx).mult;
+    const baseWeapM  = evaluateWeaponComboWithMS(finalWeap.slots, true, msCtx).mult;
+    diagRuneOnlyLog10 = Math.log10(Math.max(1, baseArmorM))
+      + Math.log10(Math.max(1, baseAccM))
+      + Math.log10(Math.max(1, baseEmbM))
+      + Math.log10(Math.max(1, baseWeapM));
+  } finally {
+    msEnabled = _prevMsEnabled;
+  }
+
   window._latestBestRuneEval = {
-    log10: combinedLog10,
+    log10: diagRuneOnlyLog10,
     slots: {
       armor_top: finalArmor.slots[0]?.id || null,
       armor_mid: finalArmor.slots[1]?.id || null,
@@ -1148,18 +1165,22 @@ function renderMsModalContent() {
            ondragover="event.preventDefault(); this.classList.add('is-dragover');"
            ondragleave="this.classList.remove('is-dragover');"
            ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('magicstone', event.dataTransfer.files, 'ss_inline_status_ms');">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:9px; border:1px solid #334155; margin-bottom:9px;">
+          <button type="button" class="seg-pill-btn ${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? 'active' : ''}" onclick="setMsScanSource('dict')" style="padding:6px 5px; font-size:11.5px;">마법석 도감 스캔 (8×3 · 24칸)</button>
+          <button type="button" class="seg-pill-btn ${(window.SS_SCANNER && SS_SCANNER.opts.msScanSource === 'inventory') ? 'active' : ''}" onclick="setMsScanSource('inventory')" style="padding:6px 5px; font-size:11.5px;">인벤토리 스캔 (4×2 · 8칸)</button>
+        </div>
         <div class="ss-inline-top">
           <div style="flex:1; min-width:210px;">
-            <strong style="font-size:13px; color:#ffffff;">[심연 장비 ▸ 마법석 ▸ ALL 탭] 스샷을 올리면 8칸을 자동 판별합니다</strong>
-            <div style="font-size:11px; color:#94a3b8; margin-top:2px;">우측 4열×2줄 보유 리스트를 위에서 아래로 스크롤하며 여러 장을 한 번에 올리세요.</div>
+            <strong style="font-size:13px; color:#ffffff;">${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 스샷을 올리면 24칸(8×3)을 자동 판별합니다' : '[심연 장비 ▸ 마법석 ▸ ALL 탭] 스샷을 올리면 8칸(4×2)을 자동 판별합니다'}</strong>
+            <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? '룬 사전과 동일하게 8열×3줄 화면을 여러 장 올리면 자물쇠(미보유)는 자동 스킵되고 최고 등급만 반영됩니다.' : '우측 4열×2줄 보유 리스트를 위에서 아래로 스크롤하며 여러 장을 한 번에 올리세요.'}</div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <input type="file" id="ss_inline_file_ms" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('magicstone', this.files, 'ss_inline_status_ms'); this.value='';">
             <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_ms').click()" style="padding:7px 12px;">마법석 스샷 업로드</button>
           </div>
         </div>
-            <div class="ss-inline-status" id="ss_inline_status_ms"></div>
-        </div>`;
+        <div class="ss-inline-status" id="ss_inline_status_ms"></div>
+      </div>`;
         if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
     }
 }
@@ -1567,6 +1588,7 @@ function ssExtractMsNameOcrCanvas(imgObj, cell, cardW) {
 }
 
 async function scanMagicStoneImages(imgObjs) {
+  const isDictMode = (typeof SS_SCANNER !== 'undefined' && SS_SCANNER.opts.msScanSource === 'dict');
   const korWorker = await ssGetOcrWorker('kor');
   const foundMap = new Map();
   const debugCanvases = [];
@@ -1597,10 +1619,32 @@ async function scanMagicStoneImages(imgObjs) {
   };
 
   for (let fi = 0; fi < imgObjs.length; fi++) {
-    setScannerProgress(16 + (fi / imgObjs.length) * 78, `마법석 인벤토리 분석 중 (${fi + 1}/${imgObjs.length}장)`, '모달 락온 + 4열×2줄(8칸) + 이름 OCR + 7등급 판별');
+    setScannerProgress(
+      16 + (fi / imgObjs.length) * 78,
+      `마법석 ${isDictMode ? '도감(8×3)' : '인벤토리(4×2)'} 분석 중 (${fi + 1}/${imgObjs.length}장)`,
+      isDictMode ? '룬 사전 방식 8열 락온 + 자물쇠 판별 + 이름 OCR + 7등급 판별' : '모달 락온 + 4열×2줄(8칸) + 이름 OCR + 7등급 판별'
+    );
     const imgObj = imgObjs[fi];
-    const det = ssDetectMs4x2Cards(imgObj);
-    const cells = det.cells;
+
+    let cells = [], cardW = 0;
+    if (isDictMode) {
+      const tb = ssTrimLetterbox(imgObj);
+      const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.20;
+      const rb = isFullLandscape
+        ? ssDetectRuneListBounds(imgObj, tb)
+        : { roiX1: 0.01, roiX2: 0.99, roiY1: 0.01, roiY2: 0.99 };
+      const grid = ssDetectPeriodicGrid(imgObj, {
+        roiX1: rb.roiX1, roiX2: rb.roiX2, roiY1: rb.roiY1, roiY2: rb.roiY2,
+        nCols: 8, cardFillRatio: 0.86, rowThresh: 0.22,
+        minH_ratio: 0.82, maxH_ratio: 1.52, squareCard: true, squareAspect: 1.0, estRowH_ratio: 1.26
+      });
+      cells = grid.cells;
+      cardW = grid.cardW || (cells[0]?.w || 64);
+    } else {
+      const det = ssDetectMs4x2Cards(imgObj);
+      cells = det.cells;
+      cardW = det.cardW;
+    }
     if (!cells.length) continue;
 
     const dbgBoxes = [];
@@ -1609,22 +1653,45 @@ async function scanMagicStoneImages(imgObjs) {
       const botGlow = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.14, cell.y + cell.h * 0.72, cell.x + cell.w * 0.86, cell.y + cell.h * 0.94, 2);
       const center  = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.26, cell.y + cell.h * 0.22, cell.x + cell.w * 0.74, cell.y + cell.h * 0.72, 2);
 
+      // 도감 모드: 룬 사전과 동일하게 자물쇠/어두운 미보유 칸 자동 스킵
+      if (isDictMode) {
+        const overall = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.10, cell.y + cell.h * 0.10, cell.x + cell.w * 0.90, cell.y + cell.h * 0.90, 2);
+        const lockCtr = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.34, cell.y + cell.h * 0.22, cell.x + cell.w * 0.66, cell.y + cell.h * 0.58, 1);
+        const isLocked = (overall.v < 0.44 || (overall.v < 0.54 && lockCtr.whiteRatio > 0.045));
+        if (isLocked) {
+          dbgBoxes.push({ ...cell, color: '#64748b', label: '🔒' });
+          continue;
+        }
+      }
+
       const tier = ssClassifyMsGrade(border, botGlow);
       const partHint = ssClassifyMsPartHint(center);
 
       let matched = null;
       try {
-        const ocrCv1 = ssExtractMsNameOcrCanvas(imgObj, cell, det.cardW);
-        if (ocrCv1) {
-          const r1 = await korWorker.recognize(ocrCv1);
+        if (isDictMode) {
+          const nameCv1 = ssCropTextForOcr(imgObj, cell.x - 4, cell.y + cell.h + 1, cell.w + 8, Math.round(cell.h * 0.32), 3, 145);
+          const r1 = await korWorker.recognize(nameCv1);
           matched = matchMsByName(r1?.data?.text || '', partHint);
-        }
-        // 1차 실패 시 룬 사전 방식 고정밀 이진화 폴백 1회 추가
-        if (!matched) {
-          const padX = Math.max(8, Math.round(det.cardW * 0.08));
-          const ocrCv2 = ssCropTextForOcr(imgObj, cell.x - padX, cell.y + cell.h + 2, det.cardW + padX * 2, Math.round(det.cardW * 0.30), 3, 145);
-          const r2 = await korWorker.recognize(ocrCv2);
-          matched = matchMsByName(r2?.data?.text || '', partHint);
+          if (!matched) {
+            const nameCv2 = ssExtractMsNameOcrCanvas(imgObj, cell, cardW);
+            if (nameCv2) {
+              const r2 = await korWorker.recognize(nameCv2);
+              matched = matchMsByName(r2?.data?.text || '', partHint);
+            }
+          }
+        } else {
+          const ocrCv1 = ssExtractMsNameOcrCanvas(imgObj, cell, cardW);
+          if (ocrCv1) {
+            const r1 = await korWorker.recognize(ocrCv1);
+            matched = matchMsByName(r1?.data?.text || '', partHint);
+          }
+          if (!matched) {
+            const padX = Math.max(8, Math.round(cardW * 0.08));
+            const ocrCv2 = ssCropTextForOcr(imgObj, cell.x - padX, cell.y + cell.h + 2, cardW + padX * 2, Math.round(cardW * 0.30), 3, 145);
+            const r2 = await korWorker.recognize(ocrCv2);
+            matched = matchMsByName(r2?.data?.text || '', partHint);
+          }
         }
       } catch (e) {}
 
@@ -1647,21 +1714,6 @@ async function scanMagicStoneImages(imgObjs) {
   const orderIdx = new Map(MAGIC_STONE_DB.map((m, i) => [m.id, i]));
   const items = Array.from(foundMap.values()).sort((a, b) => (orderIdx.get(a.ms.id) ?? 999) - (orderIdx.get(b.ms.id) ?? 999));
   return { type: 'magicstone', items, debugCanvases };
-}
-
-function ssEditMsResult(idx, field, val) {
-  const it = SS_SCANNER.results?.items[idx];
-  if (!it) return;
-  if (field === 'id') {
-    const m = MS_BY_ID.get(val);
-    if (m) {
-      it.ms = m;
-      if (m.kind === 'ded' && MS_TIER_RANK[it.tier] < MS_TIER_RANK.unique) it.tier = 'unique';
-    }
-  } else if (field === 'tier') {
-    it.tier = val;
-  }
-  renderScannerReviewStep();
 }
 
 // 스펙 코드 초압축 직렬화/복원 헬퍼
