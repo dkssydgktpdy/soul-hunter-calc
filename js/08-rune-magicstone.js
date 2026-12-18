@@ -659,7 +659,7 @@ function findBestWeapon3WithMS(ownedWeapons, unlockedFlags, msCtx) {
 }
 
 // ==================== 기존 calculateBestRuneLoadout 래핑 (마법석 ON/OFF 100% 호환) ====================
-const _origCalculateBestRuneLoadout = (typeof calculateBestRuneLoadout === 'function') ? calculateBestRuneLoadout : null;
+const _origCalculateBestRuneLoadout = (typeof window.calculateBestRuneLoadout === 'function') ? window.calculateBestRuneLoadout : null;
 
 function renderMsSlotBadgeHtml(msPick) {
   if (!msPick) return '';
@@ -674,7 +674,7 @@ function renderMsSlotBadgeHtml(msPick) {
   </div>`;
 }
 
-function calculateBestRuneLoadout() {
+window.calculateBestRuneLoadout = function () {
   ensureRuneMagicStoneUI();
   updateMsSummaryCardUI();
 
@@ -892,32 +892,8 @@ function calculateBestRuneLoadout() {
 
 // ==================== 마법석 인벤토리 & 조건 설정 모달 UI ====================
 function ensureRuneMagicStoneUI() {
-  // 1) 룬 착용 도우미 STEP 02 아래에 [마법석 보유 & 조건 설정] 액션 카드 삽입
-  const runeCondCard = document.querySelector('#newbie_rune_view .cond-action-card');
-  if (runeCondCard && !document.getElementById('ms_action_card_entry')) {
-    const cardHtml = `
-      <div id="ms_action_card_entry" class="cond-action-card" onclick="openMsInventoryModal()" style="margin-bottom:10px; border:1.5px solid #a855f7; background:linear-gradient(145deg, rgba(147,51,234,0.16) 0%, #0f172a 72%);">
-        <div class="cond-action-head" style="flex-wrap:wrap;">
-          <div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
-              <span class="mini-tag" style="background:linear-gradient(135deg,#7c3aed,#9333ea); border:1px solid #d8b4fe; color:#fff; font-size:10px; padding:2px 7px; border-radius:6px;">NEW · 불멸 룬 전용</span>
-              <span style="font-size:13.5px; font-weight:900; color:#ffffff;">마법석 보유 &amp; 10칸 동시 최적화 (64종)</span>
-            </div>
-            <div style="font-size:11px; color:#e9d5ff;">보유 최고 등급 1클릭 입력 또는 인벤토리 스샷 스캔 ➔ 마녀·명황·낮밤 페널티 해제 &amp; 종결 역전 자동 계산</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-            <div id="ms_enable_ios_sw" class="deck-top-sw is-blue is-on" onclick="toggleMsEnabled()">
-              <span>마법석 반영</span>
-              <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
-            </div>
-            <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner('magicstone')" style="padding:6px 10px;">마법석 스샷 스캔</button>
-            <span class="cond-action-cta" onclick="openMsInventoryModal()" style="background:linear-gradient(135deg,#8b5cf6,#6366f1); border-color:#ddd6fe;"><span>마법석 편집 ➔</span></span>
-          </div>
-        </div>
-        <div class="cond-summary-chips" id="ms_summary_chips"><span class="cond-chip">마법석 미등록 (기본 룬 배율 기준)</span></div>
-      </div>`;
-    runeCondCard.insertAdjacentHTML('afterend', cardHtml);
-  }
+  const oldCard = document.getElementById('ms_action_card_entry');
+  if (oldCard) oldCard.remove();
 
   // 2) 마법석 편집 & 조건 모달 생성 (1회)
   if (!document.getElementById('ms_inv_modal_overlay')) {
@@ -1148,7 +1124,11 @@ function renderMsModalContent() {
     step3MsPanel.innerHTML = `
       <div class="part-panel-box">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <div id="ms_enable_ios_sw" class="deck-top-sw is-blue ${msEnabled ? 'is-on' : ''}" onclick="toggleMsEnabled()">
+              <span>마법석 반영</span>
+              <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+            </div>
             <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('unique')">전부 특급</button>
             <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('legend')">전부 전설</button>
             <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('mythic')">전부 신화</button>
