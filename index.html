@@ -65,7 +65,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="소헌키 툴">
 
-  <link rel="stylesheet" href="css/main.css?v=14.0.6">
+  <link rel="stylesheet" href="css/main.css?v=15.0.0">
 </head>
 
 
@@ -177,7 +177,7 @@
             <h1 style="margin:0; font-size:26px; text-shadow:0 2px 12px rgba(14, 165, 233, 0.45), 0 2px 6px rgba(0,0,0,0.6);">❄️ 소헌키 종합 시뮬레이터 &amp; 공략 툴</h1>
           </div>
           <div class="author-tag">
-            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.14.0.0</strong>
+            기획 및 제작: <strong>29서버 겨울눈사람</strong> | 네이버 라운지 배포 버전 <strong>v.15.0.0</strong>
           </div>
 
           <!-- 카카오페이 후원 팝오버 위젯 -->
@@ -366,80 +366,76 @@
       <div class="global-omni-dropdown" id="global_omni_dropdown"></div>
     </div>
 
-    <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-      <button type="button" onclick="openMasterInventoryModal()" style="
-        background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
-        border: 2px solid #38bdf8;
-        color: #ffffff;
-        font-size: 14.5px;
-        font-weight: 900;
-        padding: 11px 22px;
-        border-radius: 14px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45), 0 0 16px rgba(99, 102, 241, 0.4);
-        transition: all 0.2s ease;
-      " onmouseover="this.style.transform='translateY(-2px) scale(1.02)'; this.style.borderColor='#fde047';"
-        onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.borderColor='#38bdf8';">
-        <span style="font-size: 19px;">🎒</span>
-        <span>내 통합 인벤토리 &amp; 스펙 코드 열기</span>
-      </button>
-
-      <div id="main_banner_slot_switcher" class="main-banner-slot-box">
-        <span style="font-size:12px; font-weight:900; color:#7dd3fc; padding-left:4px;">👥 슬롯:</span>
-        <div class="slot-switcher-bar" style="min-width:210px;">
-          <button type="button" class="slot-pill-btn active" id="banner_slot_btn_1" onclick="switchAccountSlot(1)" style="font-size:12px; padding:6px 8px;">1. 본계정</button>
-          <button type="button" class="slot-pill-btn" id="banner_slot_btn_2" onclick="switchAccountSlot(2)" style="font-size:12px; padding:6px 8px;">2. 부계정</button>
-          <button type="button" class="slot-pill-btn" id="banner_slot_btn_3" onclick="switchAccountSlot(3)" style="font-size:12px; padding:6px 8px;">3. 3계정</button>
-        </div>
-        <button type="button" onclick="renameActiveAccountSlot()" style="background:#1e293b; border:1px solid #fde047; color:#fef08a; font-size:11.5px; font-weight:800; padding:6px 8px; border-radius:8px; cursor:pointer;" title="현재 슬롯 이름 변경">✏️</button>
-      </div>
-    </div>
-
-    <!-- 내 세팅 진단 & 스테이지 돌파 예측기 독립 진입 버튼 -->
-    <div class="stage-diag-entry-wrap">
+    <div class="top-quick-hub-grid">
+      <!-- 1칸: 세팅 진단실 -->
       <button type="button" id="stage_diag_entry_btn" class="stage-diag-entry-btn" onclick="openStageDiagView()">
-        <div style="display:flex; align-items:center; gap:12px; text-align:left;">
-          <div style="width:42px; height:42px; border-radius:11px; background:radial-gradient(circle, rgba(52,211,153,0.32) 0%, #0b1120 100%); border:1.5px solid #6ee7b7; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <div class="tqh-card-top">
+          <div class="tqh-icon-box is-diag">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
               <circle cx="14" cy="14" r="10.5" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="4 2.5"/>
               <circle cx="14" cy="14" r="5.5" stroke="#38bdf8" stroke-width="1.6"/>
               <path d="M14 2.5V6M14 22V25.5M2.5 14H6M22 14H25.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
               <circle cx="14" cy="14" r="2.2" fill="#fde047"/>
             </svg>
           </div>
-          <div>
-            <div style="font-size:15px; font-weight:900; color:#ffffff; letter-spacing:-0.2px;">내 세팅, 고칠 게 있을까? <span style="color:#6ee7b7; font-size:13px;">(스테이지 돌파 &amp; 세팅 비교 진단)</span></div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">막힌 스테이지 ➔ 목표 필요 배율 계산 · 내 현재 룬/소울/특성 vs 추천 비교 및 예상 도달 예측</div>
-          </div>
+          <span id="diag_entry_badge" class="diag-entry-badge">진단실 ➔</span>
         </div>
-        <span id="diag_entry_badge" class="diag-entry-badge">진단실 열기 ➔</span>
+        <div class="tqh-card-txt">
+          <div class="tqh-title">내 세팅, 고칠 게 있을까?</div>
+          <div class="tqh-sub">돌파 배율 · 세팅 비교 진단</div>
+        </div>
       </button>
-    </div>
 
-    <!-- 스크린샷 자동 스캐너 (BETA) 메인 진입 배너 -->
-    <div class="ss-home-entry-wrap">
+      <!-- 2칸: 스크린샷 자동 스캐너 -->
       <button type="button" class="ss-home-entry-btn" onclick="openScreenshotScanner('skill')">
-        <div style="display:flex; align-items:center; gap:12px; text-align:left;">
-          <div style="width:42px; height:42px; border-radius:11px; background:radial-gradient(circle, rgba(56,189,248,0.32) 0%, #0b1120 100%); border:1.5px solid #7dd3fc; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <div class="tqh-card-top">
+          <div class="tqh-icon-box is-scan">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
               <path d="M4 9V6.5C4 5.1 5.1 4 6.5 4H9M19 4H21.5C22.9 4 24 5.1 24 6.5V9M24 19V21.5C24 22.9 22.9 24 21.5 24H19M9 24H6.5C5.1 24 4 22.9 4 21.5V19" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
               <line x1="6" y1="14" x2="22" y2="14" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
               <rect x="9.5" y="9.5" width="9" height="9" rx="2" stroke="#38bdf8" stroke-width="1.5"/>
             </svg>
           </div>
-          <div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="font-size:14.5px; font-weight:900; color:#ffffff; letter-spacing:-0.2px;">스크린샷으로 내 스펙 자동 입력하기</span>
-              <span class="ss-beta-pill">BETA</span>
-            </div>
-            <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">스킬·영웅(자동 인식 / 수동 시작·끝 지정) · 룬 사전 · 코어 도감 · 보유 보석 스캔 · 서버 전송 없음</div>
-          </div>
+          <span class="ss-beta-pill">BETA</span>
+          <span class="diag-entry-badge" style="margin-left:auto;">스캐너 ➔</span>
         </div>
-        <span class="diag-entry-badge">스캐너 열기 ➔</span>
+        <div class="tqh-card-txt">
+          <div class="tqh-title">스크린샷 스펙 자동 입력</div>
+          <div class="tqh-sub">스킬·영웅·룬·마법석·코어·보석</div>
+        </div>
       </button>
+
+      <!-- 3칸: 내 통합 인벤토리 & 스펙 코드 -->
+      <button type="button" class="top-inv-main-btn" onclick="openMasterInventoryModal()">
+        <div class="tqh-card-top">
+          <div class="tqh-icon-box is-inv">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <rect x="5" y="9" width="18" height="14" rx="3.5" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.8"/>
+              <path d="M10 9V7C10 5.3 11.3 4 13 4H15C16.7 4 18 5.3 18 7V9" stroke="#fde047" stroke-width="1.8"/>
+              <path d="M5 14.5H23" stroke="#7dd3fc" stroke-width="1.6"/>
+              <rect x="12" y="13" width="4" height="3.5" rx="1" fill="#fde047"/>
+            </svg>
+          </div>
+          <span class="tqh-inv-pill">열기 ➔</span>
+        </div>
+        <div class="tqh-card-txt">
+          <div class="tqh-title">통합 인벤토리 &amp; 스펙 코드</div>
+          <div class="tqh-sub">전체 연동 · PC↔모바일 백업</div>
+        </div>
+      </button>
+
+      <!-- 4칸: 3슬롯 전환 -->
+      <div id="main_banner_slot_switcher" class="main-banner-slot-box top-slot-full-box">
+        <div class="tqh-slot-head">
+          <span class="tqh-slot-label">계정 슬롯 (자동 저장)</span>
+          <button type="button" class="tqh-rename-btn" onclick="renameActiveAccountSlot()" title="현재 슬롯 이름 변경">이름변경</button>
+        </div>
+        <div class="slot-switcher-bar" style="width:100%;">
+          <button type="button" class="slot-pill-btn active" id="banner_slot_btn_1" onclick="switchAccountSlot(1)" style="font-size:11.5px; padding:6px 4px;">1. 본계정</button>
+          <button type="button" class="slot-pill-btn" id="banner_slot_btn_2" onclick="switchAccountSlot(2)" style="font-size:11.5px; padding:6px 4px;">2. 부계정</button>
+          <button type="button" class="slot-pill-btn" id="banner_slot_btn_3" onclick="switchAccountSlot(3)" style="font-size:11.5px; padding:6px 4px;">3. 3계정</button>
+        </div>
+      </div>
     </div>
 
     <!-- ==================== 5. 상단 3대 메인 탭 ==================== -->
@@ -735,9 +731,9 @@
                 <span style="background:#422006; color:#fef08a; padding:1px 5px; border-radius:4px; font-size:10px; font-family:Georgia,serif;">IV</span><span>4차 전직</span>
               </div>
               <div class="minv-stepper-row">
-                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_job4_lv','job4Lv',-1,0,81)">-</button>
-                <input type="number" id="minv_job4_lv" class="minv-step-input" min="0" max="81" value="0" oninput="onMasterInvFieldChange('job4Lv', this.value)">
-                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_job4_lv','job4Lv',1,0,81)">+</button>
+                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_job4_lv','job4Lv',-1,0,85)">-</button>
+                <input type="number" id="minv_job4_lv" class="minv-step-input" min="0" max="85" value="0" oninput="onMasterInvFieldChange('job4Lv', this.value)">
+                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_job4_lv','job4Lv',1,0,85)">+</button>
               </div>
             </div>
             <div class="minv-growth-box">
@@ -2076,12 +2072,12 @@
             <div class="card" style="border-left: 4px solid #facc15;">
               <div class="card-title">
                 <span>4차 전직 재화 계산기 (종언의 정수 · 종언의 탑 전용)</span>
-                <span class="grade-badge grade-legend">Lv.0 ~ Lv.81 전체 반영 · 붉양님 데이터</span>
+                <span class="grade-badge grade-legend">Lv.0 ~ Lv.85 전체 반영 · 붉양님 데이터</span>
               </div>
               <p class="card-subtitle">현재 4차 전직 레벨과 목표 레벨을 입력하면 필요한 <strong>종언의 정수</strong>와 <strong>종언의 탑 열쇠</strong> 개수를 계산합니다. <small style="color:#fde047;">(※ 4차 전직 재화는 보물던전 미구현으로 종언의 탑 단독 계산)</small></p>
               <div class="grid-3" style="margin-bottom:14px;">
-                <div><label style="color:#fde047;">현재 4차 전직 레벨 (0~80)</label><input type="number" id="jc4_cur_lv" value="0" min="0" max="80" oninput="onGrowthLevelTyped('jc4_cur_lv', 0, 80)" style="font-weight:800; color:#fde047;"></div>
-                <div><label style="color:#34d399;">목표 4차 전직 레벨 (1~81)</label><input type="number" id="jc4_tar_lv" value="80" min="1" max="81" oninput="onGrowthLevelTyped('jc4_tar_lv', 1, 81)" style="font-weight:800; color:#fde047;"></div>
+                <div><label style="color:#fde047;">현재 4차 전직 레벨 (0~84)</label><input type="number" id="jc4_cur_lv" value="0" min="0" max="84" oninput="onGrowthLevelTyped('jc4_cur_lv', 0, 84)" style="font-weight:800; color:#fde047;"></div>
+                <div><label style="color:#34d399;">목표 4차 전직 레벨 (1~85)</label><input type="number" id="jc4_tar_lv" value="85" min="1" max="85" oninput="onGrowthLevelTyped('jc4_tar_lv', 1, 85)" style="font-weight:800; color:#fde047;"></div>
                 <div><label>현재 보유 중인 종언의 정수</label><input type="number" id="jc4_hold_ess" value="0" min="0" step="5000" oninput="calculateAllGrowthCalcs()"></div>
               </div>
               <div style="background:#0b1120; padding:14px; border-radius:12px; border:1px solid #334155;">
@@ -2094,7 +2090,7 @@
             <div class="card" style="margin-top:18px; padding:16px 18px;">
               <div class="accordion-item" id="acc_table_job4">
                 <div class="accordion-header" onclick="toggleNewbieAccordion('acc_table_job4')">
-                  <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">[4차 전직] 레벨별 필요 종언의 정수 전체 기준표 펼치기 (Lv.0 ~ 80 ➔ 81)</span></div>
+                  <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">[4차 전직] 레벨별 필요 종언의 정수 전체 기준표 펼치기 (Lv.0 ~ 84 ➔ 85)</span></div>
                 </div>
                 <div class="accordion-content"><div class="acc-scroll-box" id="jc4_table_container"></div></div>
               </div>
@@ -2110,8 +2106,8 @@
               </div>
               <p class="card-subtitle">현재 드래곤 레벨과 목표 레벨, 구간 내 <strong>승급(Lv.20 1.5만 / Lv.40 6만 / Lv.60 23.5만 / Lv.80 85만)</strong> 포함 여부를 선택하면 필요한 영혼과 열쇠를 계산합니다.</p>
               <div class="grid-3" style="margin-bottom:14px;">
-                <div><label style="color:#fbbf24;">📍 현재 드래곤 레벨 (1~64)</label><input type="number" id="drg_cur_lv" value="40" min="1" max="64" oninput="onGrowthLevelTyped('drg_cur_lv', 1, 64)" style="font-weight:800; color:#fde047;"></div>
-                <div><label style="color:#34d399;">🎯 목표 드래곤 레벨 (2~65)</label><input type="number" id="drg_tar_lv" value="60" min="2" max="65" oninput="onGrowthLevelTyped('drg_tar_lv', 2, 65)" style="font-weight:800; color:#fde047;"></div>
+                <div><label style="color:#7dd3fc;">🐉 현재 드래곤 레벨 (1~99)</label><input type="number" id="drg_cur_lv" value="40" min="1" max="99" oninput="onGrowthLevelTyped('drg_cur_lv', 1, 99)" style="font-weight:800; color:#fde047;"></div>
+                <div><label style="color:#34d399;">🎯 목표 드래곤 레벨 (2~100)</label><input type="number" id="drg_tar_lv" value="80" min="2" max="100" oninput="onGrowthLevelTyped('drg_tar_lv', 2, 100)" style="font-weight:800; color:#fde047;"></div>
                 <div><label>💰 현재 보유 중인 드래곤의 영혼</label><input type="number" id="drg_hold_soul" value="0" min="0" step="1000" oninput="calculateAllGrowthCalcs()"></div>
               </div>
               <div class="grid-3" style="background:#0b1120; padding:14px; border-radius:12px; border:1px solid #334155;">
@@ -3335,159 +3331,57 @@
             </div>
 
             <!-- STEP 3 -->
-            <div class="step-section-divider">
-              <span class="step-num-badge">STEP 03</span>
-              <span class="step-section-title">보유 중인 코어 선택</span>
-              <span class="step-section-sub">클릭 시 아래 추천 배치도가 자동 갱신됩니다</span>
+          <div class="step-section-divider">
+            <span class="step-num-badge">STEP 03</span>
+            <span class="step-section-title">보유 중인 룬 · 마법석 선택</span>
+            <span class="step-section-sub">클릭 시 아래 10칸 추천 배치도가 자동 계산됩니다</span>
+          </div>
+
+          <div class="radio-pill-group" id="rune_step3_mode_bar" style="margin-bottom:12px;">
+            <div class="radio-pill cat-skill selected" id="rune_step3_tab_rune" onclick="switchRuneStep3Mode('rune')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 룬 선택 (고대 · 영원 · 불멸)</div>
+            <div class="radio-pill tier-step-2" id="rune_step3_tab_ms" onclick="switchRuneStep3Mode('ms')" style="padding:10px 12px; font-size:13.5px; font-weight:900;">보유 마법석 선택 (64종 · 불멸 전용)</div>
+          </div>
+
+          <div id="rune_step3_panel_rune">
+            <div class="rune-tier-tabs">
+              <div class="rune-tier-tab active-ancient" id="rtab_ancient" onclick="switchRuneTierTab('ancient')">고대 등급 룬</div>
+              <div class="rune-tier-tab" id="rtab_eternal" onclick="switchRuneTierTab('eternal')">영원 등급 룬</div>
+              <div class="rune-tier-tab" id="rtab_immortal" onclick="switchRuneTierTab('immortal')">불멸 등급 룬</div>
             </div>
 
-            <div class="connect-tier-tabs">
-              <div class="connect-tier-tab active-ancient" id="sctab_ancient" onclick="switchConnectTierTab('ancient')"><span class="neon-orb orb-ancient"></span>고대 코어 (32P)</div>
-              <div class="connect-tier-tab" id="sctab_mythic" onclick="switchConnectTierTab('mythic')"><span class="neon-orb orb-mythic"></span>신화 코어 (28P)</div>
-              <div class="connect-tier-tab" id="sctab_legend" onclick="switchConnectTierTab('legend')"><span class="neon-orb orb-legend"></span>전설 코어 (20P)</div>
-              <div class="connect-tier-tab" id="sctab_unique" onclick="switchConnectTierTab('unique')"><span class="neon-orb orb-unique"></span>특급 코어 (16P)</div>
-              <div class="connect-tier-tab" id="sctab_advanced" onclick="switchConnectTierTab('advanced')"><span class="neon-orb orb-advanced"></span>상급 코어 (12P)</div>
+            <div class="search-input-wrapper">
+              <span class="search-icon-prefix">🔍</span>
+              <input type="text" id="rune_search_input" placeholder="찾으시는 룬 이름이나 옵션(예: 명황, 과성장, 양날검, 마녀)을 검색하세요 (자동 펼침)" oninput="filterRuneCards(this.value)">
             </div>
 
-            <div id="connect_accordion_container" class="accordion-group"></div>
+            <div id="rune_accordion_container" class="accordion-group"></div>
             <div class="step-section-divider">
               <span class="step-num-badge" style="border-color:#f59e0b; color:#fde047; background:#451a03;">STEP 3.1</span>
-              <span class="step-section-title">코어 도감 스크린샷 자동 스캔</span>
+              <span class="step-section-title">룬 사전 스크린샷 자동 스캔</span>
               <span class="ss-beta-pill">BETA</span>
             </div>
-            <div class="ss-inline-box" id="ss_inline_box_core"
+            <div class="ss-inline-box" id="ss_inline_box_rune"
                  ondragover="event.preventDefault(); this.classList.add('is-dragover');"
                  ondragleave="this.classList.remove('is-dragover');"
-                 ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('core', event.dataTransfer.files, 'ss_inline_status_core');">
+                 ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('rune', event.dataTransfer.files, 'ss_inline_status_rune');">
               <div class="ss-inline-top">
                 <div style="flex:1; min-width:210px;">
-                  <strong style="font-size:13px; color:#ffffff;">코어 도감 스샷을 올리면 보유 코어를 자동 체크합니다</strong>
-                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[소울커넥트 ▸ 코어 도감] 화면을 여러 장 올려도 한 번에 자동 병합됩니다.</div>
+                  <strong style="font-size:13px; color:#ffffff;">룬 사전(고대 · 영원 · 불멸) 스샷을 올리면 자물쇠로 보유 여부를 자동 판별합니다</strong>
+                  <div style="font-size:11px; color:#94a3b8; margin-top:2px;">[심연장비 ▸ 룬 사전 ▸ ALL 탭] 화면 여러 장을 한 번에 선택하거나 끌어다 놓으세요.</div>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="file" id="ss_inline_file_core" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('core', this.files, 'ss_inline_status_core'); this.value='';">
-                  <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_core').click()" style="padding:7px 12px;">코어 스샷 업로드</button>
+                  <input type="file" id="ss_inline_file_rune" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('rune', this.files, 'ss_inline_status_rune'); this.value='';">
+                  <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_rune').click()" style="padding:7px 12px;">룬 스샷 업로드</button>
                 </div>
               </div>
-              <div class="ss-inline-status" id="ss_inline_status_core"></div>
+              <div class="ss-inline-status" id="ss_inline_status_rune"></div>
             </div>
           </div>
 
-          <div class="card" style="border-left: 4px solid #06b6d4;">
-            <div class="card-title">
-              <span>👑 소울커넥트 최고 배율 추천 배치도 (시계방향 1~6번 슬롯)</span>
-              <span class="grade-badge grade-ancient" id="connect_owned_count_badge">총 보유 선택: 0개</span>
-            </div>
-            <p class="card-subtitle">슬롯 해금 순서는 시계방향으로 <strong>[1번(기본) ➔ 2번(기본) ➔ 3번(300-1) ➔ 4번(400-1) ➔ 5번(500-1) ➔ 6번(800-1)]</strong>입니다.</p>
-            <div style="background:linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.28) 100%); border:2px solid #fbbf24; border-radius:12px; padding:12px 16px; margin-bottom:16px; font-size:13.5px; color:#fef08a; font-weight:800; text-align:center;">
-              ✨ <strong style="color:#ffffff; text-decoration:underline;">[코어 장착 위치 중요 안내]</strong> 소울커넥트 코어는 <strong style="color:#34d399;">어느 위치(1~6번 슬롯 중 아무 칸)에 장착하든 대미지 배율과 효과가 100% 동일</strong>합니다!
-            </div>
-
-            <div id="sc_diff_summary_bar" class="diff-summary-banner"></div>
-
-            <div class="connect-hex-stage">
-              <div class="connect-hex-row"><div id="sc_slot_6" class="connect-slot-card"></div><div id="sc_slot_1" class="connect-slot-card"></div></div>
-              <div class="connect-hex-row mid-row">
-                <div id="sc_slot_5" class="connect-slot-card"></div>
-                <div class="connect-center-emblem">
-                  <svg width="120" height="120" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 0 16px rgba(168,85,247,0.65));">
-                    <circle cx="18" cy="18" r="13.5" stroke="#7e22ce" stroke-width="1.8" fill="rgba(168,85,247,0.22)"/>
-                    <path d="M18 2L19.6 5.2L16.4 5.2L18 2ZM18 34L19.6 30.8L16.4 30.8L18 34ZM2 18L5.2 16.4L5.2 19.6L2 18ZM34 18L30.8 16.4L30.8 19.6L34 18ZM6.5 6.5L9.5 8L8 9.5L6.5 6.5ZM29.5 6.5L28 9.5L26.5 8L29.5 6.5ZM6.5 29.5L8 26.5L9.5 28L6.5 29.5ZM29.5 29.5L26.5 28L28 26.5L29.5 29.5Z" fill="#6d28d9"/>
-                    <circle cx="18" cy="18" r="9.5" fill="url(#scBodyG)" stroke="#6d28d9" stroke-width="1.3"/>
-                    <path d="M18 8.5C13.5 8.5 12.5 14 16 17C19.5 20 20 25.5 15.5 27.2C21.5 27.5 26.5 23 26.5 17.5C26.5 12.5 22.5 8.5 18 8.5Z" fill="#9333ea" fill-opacity="0.48"/>
-                    <circle cx="14.2" cy="15.2" r="1.4" fill="#581c87"/><circle cx="21.2" cy="15.2" r="1.4" fill="#581c87"/>
-                    <path d="M18 12.2L19.5 16.2L23.5 17.8L19.5 19.4L18 23.4L16.5 19.4L12.5 17.8L16.5 16.2L18 12.2Z" fill="#ffffff" stroke="#6d28d9" stroke-width="1"/>
-                    <ellipse cx="18" cy="18.5" rx="15" ry="4.2" transform="rotate(-18 18 18.5)" stroke="#ffffff" stroke-width="2" fill="none"/>
-                    <ellipse cx="18" cy="18.5" rx="15" ry="4.2" transform="rotate(-18 18 18.5)" stroke="#9333ea" stroke-width="0.9" fill="none"/>
-                  </svg>
-                </div>
-                <div id="sc_slot_2" class="connect-slot-card"></div>
-              </div>
-              <div class="connect-hex-row"><div id="sc_slot_4" class="connect-slot-card"></div><div id="sc_slot_3" class="connect-slot-card"></div></div>
-            </div>
-
-            <div class="result-dashboard" style="margin-top:18px;">
-              <div class="res-label">추천 코어 세팅 총합 대미지 배율 (보석 등록 시 보석 합연산 스탯 자동 반영)</div>
-              <div class="res-value" id="sc_grand_total_mult" style="font-size:30px; color:#38bdf8;">1배</div>
-              <div class="rune-mult-breakdown-list" id="sc_mult_breakdown"></div>
-            </div>
-
-            <div style="margin-top:22px;">
-              <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #334155;">📋 장착 슬롯별 포인트(P) 해금 효과 상세 리포트</h3>
-              <div id="sc_detail_report_list" style="display:flex; flex-direction:column; gap:8px;"></div>
-            </div>
-          </div>
+          <div id="rune_step3_panel_ms" style="display:none;"></div>
         </div>
 
-        <!-- 7. 유니온 세팅 도우미 -->
-        <div id="tab-union" class="tab-content" style="display:none;">
-          <div class="card" style="border-left: 4px solid #c084fc;">
-            <div class="card-title">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span> 유니온 세팅 도우미 (v.1.1.0)</span>
-                <span style="font-size:11px; background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.45); color:#fde047; padding:2px 8px; border-radius:12px; font-weight:700;">🔄 일부 신규 스킬·영웅 이미지는 순차 업데이트 중입니다</span>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner(currentUnionType || 'skill')">스샷 스캔</button>
-                <button type="button" onclick="openUnionGuideModal()" style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:800;">📊 점수표 &amp; 배치원리</button>
-                <button type="button" onclick="batchSetUnionTier(currentUnionType, 'mythic', 180, 10, 1)" style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">신화 일괄 1각·10돌</button>
-                <button type="button" onclick="batchSetUnionTier(currentUnionType, 'all', 120, 10, 0)" style="background:#334155; border:1px solid #64748b; color:#e2e8f0; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">전설·특급 일괄 10돌(Lv.120)</button>
-                <button type="button" onclick="resetUnionOwned(currentUnionType)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">초기화</button>
-              </div>
-            </div>
-
-            <div style="background:#131d33; padding:10px 14px; border-radius:12px; border:1.5px solid #334155; margin-bottom:14px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-                <label style="color:#38bdf8; margin:0; font-size:12.5px;">🚩 내 스테이지 진행도 클릭 (클릭 시 인게임 보드의 🔒 잠금이 즉시 풀립니다!)</label>
-                <span style="font-size:11px; color:#34d399; font-weight:800;">💾 설정 스펙 자동 저장</span>
-              </div>
-              <div id="union_stage_btns_container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap:5px;"></div>
-            </div>
-
-            <div class="union-ingame-window">
-              <div class="union-ingame-topbar">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:18px;">👥</span>
-                  <strong style="font-size:16px; color:#ffffff; letter-spacing:-0.3px;">편성 ▸ 유니온</strong>
-                  <span id="union_board_title" style="font-size:12.5px; color:#7dd3fc; font-weight:800; margin-left:4px;">[스킬 유니온]</span>
-                </div>
-                <div style="font-size:11.5px; color:#fde047; font-weight:700;">💡 보라색 특수칸(5➔1번 역순) &amp; 회색 일반칸(구간 컷 스왑) 자동 배치 완료</div>
-              </div>
-
-              <div id="union_diff_summary_bar" class="diff-summary-banner"></div>
-              
-              <div class="union-ingame-body">
-                <div class="union-left-nav">
-                  <div style="width:100%;">
-                    <div style="font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:6px; padding-left:4px;">🌐 유니온 탭</div>
-                    <button type="button" id="u_tab_btn_skill" class="union-nav-type-btn active" onclick="switchUnionType('skill')"><span>⚡</span><span>스킬</span></button>
-                    <button type="button" id="u_tab_btn_hero" class="union-nav-type-btn" onclick="switchUnionType('hero')"><span>🦸</span><span>영웅</span></button>
-                  </div>
-                  <div style="font-size:10.5px; color:#94a3b8; line-height:1.35; background:rgba(0,0,0,0.35); padding:6px; border-radius:6px;">
-                    • 일반(4칸): 합산 2,000점 만점<br>• 특수(1칸): 단독 500점 만점
-                  </div>
-                </div>
-                <div class="union-center-rows" id="union_ingame_rows_container"></div>
-                <div class="union-right-synergy-panel" id="union_right_synergy_panel"></div>
-              </div>
-            </div>
-
-            <div class="union-compact-mult-bar">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="background:#3b0764; border:1px solid #c084fc; color:#f3e8ff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px;">현재 탭 배율</span>
-                <strong id="union_current_tab_mult" style="font-size:17px; color:#38bdf8; font-weight:900;">1.00배</strong>
-              </div>
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.5px; color:#cbd5e1;">
-                <span>⚡ 스킬: <strong id="u_sum_skill_mult" style="color:#7dd3fc;">1.00배</strong></span>
-                <span>×</span>
-                <span>🦸 영웅: <strong id="u_sum_hero_mult" style="color:#fda4af;">1.00배</strong></span>
-                <span>=</span>
-                <span style="background:rgba(250,204,21,0.15); border:1px solid rgba(250,204,21,0.45); padding:3px 10px; border-radius:6px; color:#ffffff;">👑 통합 최종 곱연산: <strong id="u_sum_grand_mult" style="color:#fde047; font-size:14.5px;">1.00배</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" style="border-left: 4px solid #38bdf8;">
+        <div class="card" style="border-left: 4px solid #38bdf8;">
             <div class="card-title">
               <span id="union_roster_title">📋 보유 스킬 스펙 설정 (특급 · 전설 · 신화)</span>
               <span class="grade-badge grade-ancient" id="union_owned_cnt_badge">보유 등록: 0개</span>
@@ -4348,6 +4242,7 @@
         <button type="button" class="ss-mode-tab" data-ssmode="rune" onclick="switchScannerMode('rune')">룬 사전</button>
         <button type="button" class="ss-mode-tab" data-ssmode="core" onclick="switchScannerMode('core')">코어 도감</button>
         <button type="button" class="ss-mode-tab" data-ssmode="gem" onclick="switchScannerMode('gem')">보유 보석</button>
+        <button type="button" class="ss-mode-tab" data-ssmode="magicstone" onclick="switchScannerMode('magicstone')">마법석</button>
       </div>
 
       <!-- 모드별 촬영 가이드 & 옵션 토글 -->
@@ -4506,7 +4401,7 @@
   <!-- ==================== 6. 푸터 (길보길 분석실 & 방문자 카운터) ==================== -->
   <footer>
     <div style="margin-bottom: 12px;">
-      소울헌터키우기 네이버 라운지 전용 계산기 v.14.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
+      소울헌터키우기 네이버 라운지 전용 계산기 v.15.0.0 | 제작: <strong>29서버 겨울눈사람</strong>
     </div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; min-height: 36px; padding: 4px 0;">
       <button type="button" onclick="location.href='guild.html'"
@@ -4532,13 +4427,14 @@
     </div>
   </footer>
 
-<script src="js/01-core-storage.js?v=14.0.0"></script>
-  <script src="js/02-calcs.js?v=14.0.0"></script>
-  <script src="js/03-gear-helpers.js?v=14.0.7"></script>
-  <script src="js/04-guides-traits.js?v=14.0.1"></script>
-  <script src="js/05-diag-ency.js?v=14.0.1"></script>
-  <script src="js/06-deck-mcard-book.js?v=14.0.1"></script>
-  <script src="js/07-scanner-boot.js?v=14.0.0"></script>
+<script src="js/01-core-storage.js?v=15.0.0"></script>
+  <script src="js/02-calcs.js?v=15.0.0"></script>
+  <script src="js/03-gear-helpers.js?v=15.0.0"></script>
+  <script src="js/04-guides-traits.js?v=15.0.0"></script>
+  <script src="js/05-diag-ency.js?v=15.0.0"></script>
+  <script src="js/06-deck-mcard-book.js?v=15.0.0"></script>
+  <script src="js/08-rune-magicstone.js?v=15.0.0"></script>
+  <script src="js/07-scanner-boot.js?v=15.0.0"></script>
 </body>
 </html>
 

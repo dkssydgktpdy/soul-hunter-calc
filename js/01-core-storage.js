@@ -791,7 +791,10 @@
         transCheckState,
         basicTraitState,
         guardianBookSpecs,
-        guardianBookMeta
+        guardianBookMeta,
+        msEnabled: (typeof msEnabled !== 'undefined') ? msEnabled : true,
+        msOwnedMap: (typeof msOwnedMap !== 'undefined') ? msOwnedMap : {},
+        msCondState: (typeof msCondState !== 'undefined') ? msCondState : null
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -849,6 +852,9 @@
       if (state.basicTraitState) { basicTraitState = { ...basicTraitState, ...state.basicTraitState }; const btInp = document.getElementById('bt_char_lv_input'); if (btInp) btInp.value = String(basicTraitState.lv); }
       if (state.guardianBookSpecs) guardianBookSpecs = state.guardianBookSpecs;
       if (state.guardianBookMeta) guardianBookMeta = { ...guardianBookMeta, ...state.guardianBookMeta };
+      if (typeof state.msEnabled === 'boolean' && typeof msEnabled !== 'undefined') msEnabled = state.msEnabled;
+      if (state.msOwnedMap && typeof msOwnedMap !== 'undefined') msOwnedMap = { ...state.msOwnedMap };
+      if (state.msCondState && typeof msCondState !== 'undefined') msCondState = { ...createDefaultMsCondState(), ...state.msCondState };
 
       if (state.inputs) {
         Object.keys(state.inputs).forEach(id => {
@@ -933,7 +939,7 @@
     if (!isNaN(l1)) currentTrait1stLv = Math.max(1, Math.min(150, l1));
     if (!isNaN(l2)) currentTrait2ndLv = Math.max(1, Math.min(180, l2));
     if (!isNaN(l3)) currentTrait3rdLv = Math.max(0, Math.min(60, l3));
-    if (!isNaN(l4)) currentTrait4thLv = Math.max(0, Math.min(81, l4));
+    if (!isNaN(l4)) currentTrait4thLv = Math.max(0, Math.min(85, l4));
   }
 
   function refreshAllActiveViews() {
@@ -1011,6 +1017,7 @@
     basicTraitState = { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true };
     guardianBookSpecs = {};
     guardianBookMeta = { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 };
+    if (typeof msOwnedMap !== 'undefined') { msEnabled = true; msOwnedMap = {}; msCondState = createDefaultMsCondState(); }
 
     if (!skipRender) refreshAllActiveViews();
   }
@@ -1245,7 +1252,7 @@
       currentTrait3rdLv = lv;
       syncSoulConnectJobLv();
     } else if (fieldType === 'job4Lv') {
-      const lv = Math.max(0, Math.min(81, parseInt(val, 10) || 0));
+      const lv = Math.max(0, Math.min(85, parseInt(val, 10) || 0));
       const jc4Cur = document.getElementById('jc4_cur_lv');
       if (jc4Cur) jc4Cur.value = String(lv);
       currentTrait4thLv = lv;
@@ -1565,7 +1572,7 @@
         return `<div class="minv-mini-card ${isOwned ? 'owned' : ''}">
           <div style="display:flex; align-items:center; gap:6px;">
             ${u.img ? `<img src="${u.img}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;flex-shrink:0;" onerror="this.style.display='none';">` : ''}
-            <div style="min-width:0; flex:1;"><div style="font-size:12px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.name.split('(')[0]}</div><div style="font-size:10px; color:${isOwned?'#fde047':'#64748b'}; font-weight:800;">${curLabel}</div></div>
+            <div style="min-width:0; flex:1;"><div style="font-size:12px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ssGetCleanUnitName(u.name)}</div><div style="font-size:10px; color:${isOwned?'#fde047':'#64748b'}; font-weight:800;">${curLabel}</div></div>
           </div>
           <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:3px;">
             ${mkBtn('9돌',9,0)}${mkBtn('10돌',10,0)}${mkBtn('1각',10,1)}${mkBtn('2각',10,2)}${mkBtn('3각',10,3)}
@@ -1723,6 +1730,7 @@
       bt: s300.basicTraitState || null,
       gb: s300.guardianBookSpecs || null,
       gbm: s300.guardianBookMeta || null,
+      ms: (typeof packMagicStonesForCode === 'function') ? packMagicStonesForCode(s300.msOwnedMap, s300.msCondState, s300.msEnabled ?? true) : null,
       t2f: [s300.trait2SealAwk65 ?? true, s300.trait2Job1Lv80 ?? false],
       gm: compactGems,
       sn: slotName || '계정',
@@ -1780,7 +1788,14 @@
       mcardCondState: cs.mcc || { narita3: false, hcrit: false, idealSyn: false, jobTier: 3, chap: 800, scoreOverride: '' },
       basicTraitState: cs.bt || { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true },
       guardianBookSpecs: cs.gb || {},
-      guardianBookMeta: cs.gbm || { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 }
+      guardianBookMeta: cs.gbm || { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 },
+      ...(() => {
+        if (typeof unpackMagicStonesFromCode === 'function' && cs.ms) {
+          const u = unpackMagicStonesFromCode(cs.ms);
+          return { msEnabled: u.enabled, msOwnedMap: u.owned, msCondState: u.cond };
+        }
+        return {};
+      })()
     };
     const union = {
       unionUserSpecs: unionSpecsObj,

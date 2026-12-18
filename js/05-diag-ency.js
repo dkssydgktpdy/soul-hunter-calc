@@ -810,8 +810,8 @@
       btn.classList.add('has-alert');
       badge.classList.add('is-alert');
       const pred = predictStageFromDeltaLog10(stageDiagState.curC, stageDiagState.curS, rep.totalGainLog);
-      const gainTxt = rep.totalGainLog > 0.002 ? ` · +${pred.chGain.toFixed(1)}챕터 예상` : '';
-      badge.innerText = `추천 변경사항 발생 (${rep.changes.length}건${gainTxt}) ➔`;
+      const gainTxt = rep.totalGainLog > 0.002 ? ` · +${pred.chGain.toFixed(1)}챕터` : '';
+      badge.innerText = `변경 ${rep.changes.length}건${gainTxt} ➔`;
     } else {
       btn.classList.remove('has-alert');
       badge.classList.remove('is-alert');
@@ -1680,7 +1680,7 @@
     body.innerHTML = `${subTabs}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          ${mkLvInlineCtrl(4, currentTrait4thLv, 0, 80, 5)}
+          ${mkLvInlineCtrl(4, currentTrait4thLv, 0, 85, 5)}
           <span style="font-size:12px; color:#cbd5e1;">[${jMeta.c4}] ${isReaper ? '슬롯을 클릭해 장착 강타 링크를 선택하세요.' : (isLord ? '슬롯을 클릭해 연결할 [영웅 + 소울 링크]를 선택하세요.' : '슬롯을 클릭해 연결할 [스킬 + 소울 링크]를 선택하세요.')}</span>
         </div>
         <div style="display:flex; gap:6px;">
@@ -1708,7 +1708,7 @@
       const el = document.getElementById('jc3_cur_lv'); if (el) el.value = String(currentTrait3rdLv);
       const mv = document.getElementById('minv_job3_lv'); if (mv) mv.value = String(currentTrait3rdLv);
     } else if (step === 4) {
-      currentTrait4thLv = Math.max(0, Math.min(80, val));
+      currentTrait4thLv = Math.max(0, Math.min(85, val));
       const el = document.getElementById('jc4_cur_lv'); if (el) el.value = String(currentTrait4thLv);
       const mv = document.getElementById('minv_job4_lv'); if (mv) mv.value = String(currentTrait4thLv);
     }
@@ -1902,7 +1902,7 @@
 
       const unitCandidates = isLord
         ? ['화련', '청운', '자월', '칼리아', '카이렌', '모르반', '백운귀', '나리타', '카엘', '솔라리스', '이그니스', '제논', '다미안', '엘리시아', '플레어', '프레이야', '엘리제']
-        : ['블레이즈 이럽션', '플라즈마 이럽션', '어비스 이럽션', '플레어 필라', '볼트 스파이럴', '블랙 베일', '오버드라이브', '지옥불베기', '불벼락', '뇌전검무', '암흑붕괴', '그림자 포효', '환영나비', '엘리멘탈 차지', '크림슨 웨이브', '심판의 인장', '원소돌파'];
+        : ['블레이즈 이럽션', '플라즈마 이럽션', '어비스 이럽션', '플레어 필라', '볼트 스파이럴', '블랙 베일', '오버드라이브', '지옥불베기', '불벼락', '뇌전검무', '암흑붕괴', '불벼락(극)', '뇌전검무(극)', '암흑 붕괴(극)', '그림자 포효', '환영나비', '엘리멘탈 차지', '크림슨 웨이브', '심판의 인장', '원소돌파'];
       const iconMap = isLord ? HERO_ICON_MAP : SKILL_ICON_MAP;
       const unitBtnsHtml = unitCandidates.map(u => {
         const isSelU = diagPickerCtx.selectedSkill === u;

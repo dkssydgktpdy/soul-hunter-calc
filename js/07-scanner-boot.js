@@ -39,6 +39,10 @@
     gem: {
       title: '소울커넥트 보유 보석 스캔 (2열 × 4줄 총 8개 · 숫자 고정밀 OCR)',
       guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 보이도록</strong> 촬영해 주세요. 하급·중급은 자동 스킵되며, <strong>맨 밑 촬영 시 윗줄이 겹쳐도 중복 줄은 자동 제외</strong>됩니다.'
+    },
+    magicstone: {
+      title: '마법석 보유 인벤토리 스캔 (4열 보유창 추천 · 8열 사전도 자동 감지)',
+      guide: '<strong>[심연 장비 ▸ 마법석 ▸ ALL 탭]</strong>의 우측 4열 보유 리스트를 <strong>위쪽이 잘리지 않게</strong> 스크롤하며 촬영해 올려주세요. 등급·부위·이름을 자동 인식해 <strong>종류별 최고 등급</strong>만 깔끔하게 반영합니다.'
     }
   };
 
@@ -58,7 +62,7 @@
 
   function getScannerFullUnitCatalog(type) {
     const low = SS_FULL_UNIT_SEQ[type].map((x, i) => ({ uid:`low_${type}_${i}`, cleanName:x.name, grade:x.grade, attr:x.attr, isLow:true, img:'' }));
-    const allHi = getUnionCatalog(type).map(u => ({ ...u, cleanName: u.name.split('(')[0].trim(), isLow:false }));
+    const allHi = getUnionCatalog(type).map(u => ({ ...u, cleanName: ssGetCleanUnitName(u.name), isLow:false }));
     // 인게임 편성창 실제 순서: 특급 -> 전설 -> 신화 (정순!)
     const hiOrdered = [
       ...allHi.filter(u => u.grade === 'unique'),
@@ -69,7 +73,7 @@
   }
 
   function openScreenshotScanner(mode = 'skill') {
-    SS_SCANNER.mode = ['skill', 'hero', 'rune', 'core', 'gem'].includes(mode) ? mode : 'skill';
+    SS_SCANNER.mode = ['skill', 'hero', 'rune', 'core', 'gem', 'magicstone'].includes(mode) ? mode : 'skill';
     resetScannerToStep1(false);
     renderScannerModeHeader();
     document.getElementById('ss_scanner_modal_overlay').style.display = 'flex';
@@ -109,7 +113,8 @@
     hero:  { base: 'ss_example_hero',  label: '영웅 편성 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 뜨게 촬영해 주세요.' },
     rune:  { base: 'ss_example_rune',  label: '룬 사전 촬영 예시',   cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 촬영해 주세요. (신화 이하 자동 제외)' },
     core:  { base: 'ss_example_core',  label: '코어 도감 촬영 예시', cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 스크롤하며 촬영해 주세요.' },
-    gem:   { base: 'ss_example_gem',   label: '보유 보석 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' }
+    gem:        { base: 'ss_example_gem',        label: '보유 보석 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' },
+    magicstone: { base: 'ss_example_magicstone', label: '마법석 인벤토리 촬영 예시', cap: '[심연 장비 ▸ 마법석 ▸ ALL 탭] 우측 4열 보유 리스트를 스크롤하며 촬영해 주세요.' }
   };
 
   let _ssReturnToScannerAfterHelp = false;
@@ -176,7 +181,7 @@
   function injectInlineScannerExamples() {
     const map = [
       { boxId: 'ss_inline_box_rune',  modeFn: () => 'rune' },
-      { boxId: 'ss_inline_box_core',  modeFn: () => 'core' },
+      { boxId: 'ss_inline_box_ms',    modeFn: () => 'magicstone' },
       { boxId: 'ss_inline_box_gem',   modeFn: () => 'gem' },
       { boxId: 'ss_inline_box_union', modeFn: () => (currentUnionType || 'skill') },
       { boxId: 'ss_inline_box_deck',  modeFn: () => (deckHelperPref?.quickTab || 'skill') }
@@ -233,7 +238,8 @@
       hero:  '[영웅 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
       rune:  '[룬 사전] 스크린샷 스캐너 상세 사용법 (BETA)',
       core:  '[코어 도감] 스크린샷 스캐너 상세 사용법 (BETA)',
-      gem:   '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)'
+      gem:        '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)',
+      magicstone: '[마법석 인벤토리] 스크린샷 스캐너 상세 사용법 (BETA)'
     };
     document.getElementById('help_modal_title').innerText = titleMap[m] || '스크린샷 자동 스캐너 상세 사용법 (BETA)';
 
@@ -268,6 +274,11 @@
       guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
         <li>인게임 <strong>[소울커넥트 ▸ 코어 도감]</strong> 화면을 스크롤하며 찍어 올리세요.</li>
         <li>5등급 테두리 + 6색 구체로 OCR 없이 즉시 판별되며, 2개 중복 보유 코어는 검수 화면에서 <strong>[+중복]</strong>을 클릭해 표시하세요.</li>
+      </ul></div>`;
+    } else if (m === 'magicstone') {
+      guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
+        <li>인게임 <strong>[심연 장비 ▸ 마법석 ▸ ALL 탭]</strong>에서 우측 <strong>4열 × 2줄 (총 8개)</strong>가 위쪽·아래쪽 이름까지 온전히 보이도록 촬영해 주세요.</li>
+        <li>하단 한글 이름과 7등급 테두리·글로우 색상을 함께 분석해 <strong>종류별 최고 등급</strong>만 자동 반영합니다.</li>
       </ul></div>`;
     } else {
       guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
@@ -485,6 +496,7 @@
       else if (mode === 'rune') res = await scanRuneImages(imgObjs);
       else if (mode === 'skill' || mode === 'hero') res = await scanUnitImages(imgObjs, mode);
       else if (mode === 'gem') res = await scanGemImages(imgObjs);
+      else if (mode === 'magicstone') res = await scanMagicStoneImages(imgObjs);
 
       SS_SCANNER.results = res;
       SS_SCANNER.debugCanvases = res?.debugCanvases || [];
@@ -2707,6 +2719,7 @@
       else if (SS_SCANNER.mode === 'rune') res = await scanRuneImages(imgObjs);
       else if (SS_SCANNER.mode === 'skill' || SS_SCANNER.mode === 'hero') res = await scanUnitImages(imgObjs, SS_SCANNER.mode);
       else if (SS_SCANNER.mode === 'gem') res = await scanGemImages(imgObjs);
+      else if (SS_SCANNER.mode === 'magicstone') res = await scanMagicStoneImages(imgObjs);
 
       SS_SCANNER.results = res;
       SS_SCANNER.debugCanvases = res?.debugCanvases || [];
@@ -2764,7 +2777,7 @@
         : '';
 
       body.innerHTML = `${pageShiftHtml}<div class="ss-review-grid">${res.items.map((it, idx) => {
-        const opts = catalog.map(c => `<option value="${c.uid}" ${c.uid === it.unit.uid ? 'selected' : ''}>[${getGradeKrName(c.grade)}] ${c.name.split('(')[0]}</option>`).join('');
+        const opts = catalog.map(c => `<option value="${c.uid}" ${c.uid === it.unit.uid ? 'selected' : ''}>[${getGradeKrName(c.grade)}] ${ssGetCleanUnitName(c.name)}</option>`).join('');
         const warn = it.conf < 0.45;
         return `<div class="ss-rev-card ${warn ? 'is-warn' : ''}">
           <div style="display:flex; align-items:center; gap:7px;">
@@ -2810,6 +2823,29 @@
       return;
     }
 
+    if (res.type === 'magicstone') {
+      titleEl.innerText = `보유 마법석 ${res.items.length}종 인식 완료 (클릭하여 이름·최고 등급 보정 가능)`;
+      if (!res.items.length) {
+        body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 마법석이 없습니다. [심연 장비 ▸ 마법석 ▸ ALL 탭] 화면인지 확인해 주세요.</div>`;
+        return;
+      }
+      const partKr = { armor:'방어구', ring:'반지', neck:'목걸이', emblem:'엠블렘', abyss:'심연장식', weapon:'무기' };
+      body.innerHTML = `<div class="ss-review-grid">${res.items.map((it, idx) => {
+        const msOpts = MAGIC_STONE_DB.map(m => `<option value="${m.id}" ${m.id === it.ms.id ? 'selected' : ''}>[${partKr[m.part]}] ${m.name}</option>`).join('');
+        const tPool = it.ms.kind === 'common' ? MS_TIER_ORDER : ['unique', 'legend', 'mythic', 'ancient'];
+        const tOpts = tPool.map(t => `<option value="${t}" ${t === it.tier ? 'selected' : ''}>${MS_TIER_META[t].kr}</option>`).join('');
+        return `<div class="ss-rev-card ${it.conf < 0.55 ? 'is-warn' : ''}">
+          <div style="display:flex; align-items:center; gap:7px;">
+            ${it.cropUrl ? `<img src="${it.cropUrl}" class="ss-crop-mini" alt="마법석">` : ''}
+            <select onchange="ssEditMsResult(${idx},'id',this.value)" style="flex:1; min-width:0; padding:4px 6px; font-size:12px; font-weight:800;">${msOpts}</select>
+            <button type="button" onclick="ssRemoveResultItem(${idx})" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; border-radius:6px; padding:4px 7px; font-size:11px; font-weight:900; cursor:pointer;">✕</button>
+          </div>
+          <select onchange="ssEditMsResult(${idx},'tier',this.value)" style="padding:5px; font-size:12px; font-weight:900; color:${MS_TIER_META[it.tier]?.color || '#fde047'};">${tOpts}</select>
+        </div>`;
+      }).join('')}</div>`;
+      return;
+    }
+
     if (res.type === 'gem') {
       const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
       const ovTxt = res.overlapSkipped > 0 ? ` · 스크롤 겹침 ${res.overlapSkipped}개 자동 제외됨` : '';
@@ -2849,7 +2885,7 @@
     if (!it) return;
     if (field === 'uid') {
       const u = getUnionCatalog(SS_SCANNER.results.type).find(x => x.uid === val);
-      if (u) it.unit = { ...u, cleanName: u.name.split('(')[0].trim() };
+      if (u) it.unit = { ...u, cleanName: ssGetCleanUnitName(u.name) };
     } else if (field === 'brk') {
       it.brk = Math.max(0, Math.min(10, parseInt(val, 10) || 0));
       if (it.brk < 10) it.awk = 0;
@@ -2949,6 +2985,23 @@
       triggerAutoSave();
       closeScreenshotScanner();
       showGlobalCopyToast(`코어 도감 스캔 반영 완료 (보유 ${appliedCnt}개)!`, '소울커넥트 최고 배율 배치도가 자동 갱신되었습니다.');
+      return;
+    }
+
+    if (res.type === 'magicstone') {
+      if (!isMerge) msOwnedMap = {};
+      res.items.forEach(it => {
+        const prev = msOwnedMap[it.ms.id];
+        if (!prev || MS_TIER_RANK[it.tier] > MS_TIER_RANK[prev]) {
+          msOwnedMap[it.ms.id] = it.tier;
+        }
+        appliedCnt++;
+      });
+      msEnabled = true;
+      calculateBestRuneLoadout();
+      triggerAutoSave();
+      closeScreenshotScanner();
+      showGlobalCopyToast(`보유 마법석 ${appliedCnt}종 스캔 반영 완료!`, '불멸 룬 + 마법석 10칸 최적 배치도가 자동 갱신되었습니다.');
       return;
     }
 

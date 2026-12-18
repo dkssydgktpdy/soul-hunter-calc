@@ -3195,7 +3195,8 @@
     "보이드 펄스":"void", "썬더 오빗":"thunder_orb", "엘리멘탈 차지":"elem_ch",
     "플레어 필라":"flare_p", "볼트 스파이럴":"volt_sp", "블랙 베일":"black_v", "오버드라이브":"overdrive",
     "크림슨 웨이브":"wave", "플레임 펄스":"flame_p", "썬더 펄스":"thunder_p", "다크 펄스":"dark_pu",
-    "블레이즈 이럽션":"skill_blaze_irr", "플라즈마 이럽션":"skill_plasma_irr", "어비스 이럽션":"skill_abyss_irr"
+    "블레이즈 이럽션":"skill_blaze_irr", "플라즈마 이럽션":"skill_plasma_irr", "어비스 이럽션":"skill_abyss_irr",
+    "불벼락(극)":"skill_fire_light_ex", "뇌전검무(극)":"skill_light_sword_ex", "암흑 붕괴(극)":"skill_dark_des_ex"
   };
 
   const HERO_ICON_MAP = {
@@ -3208,7 +3209,7 @@
     "솔라리스":"solaris", "현묵":"hyunmuk", "이그니스":"ignis", "제논":"xenon", "다미안":"hero_damian",
     "아카네":"hero_akane", "데미나":"hero_demina", "오로라":"orora", "엘리":"hero_elli",
     "벨라트릭스":"hero_belatrix", "렌":"hero_len", "페이":"hero_pei", "나찰":"nachal",
-    "바토리":"batory", "키르케":"hero_kirke", "화련":"hero_hwaryun", "청운":"hero_chungun", "자월":"hero_zawall"
+    "바토리":"batory", "키르케":"hero_kirke", "화련":"hero_hwaryun", "청운":"hero_chungun", "자월":"hero_zawall", "현야":"hero_hyunya"
   };
 
   const SPIRIT_IMG_MAP = {
@@ -3299,13 +3300,19 @@
     }).join('');
   }
 
+  function ssGetCleanUnitName(raw) {
+    const s = (raw || '').trim();
+    if (s.includes('(극)')) return s;
+    return s.split('(')[0].trim();
+  }
+
   function getUnionCatalog(type) {
     const catObj = SUMMON_ITEMS[type] || {};
     const iconMap = type === 'skill' ? SKILL_ICON_MAP : HERO_ICON_MAP;
     const result = [];
     ['mythic', 'legend', 'unique'].forEach(g => {
       (catObj[g] || []).forEach((it, idx) => {
-        const cleanName = (it.name || '').split('(')[0].trim();
+        const cleanName = ssGetCleanUnitName(it.name);
         const mappedFile = iconMap[cleanName] || iconMap[it.name];
         result.push({ uid: `${type}_${g}_${idx}`, name: it.name || '', grade: g, maxScore: UNION_SCORE_TABLE[g].max, attr: it.attr || '', img: it.img || (mappedFile ? `images/${mappedFile}.png` : '') });
       });
@@ -3315,11 +3322,16 @@
 
   function getUnionSpecByName(type, targetName) {
     const catList = (SUMMON_ITEMS[type] && SUMMON_ITEMS[type].mythic) ? SUMMON_ITEMS[type].mythic : [];
-    const idx = catList.findIndex(it => it.name.includes(targetName) || targetName.includes(it.name.split('(')[0].trim()));
+    const norm = s => (s || '').replace(/\s+/g, '');
+    const tNorm = norm(targetName);
+    let idx = catList.findIndex(it => norm(ssGetCleanUnitName(it.name)) === tNorm || norm(it.name) === tNorm);
+    if (idx === -1 && !tNorm.includes('(극)')) {
+      idx = catList.findIndex(it => !it.name.includes('(극)') && (it.name.includes(targetName) || targetName.includes(ssGetCleanUnitName(it.name))));
+    }
     if (idx === -1) return { found: false, owned: false, lv: 0, brk: 0, awk: 0, score: 0, img: '' };
     const uid = `${type}_mythic_${idx}`;
     const itemMeta = catList[idx];
-    const cleanName = itemMeta.name.split('(')[0].trim();
+    const cleanName = ssGetCleanUnitName(itemMeta.name);
     const mappedFile = (type === 'skill' ? SKILL_ICON_MAP : HERO_ICON_MAP)[cleanName] || (type === 'skill' ? SKILL_ICON_MAP : HERO_ICON_MAP)[itemMeta.name];
     const imgUrl = itemMeta.img || (mappedFile ? `images/${mappedFile}.png` : '');
     const sp = (unionUserSpecs && unionUserSpecs[type]) ? unionUserSpecs[type][uid] : null;
@@ -3496,7 +3508,7 @@
         if (isOwned) spec.lv = curLv;
         const sc = isOwned ? getUnionUnitScore(u.grade, curLv, curBrk, curAwk) : 0;
         const awkTag = curAwk > 0 ? `·<span style="color:#f0abfc;">${curAwk}각</span>` : '';
-        const cleanName = u.name.split('(')[0].trim();
+        const cleanName = ssGetCleanUnitName(u.name);
         const safeClean = cleanName.replace(/'/g, "\\'");
         const tipB = isOwned ? curBrk : 10, tipA = isOwned ? curAwk : 3;
         const thumbHtml = u.img
@@ -3563,7 +3575,7 @@
     const imgHtml = unit.img
       ? `<img src="${unit.img}" alt="${unit.name}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:8.5px; color:#94a3b8; font-weight:800;">준비중</span>`
       : `<span style="font-size:8.5px; color:#94a3b8; font-weight:800;">준비중</span>`;
-    const cleanName = unit.name.split('(')[0].trim();
+    const cleanName = ssGetCleanUnitName(unit.name);
     const safeClean = cleanName.replace(/'/g, "\\'");
 
     return `<div class="union-slot-card deck-qcard-tip ${isSpecial ? 'special-slot' : `tier-${unit.grade}`}${diffCls}" style="cursor:pointer;"
@@ -3895,7 +3907,7 @@
       const snap = {};
       res.rowsData.forEach(row => {
         row.normalSlots.forEach((u, ci) => {
-          snap[`r${row.rowNum}_n${ci}`] = (row.unlocked && u) ? { uid: u.uid, name: u.name.split('(')[0], label: `${row.rowNum}줄 일반${ci+1}` } : null;
+          snap[`r${row.rowNum}_n${ci}`] = (row.unlocked && u) ? { uid: u.uid, name: ssGetCleanUnitName(u.name), label: `${row.rowNum}줄 일반${ci+1}` } : null;
         });
         snap[`r${row.rowNum}_sp`] = (row.unlocked && row.specialSlot) ? { uid: row.specialSlot.uid, name: row.specialSlot.name.split('(')[0], label: `${row.rowNum}줄 특수` } : null;
       });

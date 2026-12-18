@@ -406,6 +406,75 @@
     </table>`;
   }
 
+  const DUAL_KEY_SIM_STORAGE = 'shk_dual_key_sim_v1';
+  let dualKeySimHold = {};
+  try {
+    const rawSim = localStorage.getItem(DUAL_KEY_SIM_STORAGE);
+    if (rawSim) dualKeySimHold = JSON.parse(rawSim) || {};
+  } catch (e) {}
+
+  window._dualKeySimMeta = {};
+
+  function buildDualKeySimulatorHtml(simId, netNeed, labelA, unitA, rewA, colA, labelB, unitB, rewB, colB) {
+    window._dualKeySimMeta[simId] = { netNeed, labelA, unitA, rewA, colA, labelB, unitB, rewB, colB };
+    if (!dualKeySimHold[simId]) dualKeySimHold[simId] = { a: 0, b: 0 };
+    const hA = dualKeySimHold[simId].a || 0;
+    const hB = dualKeySimHold[simId].b || 0;
+    return `
+      <div class="dual-key-sim-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:13px; color:#7dd3fc;">보유 열쇠·소탕권 혼합 시뮬레이터 (${labelA} + ${labelB})</strong>
+          <span style="font-size:11px; color:#94a3b8;">한쪽 또는 양쪽 보유 수량을 입력하면 나머지 필요 개수를 계산합니다</span>
+        </div>
+        <div class="dual-key-sim-inputs">
+          <div>
+            <label style="font-size:11.5px; color:${colA}; margin-bottom:4px;">보유 중인 [${labelA}] (${unitA})</label>
+            <input type="number" min="0" value="${hA}" oninput="onDualKeySimInput('${simId}','a',this.value)" style="padding:7px 9px; font-size:13.5px; font-weight:800; color:${colA};">
+          </div>
+          <div>
+            <label style="font-size:11.5px; color:${colB}; margin-bottom:4px;">보유 중인 [${labelB}] (${unitB})</label>
+            <input type="number" min="0" value="${hB}" oninput="onDualKeySimInput('${simId}','b',this.value)" style="padding:7px 9px; font-size:13.5px; font-weight:800; color:${colB};">
+          </div>
+        </div>
+        <div id="dksim_out_${simId}">${renderDualKeySimOutputHtml(simId)}</div>
+      </div>`;
+  }
+
+  function renderDualKeySimOutputHtml(simId) {
+    const m = window._dualKeySimMeta[simId];
+    if (!m) return '';
+    const h = dualKeySimHold[simId] || { a: 0, b: 0 };
+    const covered = (h.a || 0) * m.rewA + (h.b || 0) * m.rewB;
+    const rem = Math.max(0, m.netNeed - covered);
+    const pct = m.netNeed > 0 ? Math.min(100, (covered / m.netNeed) * 100).toFixed(1) : '100.0';
+    if (rem <= 0) {
+      return `<div style="background:rgba(16,185,129,0.16); border:1px solid #34d399; border-radius:8px; padding:8px 11px; font-size:12.5px; font-weight:800; color:#6ee7b7; text-align:center;">
+        목표 달성 가능! (달성률 100% · 여유 재화 +${formatKoreanNumber(covered - m.netNeed)}개)
+      </div>`;
+    }
+    const needA = Math.ceil(rem / Math.max(1, m.rewA));
+    const needB = Math.ceil(rem / Math.max(1, m.rewB));
+    return `<div style="background:rgba(9,14,26,0.65); border:1px solid #334155; border-radius:9px; padding:9px 11px; font-size:12px; color:#e2e8f0; line-height:1.6;">
+      <div style="margin-bottom:5px;">현재 열쇠 수급: <strong style="color:#ffffff;">${formatKoreanNumber(covered)}개</strong> (${pct}%) · 남은 부족 재화: <strong style="color:#fde047;">${formatKoreanNumber(rem)}개</strong></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:7px;">
+        <div style="background:rgba(15,23,42,0.85); border:1px solid ${m.colB}; border-radius:7px; padding:6px 10px;">
+          나머지 [${m.labelB}]로 채울 시: <strong style="color:${m.colB}; font-size:13.5px;">${needB.toLocaleString()}${m.unitB}</strong> 추가 필요
+        </div>
+        <div style="background:rgba(15,23,42,0.85); border:1px solid ${m.colA}; border-radius:7px; padding:6px 10px;">
+          나머지 [${m.labelA}]로 채울 시: <strong style="color:${m.colA}; font-size:13.5px;">${needA.toLocaleString()}${m.unitA}</strong> 추가 필요
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function onDualKeySimInput(simId, which, val) {
+    if (!dualKeySimHold[simId]) dualKeySimHold[simId] = { a: 0, b: 0 };
+    dualKeySimHold[simId][which] = Math.max(0, parseInt(val, 10) || 0);
+    try { localStorage.setItem(DUAL_KEY_SIM_STORAGE, JSON.stringify(dualKeySimHold)); } catch (e) {}
+    const out = document.getElementById(`dksim_out_${simId}`);
+    if (out) out.innerHTML = renderDualKeySimOutputHtml(simId);
+  }
+
   function calculateAncientPassiveBreak() {
     const resBox = document.getElementById('apb_result_box');
     if (!resBox) return;
@@ -444,7 +513,6 @@
     const gainRatio = tarMult / Math.max(1, curMult);
     const effPer100k = perUnitNeed > 0 ? Math.pow(gainRatio, 100000 / perUnitNeed) : 1;
 
-    // 5고패 전체 동시 업그레이드 시 종합 상승 배율
     let all5GainTxt = '';
     if (unitCnt === 5) {
       let logSum = 0;
@@ -456,6 +524,8 @@
       all5GainTxt = `<div style="margin-top:6px; font-size:12.5px; color:#a7f3d0; font-weight:800;">5고패 전체 동시 달성 시 종합 상승폭: <strong style="color:#fde047;">${formatDeltaMultiplierText(logSum)}</strong></div>`;
     }
 
+    const simHtml = buildDualKeySimulatorHtml('apb', netNeed, '고대룡의 둥지', '개', nestRew, '#67e8f9', '보물던전 3', '개', treas3Rew, '#fde047');
+
     resBox.innerHTML = `<div class="result-dashboard">
       <div class="res-label">[${curLbl} ➔ ${tarLbl}${unitCnt > 1 ? ` · ${unitCnt}개 기준` : ''}] 목표 달성까지 부족한 고대의 돌</div>
       <div class="res-value" style="color:#67e8f9; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">${calcResIcon('ancient_stone.png', 30)}<span>${formatKoreanNumber(netNeed)}개</span> <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
@@ -465,7 +535,6 @@
         | 현재 보유: <strong style="color:#34d399;">${holdStone.toLocaleString()}개</strong>
       </div>
 
-      <!-- 상승 배율 하이라이트 박스 -->
       <div style="background:rgba(15,23,42,0.88); border:1.5px solid #34d399; border-radius:12px; padding:13px 16px; margin-bottom:14px;">
         <div style="font-size:12px; color:#6ee7b7; font-weight:800;">[${pMeta.shortName}] 업그레이드 실질 상승 배율</div>
         <div style="font-size:24px; font-weight:900; color:#fde047; margin:4px 0;">
@@ -490,6 +559,7 @@
           <div style="font-size:12px; color:#94a3b8;">(1회당 ${treas3Rew.toLocaleString()}개 획득 기준)</div>
         </div>
       </div>
+      ${simHtml}
     </div>`;
   }
 
@@ -1113,7 +1183,7 @@
     50:176000, 51:180000, 52:190000, 53:120000, 54:125000, 55:130000, 56:135000, 57:140000, 58:145000, 59:150000,
     60:155000, 61:160000, 62:165000, 63:170000, 64:175000, 65:180000, 66:185000, 67:190000, 68:195000, 69:200000,
     70:210000, 71:220000, 72:230000, 73:240000, 74:250000, 75:260000, 76:270000, 77:280000, 78:290000, 79:300000,
-    80:320000
+    80:320000, 81:340000, 82:360000, 83:380000, 84:400000
   };
 
   const DRAGON_COST_TABLE = {
@@ -1123,9 +1193,13 @@
     30:7000, 31:7000, 32:7000, 33:7000, 34:7000, 35:9000, 36:9000, 37:9000, 38:9000, 39:9000,
     40:12000, 41:12000, 42:12000, 43:12000, 44:12000, 45:17000, 46:17000, 47:17000, 48:17000, 49:17000,
     50:27000, 51:27000, 52:27000, 53:27000, 54:27000, 55:47000, 56:47000, 57:47000, 58:47000, 59:47000,
-    60:77000, 61:77000, 62:77000, 63:77000, 64:77000
+    60:77000, 61:77000, 62:77000, 63:77000, 64:77000,
+    65:117000, 66:117000, 67:117000, 68:117000, 69:117000,
+    70:140000, 71:140000, 72:140000, 73:140000, 74:140000, 75:140000, 76:140000, 77:140000, 78:140000, 79:140000,
+    80:170000, 81:170000, 82:170000, 83:170000, 84:170000, 85:170000, 86:170000, 87:170000, 88:170000, 89:170000,
+    90:220000, 91:220000, 92:220000, 93:220000, 94:220000, 95:220000, 96:220000, 97:220000, 98:220000, 99:220000
   };
-  const DRAGON_PROMO_COSTS = { 20: 15000, 40: 60000, 60: 235000, 80: 850000 };
+  const DRAGON_PROMO_COSTS = { 20: 15000, 40: 60000, 60: 235000, 80: 850000, 100: 1100000 };
 
   const GUARDIAN_BREAK_TABLE = [
     { from:0, to:1, needUnits:2, unitTokenCost:5000,  totalToken:10000,  cumToken:10000 },
@@ -1246,8 +1320,9 @@
     document.getElementById('jc2_table_container').innerHTML = buildTable(JOB2_COST_TABLE, 103, '극한의 정수');
     document.getElementById('jc3_table_container').innerHTML = buildTable(JOB3_COST_TABLE, 54, '절망의 정수');
     const jc4Tbl = document.getElementById('jc4_table_container');
-    if (jc4Tbl) jc4Tbl.innerHTML = buildTable(JOB4_COST_TABLE, 80, '종언의 정수', null, 0);
-    document.getElementById('drg_table_container').innerHTML = buildTable(DRAGON_COST_TABLE, 64, '드래곤의 영혼', DRAGON_PROMO_COSTS);
+    if (jc4Tbl) jc4Tbl.innerHTML = buildTable(JOB4_COST_TABLE, 84, '종언의 정수', null, 0);
+    document.getElementById('drg_table_container').innerHTML = buildTable(DRAGON_COST_TABLE, 99, '드래곤의 영혼', DRAGON_PROMO_COSTS)
+      .replace('</tbody>', `<tr><td style="font-weight:700; color:#fde047;">Lv.100 승급 (5단계)</td><td style="color:#fde047; font-weight:800;">1,100,000개</td><td style="color:#6ee7b7;">Lv.80~100 합계 500만개 (전체 920.2만)</td></tr></tbody>`);
   }
 
   function calculateSingleJobGrowth(prefix, costTable, essName, towerName, treasName, colorHex, hasTreasureDungeon = true) {
@@ -1281,11 +1356,15 @@
     const towerIcon = prefix === 'jc4' ? calcResIcon('res_key_job4.png', 18) : '';
     const treasIcon = prefix === 'jc1' ? calcResIcon('res_key_treasure1.png', 18) : (prefix === 'jc2' ? calcResIcon('res_key_treasure2.png', 18) : '');
 
+   const simHtml = hasTreasureDungeon
+      ? buildDualKeySimulatorHtml(prefix, netNeed, towerName, '개', towerRew, colorHex, treasName, '개', treasRew, '#fde047')
+      : '';
+
     const keyCardsHtml = hasTreasureDungeon
       ? `<div class="grid-2" style="margin-top:14px; text-align:center;">
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid ${colorHex}; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#cbd5e1; font-weight:800;">${towerIcon}[${towerName}] 열쇠로만 파밍 시</div><div style="font-size:26px; font-weight:900; color:${colorHex}; margin:6px 0;">${towerKeys.toLocaleString()}개</div><div style="font-size:12px; color:#94a3b8;">(1회당 ${towerRew.toLocaleString()}개 획득 기준)</div></div>
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${treasIcon}[${treasName}] 열쇠로만 파밍 시</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${treasKeys.toLocaleString()}개</div><div style="font-size:12px; color:#94a3b8;">(1회당 ${treasRew.toLocaleString()}개 획득 기준)</div></div>
-        </div>`
+        </div>${simHtml}`
       : `<div style="margin-top:14px; background:rgba(15,23,42,0.85); border:1.5px solid ${colorHex}; border-radius:12px; padding:16px; text-align:center;">
           <div style="font-size:13.5px; color:${colorHex}; font-weight:800;">${towerIcon}[${towerName}] 필요 열쇠 수 (단독 수급처)</div>
           <div style="font-size:28px; font-weight:900; color:${colorHex}; margin:6px 0;">${towerKeys.toLocaleString()}개</div>
@@ -1319,8 +1398,7 @@
     for (let lv = curLv; lv < tarLv; lv++) levelUpCost += (DRAGON_COST_TABLE[lv] || 0);
     const includedPromos = [];
     if (incPromo) {
-      [20, 40, 60].forEach(pLv => {
-        // 기존: if ((pLv > curLv && pLv < tarLv) || (pLv === curLv && !alreadyPromotedCur)) {
+      [20, 40, 60, 80, 100].forEach(pLv => {
         if ((pLv > curLv && pLv <= tarLv) || (pLv === curLv && !alreadyPromotedCur)) {
           promoCost += DRAGON_PROMO_COSTS[pLv];
           includedPromos.push(`Lv.${pLv}(${formatKoreanNumber(DRAGON_PROMO_COSTS[pLv])})`);
@@ -1332,14 +1410,16 @@
     const treas3Rew = Math.max(1, parseInt(document.getElementById('drg_treas3_reward')?.value || '15000', 10) || 15000);
     const needKeys = Math.ceil(netNeed / keyRew);
     const needTreas3Keys = Math.ceil(netNeed / treas3Rew);
+    const drgSimHtml = buildDualKeySimulatorHtml('drg', netNeed, '드래곤 던전', '개', keyRew, '#34d399', '보물던전 3', '개', treas3Rew, '#38bdf8');
     resBox.innerHTML = `<div class="result-dashboard">
-      <div class="res-label">🐉 [Lv.${curLv} ➔ Lv.${tarLv}] 목표 달성까지 부족한 드래곤의 영혼</div>
+      <div class="res-label">[Lv.${curLv} ➔ Lv.${tarLv}] 목표 달성까지 부족한 드래곤의 영혼</div>
       <div class="res-value" style="color:#fde047;">${formatKoreanNumber(netNeed)}개 <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
       <div class="grid-2" style="margin:12px 0 14px 0; text-align:center;">
-        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:12px;"><div style="font-size:12.5px; color:#a7f3d0; font-weight:800;">🐉 [드래곤 던전] 열쇠 필요량</div><div style="font-size:24px; font-weight:900; color:#34d399; margin:4px 0;">${needKeys.toLocaleString()}개</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${keyRew.toLocaleString()}개 기준)</div></div>
-        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:12px; padding:12px;"><div style="font-size:12.5px; color:#bae6fd; font-weight:800;">🗝️ [보물던전 3] 열쇠 필요량</div><div style="font-size:24px; font-weight:900; color:#38bdf8; margin:4px 0;">${needTreas3Keys.toLocaleString()}개</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${treas3Rew.toLocaleString()}개 기준)</div></div>
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:12px;"><div style="font-size:12.5px; color:#a7f3d0; font-weight:800;">[드래곤 던전] 열쇠 필요량</div><div style="font-size:24px; font-weight:900; color:#34d399; margin:4px 0;">${needKeys.toLocaleString()}개</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${keyRew.toLocaleString()}개 기준)</div></div>
+        <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:12px; padding:12px;"><div style="font-size:12.5px; color:#bae6fd; font-weight:800;">[보물던전 3] 열쇠 필요량</div><div style="font-size:24px; font-weight:900; color:#38bdf8; margin:4px 0;">${needTreas3Keys.toLocaleString()}개</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${treas3Rew.toLocaleString()}개 기준)</div></div>
       </div>
-      <div class="res-sub" style="font-size:13px;">
+      ${drgSimHtml}
+      <div class="res-sub" style="font-size:13px; margin-top:12px;">
         <span>순수 레벨업 소모: <strong>${levelUpCost.toLocaleString()}개</strong></span><span>|</span>
         <span>구간 승급 소모: <strong style="color:#fb923c;">${promoCost.toLocaleString()}개</strong> ${includedPromos.length > 0 ? `<small>(${includedPromos.join(', ')})</small>` : '<small>(해당 없음)</small>'}</span>
       </div>
@@ -1379,14 +1459,16 @@
       let needUnitsSum = 0, needTokenSum = 0;
       GUARDIAN_BREAK_TABLE.forEach(r => { if (r.from >= curBrk && r.to <= tarBrk) { needUnitsSum += r.needUnits; needTokenSum += r.totalToken; } });
       const netToken = Math.max(0, needTokenSum - holdToken);
+      const simBrk = buildDualKeySimulatorHtml('grd_brk', netToken, '수호신의 던전', '장', dungeonRew, '#34d399', '보물던전 2', '개', treas2Rew, '#fde047');
       resBox.innerHTML = `<div class="result-dashboard green">
-        <div class="res-label">🛡️ 수호신 [${curBrk}돌파 ➔ ${tarBrk}돌파] 필요 수호신 <strong style="color:#fde047;">총 ${needUnitsSum}개</strong> 구매 비용</div>
+        <div class="res-label">수호신 [${curBrk}돌파 ➔ ${tarBrk}돌파] 필요 수호신 <strong style="color:#fde047;">총 ${needUnitsSum}개</strong> 구매 비용</div>
         <div class="res-value" style="color:#34d399;">${calcResIcon('res_guardian_token.png', 28)}${formatKoreanNumber(netToken)} <small style="font-size:16px; color:#cbd5e1;">(${netToken.toLocaleString()}개)</small></div>
         <div style="font-size:13.5px; color:#d1fae5; margin-bottom:12px;">구간 총 필요 증표: <strong>${needTokenSum.toLocaleString()}개</strong> | 현재 보유 증표: <strong>${holdToken.toLocaleString()}개</strong></div>
         <div class="grid-2" style="text-align:center;">
-          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">🏛️ [수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netToken / dungeonRew).toLocaleString()}장</div><div style="font-size:12px; color:#94a3b8;">(소탕권 1장당 ${dungeonRew.toLocaleString()} 증표)</div></div>
+          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">[수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netToken / dungeonRew).toLocaleString()}장</div><div style="font-size:12px; color:#94a3b8;">(소탕권 1장당 ${dungeonRew.toLocaleString()} 증표)</div></div>
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${calcResIcon('res_key_treasure2.png', 17)}[보물던전 2] 열쇠 필요량</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${Math.ceil(netToken / treas2Rew).toLocaleString()}개</div><div style="font-size:12px; color:#94a3b8;">(열쇠 1개당 ${treas2Rew.toLocaleString()} 증표)</div></div>
         </div>
+        ${simBrk}
       </div>`;
     } else if (currentGuardianMode === 'potential') {
       const curLv = parseInt(document.getElementById('grd_pot_cur')?.value || '0', 10);
@@ -1400,15 +1482,17 @@
       const netStones = Math.max(0, needStones - holdStone);
       const netTokensAfterHold = Math.max(0, Math.ceil(netStones * 2.5) - holdToken);
       const packsToBuy = Math.ceil(netStones / 10000);
+      const simPot = buildDualKeySimulatorHtml('grd_pot', netTokensAfterHold, '수호신의 던전', '장', dungeonRew, '#34d399', '보물던전 2', '개', treas2Rew, '#fde047');
       resBox.innerHTML = `<div class="result-dashboard">
-        <div class="res-label">🔥 수호신 잠재능력 [Lv.${curLv} ➔ Lv.${tarLv}] (등불 9개 전체 기준)</div>
+        <div class="res-label">수호신 잠재능력 [Lv.${curLv} ➔ Lv.${tarLv}] (등불 9개 전체 기준)</div>
         <div class="res-value" style="color:#fde047;">${calcResIcon('res_guardian_pot.png', 28)}잠재 강화석 ${netStones.toLocaleString()}개</div>
         <div style="font-size:16px; font-weight:900; color:#34d399; margin-bottom:10px;">${calcResIcon('res_guardian_token.png', 20)}상점 구매 환산: 추가 필요 증표 <span style="color:#ffffff; font-size:20px;">${netTokensAfterHold.toLocaleString()}개</span> <small style="color:#a7f3d0;">(1만개 묶음 ${packsToBuy}회 = ${(packsToBuy * 25000).toLocaleString()} 증표)</small></div>
-        ${tarRow ? `<div style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">✨ Lv.${tarLv} 달성 시 총 효과: 공격력 <strong style="color:#38bdf8;">+${tarRow.atkPct}%</strong> · 공증 <strong style="color:#f472b6;">+${tarRow.ampPct.toLocaleString()}%</strong> (최종 <strong style="color:#fde047;">${tarRow.mult}배</strong>)</div>` : ''}
+        ${tarRow ? `<div style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">Lv.${tarLv} 달성 시 총 효과: 공격력 <strong style="color:#38bdf8;">+${tarRow.atkPct}%</strong> · 공증 <strong style="color:#f472b6;">+${tarRow.ampPct.toLocaleString()}%</strong> (최종 <strong style="color:#fde047;">${tarRow.mult}배</strong>)</div>` : ''}
         <div class="grid-2" style="text-align:center;">
-          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">🏛️ [수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netTokensAfterHold / dungeonRew).toLocaleString()}장</div></div>
+          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">[수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netTokensAfterHold / dungeonRew).toLocaleString()}장</div></div>
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${calcResIcon('res_key_treasure2.png', 17)}[보물던전 2] 열쇠 필요량</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${Math.ceil(netTokensAfterHold / treas2Rew).toLocaleString()}개</div></div>
         </div>
+        ${simPot}
       </div>`;
     } else {
       const curLv = parseInt(document.getElementById('grd_scr_cur')?.value || '1', 10);
@@ -1421,14 +1505,16 @@
       for (let lv = curLv; lv < tarLv; lv++) totalScrolls += (customPerLv > 0 ? customPerLv : (GUARDIAN_SCROLL_COST_TABLE[lv] || 1000));
       const netScrolls = Math.max(0, totalScrolls - holdScr);
       const reqBrk = Math.max(0, Math.ceil((tarLv - 20) / 10));
+      const simScr = buildDualKeySimulatorHtml('grd_scr', netScrolls, '수호신의 던전', '장', dungeonRew, '#38bdf8', '보물던전 2', '개', treas2Rew, '#fde047');
       resBox.innerHTML = `<div class="result-dashboard">
-        <div class="res-label">📜 수호신 레벨업 [Lv.${curLv} ➔ Lv.${tarLv}] 부족한 수호신 강화서 (최소 <strong style="color:#fde047;">${reqBrk}돌파</strong> 필요)</div>
+        <div class="res-label">수호신 레벨업 [Lv.${curLv} ➔ Lv.${tarLv}] 부족한 수호신 강화서 (최소 <strong style="color:#fde047;">${reqBrk}돌파</strong> 필요)</div>
         <div class="res-value" style="color:#38bdf8;">${formatKoreanNumber(netScrolls)}개 <small style="font-size:16px; color:#cbd5e1;">(${netScrolls.toLocaleString()}개)</small></div>
         <div style="font-size:13.5px; color:#94a3b8; margin-bottom:12px;">구간 총 필요 강화서: <strong style="color:#ffffff;">${totalScrolls.toLocaleString()}개</strong> | 현재 보유: <strong style="color:#34d399;">${holdScr.toLocaleString()}개</strong></div>
         <div class="grid-2" style="text-align:center;">
-          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#7dd3fc; font-weight:800;">🏛️ [수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#38bdf8; margin:6px 0;">${Math.ceil(netScrolls / dungeonRew).toLocaleString()}장</div></div>
+          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#7dd3fc; font-weight:800;">[수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#38bdf8; margin:6px 0;">${Math.ceil(netScrolls / dungeonRew).toLocaleString()}장</div></div>
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${calcResIcon('res_key_treasure2.png', 17)}[보물던전 2] 열쇠 필요량</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${Math.ceil(netScrolls / treas2Rew).toLocaleString()}개</div></div>
         </div>
+        ${simScr}
       </div>`;
     }
   }
@@ -1591,7 +1677,10 @@
         { name: "다크 펄스", attr: "🌑", prob_proc: true, star: true, isNew: true, img: "images/dark_pu.png" },
         { name: "블레이즈 이럽션", attr: "🔥", star: true, isNew: true, img: "images/skill_blaze_irr.png" },
         { name: "플라즈마 이럽션", attr: "⚡", star: true, isNew: true, img: "images/skill_plasma_irr.png" },
-        { name: "어비스 이럽션", attr: "🌑", star: true, isNew: true, img: "images/skill_abyss_irr.png" }
+        { name: "어비스 이럽션", attr: "🌑", star: true, isNew: true, img: "images/skill_abyss_irr.png" },
+        { name: "불벼락(극)", attr: "🔥", star: true, isNew: true, img: "images/skill_fire_light_ex.png" },
+        { name: "뇌전검무(극)", attr: "⚡", star: true, isNew: true, img: "images/skill_light_sword_ex.png" },
+        { name: "암흑 붕괴(극)", attr: "🌑", star: true, isNew: true, img: "images/skill_dark_des_ex.png" }
       ],
       legend: [
         { name: "집중모드", attr: "⚪", img: "images/concentration.png" }, { name: "불의 장막", attr: "🔥", img: "images/skill_fire_shield.jpg" },
@@ -1624,7 +1713,8 @@
         { name: "이그니스", attr: "🔥", star: true, isNew: true, img: "images/ignis.png" }, { name: "제논", attr: "⚡", star: true, isNew: true, img: "images/xenon.png" },
         { name: "다미안", attr: "🌑", star: true, isNew: true, img: "images/hero_damian.jpg" }, { name: "화련", attr: "🔥", star: true, isNew: true, img: "images/hero_hwaryun.png" },
         { name: "청운", attr: "⚡", star: true, isNew: true, img: "images/hero_chungun.png" },
-        { name: "자월", attr: "🌑", star: true, isNew: true, img: "images/hero_zawall.png" }
+        { name: "자월", attr: "🌑", star: true, isNew: true, img: "images/hero_zawall.png" },
+        { name: "현야", attr: "🌑", star: true, isNew: true, img: "images/hero_hyunya.png" }
       ],
       legend: [
         { name: "아카네", attr: "⚡", img: "images/hero_akane.jpg" }, { name: "데미나", attr: "🌑", img: "images/hero_demina.jpg" },

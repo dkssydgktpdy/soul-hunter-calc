@@ -1535,7 +1535,10 @@
     '다크 펄스': ['확률 10% · 보유효과', '3차 어둠 보유효과 전용 (미장착 1각 필수)', ['피해 +100%', '발동확률 +50%', '상태추가피해 +1,200%', '피해 +700%'], ['(보유) 3차10%↑ 어둠피 +1,000% 곱', '(보유) 50%↑ 어둠피 +5,000% 곱', '(보유) 최대 시 어둠피 +24,000% 곱']],
     '블레이즈 이럽션': ['확률 10% · 화염', '4차 화염 종결 메인딜 (3타)', ['피해 +100%', '타수 +6', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
     '플라즈마 이럽션': ['확률 10% · 번개', '4차 번개 종결 메인딜 (3타)', ['피해 +100%', '상태추가피해 +300%', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
-    '어비스 이럽션': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (3타)', ['상태추가피해 +100%', '타수 +6', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']]
+    '어비스 이럽션': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (3타)', ['상태추가피해 +100%', '타수 +6', '4차 전직 피해 +10,000%', '피해 +700%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '불벼락(극)': ['화염 · 버프 곱연산', '5타 3,000% · 불피 +300%(+2.5%/Lv · 10초)', ['불벼락 3돌↑ +50%', '불벼락 6돌↑ +100%', '불벼락 9돌↑ +200%', '버프효과 +300%'], ['불벼락 1각↑ 증폭 +100%', '불벼락 2각↑ 증폭 +300%', '불벼락 3각↑ 증폭 +600% (619.8배)']],
+    '뇌전검무(극)': ['번개 · 버프 곱연산', '5타 2,700% · 번개피 +300%(+2.5%/Lv · 10초)', ['뇌전검무 3돌↑ +50%', '뇌전검무 6돌↑ +100%', '뇌전검무 9돌↑ +200%', '버프효과 +300%'], ['뇌전검무 1각↑ 증폭 +100%', '뇌전검무 2각↑ 증폭 +300%', '뇌전검무 3각↑ 증폭 +600% (619.8배)']],
+    '암흑 붕괴(극)': ['어둠 · 버프 곱연산', '3타 5,500% · 어둠피 +300%(+2.5%/Lv · 10초)', ['암흑붕괴 3돌↑ +50%', '암흑붕괴 6돌↑ +100%', '암흑붕괴 9돌↑ +200%', '버프효과 +300%'], ['암흑붕괴 1각↑ 증폭 +100%', '암흑붕괴 2각↑ 증폭 +300%', '암흑붕괴 3각↑ 증폭 +600% (619.8배)']]
   };
 
   const DECK_HERO_TOOLTIPS = {
@@ -1580,7 +1583,8 @@
     '다미안': ['쿨 16초 · 어둠', '100% 혼돈(20초) · 9돌 쿨-8초(한계초월 난사!)', ['피해 +100%', '상태추가피해 +300%', '쿨 -8초 (한계초월 시 0초)', '공+200% · 공/이속+50%'], ['시너지200↑ 어둠 받피 +300%', '시너지400↑ 어둠 받피 +1,200%', '시너지600↑ 어둠 받피 증폭 +2,500%']],
     '화련': ['확률 10% · 화염', '4차 화염 종결 메인딜 (5타 · 900,000%)', ['상태추가피해 +100%', '타수 +10', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
     '청운': ['확률 10% · 번개', '4차 번개 종결 메인딜 (5타 · 1,000,000%)', ['피해 +100%', '타수 +10', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
-    '자월': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (5타 · 1,000,000%)', ['피해 +100%', '상태추가피해 +300%', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']]
+    '자월': ['확률 10% · 어둠', '4차 어둠 종결 메인딜 (5타 · 1,000,000%)', ['피해 +100%', '상태추가피해 +300%', '4차 전직 피해 +10,000%', '공+200% · 공/이속+50%'], ['발동확률 +10%', '피해 증폭 +500%', '4차 전직 증폭 +5,000%']],
+    '현야': ['어둠 · 보유효과', '5타 10,000% · 최피 +1,500%(10초) · 4차 모속피 보유효과 (미장착 1각 필수)', ['버프 +50%', '지속 +10초', '버프 +300%', '공+200% · 공/이속+50%'], ['(보유) 4차 Lv.10↑ 모속피 +3,000% 곱 (31배)', '(보유) 4차 Lv.25↑ 모속피 +9,000% 곱 (121배)', '(보유) 4차 Lv.40↑ 모속피 +30,000% 곱 (421배)']]
   };
 
   function showDeckTooltip(ev, type, cleanName, brk, awk) {
@@ -1719,7 +1723,7 @@
 
   function getDeckUnitCatalogWithSpecs(type, useIdeal = false) {
     return getUnionCatalog(type).map(u => {
-      const cleanName = u.name.split('(')[0].trim();
+      const cleanName = ssGetCleanUnitName(u.name);
       if (useIdeal) return { ...u, cleanName, owned: true, lv: 180, brk: 10, awk: 3 };
       const sp = (unionUserSpecs[type] || {})[u.uid];
       const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
@@ -1892,8 +1896,26 @@
     if (cleanName === '그림자 포효') {
       if (b < 9) return 1;
       const baseM = a === 3 ? 111 : (a >= 1 ? 21 : 11);
-      const fireMage80 = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80);
-      return fireMage80 ? baseM * 51 : baseM;
+      const fireMage80Only = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80 && lv4 < 85);
+      return fireMage80Only ? baseM * 51 : baseM;
+    }
+    const EX_SKILL_MAP = {
+      '불벼락(극)':   { elem: 'fire',  prev: '불벼락' },
+      '뇌전검무(극)': { elem: 'light', prev: '뇌전검무' },
+      '암흑 붕괴(극)':{ elem: 'dark',  prev: '암흑붕괴' }
+    };
+    if (EX_SKILL_MAP[cleanName]) {
+      const exInfo = EX_SKILL_MAP[cleanName];
+      if (exInfo.elem !== elem) return 1.05;
+      const prevSp = ctx.isIdealMode
+        ? { owned: true, brk: 10, awk: 3 }
+        : ((typeof getUnionSpecByName === 'function') ? getUnionSpecByName('skill', exInfo.prev) : { owned: true, brk: 10, awk: 3 });
+      const pBrk = prevSp?.owned ? (prevSp.brk || 0) : 0;
+      const pAwk = prevSp?.owned ? (prevSp.awk || 0) : 0;
+      const basePct = 300 + 2.5 * lv;
+      const incMult = 1 + (b >= 3 && pBrk >= 3 ? 0.5 : 0) + (b >= 6 && pBrk >= 6 ? 1.0 : 0) + (b >= 9 && pBrk >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
+      const ampMult = 1 + (a >= 1 && pAwk >= 1 ? 1.0 : 0) + (a >= 2 && pAwk >= 2 ? 3.0 : 0) + (a >= 3 && pAwk >= 3 ? 6.0 : 0);
+      return 1 + (basePct * incMult * ampMult) / 100;
     }
     if (cleanName === '원소돌파') return a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 2.5));
     return 1 + b * 0.1 + a * 0.4;
@@ -1998,7 +2020,14 @@
     if (cleanName === '현묵') {
       const basePct = 1200 + 15 * lv;
       const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
-      const activeFinalPct = basePct * incMult; // 9돌 Lv.110 = +12,825%, 2각 Lv.160 = +16,200%
+      const activeFinalPct = basePct * incMult;
+      const brk10Bonus = b >= 10 ? 1.12 : 1.0;
+      return +((1 + activeFinalPct / 5000) * brk10Bonus).toFixed(2);
+    }
+    if (cleanName === '현야') {
+      const basePct = 1500 + 15 * lv;
+      const incMult = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0);
+      const activeFinalPct = basePct * incMult;
       const brk10Bonus = b >= 10 ? 1.12 : 1.0;
       return +((1 + activeFinalPct / 5000) * brk10Bonus).toFixed(2);
     }
@@ -2053,8 +2082,13 @@
     }
     if (n === '그림자 포효') {
       if (b < 9) return { score: 0.4, role: '9돌 미만 제외', multTxt: '9돌 필수' };
-      const fireMage80 = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80);
-      return { score: m, role: fireMage80 ? '불앜메 Lv.80 종결' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80 ? '5,661배' : `${Math.round(m)}배` };
+      const fireMage80Only = (job === 'mage' && elem === 'fire' && is4th && lv4 >= 80 && lv4 < 85);
+      return { score: m, role: fireMage80Only ? '불앜메 Lv.80~84 종결' : (a >= 2 ? '망각 + 혼돈(2각)' : '망각 디버프'), multTxt: fireMage80Only ? '5,661배' : `${Math.round(m)}배` };
+    }
+    if (n === '불벼락(극)' || n === '뇌전검무(극)' || n === '암흑 붕괴(극)') {
+      const targetEx = elem === 'fire' ? '불벼락(극)' : (elem === 'light' ? '뇌전검무(극)' : '암흑 붕괴(극)');
+      if (n !== targetEx) return { score: 0.2, role: '타속성 신스킬', multTxt: '타속성 미적용' };
+      return { score: m, role: '주속성 신스킬(극)', multTxt: `약 ${m.toFixed(1)}배` };
     }
     if (n === '크림슨 웨이브') {
       const eqRuneSlots = window._latestBestRuneEval?.slots || {};
@@ -2150,23 +2184,22 @@
     if (n === '루비') {
       if (b < 9) return { score: m * lvFactorForOvergrowth, role: '화상 유틸 (9돌↓)', multTxt: `약 ${m.toFixed(1)}배 (9돌 필수)` };
       const stWithRuby = new Set([...activeStatusSet, 'burn']).size;
-      if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse && stWithRuby < 3) {
+      const hasLv85Focus2 = (is4th && ctx.lv4 >= 85);
+      if (job === 'reaper' && elem !== 'dark' && (is4th || ctx.stageTier === '3rd35') && !ctx.hasCurse && !hasLv85Focus2 && stWithRuby < 3) {
         return { score: 1.5 * lvFactorForOvergrowth, role: '포효 제거 ➔ 케인 교체', multTxt: '3상태 미달' };
       }
-      return { score: m * lvFactorForOvergrowth, role: stWithRuby >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)', multTxt: stWithRuby >= 3 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (3상태 미달)` };
+      return { score: m * lvFactorForOvergrowth, role: hasLv85Focus2 ? 'Lv.85 찰나II 3상태 종결' : (stWithRuby >= 3 ? '어둠/3상태 종결' : '화상 (3상태 미달)'), multTxt: stWithRuby >= 3 ? `약 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (3상태 미달)` };
     }
     if (n === '케인') {
-      const reaperFireLightBonus = (job === 'reaper' && elem !== 'dark') ? 1.45 : 1.05;
+      const hasLv85Focus2 = (is4th && ctx.lv4 >= 85);
+      const reaperFireLightBonus = (job === 'reaper' && elem !== 'dark' && !hasLv85Focus2) ? 1.45 : 1.0;
       return {
         score: m * reaperFireLightBonus * lvFactorForOvergrowth,
-        role: (job === 'reaper' && elem !== 'dark') ? '화염·번개사신 고정' : '화상 + 모속피 증폭',
+        role: (job === 'reaper' && elem !== 'dark' && !hasLv85Focus2) ? 'Lv.85 전 화염·번개 고정' : '화상 + 모속피 증폭',
         multTxt: a >= 1 ? `누적 ${Math.round(m)}배` : `약 ${m.toFixed(1)}배 (화상+모속피)`
       };
     }
 
-    // ★ 세리아 vs 현묵 장착 비교:
-    // - 세리아: 0각일 때는 액티브 최종피해량(+8,550% ≈ 2.71배), 1~3각일 때 모피 증폭 곱연산(5.96배 / 14.2배 / 65.1배) 발동!
-    // - 현묵: 각성 효과는 미장착 보유효과이지만, 슬롯 장착 시 액티브 최종피해량(2각 Lv.160 기준 +16,200% ≈ 4.24배)이 발동하므로 미각성 세리아(2.71배)보다 실제로 더 강함!
     if (n === '세리아') {
       const activeFinalPct = (800 + 10 * lv) * (1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0));
       const awkTxt = a >= 1 ? `모피 ${a===3?'19.5':(a===2?'4.5':'2')}배` : `최피 +${formatKoreanNumber(activeFinalPct)}%`;
@@ -2181,6 +2214,14 @@
       return {
         score: m * lvFactorForOvergrowth,
         role: '장착 최피 버프 (보유효과 별도)',
+        multTxt: `약 ${m}배 (최피 +${formatKoreanNumber(activeFinalPct)}%)`
+      };
+    }
+    if (n === '현야') {
+      const activeFinalPct = (1500 + 15 * lv) * (1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 3.0 : 0));
+      return {
+        score: m * lvFactorForOvergrowth,
+        role: '장착 최피 버프 (4차 보유효과 별도)',
         multTxt: `약 ${m}배 (최피 +${formatKoreanNumber(activeFinalPct)}%)`
       };
     }
@@ -2255,18 +2296,18 @@
   }
 
   function solveOptimalDeck(rawCtx, useIdeal = false, alignToPrevSnap = null) {
-    // 4차 최고 종결 비교 시: 별·달·해 + 낮·밤 + 마녀 종결 룬 기준 적용 (저주·격화·과성장 간섭 원천 차단!)
     const ctx = useIdeal
       ? {
           ...rawCtx,
+          isIdealMode: true,
           synPts: Math.max(rawCtx.synPts || 0, 600),
           eternalWeaps: { scythe: true, orb: true, acc: true },
           overgrowth: 'off',
           hasCurse: rawCtx.is4th ? false : rawCtx.hasCurse,
           hasGyeokhwa: rawCtx.is4th ? false : rawCtx.hasGyeokhwa,
-          lv4: rawCtx.is4th ? Math.max(rawCtx.lv4 || 0, 80) : rawCtx.lv4
+          lv4: rawCtx.is4th ? Math.max(rawCtx.lv4 || 0, 85) : rawCtx.lv4
         }
-      : rawCtx;
+      : { ...rawCtx, isIdealMode: false };
     const ownedSkills = getDeckUnitCatalogWithSpecs('skill', useIdeal);
     const ownedHeroes = getDeckUnitCatalogWithSpecs('hero', useIdeal);
 
@@ -2281,7 +2322,8 @@
       ownedHeroes.forEach(h => { const p = calcLordMainHeroPower(h, ctx).power; if (p > bestP) { bestP = p; bestLordMainUid = h.uid; } });
     }
 
-    const initSt = new Set(ctx.hasCurse ? ['burn', 'shock', 'chaos'] : []);
+    const hasLv85AllStatus = (ctx.is4th && ctx.lv4 >= 85);
+    const initSt = new Set((ctx.hasCurse || hasLv85AllStatus) ? ['burn', 'shock', 'chaos'] : []);
     if (ctx.job === 'reaper') initSt.add('shock');
     if (ctx.job === 'mage') initSt.add('burn');
     if (ctx.job === 'lord') initSt.add('chaos');
@@ -2319,6 +2361,7 @@
     const collectStatuses = (skills, heroes) => {
       const map = { burn: [], shock: [], chaos: [] };
       if (ctx.hasCurse) { map.burn.push('저주 룬'); map.shock.push('저주 룬'); map.chaos.push('저주 룬'); }
+      if (hasLv85AllStatus) { map.burn.push('찰나의 집중 II'); map.shock.push('찰나의 집중 II'); map.chaos.push('찰나의 집중 II'); }
       skills.filter(Boolean).forEach(s => getDeckUnitStatuses('skill', s.cleanName, s.awk).forEach(st => map[st].push(s.cleanName)));
       heroes.filter(Boolean).forEach(h => getDeckUnitStatuses('hero', h.cleanName, h.awk).forEach(st => map[st].push(h.cleanName)));
       const set = new Set();
@@ -2376,7 +2419,7 @@
       heroLog10,
       totalLog10: skillLog10 + heroLog10,
       ownedCnt: { skill: ownedSkills.length, hero: ownedHeroes.length },
-      passiveOwned: { pulseName, pulseSpec: getUnionSpecByName('skill', pulseName), hyunSpec: getUnionSpecByName('hero', '현묵') }
+      passiveOwned: { pulseName, pulseSpec: getUnionSpecByName('skill', pulseName), hyunSpec: getUnionSpecByName('hero', '현묵'), hyunyaSpec: getUnionSpecByName('hero', '현야') }
     };
   }
 
@@ -2692,10 +2735,11 @@
         const noOwned = (myDeck.ownedCnt.skill === 0 && myDeck.ownedCnt.hero === 0)
           ? `<div style="background:rgba(245,158,11,0.12); border:1px solid #f59e0b; border-radius:9px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#fef08a;">보유 등록된 스킬·영웅이 없습니다. 아래 빠른 설정이나 유니온에 돌파·각성을 입력하면 맞춤 추천이 즉시 표시됩니다.</div>`
           : '';
-        const pName = myDeck.passiveOwned.pulseName, pSp = myDeck.passiveOwned.pulseSpec, hSp = myDeck.passiveOwned.hyunSpec;
+        const pName = myDeck.passiveOwned.pulseName, pSp = myDeck.passiveOwned.pulseSpec, hSp = myDeck.passiveOwned.hyunSpec, hySp = myDeck.passiveOwned.hyunyaSpec;
         const pFk = SKILL_ICON_MAP[pName] || 'flame_p';
         const pCurMult = !pSp.owned || pSp.awk <= 0 ? '미각성 (1각 11배 · 2각 61배 · 3각 301배)' : (pSp.awk === 1 ? '현재 11배 (2각 61배 · 3각 301배)' : (pSp.awk === 2 ? '현재 61배 (3각 301배)' : '현재 301배 (MAX)'));
         const hCurMult = !hSp.owned || hSp.awk <= 0 ? '미각성 (1각 31배 · 2각 121배 · 3각 421배)' : (hSp.awk === 1 ? '현재 31배 (2각 121배 · 3각 421배)' : (hSp.awk === 2 ? '현재 121배 (3각 421배)' : '현재 421배 (MAX)'));
+        const hyCurMult = !hySp?.owned || hySp.awk <= 0 ? '미각성 (4차 1각 31배 · 2각 121배 · 3각 421배)' : (hySp.awk === 1 ? '현재 31배 (2각 121배 · 3각 421배)' : (hySp.awk === 2 ? '현재 121배 (3각 421배)' : '현재 421배 (MAX)'));
         const safePName = pName.replace(/'/g, "\\'");
 
         const passiveBar = `<div style="margin-top:12px; background:#090e1a; border:1.5px solid #26334a; border-radius:11px; padding:10px 13px;">
@@ -2703,7 +2747,7 @@
             <strong style="font-size:12px; color:#6ee7b7;">미장착 보유효과 스킬 · 영웅 (슬롯에 끼우지 않아도 발동 · 1각 도배 필수!)</strong>
             <span style="font-size:10.5px; color:#94a3b8;">클릭(터치) 시 보유효과 상세 확인</span>
           </div>
-          <div class="grid-2" style="gap:8px;">
+          <div class="grid-3" style="gap:8px;">
             <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'skill','${safePName}',${pSp.brk||10},${pSp.awk||1})" onmouseenter="showDeckTooltip(event,'skill','${safePName}',${pSp.brk||10},${pSp.awk||1})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid ${pSp.awk>=1?'#10b981':'#f59e0b'}; border-radius:9px; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer;">
               <div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:8px; border:1.5px solid ${pSp.awk>=1?'#34d399':'#fbbf24'}; background:#0f172a; flex-shrink:0;">
                 ${pSp.awk > 0 ? `<div class="icon-stars-top is-awk" style="font-size:9px;">${getAwkStarHtml(pSp.awk)}</div>` : ''}
@@ -2711,10 +2755,10 @@
               </div>
               <div style="min-width:0; flex:1; line-height:1.3;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                  <strong style="font-size:12.5px; color:#ffffff;">${pName} <small style="color:#7dd3fc;">(보유효과 스킬)</small></strong>
+                  <strong style="font-size:12.5px; color:#ffffff;">${pName} <small style="color:#7dd3fc;">(스킬)</small></strong>
                   <span class="mini-tag" style="background:${pSp.awk>=1?'#059669':'#b45309'}; color:#fff;">${pSp.owned ? `${pSp.brk}돌·${pSp.awk}각` : '미보유'}</span>
                 </div>
-                <div style="font-size:11px; color:#fde047; font-weight:800; margin-top:2px;">${pCurMult}</div>
+                <div style="font-size:10.5px; color:#fde047; font-weight:800; margin-top:2px;">${pCurMult}</div>
               </div>
             </div>
             <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'hero','현묵',${hSp.brk||10},${hSp.awk||1})" onmouseenter="showDeckTooltip(event,'hero','현묵',${hSp.brk||10},${hSp.awk||1})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid ${hSp.awk>=1?'#10b981':'#f59e0b'}; border-radius:9px; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer;">
@@ -2724,10 +2768,23 @@
               </div>
               <div style="min-width:0; flex:1; line-height:1.3;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                  <strong style="font-size:12.5px; color:#ffffff;">현묵 <small style="color:#f9a8d4;">(보유효과 영웅)</small></strong>
+                  <strong style="font-size:12.5px; color:#ffffff;">현묵 <small style="color:#f9a8d4;">(3차)</small></strong>
                   <span class="mini-tag" style="background:${hSp.awk>=1?'#059669':'#b45309'}; color:#fff;">${hSp.owned ? `${hSp.brk}돌·${hSp.awk}각` : '미보유'}</span>
                 </div>
-                <div style="font-size:11px; color:#fde047; font-weight:800; margin-top:2px;">${hCurMult}</div>
+                <div style="font-size:10.5px; color:#fde047; font-weight:800; margin-top:2px;">${hCurMult}</div>
+              </div>
+            </div>
+            <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'hero','현야',${hySp?.brk||10},${hySp?.awk||1})" onmouseenter="showDeckTooltip(event,'hero','현야',${hySp?.brk||10},${hySp?.awk||1})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="background:#131d33; border:1.5px solid ${hySp?.awk>=1?'#10b981':'#f59e0b'}; border-radius:9px; padding:8px 10px; display:flex; align-items:center; gap:9px; cursor:pointer;">
+              <div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:8px; border:1.5px solid ${hySp?.awk>=1?'#34d399':'#fbbf24'}; background:#0f172a; flex-shrink:0;">
+                ${hySp?.awk > 0 ? `<div class="icon-stars-top is-awk" style="font-size:9px;">${getAwkStarHtml(hySp.awk)}</div>` : ''}
+                <img src="images/hero_hyunya.png" alt="현야" onerror="this.style.display='none';">
+              </div>
+              <div style="min-width:0; flex:1; line-height:1.3;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                  <strong style="font-size:12.5px; color:#ffffff;">현야 <small style="color:#c084fc;">(4차)</small></strong>
+                  <span class="mini-tag" style="background:${hySp?.awk>=1?'#059669':'#b45309'}; color:#fff;">${hySp?.owned ? `${hySp.brk}돌·${hySp.awk}각` : '미보유'}</span>
+                </div>
+                <div style="font-size:10.5px; color:#fde047; font-weight:800; margin-top:2px;">${hyCurMult}</div>
               </div>
             </div>
           </div>
@@ -2903,7 +2960,7 @@
       const sp = (unionUserSpecs[type] || {})[u.uid];
       const owned = Boolean(sp && sp.owned);
       const brk = owned ? sp.brk : 0, awk = owned ? sp.awk : 0;
-      const clean = u.name.split('(')[0].trim();
+      const clean = ssGetCleanUnitName(u.name);
       const safeClean = clean.replace(/'/g, "\\'");
       const isRec = recUidSet.has(u.uid);
       const starOverlay = owned ? (awk > 0 ? getAwkStarHtml(awk) : (brk > 0 ? getBreakStarHtml(brk) : '')) : '';
@@ -3175,6 +3232,9 @@
 
     const dash = document.getElementById('gbook_top_dashboard');
     if (!dash) return;
+    const simGbook = (typeof buildDualKeySimulatorHtml === 'function')
+      ? buildDualKeySimulatorHtml('gbook', netTokens, '수호신의 던전', '장', Math.max(1, guardianBookMeta.dungeonRew), '#6ee7b7', '보물던전 2', '개', Math.max(1, guardianBookMeta.treas2Rew), '#fde047')
+      : '';
     dash.innerHTML = `<div class="result-dashboard green" style="margin-top:0; padding:18px 16px;">
       <div class="res-label">설정한 목표 달성까지 총 부족 수호신의 증표 (${activeTargetCount}명 목표 설정 중 · 돌파 + 잠재 환산 합계)</div>
       <div class="res-value" style="font-size:30px; color:#34d399;">
@@ -3204,6 +3264,7 @@
         <span>|</span>
         <span>코어3 도감 조건: <strong style="color:${doneCnt>=5?'#34d399':'#fbbf24'};">${doneCnt}/5명 ${doneCnt>=5?'(MAX 달성!)':''}</strong></span>
       </div>
+      ${simGbook}
     </div>`;
   }
 
