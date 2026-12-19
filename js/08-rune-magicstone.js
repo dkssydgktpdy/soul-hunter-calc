@@ -637,23 +637,42 @@ function findBestWeapon3WithMS(ownedWeapons, unlockedFlags, msCtx) {
 // ==================== 기존 calculateBestRuneLoadout 래핑 (마법석 ON/OFF 100% 호환) ====================
 const _origCalculateBestRuneLoadout = (typeof window.calculateBestRuneLoadout === 'function') ? window.calculateBestRuneLoadout : null;
 
+function getMsStatDisplayText(msPick) {
+  const m = msPick.info.mult;
+  const multStr = m < 10
+    ? m.toFixed(1)
+    : (m < 10000 ? Math.round(m).toLocaleString() : formatKoreanNumber(Math.round(m)));
+  if (msPick.info.isCommon) {
+    if (msPick.ms.elem) return `속성피해 ×${multStr}배`;
+    if (msPick.ms.jobType === 'reaper') return `강타피해 ×${multStr}배`;
+    if (msPick.ms.jobType === 'mage') return `스킬피해 ×${multStr}배`;
+    if (msPick.ms.jobType === 'lord') return `영웅피해 ×${multStr}배`;
+    return `곱연산 ×${multStr}배`;
+  }
+  if (msPick.ms.isHeavenSet) {
+    const k = msPick.ms.id.endsWith('star') ? '별' : (msPick.ms.id.endsWith('moon') ? '달' : '해');
+    return `${k} 공격력 ×${multStr}배`;
+  }
+  return `룬 효율 ×${multStr}배`;
+}
+
 function renderMsLinkRightBoxHtml(msPick) {
   if (!msPick) return '';
   const tm = MS_TIER_META[msPick.tier] || MS_TIER_META.unique;
-  const multTxt = msPick.info.mult < 10
-    ? msPick.info.mult.toFixed(1)
-    : formatKoreanNumber(Math.round(msPick.info.mult));
+  const statTxt = getMsStatDisplayText(msPick);
   const tag = (msPick.info.extraTags && msPick.info.extraTags.length)
     ? `<span class="ms-extra-tag">${msPick.info.extraTags[0]}</span>`
     : '';
   return `<div class="rune-ms-right-box mst-${msPick.tier}">
-    <div class="rune-ms-right-head">
-      <span class="ms-dot" style="background:${tm.color};"></span>
-      <span class="rune-ms-tier-txt">${tm.kr}</span>
-      <span class="ms-slot-mult">×${multTxt}</span>
+    <div class="rune-ms-box-head">
+      <span class="rune-ms-kind-tag is-ms">◆ 마법석</span>
+      <span class="rune-ms-grade-pill mst-${msPick.tier}">${tm.kr}</span>
     </div>
-    <div class="rune-ms-right-name">${msPick.ms.name}</div>
-    ${tag}
+    <div class="rune-ms-box-body">
+      <div class="rune-ms-right-name">${msPick.ms.name}</div>
+      <div class="rune-ms-stat-pill">${statTxt}</div>
+      ${tag}
+    </div>
   </div>`;
 }
 
@@ -779,26 +798,39 @@ window.calculateBestRuneLoadout = function () {
   renderHelperBenchmarkBar('rune', 'rune_diff_summary_bar', combinedLog10, nextRunePrev);
   renderHelperDiffBanner('rune_diff_summary_bar', 'rune', HELPER_DIFF_STATE.rune.diffs);
 
-  // 슬롯 10칸 렌더링 (마법석 장착 시 [룬] + [마법석] 링크형, 미장착 시 기존 UI 유지)
+  // 슬롯 10칸 렌더링 (마법석 장착 시 [룬 카드] + [마법석 카드] 대칭 링크형, 미장착 시 기존 UI 유지)
   const renderWithMs = (slotId, partLbl, rObj, msPick, locked = false, lockReason = '') => {
     renderSlotBlock(slotId, partLbl, rObj, locked, lockReason);
     const el = document.getElementById(slotId);
     if (!el) return;
     el.classList.remove('has-ms-link');
     if (!locked && rObj && msPick) {
-      const partTag = el.querySelector('.rune-slot-part-tag');
-      const nameEl  = el.querySelector('.rune-slot-name');
-      const statEl  = el.querySelector('.rune-slot-stat');
-      const diffEl  = el.querySelector('.slot-diff-pill');
+      const partSpan = el.querySelector('.rune-slot-part-tag > span:first-child');
+      const nameEl   = el.querySelector('.rune-slot-name');
+      const statEl   = el.querySelector('.rune-slot-stat');
+      const diffEl   = el.querySelector('.slot-diff-pill');
+
+      el.classList.remove('tier-ancient', 'tier-eternal', 'tier-immortal');
       el.classList.add('has-ms-link');
       el.innerHTML = `
-        ${partTag ? partTag.outerHTML : ''}
+        <div class="rune-ms-outer-head">
+          <span class="rune-ms-outer-part">${partSpan ? partSpan.innerHTML : partLbl}</span>
+          <span class="rune-ms-link-status">룬 · 마법석 연동</span>
+        </div>
         <div class="rune-ms-link-row">
-          <div class="rune-ms-left-box">
-            ${nameEl ? nameEl.outerHTML : `<div class="rune-slot-name">${rObj.name}</div>`}
-            ${statEl ? statEl.outerHTML : ''}
+          <div class="rune-ms-left-box tier-${rObj.tier}">
+            <div class="rune-ms-box-head">
+              <span class="rune-ms-kind-tag is-rune">룬</span>
+              <span class="rune-ms-grade-pill rt-${rObj.tier}">${getRuneTierKr(rObj.tier)}</span>
+            </div>
+            <div class="rune-ms-box-body">
+              ${nameEl ? nameEl.outerHTML : `<div class="rune-slot-name">${rObj.name}</div>`}
+              ${statEl ? statEl.outerHTML : ''}
+            </div>
           </div>
-          <div class="rune-ms-plus-badge" aria-hidden="true">+</div>
+          <div class="rune-ms-link-mid" aria-hidden="true">
+            <div class="rune-ms-plus-badge">+</div>
+          </div>
           ${renderMsLinkRightBoxHtml(msPick)}
         </div>
         ${diffEl ? diffEl.outerHTML : ''}`;
