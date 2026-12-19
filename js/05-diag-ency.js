@@ -2237,6 +2237,92 @@
     document.getElementById('ency_detail_subtitle').innerText = art.subtitle;
     document.getElementById('ency_detail_card').style.borderLeftColor = art.accent || '#34d399';
     document.getElementById('ency_detail_body').innerHTML = art.html;
+    if (articleKey === 'ency_treasure_usage') updateTreasure3EffSim();
+  }
+
+  function updateTreasure3EffSim() {
+    const outEl = document.getElementById('t3_eff_sim_table_wrap');
+    const tipEl = document.getElementById('t3_eff_sim_verdict');
+    if (!outEl) return;
+
+    const j3Rew = Math.max(1, parseInt(document.getElementById('t3sim_j3_rew')?.value || '8900', 10) || 8900);
+    const apRew = Math.max(1, parseInt(document.getElementById('t3sim_ap_rew')?.value || '1919', 10) || 1919);
+    const curJ3 = Math.max(40, Math.min(54, parseInt(document.getElementById('t3sim_cur_j3')?.value || '50', 10) || 50));
+
+    const j3Tbl = (typeof JOB3_COST_TABLE !== 'undefined') ? JOB3_COST_TABLE : {
+      40:500000, 41:600000, 42:700000, 43:800000, 44:900000,
+      45:1050000, 46:1200000, 47:1350000, 48:1500000, 49:1650000,
+      50:1850000, 51:2050000, 52:2250000, 53:2450000, 54:2650000
+    };
+    let needJ3 = 0;
+    for (let lv = curJ3; lv < 55; lv++) needJ3 += (j3Tbl[lv] || 0);
+
+    const k1Exact = 400000 / apRew,  k1 = Math.ceil(k1Exact);
+    const k2Exact = 750000 / apRew,  k2 = Math.ceil(k2Exact);
+    const k3Exact = 1500000 / apRew, k3 = Math.ceil(k3Exact);
+    const kJ3Exact = needJ3 / j3Rew, kJ3 = Math.ceil(kJ3Exact);
+
+    const eff1 = Math.pow(72.7,  100 / k1Exact);
+    const eff2 = Math.pow(80.3,  100 / k2Exact);
+    const eff3 = Math.pow(173.0, 100 / k3Exact);
+
+    const fmtX = (v) => v >= 10000
+      ? `약 ${formatKoreanNumber(Math.round(v))}배`
+      : `×${v.toLocaleString(undefined, { maximumFractionDigits: v >= 100 ? 0 : 2 })}배`;
+
+    const beat2 = Math.pow(80.3,  kJ3Exact / k2Exact);
+    const beat3 = Math.pow(173.0, kJ3Exact / k3Exact);
+
+    outEl.innerHTML = `<div class="custom-table-container" style="margin-top:0;">
+      <table class="custom-table" style="font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="text-align:left;">투자 구간</th>
+            <th>필요 재화</th>
+            <th>필요 보던3 열쇠</th>
+            <th>구간 상승 배율</th>
+            <th>열쇠 100개당 효율</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:left; font-weight:900;">1순위 · 5고패 올 1각 (10돌➔1각)</td>
+            <td>고대의 돌 40만</td>
+            <td><strong style="color:#6ee7b7;">${k1.toLocaleString()}개</strong></td>
+            <td style="color:#34d399; font-weight:900;">×72.7배</td>
+            <td style="color:#fde047; font-weight:900;">${fmtX(eff1)} (압도적 1티어)</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:900;">2순위 · 5고패 올 2각 (1각➔2각)</td>
+            <td>고대의 돌 75만</td>
+            <td><strong style="color:#7dd3fc;">${k2.toLocaleString()}개</strong></td>
+            <td style="color:#38bdf8; font-weight:900;">×80.3배</td>
+            <td style="color:#38bdf8; font-weight:900;">${fmtX(eff2)} (2티어)</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:900;">3순위 · 5고패 올 3각 (2각➔3각)</td>
+            <td>고대의 돌 150만</td>
+            <td><strong style="color:#d8b4fe;">${k3.toLocaleString()}개</strong></td>
+            <td style="color:#c084fc; font-weight:900;">×173.0배</td>
+            <td style="color:#c084fc; font-weight:900;">${fmtX(eff3)} (3티어)</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:900;">비교 · 3차 Lv.${curJ3} ➔ Lv.55</td>
+            <td>절망의 정수 ${formatKoreanNumber(needJ3)}</td>
+            <td><strong style="color:#fda4af;">${kJ3.toLocaleString()}개</strong></td>
+            <td colspan="2" style="text-align:left; font-size:12px;">
+              올 2각 역전 시 <strong style="color:#fde047;">${fmtX(beat2)}</strong> / 올 3각 역전 시 <strong style="color:#38bdf8;">${fmtX(beat3)}</strong> 이상 필요
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+
+    if (tipEl) {
+      tipEl.innerHTML = `<strong>[내 스펙 기준 추천 결론 (3차 Lv.${curJ3} ➔ Lv.55 vs 5고패 각성)]</strong><br>
+        1. <strong>5고패 올 1각(${k1.toLocaleString()}열쇠 · ×72.7배) ➔ 올 2각(${k2.toLocaleString()}열쇠 · ×80.3배)</strong>은 3차 Lv.55 대비 효율이 압도적이므로 예외 없이 최우선 투자하세요.<br>
+        2. <strong>5고패 올 3각(${k3.toLocaleString()}열쇠 · ×173배) vs 3차 Lv.${curJ3}➔55(${kJ3.toLocaleString()}열쇠):</strong> 3차 Lv.55 구간 총 상승폭이 <strong>${fmtX(beat3)} 미만</strong>이라면 <strong>5고패 올 3각(근원관통·원소창조 ➔ 고대의 기억 마무리)</strong>을 먼저 끝내는 것이 유리합니다.`;
+    }
   }
 
   function getEncyclopediaArticleData(key) {
@@ -2698,17 +2784,43 @@
         </div>
 
         <div class="ency-block" style="border-left-color:#f43f5e;">
-          <h3>3. 보물던전 3차 사용처 (3차 Lv.45 ➔ 소울 소탕권[36단+!] ➔ 드래곤 ➔ 몬카/고대의 돌)</h3>
+          <h3>3. 보물던전 3차 사용처 (3차 Lv.45 ➔ 소울 소탕권[36단+!] ➔ 고패 각성 ➔ 3차 Lv.55)</h3>
           <div class="ency-callout warn" style="margin-top:4px;">
-            <strong>[보물던전 3 핵심 효율 컷!]</strong> <strong>소울 소탕권</strong>은 <code>1~35단계</code>에서 소탕당 <strong>2개</strong>, <strong style="color:#fde047;">36~89단계에서 3개</strong>씩 줍니다! 반드시 <strong>36단계 이상 달성 후</strong> 소울 소탕권에 투자하세요!
+            <strong>[보물던전 3 핵심 효율 컷!]</strong> <strong>소울 소탕권</strong>은 <code>1~35단계</code>에서 소탕당 <strong>2개</strong>, <strong style="color:#fde047;">36~89단계에서 3개</strong>씩 줍니다! 반드시 <strong>36단계 이상 달성 후</strong> 소울 소탕권에 투자하세요!<br>
+            ※ ${resIcon('res_dragon_glyph.png')}<strong>드래곤 문양 조각</strong>은 보물던전 2에서 수급 가능하므로 <strong>보물던전 3에서는 선택하지 마세요!</strong>
           </div>
           <ul class="ency-list">
-            <li><strong>보물던전 3 구성품:</strong> 절망의 정수 · 소울 소탕권 · ${resIcon('res_dragon_glyph.png')}드래곤 문양 조각 · 드래곤의 영혼 · 몬스터 정수 · ${resIcon('ancient_stone.png')}고대의 돌</li>
+            <li><strong>보물던전 3 핵심 구성품:</strong> 절망의 정수 · 소울 소탕권 · ${resIcon('ancient_stone.png')}고대의 돌 · 드래곤의 영혼 · 몬스터 정수 <small style="color:#94a3b8;">(드래곤 문양 조각 제외)</small></li>
             <li><strong style="color:#fda4af;">[1단계 · 3차 Lv.45까지]</strong> 우선 <strong>절망의 정수</strong>를 선택해 3차 전직 Lv.45까지 빠르게 올립니다.</li>
             <li><strong style="color:#7dd3fc;">[2단계 · 3차 Lv.45 이후 최우선]</strong> 36단계 이상에서 <strong>소울 소탕권(3개/회)</strong>에 집중해 <strong>고대 소울(코어) 6슬롯 종결</strong>을 먼저 맞춥니다.</li>
-            <li><strong style="color:#fde047;">[3단계 · 고대 소울 완성 후]</strong> <strong>드래곤의 영혼 / ${resIcon('res_dragon_glyph.png')}드래곤 문양 조각</strong>으로 드래곤 레벨과 문양작을 진행합니다.</li>
-            <li><strong style="color:#cbd5e1;">[4단계 · 필요 시 / 엔드 종결]</strong> <strong>몬스터 정수</strong>는 카드 필요 시 선택하며, ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>은 완전 종결(5고패 돌파/각성) 유저 전용입니다.</li>
+            <li><strong style="color:#c084fc;">[3단계 · 고대 소울 완성 후]</strong> ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>로 <strong>5고패 올 1각 ➔ 올 2각</strong>을 최우선으로 올린 뒤, 아래 심화 비교표에 따라 <strong>고패 올 3각 / 3차 Lv.55</strong>를 선택합니다.</li>
+            <li><strong style="color:#fde047;">[필요 시 선택]</strong> <strong>드래곤의 영혼</strong>(승급 컷·마법석 [용기사] 조건 직전 부족분 보충)과 <strong>몬스터 정수</strong>(카드 필요 시)는 본인 상황에 맞춰 필요할 때만 유동적으로 선택하세요.</li>
           </ul>
+        </div>
+
+        <div class="ency-block" style="border-left-color:#38bdf8;">
+          <h3>4. [심화] 보물던전 3 엔드 효율 비교 (5고패 각성 vs 3차 전직 Lv.55)</h3>
+          <div class="ency-callout tip" style="margin-top:4px;">
+            <strong>[핵심 요약]</strong> 고대 소울 6슬롯 완성 후에는 3차 Lv.55를 바로 달리기보다 <strong>5고패 올 1각 ➔ 올 2각</strong>을 먼저 끝내는 것이 열쇠 대비 효율이 압도적으로 높습니다. 아래 입력칸에 본인 보물던전 3 보상량을 넣으면 즉시 비교됩니다.
+          </div>
+
+          <div class="grid-3" style="gap:8px; background:#0b1120; border:1px solid #334155; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+            <div>
+              <label style="font-size:11.5px; color:#fda4af;">보던3 1회당 절망의 정수</label>
+              <input type="number" id="t3sim_j3_rew" value="8900" min="1" step="100" oninput="updateTreasure3EffSim()" style="padding:6px 8px; font-size:13px; font-weight:800; color:#fde047;">
+            </div>
+            <div>
+              <label style="font-size:11.5px; color:#67e8f9;">보던3 1회당 고대의 돌</label>
+              <input type="number" id="t3sim_ap_rew" value="1919" min="1" step="50" oninput="updateTreasure3EffSim()" style="padding:6px 8px; font-size:13px; font-weight:800; color:#67e8f9;">
+            </div>
+            <div>
+              <label style="font-size:11.5px; color:#cbd5e1;">현재 3차 전직 레벨 (40~54)</label>
+              <input type="number" id="t3sim_cur_j3" value="50" min="40" max="54" oninput="updateTreasure3EffSim()" style="padding:6px 8px; font-size:13px; font-weight:800; color:#ffffff;">
+            </div>
+          </div>
+
+          <div id="t3_eff_sim_table_wrap" style="margin-bottom:12px;"></div>
+          <div id="t3_eff_sim_verdict" class="ency-callout gold" style="margin-bottom:0;"></div>
         </div>
 
         <div class="ency-jump-bar">

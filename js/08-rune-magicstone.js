@@ -661,15 +661,22 @@ function findBestWeapon3WithMS(ownedWeapons, unlockedFlags, msCtx) {
 // ==================== 기존 calculateBestRuneLoadout 래핑 (마법석 ON/OFF 100% 호환) ====================
 const _origCalculateBestRuneLoadout = (typeof window.calculateBestRuneLoadout === 'function') ? window.calculateBestRuneLoadout : null;
 
-function renderMsSlotBadgeHtml(msPick) {
+function renderMsLinkRightBoxHtml(msPick) {
   if (!msPick) return '';
   const tm = MS_TIER_META[msPick.tier] || MS_TIER_META.unique;
-  const tag = msPick.info.extraTags && msPick.info.extraTags.length
-    ? `<span class="ms-extra-tag">${msPick.info.extraTags[0]}</span>` : '';
-  return `<div class="ms-slot-badge mst-${msPick.tier}">
-    <span class="ms-dot" style="background:${tm.color};"></span>
-    <span class="ms-slot-name">[${tm.kr}] ${msPick.ms.name}</span>
-    <span class="ms-slot-mult">×${msPick.info.mult < 10 ? msPick.info.mult.toFixed(1) : formatKoreanNumber(Math.round(msPick.info.mult))}</span>
+  const multTxt = msPick.info.mult < 10
+    ? msPick.info.mult.toFixed(1)
+    : formatKoreanNumber(Math.round(msPick.info.mult));
+  const tag = (msPick.info.extraTags && msPick.info.extraTags.length)
+    ? `<span class="ms-extra-tag">${msPick.info.extraTags[0]}</span>`
+    : '';
+  return `<div class="rune-ms-right-box mst-${msPick.tier}">
+    <div class="rune-ms-right-head">
+      <span class="ms-dot" style="background:${tm.color};"></span>
+      <span class="rune-ms-tier-txt">${tm.kr}</span>
+      <span class="ms-slot-mult">×${multTxt}</span>
+    </div>
+    <div class="rune-ms-right-name">${msPick.ms.name}</div>
     ${tag}
   </div>`;
 }
@@ -796,12 +803,29 @@ window.calculateBestRuneLoadout = function () {
   renderHelperBenchmarkBar('rune', 'rune_diff_summary_bar', combinedLog10, nextRunePrev);
   renderHelperDiffBanner('rune_diff_summary_bar', 'rune', HELPER_DIFF_STATE.rune.diffs);
 
-  // 슬롯 10칸 렌더링 + 마법석 배지 주입
+  // 슬롯 10칸 렌더링 (마법석 장착 시 [룬] + [마법석] 링크형, 미장착 시 기존 UI 유지)
   const renderWithMs = (slotId, partLbl, rObj, msPick, locked = false, lockReason = '') => {
     renderSlotBlock(slotId, partLbl, rObj, locked, lockReason);
+    const el = document.getElementById(slotId);
+    if (!el) return;
+    el.classList.remove('has-ms-link');
     if (!locked && rObj && msPick) {
-      const el = document.getElementById(slotId);
-      if (el) el.insertAdjacentHTML('beforeend', renderMsSlotBadgeHtml(msPick));
+      const partTag = el.querySelector('.rune-slot-part-tag');
+      const nameEl  = el.querySelector('.rune-slot-name');
+      const statEl  = el.querySelector('.rune-slot-stat');
+      const diffEl  = el.querySelector('.slot-diff-pill');
+      el.classList.add('has-ms-link');
+      el.innerHTML = `
+        ${partTag ? partTag.outerHTML : ''}
+        <div class="rune-ms-link-row">
+          <div class="rune-ms-left-box">
+            ${nameEl ? nameEl.outerHTML : `<div class="rune-slot-name">${rObj.name}</div>`}
+            ${statEl ? statEl.outerHTML : ''}
+          </div>
+          <div class="rune-ms-plus-badge" aria-hidden="true">+</div>
+          ${renderMsLinkRightBoxHtml(msPick)}
+        </div>
+        ${diffEl ? diffEl.outerHTML : ''}`;
     }
   };
   renderWithMs('slot_armor_top', '🧥 방어구 (상의)', finalArmor.slots[0], finalArmor.msSlots[0]);
