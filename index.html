@@ -944,8 +944,8 @@
       <div class="help-modal-box" style="max-width: 720px; max-height: 88vh; overflow-y: auto; border: 2px solid #38bdf8; padding: 20px;" onclick="event.stopPropagation()">
         <div class="help-modal-header" style="margin-bottom: 12px;">
           <div>
-            <div class="help-modal-title" style="color:#7dd3fc;">내 캐릭터 룬 발동 조건 설정</div>
-            <div style="font-size:11.5px; color:#94a3b8;">버튼과 스위치 클릭 시 즉시 저장 및 추천 배치도에 반영됩니다</div>
+            <div class="help-modal-title" style="color:#7dd3fc;">내 캐릭터 룬 · 마법석 발동 조건 설정</div>
+            <div style="font-size:11.5px; color:#94a3b8;">버튼과 스위치 클릭 시 룬·마법석 공통 조건이 양방향 동기화되어 추천 배치도에 즉시 반영됩니다</div>
           </div>
           <button type="button" class="help-modal-close" onclick="closeRuneCondModal()">✕</button>
         </div>
@@ -954,6 +954,7 @@
           <button type="button" class="cond-modal-tab-btn active" id="rmtab_btn_core" onclick="switchRuneCondTab('core')">01. 핵심 영웅·스킬</button>
           <button type="button" class="cond-modal-tab-btn" id="rmtab_btn_stat" onclick="switchRuneCondTab('stat')">02. 스탯·가호·도감</button>
           <button type="button" class="cond-modal-tab-btn" id="rmtab_btn_etc" onclick="switchRuneCondTab('etc')">03. 연마·던전·토글</button>
+          <button type="button" class="cond-modal-tab-btn" id="rmtab_btn_ms" onclick="switchRuneCondTab('ms')">04. 마법석 조건</button>
         </div>
 
         <div style="display:none;">
@@ -1067,6 +1068,11 @@
               <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
             </label>
           </div>
+        </div>
+
+        <!-- 탭 4: 마법석 전용·확장 조건 (룬 조건과 양방향 동기화) -->
+        <div id="rmtab_panel_ms" style="display:none;">
+          <div id="rune_modal_ms_rows"></div>
         </div>
 
         <div style="margin-top:14px;">
@@ -4058,11 +4064,11 @@
             </div>
           </div>
 
-          <!-- STEP 2: 조건 설정 유도 카드 -->
+          <!-- STEP 2: 룬 · 마법석 통합 조건 설정 카드 -->
           <div class="step-section-divider">
             <span class="step-num-badge" style="border-color:#fde047; color:#fde047; background:#422006;">STEP 02</span>
-            <span class="step-section-title">내 캐릭터 룬 발동 조건 맞추기</span>
-            <span class="step-section-sub">정확한 룬 추천을 위해 먼저 설정하세요</span>
+            <span class="step-section-title">내 캐릭터 룬 · 마법석 발동 조건 맞추기</span>
+            <span class="step-section-sub">룬과 마법석 발동 조건을 한 곳에서 통합 관리합니다</span>
           </div>
 
           <div class="cond-action-card cond-banner-glow" onclick="openRuneCondModal()" style="margin-bottom:10px;">
@@ -4070,9 +4076,9 @@
               <div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
                   <span class="newbie-star-pill">★ 필수 · 조건 적용 후 확인</span>
-                  <span style="font-size:13.5px; font-weight:900; color:#ffffff;">내 캐릭터 스펙 조건 <small style="color:#34d399; font-weight:700;">(불멸도감 <span id="rc_imm_collect_display">0</span>종)</small></span>
+                  <span style="font-size:13.5px; font-weight:900; color:#ffffff;">내 캐릭터 룬 · 마법석 스펙 조건 <small style="color:#34d399; font-weight:700;">(불멸도감 <span id="rc_imm_collect_display">0</span>종)</small></span>
                 </div>
-                <div style="font-size:11px; color:#94a3b8;">엘리시아 · 오버드라이브 · 가호 · 연마 · 출혈 등 미달성 룬 자동 필터링</div>
+                <div style="font-size:11px; color:#94a3b8;">엘리시아 · 오버드라이브 · 가호 · 연마(15~18강) · 출혈 · 보던 · 마법석 추가 조건 통합 관리</div>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <button type="button" onclick="event.stopPropagation(); applyRuneSpecPreset('mid');" class="seg-pill-btn" style="padding:5px 9px; font-size:11px;">중반 프리셋</button>
