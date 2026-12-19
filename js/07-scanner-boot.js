@@ -39,7 +39,7 @@
     },
     gem: {
       title: '소울커넥트 보유 보석 스캔 (2열 × 4줄 총 8개 · 숫자 고정밀 OCR)',
-      guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 보이도록</strong> 촬영해 주세요. 하급·중급은 자동 스킵되며, <strong>맨 밑 촬영 시 윗줄이 겹쳐도 중복 줄은 자동 제외</strong>됩니다.'
+      guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 보이도록</strong> 촬영해 주세요. 하급·중급은 자동 스킵되며, 동일 스펙 고대 보석 누락 방지를 위해 <strong>반드시 이전 스샷과 같은 보석이 겹치지 않게</strong> 촬영해 주세요! (불가피하게 겹친 보석은 검수 화면에서 ✕ 삭제)'
     },
     magicstone: {
       title: '마법석 보유 인벤토리 스캔 (4열 보유창 추천 · 8열 사전도 자동 감지)',
@@ -114,7 +114,7 @@
     hero:  { base: 'ss_example_hero',  label: '영웅 편성 촬영 예시', cap: '위쪽이 잘리지 않게 상단에 맞춰 4×2(총 8개)가 온전히 뜨게 촬영해 주세요.' },
     rune:  { base: 'ss_example_rune',  label: '룬 사전 촬영 예시',   cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 촬영해 주세요. (신화 이하 자동 제외)' },
     core:  { base: 'ss_example_core',  label: '코어 도감 촬영 예시', cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 스크롤하며 촬영해 주세요.' },
-    gem:             { base: 'ss_example_gem',        label: '보유 보석 촬영 예시',       cap: '위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 뜨게 촬영해 주세요. (겹친 줄 자동 제외)' },
+    gem:             { base: 'ss_example_gem',        label: '보유 보석 촬영 예시',       cap: '위쪽이 잘리지 않게 2×4(총 8개)가 이전 스샷과 겹치지 않도록 촬영해 주세요.' },
     magicstone:      { base: 'ss_example_magicstone', label: '마법석 인벤토리 촬영 예시', cap: '[심연 장비 ▸ 마법석 ▸ ALL 탭] 우측 4×2(8칸) 보유 리스트를 스크롤하며 촬영해 주세요.' },
     magicstone_dict: { base: 'ss_ex_ms_dict',         label: '마법석 도감(사전) 촬영 예시', cap: '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 8열×3줄(24칸)이 위쪽 잘림 없이 보이게 촬영해 주세요.' }
   };
@@ -300,7 +300,7 @@
       guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
         <li>인게임 <strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2열 × 4줄 (총 8칸)</strong>과 상단 흰색 <code>보석</code> 탭이 온전히 보이도록 촬영하세요.</li>
         <li>하급(갈색)·중급(초록)과 아래 5번째 잘린 줄은 자동으로 스킵됩니다.</li>
-        <li>맨 아래 보석을 찍느라 <strong>이전 스샷의 아랫줄이 윗줄에 다시 찍혀도 스크롤 겹침을 자동 감지해 중복 제외</strong>합니다. (남은 예외만 검수에서 ✕ 삭제해 주세요)</li>
+        <li>동일 옵션 고대 보석이 여러 개일 때 누락되는 것을 막기 위해 자동 겹침 제외를 적용하지 않습니다. <strong>이전 스샷과 같은 보석이 겹치지 않게 스크롤하여 촬영</strong>해 주세요. (맨 아래쪽 등 어쩔 수 없이 겹친 보석만 검수 화면에서 ✕ 삭제)</li>
       </ul></div>`;
     }
 
@@ -2551,31 +2551,9 @@
     return bestV;
   }
 
-  // 두 보석 카드가 동일 카드인지 판별 (5개 속성 중 4개 이상 일치 + 등급 일치 시 동일 취급 -> 미세 OCR 오차에도 겹침 정확 탐지)
-  function ssIsSameGemCard(a, b) {
-    if (!a || !b || a.tier !== b.tier) return false;
-    let score = 0;
-    if (a.chain === b.chain) score++;
-    if (a.pt === b.pt) score++;
-    if (a.atk === b.atk) score++;
-    if (a.amp === b.amp) score++;
-    return score >= 3; // 등급 포함 5개 중 4개 이상 일치
-  }
-
-  // 두 보석 행(각 1~2장)이 동일한 스크롤 줄인지 판별
-  function ssIsSameGemRow(rowA, rowB) {
-    if (!rowA || !rowB || !rowA.length || !rowB.length) return false;
-    const n = Math.min(rowA.length, rowB.length);
-    let hits = 0;
-    for (let i = 0; i < n; i++) if (ssIsSameGemCard(rowA[i], rowB[i])) hits++;
-    return hits === n;
-  }
-
   async function scanGemImages(imgObjs) {
     const items = [];
     const debugCanvases = [];
-    const pageRowsList = []; // 스샷별 행(Row) 단위 결과 저장 (스크롤 겹침 자동 제거용)
-    let overlapSkipped = 0;
 
     const VALID_GEM_ATK = [0, 10, 20, 40, 50, 80, 100, 160, 200, 250, 300, 400, 500, 800, 1000, 1600, 2000, 2500, 4000, 5000];
     const VALID_GEM_AMP = [0, 100, 200, 250, 400, 500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 10000];
@@ -2584,7 +2562,7 @@
     try { engWorker = await ssGetOcrWorker('eng'); } catch (e) { engWorker = null; }
 
     for (let fi = 0; fi < imgObjs.length; fi++) {
-      setScannerProgress(16 + (fi / imgObjs.length) * 78, `보유 보석 고정밀 분석 중 (${fi + 1}/${imgObjs.length}장)`, '[보석]탭 기준 2×4 격자 락온 + 3-Pass 다수결 OCR + 겹침 자동 제거');
+      setScannerProgress(16 + (fi / imgObjs.length) * 78, `보유 보석 고정밀 분석 중 (${fi + 1}/${imgObjs.length}장)`, '[보석]탭 기준 2×4 격자 락온 + 3-Pass 다수결 OCR');
       const imgObj = imgObjs[fi];
       const cells = ssDetectGemCardsByAnchors(imgObj);
       if (!cells.length) continue;
@@ -2659,68 +2637,18 @@
 
       const curRows = Array.from(rowMap.keys()).sort((a, b) => a - b).map(rk => rowMap.get(rk));
 
-      // ★ 스크롤 겹침 & 동일 스샷 중복 자동 탐지 (같은 스샷 내 동일 스펙 보석은 절대 건드리지 않음!)
-      let skipTopRows = 0;
-      if (pageRowsList.length > 0 && curRows.length > 0) {
-        // 1) 실수로 같은 스샷을 2번 올린 경우(이전 어느 스샷과 75% 이상 행 일치) 통째로 스킵
-        const isWholeDup = pageRowsList.some(prevRows => {
-          if (prevRows.length !== curRows.length) return false;
-          let sameR = 0;
-          for (let r = 0; r < curRows.length; r++) if (ssIsSameGemRow(prevRows[r], curRows[r])) sameR++;
-          return sameR >= Math.max(2, Math.ceil(curRows.length * 0.75));
-        });
-
-        if (isWholeDup) {
-          skipTopRows = curRows.length;
-        } else {
-          // 2) 직전 스샷의 아래 k줄(k = 최대 4줄..1줄)과 현재 스샷의 위 k줄이 순서대로 일치하면 겹친 앞 k줄 자동 스킵!
-          const prevRows = pageRowsList[pageRowsList.length - 1];
-          const maxK = Math.min(prevRows.length, curRows.length);
-          for (let k = maxK; k >= 1; k--) {
-            let matchRows = 0, exactCards = 0, totalCards = 0;
-            for (let j = 0; j < k; j++) {
-              const pRow = prevRows[prevRows.length - k + j];
-              const cRow = curRows[j];
-              if (ssIsSameGemRow(pRow, cRow)) matchRows++;
-              const m = Math.min(pRow.length, cRow.length);
-              for (let c = 0; c < m; c++) {
-                totalCards++;
-                if (pRow[c].tier === cRow[c].tier && pRow[c].chain === cRow[c].chain && pRow[c].pt === cRow[c].pt && pRow[c].atk === cRow[c].atk && pRow[c].amp === cRow[c].amp) {
-                  exactCards++;
-                }
-              }
-            }
-            // k>=2줄 연속 일치(1줄 미세 오차 허용) OR k=1줄(2개 카드 5속성 완전 일치) 시 스크롤 겹침 확정!
-            const isOverlap = (k >= 2 && matchRows >= k - (k >= 3 ? 1 : 0)) || (k === 1 && matchRows === 1 && exactCards === totalCards && totalCards >= 2);
-            if (isOverlap) {
-              skipTopRows = k;
-              break;
-            }
-          }
-        }
-      }
-
-      curRows.forEach((rowArr, rPos) => {
-        const isSkippedRow = rPos < skipTopRows;
+      curRows.forEach(rowArr => {
         rowArr.forEach(g => {
-          if (isSkippedRow) {
-            overlapSkipped++;
-            dbgBoxes.push({ ...g._cell, color: '#94a3b8', label: '겹침제외' });
-          } else {
-            const { _cell, _tierShort, ...cleanGem } = g;
-            items.push(cleanGem);
-            dbgBoxes.push({ ..._cell, color: g.lowConf ? '#f59e0b' : '#34d399', label: `${_tierShort} ${g.chain}/${g.pt}P` });
-          }
+          const { _cell, _tierShort, ...cleanGem } = g;
+          items.push(cleanGem);
+          dbgBoxes.push({ ..._cell, color: g.lowConf ? '#f59e0b' : '#34d399', label: `${_tierShort} ${g.chain}/${g.pt}P` });
         });
       });
 
-      if (curRows.length > 0 && skipTopRows < curRows.length) {
-        pageRowsList.push(curRows);
-      }
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
     }
 
-    return { type: 'gem', items, overlapSkipped, debugCanvases };
+    return { type: 'gem', items, debugCanvases };
   }
 
   // ==================== 메인 실행 파이프라인 & 3단계 검수 UI ====================
@@ -2871,8 +2799,7 @@
 
     if (res.type === 'gem') {
       const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
-      const ovTxt = res.overlapSkipped > 0 ? ` · 스크롤 겹침 ${res.overlapSkipped}개 자동 제외됨` : '';
-      titleEl.innerText = `보유 보석 ${res.items.length}개 추출 완료${ovTxt} (노란 테두리는 숫자 확인 권장)`;
+      titleEl.innerText = `보유 보석 ${res.items.length}개 추출 완료 (겹친 보석은 ✕ 삭제 · 노란 테두리는 숫자 확인 권장)`;
       if (!res.items.length) {
         body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 상급~고대 보석이 없습니다. [소울커넥트 ▸ 커넥트 ▸ 보석 탭] 화면인지 확인해 주세요.</div>`;
         return;
