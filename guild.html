@@ -965,6 +965,36 @@
   const SPREADSHEET_ID = "1k5IvfxaEFlI6BKYIbHnbKIY71lxBlVN4i1UU7S1LTeY";
   const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxjyf_C3Me9HLimtqH4hQ_FZ5vT6QlymFIA4F1FgRv093rTTUYzhqxEX8KwvRUlJmwB/exec";
   const SAVED_GUILDS_KEY = "shk_saved_guilds_v1";
+  const LAST_ACTIVE_GUILD_KEY = "shk_last_active_guild_v1";
+  const SAVED_MEMBER_PWS_KEY = "shk_saved_member_pws_v1";
+
+  function loadSavedMemberPwMap() {
+    try { return JSON.parse(localStorage.getItem(SAVED_MEMBER_PWS_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function getSavedMemberPw(gKey) {
+    return (gKey && loadSavedMemberPwMap()[gKey]) ? String(loadSavedMemberPwMap()[gKey]) : "";
+  }
+  function saveMemberPwToLocal(gKey, pw) {
+    if (!gKey || !pw) return;
+    const map = loadSavedMemberPwMap();
+    map[gKey] = pw;
+    try { localStorage.setItem(SAVED_MEMBER_PWS_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  function removeSavedMemberPw(e, gKey) {
+    if (e) e.stopPropagation();
+    const map = loadSavedMemberPwMap();
+    delete map[gKey];
+    try { localStorage.setItem(SAVED_MEMBER_PWS_KEY, JSON.stringify(map)); } catch (e) {}
+    renderGuildTargetPlanner();
+    if (currentGuildHubTab === 'order') renderOrderTabView();
+    if (currentGuildHubTab === 'member') renderMemberTabView();
+    showGuildToast("저장된 길드원 시트 비밀번호 기록을 삭제했습니다.");
+  }
+  function quickUnlockMemberPower(scope) {
+    const savedPw = getSavedMemberPw(OUR_GUILD_KEY);
+    if (!savedPw) { showGuildToast("⚠️ 저장된 비밀번호가 없습니다."); return; }
+    syncMemberPowerSheet(savedPw, scope);
+  }
   let isVerifyingGuildPw = false;
 
   /* ==================== 📊 단일 타겟 시트 로딩 퍼센티지 컨트롤러 (중복 표시 방지 + 100% 완료 대기) ==================== */
@@ -1200,14 +1230,24 @@
       shortName: profile.shortName || profile.guildName,
       memberWebhookUrl: profile.memberWebhookUrl || ""
     };
-    try { localStorage.setItem(SAVED_GUILDS_KEY, JSON.stringify(map)); } catch (e) {}
+    try {
+      localStorage.setItem(SAVED_GUILDS_KEY, JSON.stringify(map));
+      localStorage.setItem(LAST_ACTIVE_GUILD_KEY, profile.guildKey);
+    } catch (e) {}
     renderSavedGuildSwitchers();
   }
   function removeSavedGuildCredential(e, gKey) {
     if (e) e.stopPropagation();
     const map = loadSavedGuildsMap();
     delete map[gKey];
-    try { localStorage.setItem(SAVED_GUILDS_KEY, JSON.stringify(map)); } catch (e) {}
+    try {
+      localStorage.setItem(SAVED_GUILDS_KEY, JSON.stringify(map));
+      if (localStorage.getItem(LAST_ACTIVE_GUILD_KEY) === gKey) {
+        const restKeys = Object.keys(map);
+        if (restKeys.length > 0) localStorage.setItem(LAST_ACTIVE_GUILD_KEY, restKeys[0]);
+        else localStorage.removeItem(LAST_ACTIVE_GUILD_KEY);
+      }
+    } catch (e) {}
     renderSavedGuildSwitchers();
   }
   function quickSwitchSavedGuild(gKey) {
@@ -1382,11 +1422,14 @@
     const timeText = document.getElementById("sync_time_text");
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-    const ended = isSeasonEnded(currentSelectedSheet);
+    const phase = getSeasonPhase(currentSelectedSheet);
     if (statusText) {
+      const phaseTxt = phase === 'final'
+        ? '스캔 완료 · 최종 결과'
+        : (phase === 'scanning' ? '쟁탈 종료 · 최종 스캔 중 (00:30 확정)' : '실시간 연동 완료');
       statusText.innerText = isFromCache
         ? `[${currentSelectedSheet || '캐시'}] 캐시 즉시 표시 · 최신화 중...`
-        : `[${currentSelectedSheet || '기본 시트'}] ${ended ? '최종 결과 로드 완료 (종료됨)' : '실시간 연동 완료'}`;
+        : `[${currentSelectedSheet || '기본 시트'}] ${phaseTxt}`;
     }
     if (timeText) timeText.innerText = isFromCache ? "(백그라운드 동기화 중)" : `(최근 동기화: ${timeStr})`;
 
@@ -1429,8 +1472,7 @@
       if (!c || !Array.isArray(c.seasons) || c.seasons.length === 0 || !Array.isArray(c.curRows)) return false;
       latestActiveSheetName = c.seasons[0];
       availableSeasons = c.seasons.map((sName, idx) => {
-        const ended = isSeasonEnded(sName);
-        const tag = ended ? " [종료]" : (idx === 0 ? " (최신·진행중)" : "");
+        const tag = getSeasonOptionTag(sName, idx);
         return { name: `${sName}${tag}`, sheetName: sName };
       });
       currentSelectedSheet = c.curSheet || availableSeasons[0].sheetName;
@@ -1453,6 +1495,8 @@
     const overlay = document.getElementById("gate_lock_overlay");
     const cancelBtn = document.getElementById("gate_cancel_back_btn");
     if (cancelBtn) cancelBtn.style.display = "none";
+
+    // 1) 현재 탭 세션이 있으면 그대로 복원
     if (activeGuildPw) {
       try {
         const cachedProf = JSON.parse(sessionStorage.getItem("guild_auth_profile") || "null");
@@ -1463,11 +1507,26 @@
         }
       } catch (e) {}
       verifyGatePassword(activeGuildPw, true);
-    } else {
-      if (overlay) overlay.style.display = "flex";
-      const pwInput = document.getElementById("gate_password_input");
-      if (pwInput) setTimeout(() => pwInput.focus(), 100);
+      return;
     }
+
+    // 2) 브라우저를 껐다 켠 경우: 이전에 비밀번호 입력해둔 로컬 캐시(shk_saved_guilds_v1)가 있으면 자동 입장!
+    const savedMap = loadSavedGuildsMap();
+    const lastKey = localStorage.getItem(LAST_ACTIVE_GUILD_KEY) || "";
+    const autoEntry = (lastKey && savedMap[lastKey]) ? savedMap[lastKey] : Object.values(savedMap)[0];
+    if (autoEntry && autoEntry.pw) {
+      activeGuildPw = autoEntry.pw;
+      applyGuildProfile(autoEntry);
+      if (overlay) overlay.style.display = "none";
+      tryHydrateGuildCacheInstant();
+      verifyGatePassword(autoEntry.pw, true);
+      return;
+    }
+
+    // 3) 저장된 길드 캐시가 전혀 없을 때만 비밀번호 입력창 표시
+    if (overlay) overlay.style.display = "flex";
+    const pwInput = document.getElementById("gate_password_input");
+    if (pwInput) setTimeout(() => pwInput.focus(), 100);
   }
 
   async function verifyGatePassword(overridePw = null, isSilent = false) {
@@ -1503,8 +1562,7 @@
         if (Array.isArray(json.seasons) && json.seasons.length > 0 && Array.isArray(json.curRows)) {
           latestActiveSheetName = json.seasons[0];
           availableSeasons = json.seasons.map((sName, idx) => {
-            const ended = isSeasonEnded(sName);
-            const tag = ended ? " [종료]" : (idx === 0 ? " (최신·진행중)" : "");
+            const tag = getSeasonOptionTag(sName, idx);
             return { name: `${sName}${tag}`, sheetName: sName };
           });
           currentSelectedSheet = json.curSheet || availableSeasons[0].sheetName;
@@ -1566,6 +1624,13 @@
           sessionStorage.removeItem("guild_auth_pw");
           sessionStorage.removeItem("guild_auth_profile");
           activeGuildPw = "";
+          try {
+            const sMap = loadSavedGuildsMap();
+            Object.keys(sMap).forEach(k => { if (sMap[k] && sMap[k].pw === val) delete sMap[k]; });
+            localStorage.setItem(SAVED_GUILDS_KEY, JSON.stringify(sMap));
+            localStorage.removeItem(LAST_ACTIVE_GUILD_KEY);
+          } catch (e) {}
+          renderSavedGuildSwitchers();
           document.getElementById("gate_lock_overlay").style.display = "flex";
         } else {
           alert("비밀번호가 일치하지 않습니다.");
@@ -1708,7 +1773,7 @@
 
   async function loadSingleSheetParsed(sheetName, forceFresh = false) {
     if (!sheetName) return parseSheetRows([]);
-    const ended = isSeasonEnded(sheetName);
+    const ended = (getSeasonPhase(sheetName) === 'final');
     if (!forceFresh && parsedSheetMemoryCache.has(sheetName)) {
       const cached = parsedSheetMemoryCache.get(sheetName);
       if (ended || (Date.now() - cached.ts) < 15000) return cached.parsed;
@@ -1740,12 +1805,13 @@
     return fallbackParsed;
   }
 
-  function isSeasonEnded(sheetName) {
-    if (!sheetName) return false;
+  // 3단계 상태 반환: 'live'(진행중) | 'scanning'(23:55~00:29 종료·스캔중) | 'final'(00:30~ 스캔완료·최종)
+  function getSeasonPhase(sheetName) {
+    if (!sheetName) return 'live';
     if (latestActiveSheetName && sheetName !== latestActiveSheetName) {
       const idxCur = availableSeasons.findIndex(s => s.sheetName === sheetName);
       const idxLatest = availableSeasons.findIndex(s => s.sheetName === latestActiveSheetName);
-      if (idxCur > idxLatest && idxLatest !== -1) return true;
+      if (idxCur > idxLatest && idxLatest !== -1) return 'final';
     }
     const now = new Date();
     const m = sheetName.match(/(?:(\d{2,4})년\s*)?(\d{1,2})월\s*(\d{1,2})주차/);
@@ -1753,20 +1819,35 @@
       let yr = m[1] ? parseInt(m[1], 10) : now.getFullYear();
       if (yr < 100) yr += 2000;
       const mo = parseInt(m[2], 10), wk = parseInt(m[3], 10);
+      // scanner.py와 100% 동일한 목요일 기준 주차 → 해당 주 일요일 계산
       const firstDay = new Date(yr, mo - 1, 1);
-      const firstSunOffset = (7 - firstDay.getDay()) % 7;
-      const baseSunDate = (firstDay.getDay() === 0) ? (1 + wk * 7) : (1 + firstSunOffset + (wk - 1) * 7);
-      const deadline = new Date(yr, mo - 1, baseSunDate, 23, 50, 0);
-      if (now.getTime() >= deadline.getTime()) return true;
+      const firstThuDate = 1 + (4 - firstDay.getDay() + 7) % 7;
+      const baseSunDate = firstThuDate + (wk - 1) * 7 + 3;
+      const battleEnd = new Date(yr, mo - 1, baseSunDate, 23, 55, 0);      // 일요일 23:55 종료~스캔중
+      const scanDone  = new Date(yr, mo - 1, baseSunDate + 1, 0, 30, 0);   // 월요일 00:30 스캔완료 최종
+      if (now.getTime() >= scanDone.getTime()) return 'final';
+      if (now.getTime() >= battleEnd.getTime()) return 'scanning';
+      return 'live';
     }
-    if (now.getDay() === 0 && (now.getHours() > 23 || (now.getHours() === 23 && now.getMinutes() >= 50))) return true;
-    return false;
+    if (now.getDay() === 0 && (now.getHours() > 23 || (now.getHours() === 23 && now.getMinutes() >= 55))) return 'scanning';
+    return 'live';
+  }
+
+  function isSeasonEnded(sheetName) {
+    return getSeasonPhase(sheetName) !== 'live';
+  }
+
+  function getSeasonOptionTag(sheetName, idx) {
+    const phase = getSeasonPhase(sheetName);
+    if (phase === 'final') return " [최종]";
+    if (phase === 'scanning') return " [종료·스캔중]";
+    return idx === 0 ? " (최신·진행중)" : "";
   }
 
   function isPredictionFrozenWeek(sheetName) {
     if (!sheetName) return false;
     if (latestActiveSheetName && sheetName === latestActiveSheetName) return false;
-    return isSeasonEnded(sheetName);
+    return getSeasonPhase(sheetName) === 'final';
   }
 
   const ACC_STATE_KEY = 'shk_guild_acc_state_v1';
@@ -1798,23 +1879,29 @@
   function updateSeasonEndBadgeUI() {
     const badgeEl = document.getElementById("season_end_status_badge");
     const liveDot = document.getElementById("sync_live_dot");
-    const ended = isSeasonEnded(currentSelectedSheet);
+    const phase = getSeasonPhase(currentSelectedSheet);
     if (badgeEl) {
-      if (ended) {
+      if (phase === 'final') {
         badgeEl.style.background = "rgba(239, 68, 68, 0.18)";
         badgeEl.style.borderColor = "#ef4444";
         badgeEl.style.color = "#fca5a5";
-        badgeEl.innerText = `마감 완료 (일요일 23:50 종료)`;
+        badgeEl.innerText = "스캔 완료 · 최종 확정 (00:30 마감)";
+      } else if (phase === 'scanning') {
+        badgeEl.style.background = "rgba(245, 158, 11, 0.22)";
+        badgeEl.style.borderColor = "#f59e0b";
+        badgeEl.style.color = "#fde047";
+        badgeEl.innerText = "쟁탈 종료 · 최종 스캔 중 (00:30 확정)";
       } else {
         badgeEl.style.background = "rgba(16, 185, 129, 0.18)";
         badgeEl.style.borderColor = "#10b981";
         badgeEl.style.color = "#6ee7b7";
-        badgeEl.innerText = `진행 중 (일요일 23:50 마감)`;
+        badgeEl.innerText = "진행 중 (일요일 23:55 종료)";
       }
     }
     if (liveDot) {
-      liveDot.style.background = ended ? "#ef4444" : "#10b981";
-      liveDot.style.boxShadow = ended ? "0 0 8px #ef4444" : "0 0 8px #10b981";
+      const col = phase === 'final' ? "#ef4444" : (phase === 'scanning' ? "#f59e0b" : "#10b981");
+      liveDot.style.background = col;
+      liveDot.style.boxShadow = `0 0 8px ${col}`;
     }
   }
 
@@ -1855,8 +1942,7 @@
       validSheets.reverse();
       latestActiveSheetName = validSheets[0].sheetName;
       availableSeasons = validSheets.map((item, idx) => {
-        const ended = isSeasonEnded(item.sheetName);
-        return { name: `${item.sheetName}${ended ? " [종료]" : (idx === 0 ? " (최신·진행중)" : "")}`, sheetName: item.sheetName };
+        return { name: `${item.sheetName}${getSeasonOptionTag(item.sheetName, idx)}`, sheetName: item.sheetName };
       });
     } else {
       availableSeasons = [{ name: "26년 11월 2주차 [종료]", sheetName: "26년 11월 2주차" }];
@@ -3036,6 +3122,7 @@
       if (json && json.ok && Array.isArray(json.rows)) {
         memberSheetPw = pwToUse;
         sessionStorage.setItem(`member_auth_pw_${OUR_GUILD_KEY}`, pwToUse);
+        saveMemberPwToLocal(OUR_GUILD_KEY, pwToUse);
         sessionStorage.setItem("unified_member_auth_pw", pwToUse);
         sessionStorage.setItem("unified_member_profile", JSON.stringify({
           guildKey: OUR_GUILD_KEY, guildName: OUR_GUILD_NAME, shortName: OUR_GUILD_SHORT, memberWebhookUrl: MEMBER_WEBHOOK_URL
@@ -3047,6 +3134,7 @@
         errMsg = "비밀번호가 일치하지 않습니다.";
         if (inputPw !== null) alert("길드원 투력 시트 비밀번호가 일치하지 않습니다.");
         sessionStorage.removeItem(`member_auth_pw_${OUR_GUILD_KEY}`);
+        if (getSavedMemberPw(OUR_GUILD_KEY) === pwToUse) { const m = loadSavedMemberPwMap(); delete m[OUR_GUILD_KEY]; try { localStorage.setItem(SAVED_MEMBER_PWS_KEY, JSON.stringify(m)); } catch (e) {} }
         memberSheetPw = "";
         memberPowerStats.linked = false;
       }
@@ -3114,8 +3202,13 @@
   }
 
   function computeLiveSeasonProgress() {
-    if (isPredictionFrozenWeek(currentSelectedSheet) || isSeasonEnded(currentSelectedSheet)) {
-      return { frozen: true, liveProgress: 1, firepowerRatio: 1, timeProgress: 1, prevAnchorWeight: 0, phaseLabel: '마감 완료', remainHours: 0 };
+    const phase = getSeasonPhase(currentSelectedSheet);
+    if (isPredictionFrozenWeek(currentSelectedSheet) || phase !== 'live') {
+      return {
+        frozen: true, liveProgress: 1, firepowerRatio: 1, timeProgress: 1, prevAnchorWeight: 0,
+        phaseLabel: phase === 'scanning' ? '종료 · 최종 스캔 중' : '스캔 완료 · 최종',
+        remainHours: 0
+      };
     }
     const curGrandTotal = guildDatabase.reduce((s, g) => s + (g.totalScore || 0), 0);
     const prevGrandTotal = prevGuildDatabase.reduce((s, g) => s + (g.totalScore || 0), 0);
@@ -3135,15 +3228,15 @@
       remainHours = ((7 - day) * 24) - hr - (mn / 60) - (10 / 60);
     } else if (day === 5) {
       timeProgress = 0.20 + (hr / 24) * 0.10; // 금: 0.20~0.30
-      remainHours = 48 + (23.833 - (hr + mn / 60));
+      remainHours = 48 + (23.917 - (hr + mn / 60));
     } else if (day === 6) {
       timeProgress = 0.30 + (hr / 24) * 0.25; // 토: 0.30~0.55
-      remainHours = 24 + (23.833 - (hr + mn / 60));
+      remainHours = 24 + (23.917 - (hr + mn / 60));
     } else {
       // 일요일
-      remainHours = Math.max(0, (23 * 60 + 50 - minOfDay) / 60);
-      if (minOfDay >= 23 * 60 + 50) timeProgress = 1.0;
-      else if (minOfDay >= 20 * 60) timeProgress = 0.83 + ((minOfDay - 1200) / 230) * 0.16; // 20:00~23:50 -> 0.83~0.99
+      remainHours = Math.max(0, (23 * 60 + 55 - minOfDay) / 60);
+      if (minOfDay >= 23 * 60 + 55) timeProgress = 1.0;
+      else if (minOfDay >= 20 * 60) timeProgress = 0.83 + ((minOfDay - 1200) / 235) * 0.16; // 20:00~23:50 -> 0.83~0.99
       else timeProgress = 0.55 + ((hr + mn / 60) / 20) * 0.28; // 00:00~20:00 -> 0.55~0.83
     }
 
@@ -4068,6 +4161,14 @@
     if (!memberPowerStats.linked) {
       const isL = Boolean(memberPowerStats.loading);
       const curPct = Math.round(SheetLoader.pct || 18);
+      const savedMemPw = getSavedMemberPw(OUR_GUILD_KEY);
+      const quickChipHtml = (savedMemPw && !isL)
+        ? `<span onclick="quickUnlockMemberPower('planner')"
+            style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:8px; font-size:12.5px; font-weight:900; cursor:pointer; background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#ffffff; box-shadow:0 3px 12px rgba(56,189,248,0.35);">
+            <span>⚡ ${escHtml(OUR_GUILD_SHORT)} 바로 연동</span>
+            <span onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" style="color:#fda4af; font-size:11px; padding-left:3px;" title="저장 삭제">✕</span>
+          </span>`
+        : '';
       box.classList.remove('acc-collapsed');
       box.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
@@ -4075,14 +4176,17 @@
             <div style="font-size:15.5px; font-weight:900; color:#fde047;">${isL ? '⏳' : '🔒'} ${escHtml(OUR_GUILD_SHORT)} 전략 플래너 · 전 구역 예상 커트라인 &amp; 유입 예측 (${isL ? '시트 로딩중...' : '잠금'})</div>
             <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${isL ? '구글 시트에서 길드원 명단과 1타 점수를 불러오는 중입니다...' : '길드원 투력 시트 비밀번호(분배 담당자 전용)를 입력하면 <strong>1·2·3·4·5·10·20·50위 예상 커트라인 · 목표 배분 · 예상 유입</strong>이 열립니다.'}</div>
           </div>
-          <form onsubmit="event.preventDefault(); unlockMemberPowerFromInput();" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <input type="password" id="member_sync_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="비밀번호 입력" ${isL ? 'disabled' : ''}
-              onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); unlockMemberPowerFromInput(); }"
-              style="width:145px; padding:7px 10px; font-size:13px; font-weight:700; background:#0f172a; border:1.5px solid #f59e0b; color:#fff; border-radius:8px; outline:none;">
-            <button type="submit" ${isL ? 'disabled' : ''} class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:7px 14px; font-size:12.5px;">
-              ${isL ? '⏳ 시트 로딩중...' : '🔓 연동 및 잠금 해제'}
-            </button>
-          </form>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${quickChipHtml}
+            <form onsubmit="event.preventDefault(); unlockMemberPowerFromInput();" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <input type="password" id="member_sync_pw_input" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="비밀번호 입력" ${isL ? 'disabled' : ''}
+                onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); unlockMemberPowerFromInput(); }"
+                style="width:145px; padding:7px 10px; font-size:13px; font-weight:700; background:#0f172a; border:1.5px solid #f59e0b; color:#fff; border-radius:8px; outline:none;">
+              <button type="submit" ${isL ? 'disabled' : ''} class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:7px 14px; font-size:12.5px;">
+                ${isL ? '⏳ 시트 로딩중...' : '🔓 연동 및 잠금 해제'}
+              </button>
+            </form>
+          </div>
         </div>
         <div id="planner_unlock_progress_wrap" class="sheet-progress-wrap ${(isL && SheetLoader.activeKey === 'planner') ? 'show' : ''}" style="margin:10px 0 0;">
           <div class="sheet-progress-top">
@@ -4559,12 +4663,26 @@
     const isL = Boolean(memberPowerStats.loading);
     const inpId = `tab_member_unlock_pw_${tabKey}`;
     const curPct = Math.round(SheetLoader.pct || 18);
+    const savedMemPw = getSavedMemberPw(OUR_GUILD_KEY);
+    const quickBoxHtml = (savedMemPw && !isL)
+      ? `<div style="max-width:340px; margin:0 auto 14px; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 12px; text-align:left;">
+          <div style="font-size:11.5px; font-weight:800; color:#7dd3fc; margin-bottom:7px;">⚡ 저장된 길드원 시트 바로 연동 (클릭 시 즉시 로딩)</div>
+          <div style="display:flex; justify-content:center;">
+            <span onclick="quickUnlockMemberPower('tab_${tabKey}')"
+              style="display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:900; cursor:pointer; background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#ffffff; box-shadow:0 3px 12px rgba(56,189,248,0.35);">
+              <span>🔓 ${escHtml(OUR_GUILD_SHORT)} 바로 열기</span>
+              <span onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" style="color:#fda4af; font-size:11.5px; padding-left:3px;" title="저장 삭제">✕</span>
+            </span>
+          </div>
+        </div>`
+      : '';
     return `<div class="card" style="border:2px solid #f59e0b; text-align:center; padding:32px 20px;">
       <div style="font-size:34px; margin-bottom:10px;">${isL ? '⏳' : '🔒'}</div>
       <h3 style="font-size:18px; color:#fde047; margin-bottom:8px;">${tabTitle} — ${isL ? '시트 로딩중...' : '길드원 투력 시트 연동 필요'}</h3>
       <p style="font-size:13px; color:#cbd5e1; margin-bottom:16px;">${isL
         ? '구글 시트에서 길드원 명단과 1타 점수를 불러오고 있습니다. 잠시만 기다려 주세요...'
         : '길드원 투력 시트 비밀번호를 한 번만 입력하면<br><strong>쟁탈전 플래너 · 실시간 컷 타수 배분 · 길드원 점수 입력</strong> 3개 탭이 모두 즉시 열립니다!'}</p>
+      ${quickBoxHtml}
       <form onsubmit="event.preventDefault(); unlockMemberPowerFromTabInput('${tabKey}');" style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
         <input type="password" id="${inpId}" name="password" autocomplete="current-password" enterkeyhint="go" placeholder="길드원 시트 비밀번호" ${isL ? 'disabled' : ''}
           onkeydown="if(event.key==='Enter'||event.keyCode===13){ event.preventDefault(); unlockMemberPowerFromTabInput('${tabKey}'); }"
