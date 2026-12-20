@@ -824,16 +824,45 @@
       background: rgba(51, 65, 85, 0.65); padding: 1px 7px; border-radius: 999px;
     }
     .ov-zone-cnt-pill.is-full { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .ov-zone-dots { display: inline-flex; gap: 3px; align-items: center; }
-    .ov-zdot { width: 7px; height: 7px; border-radius: 50%; background: #334155; opacity: 0.4; }
-    .ov-zdot.on { opacity: 1; box-shadow: 0 0 4px rgba(0,0,0,0.4); }
-    .ov-zdot.on.is-scout { opacity: 0.55; outline: 1px dashed #cbd5e1; outline-offset: 0.5px; }
-    .ov-zdot.z-ice.on    { background: #38bdf8; }
-    .ov-zdot.z-fire.on   { background: #f97316; }
-    .ov-zdot.z-heaven.on { background: #fbbf24; }
-    .ov-zdot.z-abyss.on  { background: #f43f5e; }
-    .ov-zdot.z-grass.on  { background: #22c55e; }
-    .ov-zdot.z-dark.on   { background: #a855f7; }
+    .ov-zone-badges { display: inline-flex; gap: 3.5px; align-items: center; justify-content: center; }
+    .ov-zbadge {
+      position: relative;
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(71, 85, 105, 0.45);
+      background: rgba(15, 23, 42, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ov-zbadge svg { width: 14px; height: 14px; display: block; }
+    .ov-zbadge.off { opacity: 0.24; border-color: rgba(71, 85, 105, 0.3); background: rgba(15, 23, 42, 0.35); }
+    .ov-zbadge.off svg { filter: grayscale(1) !important; }
+    .ov-zbadge.on:hover { transform: scale(1.16); z-index: 3; }
+
+    /* 구역별 활성 엠블럼 컬러 (다크 모드) */
+    .ov-zbadge.on.z-ice    { background: rgba(14, 165, 233, 0.22); border-color: #38bdf8; }
+    .ov-zbadge.on.z-fire   { background: rgba(249, 115, 22, 0.22); border-color: #fb923c; }
+    .ov-zbadge.on.z-heaven { background: rgba(234, 179, 8, 0.22);  border-color: #facc15; }
+    .ov-zbadge.on.z-abyss  { background: rgba(244, 63, 94, 0.22);  border-color: #fb7185; }
+    .ov-zbadge.on.z-grass  { background: rgba(34, 197, 94, 0.22);  border-color: #4ade80; }
+    .ov-zbadge.on.z-dark   { background: rgba(168, 85, 247, 0.24); border-color: #c084fc; }
+
+    /* Top 5 점령권 강조 (글로우 + 우상단 골드 점) */
+    .ov-zbadge.on.is-top5 { border-width: 1.5px; }
+    .ov-zbadge.on.is-top5.z-ice    { box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+    .ov-zbadge.on.is-top5.z-fire   { box-shadow: 0 0 8px rgba(249, 115, 22, 0.55); }
+    .ov-zbadge.on.is-top5.z-heaven { box-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+    .ov-zbadge.on.is-top5.z-abyss  { box-shadow: 0 0 8px rgba(244, 63, 94, 0.55); }
+    .ov-zbadge.on.is-top5.z-grass  { box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
+    .ov-zbadge.on.is-top5.z-dark   { box-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
+    .ov-zbadge.on.is-top5::after {
+      content: ""; position: absolute; top: -2.5px; right: -2.5px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #facc15; border: 1px solid #0f172a;
+    }
+
+    /* 정찰 (점선 + 반투명) */
+    .ov-zbadge.on.is-scout { border-style: dashed; opacity: 0.58; box-shadow: none !important; }
 
     .ov-detail-row td { padding: 0 !important; border-bottom: 1.5px solid #38bdf8 !important; }
     .ov-detail-inner { background: #0b1120; padding: 10px 14px; text-align: left; }
@@ -868,8 +897,21 @@
     html.theme-light .ov-buff-pill { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
     html.theme-light .ov-zone-cnt-pill { background: #e2e8f0 !important; color: #334155 !important; }
     html.theme-light .ov-zone-cnt-pill.is-full { background: #dbeafe !important; color: #0369a1 !important; border-color: #60a5fa !important; }
-    html.theme-light .ov-zdot { background: #cbd5e1 !important; opacity: 0.7; }
-    html.theme-light .ov-zdot.on { opacity: 1 !important; }
+    html.theme-light .ov-zbadge.off {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      opacity: 0.55 !important;
+    }
+    html.theme-light .container .ov-zbadge.off svg { filter: grayscale(1) opacity(0.32) !important; }
+    html.theme-light .container .ov-zbadge.on svg  { filter: none !important; }
+    html.theme-light .ov-zbadge.on.z-ice    { background: #e0f2fe !important; border-color: #0284c7 !important; }
+    html.theme-light .ov-zbadge.on.z-fire   { background: #ffedd5 !important; border-color: #ea580c !important; }
+    html.theme-light .ov-zbadge.on.z-heaven { background: #fef9c3 !important; border-color: #ca8a04 !important; }
+    html.theme-light .ov-zbadge.on.z-abyss  { background: #ffe4e6 !important; border-color: #e11d48 !important; }
+    html.theme-light .ov-zbadge.on.z-grass  { background: #dcfce7 !important; border-color: #16a34a !important; }
+    html.theme-light .ov-zbadge.on.z-dark   { background: #f3e8ff !important; border-color: #9333ea !important; }
+    html.theme-light .ov-zbadge.on.is-top5::after { border-color: #ffffff !important; background: #eab308 !important; }
+    html.theme-light .ov-zbadge.on.is-scout { opacity: 0.62 !important; }
     html.theme-light .ov-detail-inner { background: #f1f5f9 !important; }
     html.theme-light .ov-detail-zone-chip { background: #ffffff !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
     html.theme-light .ov-detail-zone-chip .ov-num { color: #0369a1 !important; }
@@ -4499,6 +4541,16 @@
     renderAllGuildCards();
   }
 
+  // 한눈에 표 전용 경량 6구역 미니 엠블럼 SVG (defs ID 충돌 0% · 다크/라이트 공용 고대비)
+  const OV_ZONE_MINI_SVG = {
+    ice: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 19,9.5 12,22 5,9.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/><polyline points="5.5,9.5 12,12.5 18.5,9.5" stroke="#e0f2fe" stroke-width="1.4"/><line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#e0f2fe" stroke-width="1.2"/></svg>`,
+    fire: `<svg viewBox="0 0 24 24" fill="none"><path d="M12.5 2C12.5 2 6 7.8 6 13.8C6 17.8 8.8 21 12 21C15.4 21 18 17.8 18 13.8C18 11 16.5 8.6 15 7.2C15 9.8 13.6 10.8 12.6 10.8C13.6 8.2 13.4 4.8 12.5 2Z" fill="#f97316" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 12.2C10.5 13.8 9.8 15.2 10 16.8C10.2 18 11 18.8 12 18.8C13 18.8 13.8 18 14 16.8C14.2 15.2 13.4 13.8 12 12.2Z" fill="#fde047"/></svg>`,
+    heaven: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="4.8" rx="4.8" ry="1.6" stroke="#d97706" stroke-width="1.8" fill="#fef08a"/><path d="M11 14.5C8.5 11.5 5 8.5 2 8.2C2.5 11.5 4.4 13.8 7 15C4.5 15.5 3.2 16.8 2.8 18.8C5.8 18.6 8.8 17.2 11 15.8Z" fill="#facc15" stroke="#b45309" stroke-width="1.1" stroke-linejoin="round"/><path d="M13 14.5C15.5 11.5 19 8.5 22 8.2C21.5 11.5 19.6 13.8 17 15C19.5 15.5 20.8 16.8 21.2 18.8C18.2 18.6 15.2 17.2 13 15.8Z" fill="#facc15" stroke="#b45309" stroke-width="1.1" stroke-linejoin="round"/><polygon points="12,9.2 13.8,13.5 12,17.8 10.2,13.5" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/></svg>`,
+    abyss: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-26 12 12)" fill="rgba(244,63,94,0.22)" stroke="#e11d48" stroke-width="1.6"/><circle cx="12" cy="12" r="4.6" fill="#0f172a" stroke="#a855f7" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="#020617"/><circle cx="10.8" cy="10.8" r="0.9" fill="#fde047"/></svg>`,
+    grass: `<svg viewBox="0 0 24 24" fill="none"><path d="M20 4C12 4 5 9 5 17C5 18.6 5.6 20 5.6 20C5.6 20 7.2 20.5 8.8 20.5C16.6 20.5 20 13.2 20 4Z" fill="#22c55e" stroke="#15803d" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.8 19.8C9.2 15 13 11 18.8 5.2" stroke="#dcfce7" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    dark: `<svg viewBox="0 0 24 24" fill="none"><path d="M20.5 13.2A8.5 8.5 0 1 1 11.2 3.5A6.6 6.6 0 0 0 20.5 13.2Z" fill="#a855f7" stroke="#6b21a8" stroke-width="1.4" stroke-linejoin="round"/><path d="M16.5 5L17.3 7L19.3 7.8L17.3 8.6L16.5 10.6L15.7 8.6L13.7 7.8L15.7 7L16.5 5Z" fill="#facc15" stroke="#b45309" stroke-width="0.6"/></svg>`
+  };
+
   function renderAllGuildOverviewTable(container, list, sortType) {
     const maxScore = list.reduce((mx, g) => Math.max(mx, g.totalScore || 0), 1);
     const showCompare = document.getElementById('chk_compare_prev')?.checked ?? true;
@@ -4536,11 +4588,14 @@
       const zoneDotsHtml = ZONE_KEYS.map(zk => {
         const rec = g.zoneMap[zk];
         const zc = ZONE_CONFIG[zk];
+        const iconSvg = OV_ZONE_MINI_SVG[zk] || '';
         if (rec) {
-          const dotTip = `${zc.name} ${rec.rank}위 (${rec.score.toLocaleString()}점${rec.isScout ? ' · 정찰' : ''})`;
-          return `<span class="ov-zdot on z-${zk} ${rec.isScout ? 'is-scout' : ''}" title="${escHtml(dotTip)}"></span>`;
+          const isTop5 = rec.rank <= 5;
+          const dotTip = `${zc.name} ${rec.rank}위 · ${rec.score.toLocaleString()}점${isTop5 ? ' (점령권 Top5)' : (rec.isScout ? ' (정찰)' : '')}`;
+          const cls = `ov-zbadge on z-${zk}${isTop5 ? ' is-top5' : ''}${rec.isScout ? ' is-scout' : ''}`;
+          return `<span class="${cls}" title="${escHtml(dotTip)}">${iconSvg}</span>`;
         }
-        return `<span class="ov-zdot" title="${zc.name} 미참여"></span>`;
+        return `<span class="ov-zbadge off z-${zk}" title="${zc.name} 미참여">${iconSvg}</span>`;
       }).join('');
 
       const encName = encodeURIComponent(g.name);
@@ -4598,7 +4653,7 @@
         <td class="ov-col-zones">
           <div class="ov-zones-cell">
             <span class="ov-zone-cnt-pill ${g.count >= 5 ? 'is-full' : ''}">${g.count}곳</span>
-            <div class="ov-zone-dots">${zoneDotsHtml}</div>
+            <div class="ov-zone-badges">${zoneDotsHtml}</div>
           </div>
         </td>
       </tr>${detailRowHtml}`;
@@ -4617,7 +4672,7 @@
               <th style="text-align:left;" class="ov-th-sort" onclick="sortAllGuildFromHeader('name')">길드명 · 주력 구역${arrow('name')}</th>
               <th style="width:230px; text-align:right;" class="ov-th-sort" onclick="sortAllGuildFromHeader('total')">총 투입 점수${arrow('total')}</th>
               <th style="width:140px; text-align:right;" class="ov-th-sort" onclick="sortAllGuildFromHeader('stones')">총 각성석 보상${arrow('stones')}</th>
-              <th style="width:118px;" class="ov-th-sort" onclick="sortAllGuildFromHeader('count')">참여 지대${arrow('count')}</th>
+              <th style="width:176px;" class="ov-th-sort" onclick="sortAllGuildFromHeader('count')">참여 지대${arrow('count')}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
