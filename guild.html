@@ -704,6 +704,177 @@
     html.theme-light .chip-switch-btn.to-done { background: #dcfce7 !important; border-color: #10b981 !important; color: #065f46 !important; }
     html.theme-light .chip-switch-btn.to-plan { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important; }
 
+    /* ==================== 📋 전체 종합 순위: 카드형 / 한눈에 표 전환 & 고가독성 테이블 ==================== */
+    .ov-view-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #0b1120;
+      border: 1.5px solid #475569;
+      border-radius: 9px;
+      padding: 2.5px;
+    }
+    .ov-view-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 4.5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ov-view-btn:hover:not(.active) { color: #f8fafc; }
+    .ov-view-btn.active {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .ov-table-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .ov-table-wrap { border-radius: 12px; overflow-x: auto; }
+    .ov-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .ov-table thead th {
+      position: sticky; top: 0; z-index: 5;
+      padding: 10px 12px;
+      font-size: 12px; font-weight: 800;
+      letter-spacing: -0.2px;
+      user-select: none;
+    }
+    .ov-th-sort { cursor: pointer; transition: color 0.15s; }
+    .ov-th-sort:hover { color: #fde047 !important; }
+    .ov-sort-arrow { color: #fde047; font-size: 10px; margin-left: 2px; }
+
+    .ov-row { cursor: pointer; transition: background 0.14s ease; }
+    .ov-row:nth-child(even):not(.our-guild-row) { background: rgba(255, 255, 255, 0.02); }
+    .ov-row:hover { background: rgba(56, 189, 248, 0.10) !important; }
+    .ov-row.is-expanded { background: rgba(56, 189, 248, 0.13) !important; }
+    .ov-row td { padding: 8px 12px !important; vertical-align: middle; }
+
+    .ov-col-rank { text-align: center; }
+    .ov-rank-num { font-size: 12.5px; font-weight: 800; color: #94a3b8; }
+    .ov-rank-top10 {
+      display: inline-block; min-width: 26px; height: 22px; line-height: 20px;
+      border-radius: 6px; font-size: 11.5px; font-weight: 900;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .ov-col-name { text-align: left; min-width: 210px; }
+    .ov-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ov-guild-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; letter-spacing: -0.2px; }
+    .ov-guild-title.is-our { color: #fde047; }
+    .ov-main-zone-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid #334155;
+      padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+    }
+    .ov-main-zone-pill svg { width: 12px; height: 12px; vertical-align: -1px; }
+    .ov-expand-caret { margin-left: auto; font-size: 10px; color: #64748b; padding-left: 4px; }
+
+    .ov-col-score { text-align: right; min-width: 195px; }
+    .ov-score-top { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 4px; }
+    .ov-score-val { font-size: 13.5px; font-weight: 900; color: #f8fafc; }
+    .ov-prog-pill {
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .ov-prog-pill.is-up { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .ov-score-bar-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(71, 85, 105, 0.55); overflow: hidden;
+    }
+    .ov-score-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+      transition: width 0.25s ease;
+    }
+    .ov-score-bar-fill.is-top3  { background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%); }
+    .ov-score-bar-fill.is-top10 { background: linear-gradient(90deg, #0ea5e9 0%, #2dd4bf 100%); }
+    .ov-score-bar-fill.is-our   { background: linear-gradient(90deg, #059669 0%, #34d399 100%); }
+
+    .ov-col-stones { text-align: right; white-space: nowrap; }
+    .ov-stones-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .ov-stones-val { font-size: 13px; font-weight: 800; color: #34d399; }
+    .ov-buff-pill {
+      font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+      background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.5);
+    }
+
+    .ov-col-zones { text-align: center; white-space: nowrap; }
+    .ov-zones-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ov-zone-cnt-pill {
+      font-size: 11px; font-weight: 800; color: #cbd5e1;
+      background: rgba(51, 65, 85, 0.65); padding: 1px 7px; border-radius: 999px;
+    }
+    .ov-zone-cnt-pill.is-full { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .ov-zone-dots { display: inline-flex; gap: 3px; align-items: center; }
+    .ov-zdot { width: 7px; height: 7px; border-radius: 50%; background: #334155; opacity: 0.4; }
+    .ov-zdot.on { opacity: 1; box-shadow: 0 0 4px rgba(0,0,0,0.4); }
+    .ov-zdot.on.is-scout { opacity: 0.55; outline: 1px dashed #cbd5e1; outline-offset: 0.5px; }
+    .ov-zdot.z-ice.on    { background: #38bdf8; }
+    .ov-zdot.z-fire.on   { background: #f97316; }
+    .ov-zdot.z-heaven.on { background: #fbbf24; }
+    .ov-zdot.z-abyss.on  { background: #f43f5e; }
+    .ov-zdot.z-grass.on  { background: #22c55e; }
+    .ov-zdot.z-dark.on   { background: #a855f7; }
+
+    .ov-detail-row td { padding: 0 !important; border-bottom: 1.5px solid #38bdf8 !important; }
+    .ov-detail-inner { background: #0b1120; padding: 10px 14px; text-align: left; }
+    .ov-detail-zone-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #131d33; border: 1px solid #334155; border-radius: 7px;
+      padding: 3.5px 8px; font-size: 11.5px; color: #e2e8f0;
+    }
+    .ov-detail-zone-chip .ov-num { color: #38bdf8; font-weight: 800; }
+    .ov-detail-zone-chip small { color: #94a3b8; }
+
+    /* 라이트 모드 전용 고가독성 스타일 */
+    html.theme-light .ov-view-seg { background: #e2e8f0 !important; border-color: #94a3b8 !important; }
+    html.theme-light .ov-view-btn { color: #475569 !important; }
+    html.theme-light .ov-view-btn:hover:not(.active) { color: #0f172a !important; }
+    html.theme-light .ov-view-btn.active { background: #0284c7 !important; border-color: #0369a1 !important; color: #ffffff !important; }
+    html.theme-light .ov-table-hint { color: #475569 !important; }
+    html.theme-light .ov-row { background: #ffffff; }
+    html.theme-light .ov-row:nth-child(even):not(.our-guild-row) { background: #f8fafc; }
+    html.theme-light .ov-row:hover { background: #e0f2fe !important; }
+    html.theme-light .ov-row.is-expanded { background: #dbeafe !important; }
+    html.theme-light .ov-rank-num { color: #64748b !important; }
+    html.theme-light .ov-rank-top10 { background: #dbeafe !important; color: #0369a1 !important; border-color: #60a5fa !important; }
+    html.theme-light .ov-guild-title { color: #0f172a !important; }
+    html.theme-light .ov-guild-title.is-our { color: #065f46 !important; }
+    html.theme-light .ov-main-zone-pill { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+    html.theme-light .ov-score-val { color: #0f172a !important; }
+    html.theme-light .ov-prog-pill { background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+    html.theme-light .ov-prog-pill.is-up { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    html.theme-light .ov-score-bar-track { background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .ov-stones-val { color: #047857 !important; }
+    html.theme-light .ov-buff-pill { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    html.theme-light .ov-zone-cnt-pill { background: #e2e8f0 !important; color: #334155 !important; }
+    html.theme-light .ov-zone-cnt-pill.is-full { background: #dbeafe !important; color: #0369a1 !important; border-color: #60a5fa !important; }
+    html.theme-light .ov-zdot { background: #cbd5e1 !important; opacity: 0.7; }
+    html.theme-light .ov-zdot.on { opacity: 1 !important; }
+    html.theme-light .ov-detail-inner { background: #f1f5f9 !important; }
+    html.theme-light .ov-detail-zone-chip { background: #ffffff !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+    html.theme-light .ov-detail-zone-chip .ov-num { color: #0369a1 !important; }
+    html.theme-light .ov-detail-zone-chip small { color: #64748b !important; }
+
     /* ==================== 6구역 1줄 정렬 그리드 (예상 커트라인 · 예상 유입 요약) ==================== */
     .zone-6col-grid {
       display: grid;
@@ -907,7 +1078,12 @@
           <span id="view_subtitle" style="font-size:12px; color:#94a3b8;">저번 주 대비 진행률(%) · 분산/몰빵/정찰 성향 태그 자동 분석</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" onclick="event.stopPropagation();">
-          <div id="zone_search_box" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div id="zone_search_box" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <div class="ov-view-seg" id="all_view_mode_seg" role="radiogroup" aria-label="전체 종합 순위 보기 방식">
+              <button type="button" class="ov-view-btn active" id="ov_btn_card" onclick="setAllGuildViewMode('card')">카드형</button>
+              <button type="button" class="ov-view-btn" id="ov_btn_table" onclick="setAllGuildViewMode('table')">한눈에 표</button>
+            </div>
+            <input type="text" id="guildSearchInput" placeholder="길드명 검색..." onkeyup="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
             <input type="text" id="guildSearchInput" placeholder="길드명 검색..." onkeyup="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
             <select id="guildSortSelect" onchange="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
               <option value="total">총 점수 높은 순</option>
@@ -4295,7 +4471,162 @@
       </div>`;
   }
 
+  let allGuildViewMode = 'card'; // 'card' | 'table'
+  let expandedOverviewGuilds = new Set();
+
+  function syncAllGuildViewToggleUI() {
+    document.getElementById('ov_btn_card')?.classList.toggle('active', allGuildViewMode === 'card');
+    document.getElementById('ov_btn_table')?.classList.toggle('active', allGuildViewMode === 'table');
+  }
+
+  function setAllGuildViewMode(mode) {
+    allGuildViewMode = (mode === 'table') ? 'table' : 'card';
+    syncAllGuildViewToggleUI();
+    saveGuildUiPrefs();
+    renderAllGuildCards();
+  }
+
+  function sortAllGuildFromHeader(sortKey) {
+    const sel = document.getElementById('guildSortSelect');
+    if (sel) sel.value = sortKey;
+    renderAllGuildCards();
+  }
+
+  function toggleOverviewGuildDetail(safeEncName) {
+    const gName = decodeURIComponent(safeEncName);
+    if (expandedOverviewGuilds.has(gName)) expandedOverviewGuilds.delete(gName);
+    else expandedOverviewGuilds.add(gName);
+    renderAllGuildCards();
+  }
+
+  function renderAllGuildOverviewTable(container, list, sortType) {
+    const maxScore = list.reduce((mx, g) => Math.max(mx, g.totalScore || 0), 1);
+    const showCompare = document.getElementById('chk_compare_prev')?.checked ?? true;
+    const arrow = (k) => sortType === k ? ' <span class="ov-sort-arrow">▼</span>' : '';
+
+    const rowsHtml = list.map((g, idx) => {
+      const rank = idx + 1;
+      const isOurs = isOurGuild(g.name);
+      const isExpanded = expandedOverviewGuilds.has(g.name);
+      const barPct = Math.max(2, Math.min(100, (g.totalScore / maxScore) * 100)).toFixed(1);
+      const maxBuff = g.records.reduce((mx, r) => Math.max(mx, getZoneBuffByRank(r.zoneKey, r.rank)), 0);
+
+      let rankHtml = `<span class="ov-rank-num">${rank}</span>`;
+      if (rank === 1) rankHtml = `<span class="rank-badge rank-1">1</span>`;
+      else if (rank === 2) rankHtml = `<span class="rank-badge rank-2">2</span>`;
+      else if (rank === 3) rankHtml = `<span class="rank-badge rank-3">3</span>`;
+      else if (rank <= 10) rankHtml = `<span class="ov-rank-top10">${rank}</span>`;
+
+      const mainCfg = g.maxZoneKey ? ZONE_CONFIG[g.maxZoneKey] : null;
+      const mainBadge = mainCfg
+        ? `<span class="ov-main-zone-pill" title="주력 구역: ${mainCfg.name} ${g.maxZoneRank}위">${mainCfg.icon}<span>${mainCfg.name} ${g.maxZoneRank}위</span></span>`
+        : '';
+
+      const keyTag = g.tags.find(t => t.key !== 'our' && t.key !== 'scout');
+      const keyTagHtml = keyTag ? `<span class="tac-tag ${keyTag.cls}" style="font-size:10px; padding:1px 5px;">${keyTag.label}</span>` : '';
+
+      let deltaPctHtml = '';
+      if (showCompare && g.progressPct !== null) {
+        const isUp = g.progressPct >= 100;
+        deltaPctHtml = `<span class="ov-prog-pill ${isUp ? 'is-up' : 'is-mid'}">${g.progressPct}%</span>`;
+      }
+
+      const barCls = isOurs ? 'is-our' : (rank <= 3 ? 'is-top3' : (rank <= 10 ? 'is-top10' : ''));
+
+      const zoneDotsHtml = ZONE_KEYS.map(zk => {
+        const rec = g.zoneMap[zk];
+        const zc = ZONE_CONFIG[zk];
+        if (rec) {
+          const dotTip = `${zc.name} ${rec.rank}위 (${rec.score.toLocaleString()}점${rec.isScout ? ' · 정찰' : ''})`;
+          return `<span class="ov-zdot on z-${zk} ${rec.isScout ? 'is-scout' : ''}" title="${escHtml(dotTip)}"></span>`;
+        }
+        return `<span class="ov-zdot" title="${zc.name} 미참여"></span>`;
+      }).join('');
+
+      const encName = encodeURIComponent(g.name);
+      const rowCls = [
+        'ov-row',
+        isOurs ? 'our-guild-row' : '',
+        isExpanded ? 'is-expanded' : ''
+      ].filter(Boolean).join(' ');
+
+      let detailRowHtml = '';
+      if (isExpanded) {
+        const allTagsHtml = g.tags.map(t => `<span class="tac-tag ${t.cls}">${t.label}</span>`).join('');
+        const prevBarHtml = g.prevInfo
+          ? buildGuildProgressAndPredHtml(g.totalScore, g.prevInfo.totalScore, 0, 0, g.name)
+          : '';
+        const recChips = g.records.map(r => {
+          const zc = ZONE_CONFIG[r.zoneKey];
+          return `<span class="ov-detail-zone-chip" style="border-color:${r.rank <= 5 ? zc.color : ''};">
+            ${zc.icon} <strong>${r.zone}</strong> ${r.rank}위 · <span class="ov-num">${r.score.toLocaleString()}점</span>
+            <small>(${r.stones.toLocaleString()}개${r.isScout ? ' · 정찰' : ''})</small>
+          </span>`;
+        }).join('');
+        detailRowHtml = `<tr class="ov-detail-row"><td colspan="5">
+          <div class="ov-detail-inner">
+            ${allTagsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">${allTagsHtml}</div>` : ''}
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:${prevBarHtml ? '8px' : '0'};">${recChips}</div>
+            ${prevBarHtml}
+          </div>
+        </td></tr>`;
+      }
+
+      return `<tr class="${rowCls}" onclick="toggleOverviewGuildDetail('${encName}')">
+        <td class="ov-col-rank">${rankHtml}</td>
+        <td class="ov-col-name">
+          <div class="ov-name-line">
+            <strong class="ov-guild-title ${isOurs ? 'is-our' : ''}">${isOurs ? '👑 ' : ''}${escHtml(g.name)}</strong>
+            ${mainBadge}
+            ${keyTagHtml}
+            <span class="ov-expand-caret">${isExpanded ? '▲' : '▾'}</span>
+          </div>
+        </td>
+        <td class="ov-col-score">
+          <div class="ov-score-top">
+            ${deltaPctHtml}
+            <strong class="ov-score-val">${g.totalScore.toLocaleString()}</strong>
+          </div>
+          <div class="ov-score-bar-track"><div class="ov-score-bar-fill ${barCls}" style="width:${barPct}%;"></div></div>
+        </td>
+        <td class="ov-col-stones">
+          <div class="ov-stones-wrap">
+            <strong class="ov-stones-val">${g.totalStones.toLocaleString()}</strong>
+            ${maxBuff > 0 ? `<span class="ov-buff-pill">+${maxBuff}%</span>` : ''}
+          </div>
+        </td>
+        <td class="ov-col-zones">
+          <div class="ov-zones-cell">
+            <span class="ov-zone-cnt-pill ${g.count >= 5 ? 'is-full' : ''}">${g.count}곳</span>
+            <div class="ov-zone-dots">${zoneDotsHtml}</div>
+          </div>
+        </td>
+      </tr>${detailRowHtml}`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="ov-table-hint">
+        <span>💡 <strong>행 클릭</strong> 시 구역별 상세 점수·전주 비교가 펼쳐집니다 · <strong>열 제목 클릭</strong> 시 즉시 정렬</span>
+        <span>표시 중 <strong>${list.length}개</strong> 길드</span>
+      </div>
+      <div class="table-container ov-table-wrap">
+        <table class="custom-table ov-table">
+          <thead>
+            <tr>
+              <th style="width:56px;">순위</th>
+              <th style="text-align:left;" class="ov-th-sort" onclick="sortAllGuildFromHeader('name')">길드명 · 주력 구역${arrow('name')}</th>
+              <th style="width:230px; text-align:right;" class="ov-th-sort" onclick="sortAllGuildFromHeader('total')">총 투입 점수${arrow('total')}</th>
+              <th style="width:140px; text-align:right;" class="ov-th-sort" onclick="sortAllGuildFromHeader('stones')">총 각성석 보상${arrow('stones')}</th>
+              <th style="width:118px;" class="ov-th-sort" onclick="sortAllGuildFromHeader('count')">참여 지대${arrow('count')}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  }
+
   function renderAllGuildCards() {
+    syncAllGuildViewToggleUI();
     const q = (document.getElementById("guildSearchInput")?.value || "").trim().toLowerCase();
     const sortType = document.getElementById("guildSortSelect")?.value || "total";
     let list = guildDatabase.filter(g => (!q || g.name.toLowerCase().includes(q)) && (currentTagFilter === 'all' || g.tagKeys.includes(currentTagFilter)));
@@ -4310,9 +4641,17 @@
     const container = document.getElementById("guildCardContainer");
     if (!container) return;
     if (list.length === 0) {
+      container.style.display = "grid";
       container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#94a3b8; background:#0f172a; border-radius:12px; border:1px dashed #334155;">조건에 맞는 길드 데이터가 없습니다.</div>`;
       return;
     }
+
+    if (allGuildViewMode === 'table') {
+      container.style.display = "block";
+      renderAllGuildOverviewTable(container, list, sortType);
+      return;
+    }
+    container.style.display = "grid";
 
     container.innerHTML = list.map(g => {
       const isOurs = isOurGuild(g.name);
@@ -5654,7 +5993,8 @@
         orderFilter: orderFilterMode,
         cutRank: selectedTargetCutRank,
         curCutRank: selectedCurrentCutRank,
-        zoneSort: zoneLeaderboardSort
+        zoneSort: zoneLeaderboardSort,
+        allViewMode: allGuildViewMode
       }));
     } catch (e) {}
   }
@@ -5669,7 +6009,7 @@
       if (p.orderFilter) orderFilterMode = p.orderFilter;
       if (p.cutRank) selectedTargetCutRank = parseInt(p.cutRank, 10) || 1;
       if (p.curCutRank) selectedCurrentCutRank = parseInt(p.curCutRank, 10) || 1;
-      if (p.zoneSort) zoneLeaderboardSort = p.zoneSort;
+      if (p.allViewMode === 'card' || p.allViewMode === 'table') allGuildViewMode = p.allViewMode;
       if (p.hubTab && ['strategy', 'order', 'member'].includes(p.hubTab)) {
         currentGuildHubTab = p.hubTab;
       }
