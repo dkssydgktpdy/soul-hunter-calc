@@ -1462,36 +1462,6 @@ function renderMsModalContent(preserveScroll = true) {
   }
 }
 
-// ==================== 마법석 스크린샷 자동 스캐너 (전 기종 tb.h 비례 4열×2줄 8칸 · 이름 우선 판별) ====================
-function ssClassifyMsGrade(border, botGlow) {
-  const bSat = border.satRatio >= 0.14;
-  const gSat = botGlow.satRatio >= 0.14 && botGlow.v >= 0.34;
-  const h = gSat ? botGlow.domH : border.domH;
-  const r = gSat ? botGlow.r : border.r;
-  const g = gSat ? botGlow.g : border.g;
-  const b = gSat ? botGlow.b : border.b;
-  const v = Math.max(border.v, botGlow.v);
-
-  if (h >= 165 && h <= 204 && b >= 115 && g >= 110) return 'ancient';  // 고대 (시안)
-  if (h >= 205 && h <= 255 && b > r + 30)           return 'advanced'; // 상급 (파랑)
-  if (h >= 260 && h <= 332 && (r + b) > 2 * g + 28) return 'unique';   // 특급 (보라)
-  if (h >= 86  && h <= 164 && g > r + 22)           return 'middle';   // 중급 (초록)
-  if (h >= 35  && h <= 72  && v >= 0.45 && r >= 125 && g >= 95) return 'legend'; // 전설 (노랑·금색)
-  if ((h <= 34 || h >= 333) && v >= 0.42 && r >= 130 && (r - b) >= 40) return 'mythic'; // 신화 (주황·빨강)
-  if (bSat && border.domH >= 35 && border.domH <= 72 && border.v >= 0.45) return 'legend';
-  return 'normal'; // 하급 (갈색)
-}
-
-function ssClassifyMsPartHint(center) {
-  const h = center.domH;
-  if (h >= 155 && h <= 200) return 'armor';
-  if (h >= 96  && h <= 154) return 'neck';
-  if (h >= 201 && h <= 255) return 'emblem';
-  if (h >= 256 && h <= 332) return 'abyss';
-  if (h >= 16  && h <= 58 && center.g > center.b + 25) return 'ring';
-  return 'weapon';
-}
-
 // ==================== 마법석 스크린샷 자동 스캐너 (스킬/영웅식 2-랜드마크 락온 · 전 기종 4×2 8칸) ====================
 function ssClassifyMsGrade(border, botGlow) {
   const bSat = border.satRatio >= 0.14;
@@ -2018,7 +1988,7 @@ async function scanMagicStoneImages(imgObjs) {
           validCnt++;
           const ref = dictSeq[sIdx];
           const tOk = (ref.tier === o.tier);
-          const pOk = (ref.part === o.partHint);
+          const pOk = (ref.ms.part === o.partHint);
           sc += tOk ? 3.5 : -2.6;
           sc += pOk ? 2.2 : -0.7;
           if (tOk || pOk) hits += (tOk ? 0.65 : 0) + (pOk ? 0.35 : 0);

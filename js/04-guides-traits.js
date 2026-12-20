@@ -1084,7 +1084,7 @@
               mkBuildSlot('지옥불베기','직업 고정','스킬 피해 버프 + 화상 부여',true,'fix'),
               slot3,
               slot4,
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (300배)',true,'fix'),
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (251배)',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','과성장 졸업 핵심',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II',true,'fix')
             ].join('');
@@ -1101,9 +1101,9 @@
           } else if (guideJob === 'reaper') {
             s3Cnt = '6슬롯 (원소창조 10돌 전 · 3차 기준)';
             s3Slots = [
-              mkBuildSlot('썬더 오빗','사신 고정','3각 시 303.4배',true,'fix'),
+              mkBuildSlot('썬더 오빗','사신 고정','3각 시 267.4배',true,'fix'),
               mkBuildSlot(elemDebuffSkill,'주속성 고정 111배','4차 Lv.75 상위 낙인 & 종결까지 승계!',true,'fix'),
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 300배',true,'fix'),
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 251배',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','최우선 돌파/각성',true,'fix'),
               mkBuildSlot('환영나비','★핵심 241배','셀렌(감전)+루비(화상)로 상시 발동 (포효의 2.17배!)',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II 고정!',true,'fix')
@@ -1122,7 +1122,7 @@
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','최우선 돌파/각성',true,'fix'),
               mkBuildSlot('환영나비','★3차 핵심 241배','원소창조 10돌 전엔 포효·속성디버프(111배) 압도!',true,'fix'),
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3각 300배 버프',true,'fix')
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3각 251배 버프',true,'fix')
             ].join('');
             s3Tip = '💡 <strong>오버로드(3차) 5슬롯 안내:</strong> 원소창조 10돌 이전에는 <strong>환영나비(241배)</strong>가 포효·주속성 디버프(111배)보다 2.17배 강합니다! (※ 저주 룬 미착용 등으로 2상태이상 미달 시에만 임시로 그림자 포효 사용 / 원소창조 10돌 교체는 <strong>[V. 완전 종결]</strong> 탭 참고)';
           }
@@ -1146,7 +1146,7 @@
               mkBuildSlot('지옥불베기','직업 고정','스킬 피해 버프 (찰나의 집중/낙인 링크)',true,'fix'),
               mkBuildSlot(elemDebuffSkill,'★Lv.75 낙인 필수!','4차 Lv.75 상위 낙인 트리거 (포효 교체!)',true,'future'),
               fourth,
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (300배)',true,'fix'),
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (251배)',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','한계 초월(+700%) 링크 핵심',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II',true,'fix')
             ].join('');
@@ -1156,9 +1156,9 @@
           } else if (guideJob === 'reaper') {
             s4Cnt = '6슬롯 (4차 Lv.75 상위 낙인 기준)';
             s4Slots = [
-              mkBuildSlot('썬더 오빗','사신 고정','3각 시 303.4배',true,'fix'),
+              mkBuildSlot('썬더 오빗','사신 고정','3각 시 267.4배',true,'fix'),
               mkBuildSlot(elemDebuffSkill,'★Lv.75 낙인 필수!','4차 Lv.75 상위 낙인 트리거 (Lv.74 전엔 포효 가능)',true,'future'),
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 300배',true,'fix'),
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3차 251배',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','최우선 돌파/각성',true,'fix'),
               mkBuildSlot('환영나비','★핵심 241배','셀렌(감전)+루비(화상) 상시 발동!',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II 고정!',true,'fix')
@@ -1177,7 +1177,7 @@
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II',true,'fix'),
               mkBuildSlot('오버드라이브','고정 버프','최우선 돌파/각성',true,'fix'),
               mkBuildSlot('환영나비','4차 유지 241배','원소창조 10돌 달성 전까지 고정 (V탭 참고)',true,'fix'),
-              mkBuildSlot('엘리멘탈 차지','고정 버프','3각 300배 버프',true,'fix')
+              mkBuildSlot('엘리멘탈 차지','고정 버프','3각 251배 버프',true,'fix')
             ].join('');
             s4Note = `💡 4차 소울이터 구간은 아직 원소창조 10돌 달성 전이므로 <strong>환영나비(241배)</strong>를 그대로 유지합니다. 추후 5고패 <strong>[원소창조 10돌]</strong>을 달성하는 시점에만 <strong>[V. 완전 종결]</strong> 탭처럼 <strong>${elemDebuffSkill}(881배)</strong>로 교체하세요!`;
           }
@@ -1273,13 +1273,13 @@
         let h3Slots = '', h3Cnt = '';
         if (guideJob === 'reaper') {
           h3Cnt = '5슬롯 (소울리퍼 영웅 +1)';
-          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 1,012.5배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), mkBuildSlot('루비','화상+디버프','3상태이상 유지',false,'fix')].join('');
+          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 748.5배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), mkBuildSlot('루비','화상+디버프','3상태이상 유지',false,'fix')].join('');
         } else if (guideJob === 'mage') {
           h3Cnt = '4슬롯 (미스틱 동일)';
-          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 302.4배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
+          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 267.4배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
         } else {
           h3Cnt = '6슬롯 (오버로드 영웅 +1)';
-          h3Slots = [mkBuildSlot('엘리시아','1번슬롯(과성장)','노과성장 시 메인딜을 1번에!',false,'flex'), mkBuildSlot(lord3rdDealHero,'3차 메인딜!','10돌 및 3각 최우선!',false,'fix'), mkBuildSlot('백운귀','닼로 고정','3각 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('카엘','닼로 고정','3각 346.25배',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
+          h3Slots = [mkBuildSlot('엘리시아','1번슬롯(과성장)','노과성장 시 메인딜을 1번에!',false,'flex'), mkBuildSlot(lord3rdDealHero,'3차 메인딜!','10돌 및 3각 최우선!',false,'fix'), mkBuildSlot('백운귀','닼로 고정','3각 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('카엘','닼로 고정','3각 124.8배',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
         }
         const h3Sw = [mkBuildSlot(elemNewHero,'고각성 교체픽',`${elemDebuffHero} 풀돌 < ${elemNewHero} 1각`,false,'future'), mkBuildSlot('솔라리스','과성장 졸업픽','오버3각 시 엘리시아 대체',false,'future'), mkBuildSlot('현묵','★공통 보유효과','미장착 보유효과 (1각 필수!)',false,'future')].join('');
         contentHtml = `<div class="stage-build-card" style="border-left-color:#a855f7;">
@@ -1305,7 +1305,7 @@
               : `👑 <strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 (4차 Lv.85 이전):</strong> 그림자 포효가 빠지면 루비(3상태 미달) 대신 <strong>[케인 (3각 101배)]</strong>을 쓰다가, <strong>4차 Lv.85 [찰나의 집중 II] 달성 시 다시 [루비]로 복귀</strong>하세요!`);
         } else if (guideJob === 'mage') {
           h4Cnt = isFinal ? '4슬롯 · 완전 종결' : '4슬롯 (슈프림 종결)';
-          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 302.4배',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
+          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 267.4배',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
           h4Note = `💡 <strong>슈프림(${isFinal?'완전 종결':'4차'}):</strong> 스킬 탭에서 <strong>[${mage4thDeal}]</strong>를 1번 슬롯에 배치하고, 영웅 4칸은 위 조합 + 보유효과 <strong>현묵</strong>으로 최종 졸업합니다.`;
         } else {
           h4Cnt = isFinal ? '6슬롯 · 완전 종결 (4차 영웅 동일)' : '6슬롯 (4차 신규 메인딜 교체!)';
@@ -1314,7 +1314,7 @@
             mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'),
             mkBuildSlot('백운귀','닼로 고정','3각 상시 501배',false,'fix'),
             mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'),
-            mkBuildSlot('카엘','닼로 고정','3각 346.25배',false,'fix'),
+            mkBuildSlot('카엘','닼로 고정','3각 124.8배',false,'fix'),
             mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')
           ].join('');
           h4Note = isFinal
@@ -3361,7 +3361,7 @@
         <div class="hub-card" onclick="changeTraitTabStep(1)" style="border:2px solid #34d399; background:linear-gradient(145deg, rgba(16,185,129,0.2) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#6ee7b7;">${UI_SVG.roman(1, 30)}</div><div><span class="hub-card-title">1차 전직 특성 자동 추천</span><span class="hub-card-desc">Lv.1 ~ Lv.150 · 18등급 최적 5슬롯</span></div></div><div class="hub-card-arrow">➔</div></div>
         <div class="hub-card" onclick="changeTraitTabStep(2)" style="border:2px solid #c084fc; background:linear-gradient(145deg, rgba(168,85,247,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#d8b4fe;">${UI_SVG.roman(2, 30)}</div><div><span class="hub-card-title">2차 전직 특성 (표식 · 크리티컬)</span><span class="hub-card-desc">Lv.1 ~ Lv.180 · Global DP</span></div></div><div class="hub-card-arrow">➔</div></div>
         <div class="hub-card" onclick="changeTraitTabStep(3)" style="border:2px solid #fb7185; background:linear-gradient(145deg, rgba(244,63,94,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fda4af;">${UI_SVG.roman(3, 30)}</div><div><span class="hub-card-title">3차 전직 특화 트리 추천표</span><span class="hub-card-desc">Lv.0 ~ Lv.40 · 직업/속성/콘텐츠별 특화</span></div></div><div class="hub-card-arrow">➔</div></div>
-        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미</span><span class="hub-card-desc">Lv.0 ~ Lv.80 · 슈프림 · 그림리퍼 · 소울이터 전원 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
+        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미</span><span class="hub-card-desc">Lv.0 ~ Lv.85 · 슈프림 · 그림리퍼 · 소울이터 전원 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
       </div>`;
       return;
     }

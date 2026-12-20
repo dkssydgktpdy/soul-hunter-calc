@@ -167,7 +167,7 @@
   // =========================================================================
   const HELP_GUIDE_DATA = {
     'tab-growth-calc': {
-      title: '⚔️ 전직 · 드래곤 · 수호신 재화 계산기 사용법',
+      title: '4차 전직·드래곤 Lv.100·혼합 열쇠 안내',
       html: `<ol>
         <li>상단 탭에서 <strong>[1차 전직 / 2차 전직 / 3차 전직 / 드래곤 육성 / 수호신 재화]</strong> 중 원하는 항목을 선택하세요.</li>
         <li><strong>1차 전직</strong>은 시련의 탑+보물던전 1, <strong>2차 전직</strong>은 극한의 탑+보물던전 2, <strong>3차 전직</strong>은 절망의 탑 기준으로 필요 열쇠를 계산합니다.</li>
@@ -552,6 +552,7 @@
     else if (calcTabId === 'tab-refine') { initRefSimUI(); }
     else if (calcTabId === 'tab-passive-break') { calculateAncientPassiveBreak(); }
     else if (calcTabId === 'tab-passive-mult' || calcTabId === 'tab-passive-step') { renderAncientPassiveMultTables(); }
+    if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleFloatingBack() {
@@ -1258,7 +1259,7 @@
       currentTrait4thLv = lv;
       syncSoulConnectJobLv();
     } else if (fieldType === 'drgLv') {
-      const lv = Math.max(1, Math.min(65, parseInt(val, 10) || 1));
+      const lv = Math.max(1, Math.min(100, parseInt(val, 10) || 1));
       const drgCur = document.getElementById('drg_cur_lv');
       if (drgCur) drgCur.value = String(lv);
     } else if (fieldType === 'grdBrk') {
@@ -1581,9 +1582,10 @@
       }).join('');
 
       edBox.innerHTML = `
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-          <div class="radio-pill-group" style="flex:1; min-width:180px;">${gradePills}</div>
-          <input type="text" id="minv_unit_search" value="${q}" placeholder="이름 검색..." oninput="renderMasterInvInlineEditor()" style="flex:1; min-width:140px; padding:6px 10px; font-size:12px;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+          <div class="radio-pill-group" style="flex:1; min-width:160px;">${gradePills}</div>
+          <input type="text" id="minv_unit_search" value="${q}" placeholder="이름 검색..." oninput="renderMasterInvInlineEditor()" style="flex:1; min-width:120px; padding:6px 10px; font-size:12px;">
+          <button type="button" onclick="clearMasterInvCurrentTab(false)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:6px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;">전체 비우기</button>
         </div>
         <div class="minv-inline-scroll"><div class="minv-unit-row">${rows}</div></div>`;
         
@@ -1599,7 +1601,11 @@
       const parts = [{k:'armor',l:'방어구'},{k:'ring',l:'반지'},{k:'neck',l:'목걸이'},{k:'emblem',l:'엠블렘'},{k:'abyss',l:'심연장식'},{k:'weapon',l:'무기'}];
       const list = RUNE_DB.filter(r => r.tier === minvRuneTier && r.part === minvRunePart);
       edBox.innerHTML = `
-        <div class="radio-pill-group" style="margin-bottom:7px;">${tiers.map(t => `<div class="radio-pill ${minvRuneTier===t.k?'selected':''}" onclick="minvRuneTier='${t.k}'; renderMasterInvInlineEditor();" style="padding:6px; font-size:12px;">${t.l} 룬</div>`).join('')}</div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:7px;">
+          <div class="radio-pill-group" style="flex:1; min-width:190px;">${tiers.map(t => `<div class="radio-pill ${minvRuneTier===t.k?'selected':''}" onclick="minvRuneTier='${t.k}'; renderMasterInvInlineEditor();" style="padding:6px; font-size:12px;">${t.l} 룬</div>`).join('')}</div>
+          <button type="button" onclick="clearMasterInvCurrentTab(true)" style="background:#1e293b; border:1px solid #f87171; color:#fca5a5; font-size:11px; font-weight:800; padding:6px 8px; border-radius:7px; cursor:pointer; white-space:nowrap;">현재 등급 비우기</button>
+          <button type="button" onclick="clearMasterInvCurrentTab(false)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11px; font-weight:800; padding:6px 8px; border-radius:7px; cursor:pointer; white-space:nowrap;">전체 비우기</button>
+        </div>
         <div class="part-radio-bar-6" style="margin-bottom:8px; padding:5px;">${parts.map(p => `<button type="button" class="part-radio-btn ${minvRunePart===p.k?'active':''}" onclick="minvRunePart='${p.k}'; renderMasterInvInlineEditor();" style="padding:6px 3px; font-size:11px;">${p.l}</button>`).join('')}</div>
         <div class="minv-inline-scroll"><div class="item-compact-grid">${list.map(r => `<div class="item-select-box ${ownedRunes.has(r.id)?'selected':''}" onclick="toggleMinvRune('${r.id}')" style="min-height:54px; padding:7px;"><div class="item-box-name" style="margin-top:0; font-size:12px;">${r.name}</div><div class="item-box-sub" style="font-size:10px;">${r.desc.split('(')[0]}</div></div>`).join('')}</div></div>`;
       return;
@@ -1609,7 +1615,11 @@
       const tiers = [{k:'ancient',l:'고대'},{k:'mythic',l:'신화'},{k:'legend',l:'전설'},{k:'unique',l:'특급'},{k:'advanced',l:'상급'}];
       const list = CORE_TYPES_DB.filter(c => c.num === minvCoreGroup);
       edBox.innerHTML = `
-        <div class="radio-pill-group" style="margin-bottom:7px;">${tiers.map(t => `<div class="radio-pill ${minvCoreTier===t.k?'selected':''}" onclick="minvCoreTier='${t.k}'; renderMasterInvInlineEditor();" style="padding:6px; font-size:12px;">${t.l}</div>`).join('')}</div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:7px;">
+          <div class="radio-pill-group" style="flex:1; min-width:210px;">${tiers.map(t => `<div class="radio-pill ${minvCoreTier===t.k?'selected':''}" onclick="minvCoreTier='${t.k}'; renderMasterInvInlineEditor();" style="padding:6px; font-size:12px;">${t.l}</div>`).join('')}</div>
+          <button type="button" onclick="clearMasterInvCurrentTab(true)" style="background:#1e293b; border:1px solid #f87171; color:#fca5a5; font-size:11px; font-weight:800; padding:6px 8px; border-radius:7px; cursor:pointer; white-space:nowrap;">현재 등급 비우기</button>
+          <button type="button" onclick="clearMasterInvCurrentTab(false)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11px; font-weight:800; padding:6px 8px; border-radius:7px; cursor:pointer; white-space:nowrap;">전체 비우기</button>
+        </div>
         <div class="part-radio-bar-6" style="margin-bottom:8px; padding:5px;">${[1,2,3,4,5,6].map(n => `<button type="button" class="part-radio-btn ${minvCoreGroup===n?'active':''}" onclick="minvCoreGroup=${n}; renderMasterInvInlineEditor();" style="padding:6px 3px; font-size:11px;">코어 ${n}</button>`).join('')}</div>
         <div class="minv-inline-scroll"><div class="item-compact-grid">${list.map(c => {
           const cnt = ownedCoresMap.get(`${minvCoreTier}__${c.id}`) || 0;
@@ -2256,3 +2266,128 @@
 
   function selectUnionStageIdx(idx) { syncAllStagesFromUnionIdx(idx); }
   function selectConnectStage(slots) { syncAllStagesFromConnectSlots(slots); }
+
+  // ==================== 전 도우미 공통 [현재 등급 비우기 / 전체 비우기] 핸들러 ====================
+  function clearCurrentTierRunes() {
+    const tier = document.getElementById('rtab_eternal')?.classList.contains('active-eternal')
+      ? 'eternal'
+      : (document.getElementById('rtab_immortal')?.classList.contains('active-immortal') ? 'immortal' : 'ancient');
+    const tierKr = { ancient: '고대', eternal: '영원', immortal: '불멸' }[tier] || tier;
+    const targets = RUNE_DB.filter(r => r.tier === tier && ownedRunes.has(r.id));
+    if (!targets.length) return;
+    if (!confirm(`[${tierKr} 등급 룬] 보유 선택 ${targets.length}개를 모두 비우시겠습니까?`)) return;
+    targets.forEach(r => ownedRunes.delete(r.id));
+    if (typeof renderRuneHelperAccordions === 'function') renderRuneHelperAccordions();
+    if (typeof calculateBestRuneLoadout === 'function') calculateBestRuneLoadout();
+    if (document.getElementById('master_inv_modal_overlay')?.style.display === 'flex') refreshMasterInventoryModalUI();
+    triggerAutoSave();
+    showGlobalCopyToast(`${tierKr} 등급 룬 비우기 완료`, `${targets.length}개 선택이 해제되었습니다.`);
+  }
+
+  function clearCurrentTierCores() {
+    const tiers = ['ancient', 'mythic', 'legend', 'unique', 'advanced'];
+    const tier = tiers.find(t => document.getElementById('sctab_' + t)?.classList.contains('active-' + t)) || 'ancient';
+    const tierKr = { ancient: '고대', mythic: '신화', legend: '전설', unique: '특급', advanced: '상급' }[tier] || tier;
+    const prefix = tier + '__';
+    const keys = [];
+    ownedCoresMap.forEach((cnt, k) => { if (k.startsWith(prefix) && cnt > 0) keys.push(k); });
+    if (!keys.length) return;
+    if (!confirm(`[${tierKr} 코어] 보유 선택 ${keys.length}종을 모두 비우시겠습니까?`)) return;
+    keys.forEach(k => ownedCoresMap.delete(k));
+    if (typeof syncAncientCoresToRuneHelper === 'function') syncAncientCoresToRuneHelper();
+    if (typeof renderConnectAccordions === 'function') renderConnectAccordions();
+    if (typeof calculateBestConnectLoadout === 'function') calculateBestConnectLoadout();
+    if (document.getElementById('master_inv_modal_overlay')?.style.display === 'flex') refreshMasterInventoryModalUI();
+    triggerAutoSave();
+    showGlobalCopyToast(`${tierKr} 코어 비우기 완료`, `${keys.length}종 선택이 해제되었습니다.`);
+  }
+
+  function clearDeckQuickRosterTab() {
+    const tp = (typeof deckHelperPref !== 'undefined' && deckHelperPref.quickTab === 'hero') ? 'hero' : 'skill';
+    const tpKr = tp === 'hero' ? '영웅' : '스킬';
+    const cnt = Object.values((unionUserSpecs && unionUserSpecs[tp]) || {}).filter(v => v && v.owned).length;
+    if (!cnt) return;
+    if (!confirm(`보유 중인 [${tpKr}] ${cnt}종을 모두 비우시겠습니까?\n(유니온 · 통합 인벤토리에도 함께 반영됩니다)`)) return;
+    if (!unionUserSpecs) unionUserSpecs = { skill: {}, hero: {} };
+    unionUserSpecs[tp] = {};
+    saveUnionDataToLocal(true);
+    syncUnionToRuneConditions();
+    calculateBestRuneLoadout();
+    if (typeof renderDeckHelperAll === 'function') renderDeckHelperAll();
+    if (document.getElementById('tab-union')?.style.display !== 'none' && typeof renderUnionAll === 'function') renderUnionAll();
+    if (document.getElementById('master_inv_modal_overlay')?.style.display === 'flex') refreshMasterInventoryModalUI();
+    triggerAutoSave();
+    showGlobalCopyToast(`${tpKr} 도감 전체 비우기 완료`, `${cnt}종 등록이 초기화되었습니다.`);
+  }
+
+  function clearMasterInvCurrentTab(onlyCurrentTier = false) {
+    if (currentMasterInvTab === 'skill' || currentMasterInvTab === 'hero') {
+      const tp = currentMasterInvTab;
+      const tpKr = tp === 'hero' ? '영웅' : '스킬';
+      const cnt = Object.values((unionUserSpecs && unionUserSpecs[tp]) || {}).filter(v => v && v.owned).length;
+      if (!cnt) return;
+      if (!confirm(`통합 인벤토리의 [${tpKr}] ${cnt}종을 모두 비우시겠습니까?`)) return;
+      unionUserSpecs[tp] = {};
+      saveUnionDataToLocal(true);
+      syncUnionToRuneConditions();
+      refreshAllActiveViews();
+      triggerAutoSave();
+      renderMasterInvInlineEditor();
+      return;
+    }
+    if (currentMasterInvTab === 'rune') {
+      if (onlyCurrentTier) {
+        const tierKr = { ancient: '고대', eternal: '영원', immortal: '불멸' }[minvRuneTier] || minvRuneTier;
+        const targets = RUNE_DB.filter(r => r.tier === minvRuneTier && ownedRunes.has(r.id));
+        if (!targets.length) return;
+        if (!confirm(`[${tierKr} 등급 룬] ${targets.length}개를 모두 비우시겠습니까?`)) return;
+        targets.forEach(r => ownedRunes.delete(r.id));
+      } else {
+        if (!ownedRunes.size) return;
+        if (!confirm(`보유 중인 전체 룬 ${ownedRunes.size}개를 모두 비우시겠습니까?`)) return;
+        ownedRunes.clear();
+      }
+      if (typeof renderRuneHelperAccordions === 'function') renderRuneHelperAccordions();
+      calculateBestRuneLoadout();
+      triggerAutoSave();
+      renderMasterInvInlineEditor();
+      return;
+    }
+    if (currentMasterInvTab === 'core') {
+      if (onlyCurrentTier) {
+        const tierKr = { ancient: '고대', mythic: '신화', legend: '전설', unique: '특급', advanced: '상급' }[minvCoreTier] || minvCoreTier;
+        const prefix = minvCoreTier + '__';
+        const keys = [];
+        ownedCoresMap.forEach((cnt, k) => { if (k.startsWith(prefix) && cnt > 0) keys.push(k); });
+        if (!keys.length) return;
+        if (!confirm(`[${tierKr} 코어] ${keys.length}종을 모두 비우시겠습니까?`)) return;
+        keys.forEach(k => ownedCoresMap.delete(k));
+      } else {
+        if (!ownedCoresMap.size) return;
+        if (!confirm(`보유 중인 전체 코어를 모두 비우시겠습니까?`)) return;
+        ownedCoresMap.clear();
+      }
+      if (typeof syncAncientCoresToRuneHelper === 'function') syncAncientCoresToRuneHelper();
+      if (typeof renderConnectAccordions === 'function') renderConnectAccordions();
+      calculateBestConnectLoadout();
+      triggerAutoSave();
+      renderMasterInvInlineEditor();
+    }
+  }
+
+  function clearAllStageDiagInputs() {
+    if (typeof stageDiagState === 'undefined' || typeof createDefaultStageDiagState !== 'function') return;
+    if (!confirm('진단실에 입력된 내 현재 세팅(룬 · 소울 · 1~4차 특성 · 몬스터 카드)을 모두 비우시겠습니까?\n(현재/목표 스테이지는 유지됩니다)')) return;
+    const def = createDefaultStageDiagState();
+    stageDiagState.runes = def.runes;
+    stageDiagState.cores = def.cores;
+    stageDiagState.trait1 = def.trait1;
+    stageDiagState.trait2Initialized = false;
+    stageDiagState.trait2 = def.trait2;
+    stageDiagState.trait3 = def.trait3;
+    stageDiagState.trait4 = def.trait4;
+    stageDiagState.mcards = def.mcards;
+    if (typeof renderStageDiagAll === 'function') renderStageDiagAll();
+    triggerAutoSave();
+    showGlobalCopyToast('진단실 입력 전체 비우기 완료', '현재 장착 세팅 입력칸이 모두 초기화되었습니다.');
+  }

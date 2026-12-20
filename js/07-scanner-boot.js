@@ -2864,11 +2864,33 @@
     it.cnt = (it.cnt >= 2) ? 1 : 2;
     renderScannerReviewStep();
   }
-  function ssEditGemResult(idx, field, val) {
-    const g = SS_SCANNER.results?.items[idx];
-    if (!g) return;
-    if (field === 'tier') g.tier = val;
-    else g[field] = Math.max(0, parseInt(val, 10) || 0);
+  function ssEditMsResult(idx, field, val) {
+    const it = SS_SCANNER.results?.items[idx];
+    if (!it) return;
+    if (field === 'id') {
+      const m = MAGIC_STONE_DB.find(x => x.id === val);
+      if (m) {
+        it.ms = m;
+        if (m.kind === 'ded' && MS_TIER_RANK[it.tier] < MS_TIER_RANK.unique) it.tier = 'unique';
+      }
+    } else if (field === 'tier') {
+      it.tier = val;
+    }
+    renderScannerReviewStep();
+  }
+  function ssEditMsResult(idx, field, val) {
+    const it = SS_SCANNER.results?.items[idx];
+    if (!it) return;
+    if (field === 'id') {
+      const m = MAGIC_STONE_DB.find(x => x.id === val);
+      if (m) {
+        it.ms = m;
+        if (m.kind === 'ded' && MS_TIER_RANK[it.tier] < MS_TIER_RANK.unique) it.tier = 'unique';
+      }
+    } else if (field === 'tier') {
+      it.tier = val;
+    }
+    renderScannerReviewStep();
   }
 
   // 검수 완료된 결과를 내 인벤토리 & 전 도우미에 일괄 반영
@@ -2948,6 +2970,7 @@
         appliedCnt++;
       });
       msEnabled = true;
+      if (typeof renderMsModalContent === 'function') renderMsModalContent(true);
       calculateBestRuneLoadout();
       triggerAutoSave();
       closeScreenshotScanner();
@@ -3008,15 +3031,24 @@
 
   // 모든 팝업 모달(.help-modal-overlay) 열림 상태를 자동 감시해 뒷배경(body) 모바일 스크롤 밀림 100% 차단!
   function initModalScrollLockObserver() {
+    const observed = new WeakSet();
     const syncLock = () => {
-      const anyOpen = Array.from(document.querySelectorAll('.help-modal-overlay')).some(el => el.style.display === 'flex' || el.style.display === 'block');
+      const anyOpen = Array.from(document.querySelectorAll('.help-modal-overlay'))
+        .some(el => el.style.display === 'flex' || el.style.display === 'block');
       document.documentElement.classList.toggle('shk-modal-open', anyOpen);
     };
-    const obs = new MutationObserver(syncLock);
-    document.querySelectorAll('.help-modal-overlay').forEach(el => {
-      obs.observe(el, { attributes: true, attributeFilter: ['style'] });
-    });
-    syncLock();
+    const styleObs = new MutationObserver(syncLock);
+    const attachAll = () => {
+      document.querySelectorAll('.help-modal-overlay').forEach(el => {
+        if (observed.has(el)) return;
+        observed.add(el);
+        styleObs.observe(el, { attributes: true, attributeFilter: ['style'] });
+      });
+      syncLock();
+    };
+    const bodyObs = new MutationObserver(attachAll);
+    bodyObs.observe(document.body, { childList: true });
+    attachAll();
   }
 
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initAllOnStartup);

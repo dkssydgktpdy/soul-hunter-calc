@@ -2,7 +2,7 @@
   // [SECTION 17] 구글 스타일 통합 검색 & 단일 클린 초기화
   // =========================================================================
   const GLOBAL_SEARCH_INDEX = [
-    { title:"인게임 스크린샷 자동 스캐너 (BETA · 스킬·영웅·룬·코어·보석)", cat:"스샷 자동입력", badge:"grade-ancient", keywords:"스크린샷 스샷 스캔 자동입력 OCR 사진 업로드 스킬 영웅 룬 코어 보석 인벤토리", action:()=>{ openScreenshotScanner('skill'); } },
+    { title:"인게임 스크린샷 자동 스캐너 (BETA · 스킬·영웅·룬·마법석·코어·보석)", cat:"스샷 자동입력", badge:"grade-ancient", keywords:"스크린샷 스샷 스캔 자동입력 OCR 사진 업로드 스킬 영웅 룬 마법석 코어 보석 인벤토리", action:()=>{ openScreenshotScanner('skill'); } },
     { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)",  cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
     { title:"🔷 기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
     { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 달성도 & 목표 재화)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
@@ -19,7 +19,7 @@
     { title:"[종합 공략] 캐릭터 성장 기초 (훈련 · 특성 CP · 속성 · 가호)", cat:"종합 공략", badge:"grade-eternal", keywords:"성장 공략 훈련 특성 CP 속성강화 가호 어빌리티 VIP 멤버십", action:()=>{ openEncyclopediaArticle('ency_growth_basic'); } },
     { title:"[종합 공략] 뉴비 초반 직업 · 블루다이아 · 픽업 기초", cat:"종합 공략", badge:"grade-ancient", keywords:"뉴비 초반 사신 직변 블루다이아 픽업 공용 직업 속성", action:()=>{ openEncyclopediaArticle('ency_newbie_start'); } },
     { title:"내 세팅 진단 & 스테이지 돌파 예측기 (1-1~1510-50)", cat:"진단 시뮬레이터", badge:"grade-eternal", keywords:"스테이지 보스 체력 방어력 돌파 몇배 세팅 비교 내세팅 고칠게 룬 소울 특성 예측", action:()=>{ openStageDiagView(); } },
-    { title:"🛡️ 룬 착용 도우미 v.1.5.1", cat:"🛠️ 세팅 도우미", badge:"grade-immortal", keywords:"룬 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
+    { title:"🛡️ 룬 & 마법석 착용 도우미 v.1.5.1", cat:"🛠️ 세팅 도우미", badge:"grade-immortal", keywords:"룬 마법석 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
     { title:"🪐 소울커넥트 코어 선택 도우미 v.1.4.0", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"소울커넥트 코어 보석 하크확 하크피 도감 승급전 보스전 32P 28P", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-connect'); } },
     { title:"🏛️ 유니온 세팅 도우미 v.1.1.0 (스킬·영웅)", cat:"🛠️ 세팅 도우미", badge:"grade-unique", keywords:"유니온 스킬유니온 영웅유니온 특수슬롯 일반슬롯 보라칸 500점 2000점 시너지", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-union'); } },
     { title:"🌟 1차 전직 특성 자동 추천 도우미 (Lv.1~150)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"1차 전직 특성 도우미 강화강타 각성기봉인 강타타수감소 버프효과", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(1); } },
@@ -256,15 +256,19 @@
 
     function getTopOpenModalCloseFn() {
       const modals = [
-        ['awk_1st_warn_modal_overlay', () => closeAwk1stWarnModal()],
-        ['pwa_install_modal_overlay', () => closePwaInstallModal(false)],
-        ['diag_picker_modal_overlay', () => closeDiagPickerModal()],
-        ['sc_gem_modal_overlay',      () => closeScGemModal()],
-        ['sc_cond_modal_overlay',     () => closeScCondModal()],
-        ['rune_cond_modal_overlay',   () => closeRuneCondModal()],
-        ['master_inv_modal_overlay',  () => closeMasterInventoryModal()],
-        ['toss_qr_modal_overlay',     () => closeTossQrModal()],
-        ['help_modal_overlay',        () => closeHelpModal()]
+        ['ss_example_lightbox',              () => { const lb = document.getElementById('ss_example_lightbox'); if (lb) lb.style.display = 'none'; }],
+        ['helper_cond_guide_modal_overlay',  () => closeHelperCondGuideModal(false)],
+        ['ss_scanner_modal_overlay',         () => closeScreenshotScanner()],
+        ['ms_inv_modal_overlay',             () => { if (typeof closeMsInventoryModal === 'function') closeMsInventoryModal(); }],
+        ['awk_1st_warn_modal_overlay',       () => closeAwk1stWarnModal()],
+        ['pwa_install_modal_overlay',        () => closePwaInstallModal(false)],
+        ['diag_picker_modal_overlay',        () => closeDiagPickerModal()],
+        ['sc_gem_modal_overlay',             () => closeScGemModal()],
+        ['sc_cond_modal_overlay',            () => closeScCondModal()],
+        ['rune_cond_modal_overlay',          () => closeRuneCondModal()],
+        ['master_inv_modal_overlay',         () => closeMasterInventoryModal()],
+        ['toss_qr_modal_overlay',            () => closeTossQrModal()],
+        ['help_modal_overlay',               () => closeHelpModal()]
       ];
       for (const [id, fn] of modals) {
         const el = document.getElementById(id);
@@ -355,7 +359,7 @@
         mark: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] },
         crit: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] }
       },
-      trait3: [null, null, null, null, null],      // 0 | 1 | 2
+      trait3: [null, null, null, null, null, null, null],      // 0 | 1 | 2 (Lv.0~60)
       trait4: [null, null, null, null, null],       // { skill, linkId } | { linkId }
       mcards: [null, null, null] // { cardId, syns: [] }
     };
@@ -385,7 +389,7 @@
           r4: (saved.trait2.crit?.r4 || def.trait2.crit.r4).slice(0, 4)
         }
       } : def.trait2,
-      trait3: Array.isArray(saved.trait3) ? saved.trait3.slice(0, 5).concat(Array(5).fill(null)).slice(0, 5) : def.trait3,
+      trait3: Array.isArray(saved.trait3) ? saved.trait3.slice(0, 7).concat(Array(7).fill(null)).slice(0, 7) : def.trait3,
       trait4: Array.isArray(saved.trait4) ? saved.trait4.slice(0, 5).concat(Array(5).fill(null)).slice(0, 5) : def.trait4,
       mcards: Array.isArray(saved.mcards) ? saved.mcards.slice(0, 3).concat([null, null, null]).slice(0, 3) : def.mcards
     };
@@ -724,7 +728,9 @@
     const r2 = (guideJob !== 'lord' || isLOther) ? [2] : [1];
     const r3 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
     const r4 = guideJob === 'lord' ? [2, 1, 0] : [2, 1];
-    return [r0, r1, r2, r3, r4];
+    const r5 = guideJob === 'mage' ? [0] : [0, 2];
+    const r6 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
+    return [r0, r1, r2, r3, r4, r5, r6];
   }
 
   function computeFullDiagnosisReport() {
@@ -751,7 +757,7 @@
     const t1Diff = t1Filled.length > 0 && (t1Filled.length !== recT1Ids.size || t1Filled.some(id => !recT1Ids.has(id)));
 
     const recT3 = getRecommended3rdSpecPicks();
-    const unlockT3Lvs = [0, 10, 20, 30, 40];
+    const unlockT3Lvs = [0, 10, 20, 30, 40, 50, 60];
     let t3FilledCnt = 0, t3DiffCnt = 0;
     stageDiagState.trait3.forEach((p, idx) => {
       if (currentTrait3rdLv < unlockT3Lvs[idx] || p === null) return;
@@ -976,7 +982,7 @@
       const t = st.trait2;
       out.t2 = [t.markRoot||0, t.critRoot||0, t.mark.r1, t.mark.r2, t.mark.r3, t.mark.r4, t.crit.r1, t.crit.r2, t.crit.r3, t.crit.r4];
     }
-    if (Array.isArray(st.trait3) && st.trait3.some(v => v !== null && v !== undefined)) out.t3 = st.trait3.slice(0, 5);
+    if (Array.isArray(st.trait3) && st.trait3.some(v => v !== null && v !== undefined)) out.t3 = st.trait3.slice(0, 7);
     if (Array.isArray(st.trait4) && st.trait4.some(x => x && x.linkId)) out.t4 = st.trait4.slice(0, 5).map(x => x && x.linkId ? (x.skill ? [x.linkId, x.skill] : x.linkId) : null);
     if (Array.isArray(st.mcards) && st.mcards.some(x => x && x.cardId)) out.mc = st.mcards.slice(0, 3);
     return out;
@@ -1006,7 +1012,7 @@
         crit: { r1: dg.t2[6], r2: dg.t2[7], r3: dg.t2[8], r4: dg.t2[9] }
       };
     }
-    if (Array.isArray(dg.t3)) st.trait3 = dg.t3.slice(0, 5);
+    if (Array.isArray(dg.t3)) st.trait3 = dg.t3.slice(0, 7);
     if (Array.isArray(dg.t4)) st.trait4 = dg.t4.slice(0, 5).map(v => !v ? null : (Array.isArray(v) ? { linkId: v[0], skill: v[1] || null } : { linkId: v, skill: null }));
     if (Array.isArray(dg.mc)) st.mcards = dg.mc.slice(0, 3);
     return mergeDefaultStageDiagState(st);
@@ -1237,12 +1243,12 @@
 
   function copyRecTrait3ToDiag() {
     const rec = getRecommended3rdSpecPicks();
-    const uLvs = [0, 10, 20, 30, 40];
+    const uLvs = [0, 10, 20, 30, 40, 50, 60];
     stageDiagState.trait3 = uLvs.map((lv, i) => currentTrait3rdLv >= lv ? rec[i][0] : null);
     renderStageDiagAll();
     triggerAutoSave();
   }
-  function clearDiagTrait3() { stageDiagState.trait3 = [null, null, null, null, null]; renderStageDiagAll(); triggerAutoSave(); }
+  function clearDiagTrait3() { stageDiagState.trait3 = [null, null, null, null, null, null, null]; renderStageDiagAll(); triggerAutoSave(); }
 
   function copyRecTrait4ToDiag() {
     const rec = guideJob === 'reaper'
@@ -1570,7 +1576,9 @@
         { lv:10, cols:[`모든 ${guideJob==='reaper'?'강타':(guideJob==='mage'?'스킬':'영웅스킬')} 피해 +200%`, guideJob==='reaper'?'스킬 1% ➔ 강타 5% 전환':'강타 1% ➔ 주력 5% 전환', guideJob==='lord'?'스킬 1% ➔ 영웅스킬 5% 전환':'영웅스킬 1% ➔ 주력 5% 전환'] },
         { lv:20, cols:['모든 피해량 +150%', '최대 중첩 50% 이상 시 모피증 +200%', '최대 중첩 시 모피증 +400%'] },
         { lv:30, cols:['번개·어둠 1% ➔ 화염 5% 전환', '화염·어둠 1% ➔ 번개 5% 전환', '화염·번개 1% ➔ 어둠 5% 전환'] },
-        { lv:40, cols:['획득 확률 +20% / 증폭 +250%', '획득 확률 -20% / 증폭 +1,000%', '최대 중첩 -30 / 증폭 +1,500%'] }
+        { lv:40, cols:['획득 확률 +20% / 증폭 +250%', '획득 확률 -20% / 증폭 +1,000%', '최대 중첩 -30 / 증폭 +1,500%'] },
+        { lv:50, cols:['최대 중첩 +70% · 중첩당 피해 +1,500% (곱)', '속성 버프 획득 시 +1개 추가 획득', '최대 중첩 시 모든 피해량 +2,000% (곱)'] },
+        { lv:60, cols:['최대 중첩 시 화염 속성 피해 +10,000% (곱)', '최대 중첩 시 번개 속성 피해 +10,000% (곱)', '최대 중첩 시 어둠 속성 피해 +10,000% (곱)'] }
       ];
       const b3 = rep.t3DiffCnt > 0
         ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">3차 특화 추천 변경사항 발생 (${rep.t3DiffCnt}개 구간 차이 감지)</strong></div><button type="button" class="diag-goto-btn" onclick="openTraitHelperFromHub(); changeTraitTabStep(3);">3차 특화 추천표 보기 ➔</button></div>`

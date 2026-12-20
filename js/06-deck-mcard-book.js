@@ -1120,8 +1120,6 @@
     byRole('core').filter(n => !LOWER_GATES.has(n.id)).forEach(n => investNode(n));
     if (job === 'reaper') byRole('reaper_early').forEach(n => investNode(n));
     else byRole('non_reaper_early').forEach(n => investNode(n));
-    if (job === 'mage') byRole('mage_early').forEach(n => investNode(n));
-    else byRole('non_mage_early').forEach(n => investNode(n));
 
     // 2. 속성 피해량 (3차 Lv.30+면 3속성 전부, 미만이면 주속성만!)
     if (job3Lv30) {
@@ -1274,7 +1272,6 @@
     const win = document.getElementById('btrait_window_wrap');
     if (win) win.className = `btrait-window tab-${tab}`;
     const head = document.getElementById('btrait_board_head');
-    if (head) head.innerText = `성장 ▸ [${jobKr}] ${tabKr} 추천 트리`;
 
     const setT = (id, t) => { const e = document.getElementById(id); if (e) e.innerText = t; };
     setT('btrait_stat_total', sim.totalCP.toLocaleString());
@@ -1315,7 +1312,6 @@
       gridEl.innerHTML = renderHalf(rows.slice(0, 8), '상반부 (1 ~ 4단계 · 필수 관문 & 속성)') + renderHalf(rows.slice(8), '하반부 (5 ~ 8단계 · 25 / 40 / 60 / 80P 핵심)');
     }
 
-    const overTabKr = job === 'reaper' ? '기본 특성' : (job === 'mage' ? '스킬 특성' : '영웅 특성');
     const tipEl = document.getElementById('btrait_summary_tip');
       if (tipEl) {
         if (job === 'reaper') {

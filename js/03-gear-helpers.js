@@ -3909,7 +3909,7 @@
         row.normalSlots.forEach((u, ci) => {
           snap[`r${row.rowNum}_n${ci}`] = (row.unlocked && u) ? { uid: u.uid, name: ssGetCleanUnitName(u.name), label: `${row.rowNum}줄 일반${ci+1}` } : null;
         });
-        snap[`r${row.rowNum}_sp`] = (row.unlocked && row.specialSlot) ? { uid: row.specialSlot.uid, name: row.specialSlot.name.split('(')[0], label: `${row.rowNum}줄 특수` } : null;
+        snap[`r${row.rowNum}_sp`] = (row.unlocked && row.specialSlot) ? { uid: row.specialSlot.uid, name: ssGetCleanUnitName(row.specialSlot.name), label: `${row.rowNum}줄 특수` } : null;
       });
       return snap;
     };

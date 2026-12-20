@@ -1643,13 +1643,14 @@
         { name: "절대관통", img: "images/absolute_pierce.jpg" }
       ],
       legend: [
-        { name: "집중모드", attr: "⚪", img: "images/concentration.png" }, { name: "불의 장막", attr: "🔥" },
-        { name: "뇌전폭풍", attr: "⚡", prob_proc: true }, { name: "어둠난무", attr: "🌑" },
-        { name: "플레임 버스트", attr: "🔥" }, { name: "번개섬광", attr: "⚡" }
+        { name: "시간왜곡", img: "images/time_warp.jpg" },
+        { name: "폭발준비", img: "images/blast_ready.jpg" },
+        { name: "전술가속", img: "images/tactical_haste.jpg" },
+        { name: "철갑관통", img: "images/armor_pierce.jpg" }
       ],
       unique: [
-        { name: "전투태세", attr: "⚪", img: "images/combat_ready.png" }, { name: "불기둥", attr: "🔥", prob_proc: true, img: "images/firetor.png" },
-        { name: "신속베기", attr: "⚡", prob_proc: true, img: "images/rapidslash.png" }, { name: "어둠낙뢰", attr: "🌑" }
+        { name: "마력폭주", img: "images/mana_surge.jpg" },
+        { name: "전투지휘", img: "images/battle_command.jpg" }
       ],
       advanced: [{ name: "강타 전문가", img: "images/strike_expert.png" }, { name: "생명의 흐름" }],
       middle: [{ name: "억센육체" }, { name: "단련된 힘" }]

@@ -545,7 +545,7 @@
           <div style="min-width:210px; flex:1;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span class="newbie-star-pill" style="background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:#7dd3fc;">BETA</span>
-              <strong style="font-size:13.5px; color:#ffffff;">인게임 스크린샷 자동 스캔 (스킬 · 영웅 · 룬 · 코어 · 보석)</strong>
+              <strong style="font-size:13.5px; color:#ffffff;">인게임 스크린샷 자동 스캔 (스킬 · 영웅 · 룬 · 마법석 · 코어 · 보석)</strong>
             </div>
             <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">스크린샷을 올리면 보유 스펙을 자동 인식해 검수 후 인벤토리에 일괄 입력합니다. (서버 전송 없음)</div>
           </div>
@@ -741,9 +741,9 @@
                 <span style="background:#451a03; color:#fbbf24; padding:1px 5px; border-radius:4px; font-size:10px;">DRG</span><span>드래곤</span>
               </div>
               <div class="minv-stepper-row">
-                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_drg_lv','drgLv',-5,1,65)">-</button>
-                <input type="number" id="minv_drg_lv" class="minv-step-input" min="1" max="65" value="40" oninput="onMasterInvFieldChange('drgLv', this.value)">
-                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_drg_lv','drgLv',5,1,65)">+</button>
+                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_drg_lv','drgLv',-5,1,100)">-</button>
+                <input type="number" id="minv_drg_lv" class="minv-step-input" min="1" max="100" value="40" oninput="onMasterInvFieldChange('drgLv', this.value)">
+                <button type="button" class="minv-step-btn" onclick="stepMinvNumField('minv_drg_lv','drgLv',5,1,100)">+</button>
               </div>
             </div>
           </div>
@@ -2108,7 +2108,7 @@
             <div class="card" style="border-left: 4px solid #f59e0b;">
               <div class="card-title">
                 <span>🐉 드래곤 육성 &amp; 승급 재화 계산기 (드래곤의 영혼 · 드래곤 던전 열쇠)</span>
-                <span class="grade-badge grade-legend">Lv.1~65 + 승급 반영 · 붉양님 데이터</span>
+                <span class="grade-badge grade-legend">Lv.1~100 + 승급 반영 · 붉양님 데이터</span>
               </div>
               <p class="card-subtitle">현재 드래곤 레벨과 목표 레벨, 구간 내 <strong>승급(Lv.20 1.5만 / Lv.40 6만 / Lv.60 23.5만 / Lv.80 85만)</strong> 포함 여부를 선택하면 필요한 영혼과 열쇠를 계산합니다.</p>
               <div class="grid-3" style="margin-bottom:14px;">
@@ -2128,14 +2128,14 @@
                   <span style="font-size:11px; color:#94a3b8;">* 보물던전 3 열쇠 1개당 드래곤 영혼 보상량</span>
                 </div>
                 <div style="display:flex; flex-direction:column; justify-content:center; gap:6px;">
-                  <label style="color:#f97316; margin:0;">👑 구간 내 승급 비용(20/40/60레벨 돌파) 자동 합산</label>
+                  <label style="color:#f97316; margin:0;">👑 구간 내 승급 비용(20/40/60/80레벨 돌파) 자동 합산</label>
                   <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:#ffffff; font-size:13.5px; margin:0;">
                     <input type="checkbox" id="drg_inc_promo" checked onchange="calculateAllGrowthCalcs()" style="width:17px; height:17px; accent-color:#f59e0b;">
-                    <span>승급 비용 포함 (Lv.20: 1.5만 / Lv.40: 6만 / Lv.60: 23.5만)</span>
+                    <span>승급 비용 포함 (Lv.20: 1.5만 / Lv.40: 6만 / Lv.60: 23.5만 / Lv.80: 85만)</span>
                   </label>
                   <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:#cbd5e1; font-size:12px; margin:0;">
                     <input type="checkbox" id="drg_already_promoted_cur" onchange="calculateAllGrowthCalcs()" style="width:15px; height:15px; accent-color:#38bdf8;">
-                    <span>현재 레벨이 딱 20/40/60일 때 '이미 승급 완료함' (승급비 제외)</span>
+                    <span>현재 레벨이 딱 20/40/60/80일 때 '이미 승급 완료함' (승급비 제외)</span>
                   </label>
                 </div>
               </div>
@@ -2144,7 +2144,7 @@
             <div class="card" style="margin-top:18px; padding:16px 18px;">
               <div class="accordion-item" id="acc_table_dragon">
                 <div class="accordion-header" onclick="toggleNewbieAccordion('acc_table_dragon')">
-                  <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">📊 [드래곤 육성] 레벨별 필요 드래곤의 영혼 전체 기준표 펼치기 (Lv.1 ~ 64)</span></div>
+                  <div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text">📊 [드래곤 육성] 레벨별 필요 드래곤의 영혼 전체 기준표 펼치기 (Lv.1 ~ 99)</span></div>
                 </div>
                 <div class="accordion-content"><div class="acc-scroll-box" id="drg_table_container"></div></div>
               </div>
@@ -3239,10 +3239,11 @@
           <div class="card" style="border-left: 4px solid #a855f7;">
             <div class="card-title">
               <span><span class="sc-title-fx"></span>소울커넥트 코어 선택 도우미 (v.1.4.0)</span>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner('core')">스샷 스캔</button>
                 <button type="button" onclick="selectAllCurrentTierCores()" style="background:#334155; border:1px solid #475569; color:#e2e8f0; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">현재 등급 전체선택</button>
-                <button type="button" onclick="clearAllOwnedCores()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">전체 초기화</button>
+                <button type="button" onclick="clearCurrentTierCores()" style="background:#1e293b; border:1px solid #f87171; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">현재 등급 비우기</button>
+                <button type="button" onclick="clearAllOwnedCores()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">전체 비우기</button>
               </div>
             </div>
             <p class="card-subtitle">현재 진행 스테이지(해금 슬롯 수)와 내 직업·속성을 고르고 보유 중인 코어를 모두 선택하세요. (※ 보석 등록 시 코어별 24칸 자동 배분 및 보석 합연산 스탯이 함께 반영됩니다.)</p>
@@ -3349,6 +3350,12 @@
               <div class="connect-tier-tab" id="sctab_legend" onclick="switchConnectTierTab('legend')"><span class="neon-orb orb-legend"></span>전설 코어 (20P)</div>
               <div class="connect-tier-tab" id="sctab_unique" onclick="switchConnectTierTab('unique')"><span class="neon-orb orb-unique"></span>특급 코어 (16P)</div>
               <div class="connect-tier-tab" id="sctab_advanced" onclick="switchConnectTierTab('advanced')"><span class="neon-orb orb-advanced"></span>상급 코어 (12P)</div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <button type="button" class="seg-pill-btn" onclick="selectAllCurrentTierCores()">현재 등급 전체선택</button>
+              <button type="button" class="seg-pill-btn" onclick="clearCurrentTierCores()" style="border-color:#f87171; color:#fca5a5;">현재 등급 비우기</button>
+              <button type="button" onclick="clearAllOwnedCores()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">코어 전체 비우기</button>
             </div>
 
             <div id="connect_accordion_container" class="accordion-group"></div>
@@ -3840,7 +3847,10 @@
                 <strong style="font-size:15.5px; color:#ffffff;">보유 스킬 · 영웅 빠른 설정</strong>
                 <span style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-left:6px;">유니온 · 인벤토리 · 스펙코드 양방향 연동</span>
               </div>
-              <button type="button" class="deck-act-btn" onclick="openDeepCalculator('tab-union')">유니온 보기로 이동</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" onclick="clearDeckQuickRosterTab()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">현재 탭 전체 비우기</button>
+                <button type="button" class="deck-act-btn" onclick="openDeepCalculator('tab-union')">유니온 보기로 이동</button>
+              </div>
             </div>
 
             <div class="deck-roster-tabbar" style="margin-bottom:10px;">
@@ -4020,12 +4030,8 @@
       <div id="newbie_rune_view" style="display:none;">
         <div class="card" style="border-left: 4px solid #f43f5e;">
           <div class="card-title">
-            <span> 룬/마법석 착용 도우미 (v.2.0.0) - 룬 · 마법석 10칸 동시 최적화</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner('rune')">스샷 스캔</button>
-              <button type="button" onclick="selectAllCurrentTierRunes()" style="background:#334155; border:1px solid #475569; color:#e2e8f0; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">현재 등급 전체선택</button>
-              <button type="button" onclick="clearAllOwnedRunes()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700;">전체 초기화</button>
-            </div>
+            <span>룬/마법석 착용 도우미 (v.2.0.0) - 룬 · 마법석 10칸 동시 최적화</span>
+            <button type="button" class="ss-open-mini-btn" onclick="openScreenshotScanner('rune')">스샷 스캔</button>
           </div>
           <p class="card-subtitle">내 직업과 주속성을 고르고 보유 중인 룬(고대·영원·불멸)을 클릭하면, 합연산/곱연산과 세트 페널티를 모두 계산하여 최선의 10칸 세팅과 동일 배율 대체 룬을 추천합니다.</p>
 
@@ -4120,6 +4126,12 @@
               <div class="rune-tier-tab active-ancient" id="rtab_ancient" onclick="switchRuneTierTab('ancient')">고대 등급 룬</div>
               <div class="rune-tier-tab" id="rtab_eternal" onclick="switchRuneTierTab('eternal')">영원 등급 룬</div>
               <div class="rune-tier-tab" id="rtab_immortal" onclick="switchRuneTierTab('immortal')">불멸 등급 룬</div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <button type="button" class="seg-pill-btn" onclick="selectAllCurrentTierRunes()">현재 등급 전체선택</button>
+              <button type="button" class="seg-pill-btn" onclick="clearCurrentTierRunes()" style="border-color:#f87171; color:#fca5a5;">현재 등급 비우기</button>
+              <button type="button" onclick="clearAllOwnedRunes()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">룬 전체 비우기</button>
             </div>
 
             <div class="search-input-wrapper">
@@ -4293,7 +4305,10 @@
       <div class="card" style="border-left: 4px solid #38bdf8;">
         <div class="card-title">
           <span>내 현재 장착 세팅 직접 입력 (클릭하여 장착 · 추천과 실시간 비교)</span>
-          <span style="font-size:11.5px; color:#94a3b8; font-weight:700;">인벤토리 직업/속성/보유도감 자동 연동</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11.5px; color:#94a3b8; font-weight:700;">인벤토리 직업/속성/보유도감 자동 연동</span>
+            <button type="button" onclick="clearAllStageDiagInputs()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:5px 10px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">진단실 전체 비우기</button>
+          </div>
         </div>
 
         <div class="diag-switch-bar">
@@ -4358,7 +4373,7 @@
         <button type="button" class="help-modal-close" onclick="closeScreenshotScanner()">✕</button>
       </div>
 
-      <!-- 5종 스캔 모드 탭 -->
+      <!-- 6종 스캔 모드 탭 -->
       <div class="ss-mode-tabs" id="ss_mode_tabs_bar">
         <button type="button" class="ss-mode-tab active" data-ssmode="skill" onclick="switchScannerMode('skill')">스킬 편성</button>
         <button type="button" class="ss-mode-tab" data-ssmode="hero" onclick="switchScannerMode('hero')">영웅 편성</button>
