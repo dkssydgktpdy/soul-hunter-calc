@@ -1049,13 +1049,13 @@ function closeMsInventoryModal() {
 
 function switchMsModalTab(tab) {
   msModalTab = tab;
-  renderMsModalContent();
+  renderMsModalContent(false);
 }
 
 function setOwnedMagicStoneTier(msId, tier) {
   if (!tier || msOwnedMap[msId] === tier) delete msOwnedMap[msId];
   else msOwnedMap[msId] = tier;
-  renderMsModalContent();
+  renderMsModalContent(true);
   calculateBestRuneLoadout();
   triggerAutoSave();
 }
@@ -1352,8 +1352,11 @@ function clearAllOwnedMagicStones() {
   triggerAutoSave();
 }
 
-function renderMsModalContent() {
+function renderMsModalContent(preserveScroll = true) {
   if (msModalTab === 'cond') msModalTab = 'armor';
+  const prevWinY = window.scrollY;
+  const prevModalScroll = document.getElementById('ms_modal_body')?.scrollTop || 0;
+  const prevInlineScroll = document.querySelector('#rune_step3_panel_ms .acc-scroll-box')?.scrollTop || 0;
   const tabs = [
     { k:'armor',  l:'방어구' }, { k:'ring',   l:'반지' }, { k:'neck',   l:'목걸이' },
     { k:'emblem', l:'엠블렘' }, { k:'abyss',  l:'심연장식' }, { k:'weapon', l:'무기' }
@@ -1448,6 +1451,14 @@ function renderMsModalContent() {
         <div class="ss-inline-status" id="ss_inline_status_ms"></div>
       </div>`;
     if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
+    if (preserveScroll) {
+      const nextInlineBox = step3MsPanel.querySelector('.acc-scroll-box');
+      if (nextInlineBox) nextInlineBox.scrollTop = prevInlineScroll;
+    }
+  }
+  if (preserveScroll) {
+    if (bodyEl) bodyEl.scrollTop = prevModalScroll;
+    if (Math.abs(window.scrollY - prevWinY) > 2) window.scrollTo(0, prevWinY);
   }
 }
 

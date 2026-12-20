@@ -1480,17 +1480,29 @@
       let needStones = 0, tarRow = null;
       GUARDIAN_POTENTIAL_TABLE.forEach(r => { if (r.startLv >= curLv && r.endLv <= tarLv) needStones += r.stepStones; if (r.endLv === tarLv) tarRow = r; });
       const netStones = Math.max(0, needStones - holdStone);
-      const netTokensAfterHold = Math.max(0, Math.ceil(netStones * 2.5) - holdToken);
+      // 상점 고정 교환 단위: 25,000 증표 -> 10,000 잠재 강화석 (올림 필수)
       const packsToBuy = Math.ceil(netStones / 10000);
+      const packTokensTotal = packsToBuy * 25000;
+      const surplusStones = (packsToBuy * 10000) - netStones;
+      const netTokensAfterHold = Math.max(0, packTokensTotal - holdToken);
+
       const simPot = buildDualKeySimulatorHtml('grd_pot', netTokensAfterHold, '수호신의 던전', '장', dungeonRew, '#34d399', '보물던전 2', '개', treas2Rew, '#fde047');
       resBox.innerHTML = `<div class="result-dashboard">
-        <div class="res-label">수호신 잠재능력 [Lv.${curLv} ➔ Lv.${tarLv}] (등불 9개 전체 기준)</div>
+        <div class="res-label">수호신 잠재능력 [Lv.${curLv} ➔ Lv.${tarLv}] (25,000 증표 ➔ 1만 강화석 고정 교환)</div>
         <div class="res-value" style="color:#fde047;">${calcResIcon('res_guardian_pot.png', 28)}잠재 강화석 ${netStones.toLocaleString()}개</div>
-        <div style="font-size:16px; font-weight:900; color:#34d399; margin-bottom:10px;">${calcResIcon('res_guardian_token.png', 20)}상점 구매 환산: 추가 필요 증표 <span style="color:#ffffff; font-size:20px;">${netTokensAfterHold.toLocaleString()}개</span> <small style="color:#a7f3d0;">(1만개 묶음 ${packsToBuy}회 = ${(packsToBuy * 25000).toLocaleString()} 증표)</small></div>
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:8px;">
+          구간 총 필요: <strong style="color:#ffffff;">${needStones.toLocaleString()}개</strong> |
+          보유 강화석: <strong style="color:#fde047;">${holdStone.toLocaleString()}개</strong> |
+          보유 증표: <strong style="color:#34d399;">${holdToken.toLocaleString()}개</strong>
+        </div>
+        <div style="font-size:15.5px; font-weight:900; color:#34d399; margin-bottom:10px;">
+          ${calcResIcon('res_guardian_token.png', 20)}추가 필요 증표 <span style="color:#ffffff; font-size:20px;">${netTokensAfterHold.toLocaleString()}개</span>
+          <small style="color:#a7f3d0;">(고정 교환 ${packsToBuy}회 = ${packTokensTotal.toLocaleString()} 증표${surplusStones > 0 ? ` · 교환 후 강화석 +${surplusStones.toLocaleString()}개 남음` : ''})</small>
+        </div>
         ${tarRow ? `<div style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">Lv.${tarLv} 달성 시 총 효과: 공격력 <strong style="color:#38bdf8;">+${tarRow.atkPct}%</strong> · 공증 <strong style="color:#f472b6;">+${tarRow.ampPct.toLocaleString()}%</strong> (최종 <strong style="color:#fde047;">${tarRow.mult}배</strong>)</div>` : ''}
         <div class="grid-2" style="text-align:center;">
-          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">[수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netTokensAfterHold / dungeonRew).toLocaleString()}장</div></div>
-          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${calcResIcon('res_key_treasure2.png', 17)}[보물던전 2] 열쇠 필요량</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${Math.ceil(netTokensAfterHold / treas2Rew).toLocaleString()}개</div></div>
+          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#a7f3d0; font-weight:800;">[수호신의 던전] 소탕권 필요량</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${Math.ceil(netTokensAfterHold / dungeonRew).toLocaleString()}장</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${dungeonRew.toLocaleString()} 증표 기준)</div></div>
+          <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fde68a; font-weight:800;">${calcResIcon('res_key_treasure2.png', 17)}[보물던전 2] 열쇠 필요량</div><div style="font-size:26px; font-weight:900; color:#fde047; margin:6px 0;">${Math.ceil(netTokensAfterHold / treas2Rew).toLocaleString()}개</div><div style="font-size:11.5px; color:#94a3b8;">(1회당 ${treas2Rew.toLocaleString()} 증표 기준)</div></div>
         </div>
         ${simPot}
       </div>`;
