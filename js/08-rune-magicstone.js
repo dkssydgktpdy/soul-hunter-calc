@@ -39,7 +39,7 @@ const MAGIC_STONE_DB = [
   // 2. 반지 (7)
   { id:'ms_rg_common',        part:'ring',   kind:'common', name:'반지(공용)',  desc:'반지 마법석 공격력 증가(곱연산)' },
   { id:'ms_rg_witch',         part:'ring',   kind:'ded', runeId:'imm_rg_witch',   name:'마녀의 반지', vals:{ unique:450, legend:1770, mythic:9650, ancient:300000 }, unlockSoloAt:'mythic', desc:'효율 증가 · 신화↑ 방무 고정 페널티 삭제' },
-  { id:'ms_rg_daegi',         part:'ring',   kind:'ded', runeId:'imm_rg_daegi',   name:'대기만성', alwaysCond:true, base:{ unique:405, legend:1540, mythic:3080, ancient:97500 }, add:{ unique:0, legend:0, mythic:7185, ancient:227500 }, desc:'효율 증가 · 신화↑ 시작 시 최대중첩 + 추가효율' },
+ { id:'ms_rg_daegi',         part:'ring',   kind:'ded', runeId:'imm_rg_daegi',   name:'대기만성', alwaysCond:true, base:{ unique:405, legend:1540, mythic:3080, ancient:97500 }, add:{ unique:0, legend:0, mythic:7185, ancient:227500 }, desc:'효율 증가 · 신화↑ 시작 시 최대중첩 + 추가효율 (★룬공증·모피증 2종 제곱 증폭!)' },
   { id:'ms_rg_geukyeom',      part:'ring',   kind:'ded', runeId:'imm_rg_geukyeom', name:'극염', vals:{ unique:330, legend:1310, mythic:6580, ancient:200000 }, aurelAt:'mythic', desc:'효율 증가 · 신화↑ 시작 시 3차버프 100%' },
   { id:'ms_rg_geuknoe',       part:'ring',   kind:'ded', runeId:'imm_rg_geuknoe',  name:'극뇌', vals:{ unique:330, legend:1310, mythic:6580, ancient:200000 }, aurelAt:'mythic', desc:'효율 증가 · 신화↑ 시작 시 3차버프 100%' },
   { id:'ms_rg_geukam',        part:'ring',   kind:'ded', runeId:'imm_rg_geukam',   name:'극암', vals:{ unique:330, legend:1310, mythic:6580, ancient:200000 }, aurelAt:'mythic', desc:'효율 증가 · 신화↑ 시작 시 3차버프 100%' },
@@ -192,6 +192,7 @@ function getMagicStoneEffInfo(ms, tier, msCtx) {
   if (removePenalty) extraTags.push(ms.id === 'ms_ar_gimyeon' ? '기절 0.1초' : '페널티 삭제');
   if (aurel100) extraTags.push('시작 3차100%');
   if (ms.reaperBonus && currentRuneJob === 'reaper') extraTags.push(`강타×${reaperByeondeokMult}배`);
+  if (ms.id === 'ms_rg_daegi') extraTags.push('옵션 2종 제곱 적용');
 
   return {
     mult, effPct: totalPct, basePct, addPct, valid: true, condOk, isCommon: false,
@@ -230,7 +231,10 @@ function getBestSingleMsForRune(rune, msCtx, requireUnlockSolo = false) {
   let best = null, bestMult = 1;
   for (const c of cands) {
     if (requireUnlockSolo && !c.info.unlockSolo) continue;
-    if (c.info.mult > bestMult) { bestMult = c.info.mult; best = c; }
+    const effMult = (rune && rune.id === 'imm_rg_daegi' && !c.info.isCommon)
+      ? (((1 + 160 * c.info.mult) * (1 + 1000 * c.info.mult)) / 161161)
+      : c.info.mult;
+    if (effMult > bestMult) { bestMult = effMult; best = c; }
   }
   return best;
 }
@@ -454,18 +458,33 @@ function findBestRingAndNeckWithMS(ownedRings, ownedNecks, activeEmblemTier, msC
       let nMult = 1;
       if (n && (!n.elem || n.elem === currentRuneElem) && (!n.jobType || n.jobType === currentRuneJob)) {
         if (n.pairWithRing) nMult = (r && r.id === n.pairWithRing) ? n.pairMult : 1;
-        else if (n.id === 'imm_nk_geomap') {
-          const embSyn = (activeEmblemTier === 'immortal') ? 1.05 : 1.0;
-          nMult = Math.max(1, getEffectiveRuneValue(n, new Set()) * 4.5 * embSyn);
-        } else nMult = Math.max(1, getEffectiveRuneValue(n, new Set()));
+        else nMult = Math.max(1, getEffectiveRuneValue(n, new Set()));
       }
 
       const rFinal = rMult * (rMs ? rMs.info.mult : 1);
       const nFinal = nMult * (nMs ? nMs.info.mult : 1);
-      const sameRuneAmp = Boolean(r && n && RUNE_AMP_IDS.has(r.id) && RUNE_AMP_IDS.has(n.id));
-      const pairScore = sameRuneAmp
-        ? ((rMult * (rMs && !rMs.info.isCommon ? rMs.info.mult : 1) + nMult * (nMs && !nMs.info.isCommon ? nMs.info.mult : 1) - 1) * (rMs && rMs.info.isCommon ? rMs.info.mult : 1) * (nMs && nMs.info.isCommon ? nMs.info.mult : 1))
-        : (rFinal * nFinal);
+      let pairScore;
+      if (r && r.id === 'imm_rg_daegi') {
+        // 대기만성: 룬공증(16,000%×b) × 모든피해량(100,000%×b) -> 전용 마법석 효율 제곱 증폭!
+        const rDedB = (rMs && !rMs.info.isCommon) ? rMs.info.mult : 1;
+        const rComB = (rMs && rMs.info.isCommon) ? rMs.info.mult : 1;
+        const nDedB = (nMs && !nMs.info.isCommon) ? nMs.info.mult : 1;
+        const nComB = (nMs && nMs.info.isCommon) ? nMs.info.mult : 1;
+        const daegiAmpPct = 16000 * rDedB;
+        const daegiAllMult = 1 + (100000 * rDedB) / 100;
+        if (n && RUNE_AMP_IDS.has(n.id)) {
+          // 목걸이가 룬공증 계열이면 룬공증 항만 합연산, 모든피해량 항은 독립 곱연산
+          const neckAmpPct = Math.max(0, nMult - 1) * 100 * nDedB;
+          pairScore = (1 + (daegiAmpPct + neckAmpPct) / 100) * daegiAllMult * rComB * nComB;
+        } else {
+          pairScore = ((1 + daegiAmpPct / 100) * daegiAllMult * rComB) * nFinal;
+        }
+      } else {
+        const sameRuneAmp = Boolean(r && n && RUNE_AMP_IDS.has(r.id) && RUNE_AMP_IDS.has(n.id));
+        pairScore = sameRuneAmp
+          ? ((rMult * (rMs && !rMs.info.isCommon ? rMs.info.mult : 1) + nMult * (nMs && !nMs.info.isCommon ? nMs.info.mult : 1) - 1) * (rMs && rMs.info.isCommon ? rMs.info.mult : 1) * (nMs && nMs.info.isCommon ? nMs.info.mult : 1))
+          : (rFinal * nFinal);
+      }
 
       if (pairScore > bestScore) {
         bestScore = pairScore;
@@ -503,6 +522,10 @@ function findBestEmblemAndAbyssWithMS(ownedEmblems, ownedAbyss, activeWeaponSlot
       let aMult = 1;
       if (a) {
         if (a.pairWithEmblem && e && e.id === a.pairWithEmblem) aMult = a.pairMult;
+        else if (a.id === 'imm_ab_night') {
+          const nightPermSolo = Boolean(aMs && aMs.info.unlockSolo);
+          aMult = (!nightPermSolo && isUsingTotem) ? 1 : (a.mult || 500001);
+        }
         else if (a.id === 'imm_ab_jeoju2') aMult = hasBleed ? a.mult : a.noBleedMult;
         else if (a.id === 'imm_ab_simyeondolpa') aMult = ancientAbyssCnt > 0 ? (1 + ancientAbyssCnt * 300000) : 1;
         else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
@@ -529,6 +552,7 @@ function evaluateWeaponComboWithMS(combo, allowDup, msCtx) {
     for (const w of valid) { if (names.has(w.name)) return { mult: -1, msPicks: [null, null, null] }; names.add(w.name); }
   }
   const slots = [combo[0] || null, combo[1] || null, combo[2] || null];
+
   const slotCands = slots.map(w => [null, ...getCandidateMagicStonesForRune(w, msCtx)]);
 
   let bestScore = -1, bestPicks = [null, null, null];
@@ -677,15 +701,25 @@ function renderMsLinkRightBoxHtml(msPick) {
 }
 
 window.calculateBestRuneLoadout = function () {
+  
   ensureRuneMagicStoneUI();
   updateMsSummaryCardUI();
 
   if (!isMsActiveNow()) {
-    if (_origCalculateBestRuneLoadout) _origCalculateBestRuneLoadout();
+    window._cachedRuneSpecCtx = null;
+    window._cachedRuneSpecCtx = getUserRuneSpecContext();
+    try {
+      if (_origCalculateBestRuneLoadout) _origCalculateBestRuneLoadout();
+    } finally {
+      window._cachedRuneSpecCtx = null;
+    }
     return;
   }
 
   syncRuneCondUI();
+  window._cachedRuneSpecCtx = null;
+  window._cachedRuneSpecCtx = getUserRuneSpecContext();
+  try {
   const msCtx = getResolvedMsCondContext();
   const ownedList = RUNE_DB.filter(r => ownedRunes.has(r.id));
   const ownedArmor   = ownedList.filter(r => r.part === 'armor');
@@ -937,6 +971,9 @@ window.calculateBestRuneLoadout = function () {
     }
   };
   if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
+  } finally {
+    window._cachedRuneSpecCtx = null;
+  }
 }
 
 // ==================== 마법석 인벤토리 & 조건 설정 모달 UI ====================
@@ -1052,11 +1089,21 @@ function switchMsModalTab(tab) {
   renderMsModalContent(false);
 }
 
+let _msCalcDebounceTimer = null;
+
+function scheduleMsLoadoutRecalc(delayMs = 120) {
+  if (_msCalcDebounceTimer) clearTimeout(_msCalcDebounceTimer);
+  _msCalcDebounceTimer = setTimeout(() => {
+    _msCalcDebounceTimer = null;
+    calculateBestRuneLoadout();
+  }, delayMs);
+}
+
 function setOwnedMagicStoneTier(msId, tier) {
   if (!tier || msOwnedMap[msId] === tier) delete msOwnedMap[msId];
   else msOwnedMap[msId] = tier;
   renderMsModalContent(true);
-  calculateBestRuneLoadout();
+  scheduleMsLoadoutRecalc(120);
   triggerAutoSave();
 }
 
@@ -1403,62 +1450,74 @@ function renderMsModalContent(preserveScroll = true) {
   if (tabsEl) tabsEl.innerHTML = tabsHtml;
   if (bodyEl) bodyEl.innerHTML = innerBodyHtml;
 
-  // 2) STEP 3 인라인 마법석 패널 동시 갱신
+  // 2) STEP 3 인라인 마법석 패널 갱신 (최초 1회만 뼈대 생성, 이후엔 탭/카드만 초고속 부분 교체!)
   const step3MsPanel = document.getElementById('rune_step3_panel_ms');
   if (step3MsPanel) {
-    step3MsPanel.innerHTML = `
-      <div class="part-panel-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-            <div id="ms_enable_ios_sw" class="deck-top-sw is-blue ${msEnabled ? 'is-on' : ''}" onclick="toggleMsEnabled()">
-              <span>마법석 반영</span>
-              <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+    let inlineTabsEl = document.getElementById('ms_inline_tabs_bar');
+    let inlineBodyEl = document.getElementById('ms_inline_editor_body');
+    if (!inlineTabsEl || !inlineBodyEl) {
+      step3MsPanel.innerHTML = `
+        <div class="part-panel-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+              <div id="ms_enable_ios_sw" class="deck-top-sw is-blue ${msEnabled ? 'is-on' : ''}" onclick="toggleMsEnabled()">
+                <span>마법석 반영</span>
+                <div class="ios-sw-track"><div class="ios-sw-thumb"></div></div>
+              </div>
+              <button type="button" class="seg-pill-btn" onclick="openRuneCondModal('ms')" style="border-color:#a855f7; color:#e9d5ff;">마법석 조건 설정 ➔</button>
+              <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('unique')">전부 특급</button>
+              <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('legend')">전부 전설</button>
+              <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('mythic')">전부 신화</button>
+              <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('ancient')" style="border-color:#06b6d4; color:#67e8f9;">전부 고대(종결)</button>
             </div>
-            <button type="button" class="seg-pill-btn" onclick="openRuneCondModal('ms')" style="border-color:#a855f7; color:#e9d5ff;">마법석 조건 설정 ➔</button>
-            <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('unique')">전부 특급</button>
-            <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('legend')">전부 전설</button>
-            <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('mythic')">전부 신화</button>
-            <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('ancient')" style="border-color:#06b6d4; color:#67e8f9;">전부 고대(종결)</button>
+            <button type="button" onclick="clearAllOwnedMagicStones()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">전체 비우기</button>
           </div>
-          <button type="button" onclick="clearAllOwnedMagicStones()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">전체 비우기</button>
+          <div class="ms-part-tabs" id="ms_inline_tabs_bar"></div>
+          <div class="acc-scroll-box" id="ms_inline_editor_body" style="max-height:420px;"></div>
         </div>
-        <div class="ms-part-tabs">${tabsHtml}</div>
-        <div class="acc-scroll-box" style="max-height:420px;">${innerBodyHtml}</div>
-      </div>
-      <div class="step-section-divider">
-        <span class="step-num-badge" style="border-color:#a855f7; color:#e9d5ff; background:#3b0764;">STEP 3.1</span>
-        <span class="step-section-title">마법석 인벤토리 · 도감 스크린샷 자동 스캔</span>
-        <span class="ss-beta-pill">BETA</span>
-      </div>
-      <div class="ss-inline-box" id="ss_inline_box_ms"
-           ondragover="event.preventDefault(); this.classList.add('is-dragover');"
-           ondragleave="this.classList.remove('is-dragover');"
-           ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('magicstone', event.dataTransfer.files, 'ss_inline_status_ms');">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:9px; border:1px solid #334155; margin-bottom:9px;">
-          <button type="button" class="seg-pill-btn ${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? 'active' : ''}" onclick="setMsScanSource('dict')" style="padding:6px 5px; font-size:11.5px;">마법석 도감 스캔 (8×3 · 24칸)</button>
-          <button type="button" class="seg-pill-btn ${(window.SS_SCANNER && SS_SCANNER.opts.msScanSource === 'inventory') ? 'active' : ''}" onclick="setMsScanSource('inventory')" style="padding:6px 5px; font-size:11.5px;">인벤토리 스캔 (4×2 · 8칸)</button>
+        <div class="step-section-divider">
+          <span class="step-num-badge" style="border-color:#a855f7; color:#e9d5ff; background:#3b0764;">STEP 3.1</span>
+          <span class="step-section-title">마법석 인벤토리 · 도감 스크린샷 자동 스캔</span>
+          <span class="ss-beta-pill">BETA</span>
         </div>
-        <div class="ss-inline-top">
-          <div style="flex:1; min-width:210px;">
-            <strong style="font-size:13px; color:#ffffff;">${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 스샷을 올리면 24칸(8×3)을 자동 판별합니다' : '[심연 장비 ▸ 마법석 ▸ ALL 탭] 스샷을 올리면 8칸(4×2)을 자동 판별합니다'}</strong>
-            <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${(!window.SS_SCANNER || SS_SCANNER.opts.msScanSource !== 'inventory') ? '룬 사전과 동일하게 8열×3줄 화면을 여러 장 올리면 자물쇠(미보유)는 자동 스킵되고 최고 등급만 반영됩니다.' : '우측 4열×2줄 보유 리스트를 위에서 아래로 스크롤하며 여러 장을 한 번에 올리세요.'}</div>
+        <div class="ss-inline-box" id="ss_inline_box_ms"
+             ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+             ondragleave="this.classList.remove('is-dragover');"
+             ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('magicstone', event.dataTransfer.files, 'ss_inline_status_ms');">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:9px; border:1px solid #334155; margin-bottom:9px;">
+            <button type="button" class="seg-pill-btn" id="ms_inline_src_dict" onclick="setMsScanSource('dict')" style="padding:6px 5px; font-size:11.5px;">마법석 도감 스캔 (8×3 · 24칸)</button>
+            <button type="button" class="seg-pill-btn" id="ms_inline_src_inv" onclick="setMsScanSource('inventory')" style="padding:6px 5px; font-size:11.5px;">인벤토리 스캔 (4×2 · 8칸)</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="file" id="ss_inline_file_ms" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('magicstone', this.files, 'ss_inline_status_ms'); this.value='';">
-            <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_ms').click()" style="padding:7px 12px;">마법석 스샷 업로드</button>
+          <div class="ss-inline-top">
+            <div style="flex:1; min-width:210px;">
+              <strong id="ms_inline_src_title" style="font-size:13px; color:#ffffff;"></strong>
+              <div id="ms_inline_src_sub" style="font-size:11px; color:#94a3b8; margin-top:2px;"></div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="file" id="ss_inline_file_ms" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('magicstone', this.files, 'ss_inline_status_ms'); this.value='';">
+              <button type="button" class="ss-open-mini-btn" onclick="document.getElementById('ss_inline_file_ms').click()" style="padding:7px 12px;">마법석 스샷 업로드</button>
+            </div>
           </div>
-        </div>
-        <div class="ss-inline-status" id="ss_inline_status_ms"></div>
-      </div>`;
-    if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
-    if (preserveScroll) {
-      const nextInlineBox = step3MsPanel.querySelector('.acc-scroll-box');
-      if (nextInlineBox) nextInlineBox.scrollTop = prevInlineScroll;
+          <div class="ss-inline-status" id="ss_inline_status_ms"></div>
+        </div>`;
+      inlineTabsEl = document.getElementById('ms_inline_tabs_bar');
+      inlineBodyEl = document.getElementById('ms_inline_editor_body');
+      if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
     }
-  }
-  if (preserveScroll) {
-    if (bodyEl) bodyEl.scrollTop = prevModalScroll;
-    if (Math.abs(window.scrollY - prevWinY) > 2) window.scrollTo(0, prevWinY);
+    inlineTabsEl.innerHTML = tabsHtml;
+    inlineBodyEl.innerHTML = innerBodyHtml;
+    const isInvSrc = Boolean(window.SS_SCANNER && SS_SCANNER.opts.msScanSource === 'inventory');
+    document.getElementById('ms_inline_src_dict')?.classList.toggle('active', !isInvSrc);
+    document.getElementById('ms_inline_src_inv')?.classList.toggle('active', isInvSrc);
+    const tEl = document.getElementById('ms_inline_src_title');
+    const sEl = document.getElementById('ms_inline_src_sub');
+    if (tEl) tEl.innerText = isInvSrc ? '[심연 장비 ▸ 마법석 ▸ ALL 탭] 스샷을 올리면 8칸(4×2)을 자동 판별합니다' : '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 스샷을 올리면 24칸(8×3)을 자동 판별합니다';
+    if (sEl) sEl.innerText = isInvSrc ? '우측 4열×2줄 보유 리스트를 위에서 아래로 스크롤하며 여러 장을 한 번에 올리세요.' : '룬 사전과 동일하게 8열×3줄 화면을 여러 장 올리면 자물쇠(미보유)는 자동 스킵되고 최고 등급만 반영됩니다.';
+    if (preserveScroll) inlineBodyEl.scrollTop = prevInlineScroll;
+      if (preserveScroll) {
+      if (bodyEl) bodyEl.scrollTop = prevModalScroll;
+      if (Math.abs(window.scrollY - prevWinY) > 2) window.scrollTo(0, prevWinY);
+    }
   }
 }
 

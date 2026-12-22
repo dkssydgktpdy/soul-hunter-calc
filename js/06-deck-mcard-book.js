@@ -1911,7 +1911,10 @@
       const basePct = 300 + 2.5 * lv;
       const incMult = 1 + (b >= 3 && pBrk >= 3 ? 0.5 : 0) + (b >= 6 && pBrk >= 6 ? 1.0 : 0) + (b >= 9 && pBrk >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
       const ampMult = 1 + (a >= 1 && pAwk >= 1 ? 1.0 : 0) + (a >= 2 && pAwk >= 2 ? 3.0 : 0) + (a >= 3 && pAwk >= 3 ? 6.0 : 0);
-      return 1 + (basePct * incMult * ampMult) / 100;
+      const baseExMult = 1 + (basePct * incMult * ampMult) / 100;
+      // 화염 아크메이지 Lv.80~84: 불벼락(극)도 45렙 작열의 낙인(×51)을 받을 수 있으므로 그림자 포효(×51)와 공정 비교!
+      const fireMage80ExBonus = (cleanName === '불벼락(극)' && job === 'mage' && elem === 'fire' && is4th && lv4 >= 80 && lv4 < 85 && pAwk >= 1 && a >= 1) ? 51 : 1;
+      return baseExMult * fireMage80ExBonus;
     }
     if (cleanName === '원소돌파') return a === 3 ? (synPts >= 200 ? 51 : 21) : (a === 2 ? 21 : (a === 1 ? 6 : 2.5));
     return 1 + b * 0.1 + a * 0.4;

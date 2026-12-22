@@ -1150,19 +1150,16 @@
     101:32000000, 102:34000000, 103:36000000, 104:38000000, 105:40000000, 106:42000000, 107:44000000, 108:46000000, 109:48000000, 110:50000000
   };
 
-  const JOB2_COST_TABLE = {
-    1:1500, 2:2000, 3:2500, 4:3000, 5:3500, 6:4000, 7:4500, 8:5000, 9:5500, 10:6000,
-    11:6500, 12:7000, 13:7500, 14:8000, 15:8500, 16:9000, 17:9500, 18:10000, 19:11000, 20:12000,
-    21:13000, 22:14000, 23:15000, 24:16000, 25:17000, 26:18000, 27:19000, 28:20000, 29:25000, 30:30000,
-    31:35000, 32:40000, 33:45000, 34:50000, 35:55000, 36:60000, 37:65000, 38:70000, 39:75000, 40:80000,
-    41:85000, 42:90000, 43:95000, 44:100000, 45:105000, 46:110000, 47:115000, 48:120000, 49:125000, 50:130000,
-    51:135000, 52:140000, 53:145000, 54:150000, 55:155000, 56:160000, 57:165000, 58:170000, 59:175000, 60:180000,
-    61:185000, 62:190000, 63:195000, 64:200000, 65:210000, 66:220000, 67:230000, 68:240000, 69:250000, 70:260000,
-    71:270000, 72:280000, 73:290000, 74:300000, 75:310000, 76:320000, 77:330000, 78:340000, 79:350000, 80:360000,
-    81:370000, 82:380000, 83:390000, 84:400000, 85:410000, 86:420000, 87:430000, 88:440000, 89:450000, 90:460000,
-    91:470000, 92:480000, 93:490000, 94:500000, 95:510000, 96:520000, 97:530000, 98:540000, 99:550000, 100:560000,
-    101:570000, 102:580000, 103:590000
-  };
+  const JOB2_CONFIRMED_MAX_LV = 123; // Lv.122 -> Lv.123 (780,000) 실측 확인
+  const JOB2_COST_TABLE = (() => {
+    const tbl = {};
+    for (let lv = 1; lv <= 18; lv++)   tbl[lv] = 1000 + lv * 500;           // 1,500 ~ 10,000 (+500)
+    for (let lv = 19; lv <= 28; lv++)  tbl[lv] = 10000 + (lv - 18) * 1000;  // 11,000 ~ 20,000 (+1,000)
+    for (let lv = 29; lv <= 64; lv++)  tbl[lv] = 20000 + (lv - 28) * 5000;  // 25,000 ~ 200,000 (+5,000)
+    for (let lv = 65; lv <= 144; lv++) tbl[lv] = 200000 + (lv - 64) * 10000; // 210,000 ~ 1,000,000 (+10,000 · Lv.122→123 = 78만 실측)
+    for (let lv = 145; lv <= 169; lv++) tbl[lv] = 1000000 + (lv - 144) * 20000; // 1,020,000 ~ 1,500,000 (+20,000 추정)
+    return tbl;
+  })();
 
   const JOB3_COST_TABLE = {
     1:1000, 2:3000, 3:5000, 4:7000, 5:10000, 6:12000, 7:14000, 8:16000, 9:18000, 10:20000,
@@ -1295,13 +1292,16 @@
       currentTrait3rdLv = lv;
       syncSoulConnectJobLv();
     } else if (id === 'jc4_cur_lv') {
+      const prevLv4 = currentTrait4thLv;
       if (document.getElementById('minv_job4_lv')) document.getElementById('minv_job4_lv').value = lv;
       currentTrait4thLv = lv;
       syncSoulConnectJobLv();
+      if (typeof handleTrait4thCrossAlerts === 'function') handleTrait4thCrossAlerts(prevLv4, lv);
     } else if (id === 'drg_cur_lv') {
       if (document.getElementById('minv_drg_lv')) document.getElementById('minv_drg_lv').value = lv;
     }
     calculateAllGrowthCalcs();
+    if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
   }
 
   function renderGrowthReferenceTables() {
@@ -1317,7 +1317,15 @@
     };
     document.getElementById('jc1_table_container').innerHTML = buildTable(JOB1_COST_TABLE, 110, '시련의 정수')
       .replace('</tbody>', '<tr><td style="font-weight:700; color:#94a3b8;">Lv.111 ➔ Lv.112+</td><td style="color:#f87171; font-weight:800;">데이터 없음</td><td style="color:#64748b;">-</td></tr></tbody>');
-    document.getElementById('jc2_table_container').innerHTML = buildTable(JOB2_COST_TABLE, 103, '극한의 정수');
+    let jc2Rows = '', jc2Cum = 0;
+    for (let lv = 1; lv <= 169; lv++) {
+      const cost = JOB2_COST_TABLE[lv] || 0;
+      jc2Cum += cost;
+      const isEst = lv >= JOB2_CONFIRMED_MAX_LV;
+      const estTag = isEst ? ` <span class="mini-tag" style="background:#b45309; color:#fef08a; font-size:9.5px; padding:1px 5px;">예상치</span>` : '';
+      jc2Rows += `<tr style="${isEst ? 'background:rgba(245,158,11,0.06);' : ''}"><td style="font-weight:700;">Lv.${lv} ➔ Lv.${lv + 1}${estTag}</td><td style="color:${isEst ? '#fde047' : '#38bdf8'}; font-weight:800;">${cost.toLocaleString()}개</td><td style="color:#cbd5e1;">${formatKoreanNumber(jc2Cum)}개 <small style="color:#64748b;">(${jc2Cum.toLocaleString()})</small></td></tr>`;
+    }
+    document.getElementById('jc2_table_container').innerHTML = `<table class="custom-table" style="font-size:13px;"><thead><tr><th>레벨 구간</th><th>필요 극한의 정수</th><th>Lv.1부터 누적 합계</th></tr></thead><tbody>${jc2Rows}</tbody></table>`;
     document.getElementById('jc3_table_container').innerHTML = buildTable(JOB3_COST_TABLE, 54, '절망의 정수');
     const jc4Tbl = document.getElementById('jc4_table_container');
     if (jc4Tbl) jc4Tbl.innerHTML = buildTable(JOB4_COST_TABLE, 84, '종언의 정수', null, 0);
@@ -1359,7 +1367,6 @@
    const simHtml = hasTreasureDungeon
       ? buildDualKeySimulatorHtml(prefix, netNeed, towerName, '개', towerRew, colorHex, treasName, '개', treasRew, '#fde047')
       : '';
-
     const keyCardsHtml = hasTreasureDungeon
       ? `<div class="grid-2" style="margin-top:14px; text-align:center;">
           <div style="background:rgba(15,23,42,0.85); border:1.5px solid ${colorHex}; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#cbd5e1; font-weight:800;">${towerIcon}[${towerName}] 열쇠로만 파밍 시</div><div style="font-size:26px; font-weight:900; color:${colorHex}; margin:6px 0;">${towerKeys.toLocaleString()}개</div><div style="font-size:12px; color:#94a3b8;">(1회당 ${towerRew.toLocaleString()}개 획득 기준)</div></div>
@@ -1371,12 +1378,21 @@
           <div style="font-size:12px; color:#94a3b8;">(${towerName} 소탕 1회당 ${towerRew.toLocaleString()}개 획득 기준)</div>
         </div>`;
 
+      const estWarnHtml = (prefix === 'jc2' && tarLv > JOB2_CONFIRMED_MAX_LV)
+      ? `<div style="background:rgba(245,158,11,0.16); border:1.5px solid #f59e0b; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:12px; color:#fef08a; line-height:1.55; text-align:left;">
+          ⚠️ <strong>[Lv.${JOB2_CONFIRMED_MAX_LV} 초과 예상치 주의]</strong> Lv.123(78만)까지만 인게임 실측 확인되었으며, Lv.124~170은 패턴 분석 추정치(100만까지 +1만, Lv.145+ 100만 돌파 후 +2만 · 실제 패치에 따라 +1만 유지 또는 +5만 변동 가능)입니다.
+        </div>`
+      : '';
+
     resBox.innerHTML = `<div class="result-dashboard">
+      ${estWarnHtml}
       <div class="res-label">[Lv.${curLv} ➔ Lv.${tarLv}] 목표 달성까지 부족한 ${essName}</div>
-      <div class="res-value" style="color:${colorHex};">${essIcon}${formatKoreanNumber(netNeed)}개 <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
-      <div style="font-size:13.5px; color:#94a3b8; margin-bottom:10px;">구간 총 필요량: <strong style="color:#ffffff;">${totalNeed.toLocaleString()}개</strong> (${formatKoreanNumber(totalNeed)}) | 현재 보유: <strong style="color:#34d399;">${holdEss.toLocaleString()}개</strong></div>
-      ${keyCardsHtml}
-    </div>`;
+        <div class="res-value" style="color:${colorHex};">${essIcon}${formatKoreanNumber(netNeed)}개 <small style="font-size:16px; color:#cbd5e1;">(${netNeed.toLocaleString()}개)</small></div>
+        <div style="font-size:13.5px; color:#94a3b8; margin-bottom:10px;">구간 총 필요량: <strong style="color:#ffffff;">${totalNeed.toLocaleString()}개</strong> (${formatKoreanNumber(totalNeed)}) | 현재 보유: <strong style="color:#34d399;">${holdEss.toLocaleString()}개</strong></div>
+        ${keyCardsHtml}
+      </div>`;
+
+    
   }
 
   function calculateDragonGrowth() {

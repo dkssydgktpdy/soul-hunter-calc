@@ -2878,19 +2878,15 @@
     }
     renderScannerReviewStep();
   }
-  function ssEditMsResult(idx, field, val) {
-    const it = SS_SCANNER.results?.items[idx];
-    if (!it) return;
-    if (field === 'id') {
-      const m = MAGIC_STONE_DB.find(x => x.id === val);
-      if (m) {
-        it.ms = m;
-        if (m.kind === 'ded' && MS_TIER_RANK[it.tier] < MS_TIER_RANK.unique) it.tier = 'unique';
-      }
-    } else if (field === 'tier') {
-      it.tier = val;
-    }
-    renderScannerReviewStep();
+  function ssEditGemResult(idx, field, val) {
+    const g = SS_SCANNER.results?.items[idx];
+    if (!g) return;
+    if (field === 'tier') g.tier = val;
+    else if (field === 'chain') g.chain = Math.max(1, Math.min(8, parseInt(val, 10) || 1));
+    else if (field === 'pt') g.pt = Math.max(1, Math.min(12, parseInt(val, 10) || 1));
+    else if (field === 'atk') g.atk = Math.max(0, parseInt(val, 10) || 0);
+    else if (field === 'amp') g.amp = Math.max(0, parseInt(val, 10) || 0);
+    g.lowConf = false;
   }
 
   // 검수 완료된 결과를 내 인벤토리 & 전 도우미에 일괄 반영

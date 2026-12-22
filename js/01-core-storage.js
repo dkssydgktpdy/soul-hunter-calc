@@ -167,7 +167,7 @@
   // =========================================================================
   const HELP_GUIDE_DATA = {
     'tab-growth-calc': {
-      title: '4차 전직·드래곤 Lv.100·혼합 열쇠 안내',
+      title: '⚔️ 전직 · 드래곤 · 수호신 재화 계산기 사용법',
       html: `<ol>
         <li>상단 탭에서 <strong>[1차 전직 / 2차 전직 / 3차 전직 / 드래곤 육성 / 수호신 재화]</strong> 중 원하는 항목을 선택하세요.</li>
         <li><strong>1차 전직</strong>은 시련의 탑+보물던전 1, <strong>2차 전직</strong>은 극한의 탑+보물던전 2, <strong>3차 전직</strong>은 절망의 탑 기준으로 필요 열쇠를 계산합니다.</li>
@@ -698,14 +698,26 @@
     } catch (e) {}
   }
 
+  let _hasPendingAutoSave = false;
+
   function triggerAutoSave() {
     if (isRestoringState) return;
+    _hasPendingAutoSave = true;
     if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
     saveDebounceTimer = setTimeout(() => {
-      if (window.requestIdleCallback) requestIdleCallback(() => saveUserSettings(false));
+      saveDebounceTimer = null;
+      _hasPendingAutoSave = false;
+      if (window.requestIdleCallback) requestIdleCallback(() => saveUserSettings(false), { timeout: 1500 });
       else saveUserSettings(false);
-    }, 600);
+    }, 1200);
   }
+
+  window.addEventListener('pagehide', () => {
+    if (_hasPendingAutoSave && !isRestoringState) {
+      _hasPendingAutoSave = false;
+      saveUserSettings(false);
+    }
+  });
 
   function saveUnionDataToLocal(forceEmpty = false) {
     if (!isUnionStorageReady && !forceEmpty) return;
@@ -1253,11 +1265,13 @@
       currentTrait3rdLv = lv;
       syncSoulConnectJobLv();
     } else if (fieldType === 'job4Lv') {
+      const prevLv4 = currentTrait4thLv;
       const lv = Math.max(0, Math.min(85, parseInt(val, 10) || 0));
       const jc4Cur = document.getElementById('jc4_cur_lv');
       if (jc4Cur) jc4Cur.value = String(lv);
       currentTrait4thLv = lv;
       syncSoulConnectJobLv();
+      if (typeof handleTrait4thCrossAlerts === 'function') handleTrait4thCrossAlerts(prevLv4, lv);
     } else if (fieldType === 'drgLv') {
       const lv = Math.max(1, Math.min(100, parseInt(val, 10) || 1));
       const drgCur = document.getElementById('drg_cur_lv');
@@ -2384,6 +2398,7 @@
     stageDiagState.trait1 = def.trait1;
     stageDiagState.trait2Initialized = false;
     stageDiagState.trait2 = def.trait2;
+    stageDiagState.trait3Elem = def.trait3Elem;
     stageDiagState.trait3 = def.trait3;
     stageDiagState.trait4 = def.trait4;
     stageDiagState.mcards = def.mcards;

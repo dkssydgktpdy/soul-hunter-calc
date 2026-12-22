@@ -359,6 +359,7 @@
         mark: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] },
         crit: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] }
       },
+      trait3Elem: null,                                        // 'fire' | 'light' | 'dark' | null (3차 속성 버프)
       trait3: [null, null, null, null, null, null, null],      // 0 | 1 | 2 (Lv.0~60)
       trait4: [null, null, null, null, null],       // { skill, linkId } | { linkId }
       mcards: [null, null, null] // { cardId, syns: [] }
@@ -389,6 +390,7 @@
           r4: (saved.trait2.crit?.r4 || def.trait2.crit.r4).slice(0, 4)
         }
       } : def.trait2,
+      trait3Elem: ['fire', 'light', 'dark'].includes(saved.trait3Elem) ? saved.trait3Elem : null,
       trait3: Array.isArray(saved.trait3) ? saved.trait3.slice(0, 7).concat(Array(7).fill(null)).slice(0, 7) : def.trait3,
       trait4: Array.isArray(saved.trait4) ? saved.trait4.slice(0, 5).concat(Array(5).fill(null)).slice(0, 5) : def.trait4,
       mcards: Array.isArray(saved.mcards) ? saved.mcards.slice(0, 3).concat([null, null, null]).slice(0, 3) : def.mcards
@@ -653,7 +655,6 @@
       }
       if (n && (!n.elem || n.elem === currentRuneElem) && (!n.jobType || n.jobType === currentRuneJob)) {
         if (n.pairWithRing) nMult = (r && r.id === n.pairWithRing) ? n.pairMult : 1;
-        else if (n.id === 'imm_nk_geomap') nMult = Math.max(1, getEffectiveRuneValue(n, new Set()) * 4.5 * (e?.tier === 'immortal' ? 1.05 : 1.0));
         else nMult = Math.max(1, getEffectiveRuneValue(n, new Set()));
       }
     }
@@ -718,18 +719,18 @@
   function getRecommended3rdSpecPicks() {
     const isLOther = guideJob === 'lord' && currentLord3rdMode === 'other';
     const lordP = getLord3rdSpecPresetBy4thLv(currentTrait4thLv);
-    const isMage2333 = (guideJob === 'mage' && guideElem !== 'fire' && currentTrait3rdLv < 55 && currentTrait4thLv >= 65 && currentTrait4thLv < 80 && mage4thOptionMode === 'opt1');
+    const elemIdx = guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2);
     const r0 = guideJob === 'reaper'
       ? [0, 1]
       : (guideJob === 'mage'
-        ? (isMage2333 ? [1] : (currentTrait3rdLv >= 15 ? [0] : [2]))
+        ? (currentTrait3rdLv >= 15 ? [0] : [2])
         : (lordP === '1333' ? [0] : [2]));
     const r1 = guideJob === 'reaper' ? [0, 1] : [2];
     const r2 = (guideJob !== 'lord' || isLOther) ? [2] : [1];
-    const r3 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
+    const r3 = [elemIdx];
     const r4 = guideJob === 'lord' ? [2, 1, 0] : [2, 1];
     const r5 = guideJob === 'mage' ? [0] : [0, 2];
-    const r6 = [guideElem === 'fire' ? 0 : (guideElem === 'light' ? 1 : 2)];
+    const r6 = [elemIdx];
     return [r0, r1, r2, r3, r4, r5, r6];
   }
 
@@ -757,8 +758,10 @@
     const t1Diff = t1Filled.length > 0 && (t1Filled.length !== recT1Ids.size || t1Filled.some(id => !recT1Ids.has(id)));
 
     const recT3 = getRecommended3rdSpecPicks();
+    const recT3Elem = (typeof getRecommended3rdBuffElem === 'function') ? getRecommended3rdBuffElem() : guideElem;
+    const t3ElemDiff = Boolean(stageDiagState.trait3Elem && stageDiagState.trait3Elem !== recT3Elem);
     const unlockT3Lvs = [0, 10, 20, 30, 40, 50, 60];
-    let t3FilledCnt = 0, t3DiffCnt = 0;
+    let t3FilledCnt = stageDiagState.trait3Elem ? 1 : 0, t3DiffCnt = t3ElemDiff ? 1 : 0;
     stageDiagState.trait3.forEach((p, idx) => {
       if (currentTrait3rdLv < unlockT3Lvs[idx] || p === null) return;
       t3FilledCnt++;
@@ -791,7 +794,7 @@
     if (coreDeltaLog > 0.002) changes.push({ key:'core', label:'소울커넥트 코어', deltaLog: coreDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-connect'); }, btnText:'소울커넥트 도우미로 이동' });
     if (t2DeltaLog > 0.002)   changes.push({ key:'trait2', label:'2차 전직 특성', deltaLog: t2DeltaLog, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(2); }, btnText:'2차 특성 도우미로 이동' });
     if (t1Diff)               changes.push({ key:'trait1', label:'1차 전직 특성', deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(1); }, btnText:'1차 특성 도우미로 이동' });
-    if (t3DiffCnt > 0)        changes.push({ key:'trait3', label:`3차 특화 (${t3DiffCnt}줄 차이)`, deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(3); }, btnText:'3차 특화 도우미로 이동' });
+    if (t3DiffCnt > 0)        changes.push({ key:'trait3', label: t3ElemDiff ? `3차 속성 버프·특화 (${t3DiffCnt}건 차이)` : `3차 특화 (${t3DiffCnt}줄 차이)`, deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(3); }, btnText:'3차 특화 도우미로 이동' });
     if (t4Diff)               changes.push({ key:'trait4', label:'4차 소울 링크', deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(4); }, btnText:'4차 소울 링크 도우미로 이동' });
     if (mcardDeltaLog > 0.002) changes.push({ key:'mcard', label:'몬스터 카드 3장', deltaLog: mcardDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-mcard'); }, btnText:'몬스터 카드 도우미로 이동' });
 
@@ -800,7 +803,7 @@
       userCore, recCore, coreDeltaLog,
       userT2, recT2Log, t2DeltaLog, sim2,
       t1Diff, t1FilledCnt: t1Filled.length,
-      t3DiffCnt, t3FilledCnt,
+      t3DiffCnt, t3FilledCnt, t3ElemDiff, recT3Elem,
       t4Diff, t4FilledCnt: t4Filled.length,
       totalGainLog, changes,
       userMcard, recMcard, mcardDeltaLog
@@ -982,6 +985,7 @@
       const t = st.trait2;
       out.t2 = [t.markRoot||0, t.critRoot||0, t.mark.r1, t.mark.r2, t.mark.r3, t.mark.r4, t.crit.r1, t.crit.r2, t.crit.r3, t.crit.r4];
     }
+    if (st.trait3Elem) out.t3e = st.trait3Elem;
     if (Array.isArray(st.trait3) && st.trait3.some(v => v !== null && v !== undefined)) out.t3 = st.trait3.slice(0, 7);
     if (Array.isArray(st.trait4) && st.trait4.some(x => x && x.linkId)) out.t4 = st.trait4.slice(0, 5).map(x => x && x.linkId ? (x.skill ? [x.linkId, x.skill] : x.linkId) : null);
     if (Array.isArray(st.mcards) && st.mcards.some(x => x && x.cardId)) out.mc = st.mcards.slice(0, 3);
@@ -1012,6 +1016,7 @@
         crit: { r1: dg.t2[6], r2: dg.t2[7], r3: dg.t2[8], r4: dg.t2[9] }
       };
     }
+    if (typeof dg.t3e === 'string') st.trait3Elem = dg.t3e;
     if (Array.isArray(dg.t3)) st.trait3 = dg.t3.slice(0, 7);
     if (Array.isArray(dg.t4)) st.trait4 = dg.t4.slice(0, 5).map(v => !v ? null : (Array.isArray(v) ? { linkId: v[0], skill: v[1] || null } : { linkId: v, skill: null }));
     if (Array.isArray(dg.mc)) st.mcards = dg.mc.slice(0, 3);
@@ -1163,7 +1168,7 @@
     }
     if (stageDiagState.trait2Initialized) copyRecTrait2ToDiag();
     if ((stageDiagState.trait1 || []).some(Boolean)) copyRecTrait1ToDiag();
-    if ((stageDiagState.trait3 || []).some(v => v !== null && v !== undefined)) copyRecTrait3ToDiag();
+    if (stageDiagState.trait3Elem || (stageDiagState.trait3 || []).some(v => v !== null && v !== undefined)) copyRecTrait3ToDiag();
     if ((stageDiagState.trait4 || []).some(x => x && x.linkId)) copyRecTrait4ToDiag();
     if (window._latestBestMcardEval?.cards && (stageDiagState.mcards || []).some(x => x && x.cardId)) {
       stageDiagState.mcards = [0, 1, 2].map(i => window._latestBestMcardEval.cards[i] ? { cardId: window._latestBestMcardEval.cards[i].cardId, syns: [...window._latestBestMcardEval.cards[i].syns] } : null);
@@ -1244,11 +1249,12 @@
   function copyRecTrait3ToDiag() {
     const rec = getRecommended3rdSpecPicks();
     const uLvs = [0, 10, 20, 30, 40, 50, 60];
+    stageDiagState.trait3Elem = (typeof getRecommended3rdBuffElem === 'function') ? getRecommended3rdBuffElem() : guideElem;
     stageDiagState.trait3 = uLvs.map((lv, i) => currentTrait3rdLv >= lv ? rec[i][0] : null);
     renderStageDiagAll();
     triggerAutoSave();
   }
-  function clearDiagTrait3() { stageDiagState.trait3 = [null, null, null, null, null, null, null]; renderStageDiagAll(); triggerAutoSave(); }
+  function clearDiagTrait3() { stageDiagState.trait3Elem = null; stageDiagState.trait3 = [null, null, null, null, null, null, null]; renderStageDiagAll(); triggerAutoSave(); }
 
   function copyRecTrait4ToDiag() {
     const rec = guideJob === 'reaper'
@@ -1580,9 +1586,28 @@
         { lv:50, cols:['최대 중첩 +70% · 중첩당 피해 +1,500% (곱)', '속성 버프 획득 시 +1개 추가 획득', '최대 중첩 시 모든 피해량 +2,000% (곱)'] },
         { lv:60, cols:['최대 중첩 시 화염 속성 피해 +10,000% (곱)', '최대 중첩 시 번개 속성 피해 +10,000% (곱)', '최대 중첩 시 어둠 속성 피해 +10,000% (곱)'] }
       ];
+      const rec3ElemDiag = rep.recT3Elem || guideElem;
+      const elemKrMap = { fire:'화염', light:'번개', dark:'어둠' };
+      const t3ElemPickerHtml = `
+        <div class="diag-t3-elem-bar ${rep.t3ElemDiff ? 'is-diff' : ''}">
+          <div style="font-size:12px; color:#e2e8f0;">
+            <strong style="color:#fde047;">3차 속성 버프 선택</strong>
+            <span style="color:#94a3b8; margin-left:6px;">(현재 추천: <strong style="color:#6ee7b7;">${elemKrMap[rec3ElemDiag]}</strong>${guideJob==='mage' ? ` · 4차 Lv.${currentTrait4thLv} 연동` : ''})</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${[{k:'fire',l:'화염'},{k:'light',l:'번개'},{k:'dark',l:'어둠'}].map(it => {
+              const isPick = stageDiagState.trait3Elem === it.k;
+              const isRec = rec3ElemDiag === it.k;
+              const cls = isPick ? (isRec ? 'is-pick-ok' : 'is-pick-bad') : '';
+              const iconSvg = (typeof getNeonElemSvg === 'function') ? getNeonElemSvg(it.k, 17, false) : '';
+              return `<button type="button" class="diag-t3-elem-btn ${cls}" onclick="setDiagT3Elem('${it.k}')">${iconSvg}<span>${it.l}${isPick ? (isRec ? ' ✓' : ' (변경)') : ''}</span></button>`;
+            }).join('')}
+          </div>
+        </div>`;
+
       const b3 = rep.t3DiffCnt > 0
-        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">3차 특화 추천 변경사항 발생 (${rep.t3DiffCnt}개 구간 차이 감지)</strong></div><button type="button" class="diag-goto-btn" onclick="openTraitHelperFromHub(); changeTraitTabStep(3);">3차 특화 추천표 보기 ➔</button></div>`
-        : (rep.t3FilledCnt > 0 ? `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">현재 선택한 3차 특화가 추천 트리와 일치합니다.</strong></div>` : '');
+        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">${rep.t3ElemDiff ? `3차 속성 버프(${elemKrMap[stageDiagState.trait3Elem]} ➔ ${elemKrMap[rec3ElemDiag]}) 및 ` : ''}3차 특화 변경사항 발생 (${rep.t3DiffCnt}건 감지)</strong></div><button type="button" class="diag-goto-btn" onclick="openTraitHelperFromHub(); changeTraitTabStep(3);">3차 특화 추천표 보기 ➔</button></div>`
+        : (rep.t3FilledCnt > 0 ? `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">현재 선택한 3차 속성 버프와 특화가 추천과 일치합니다.</strong></div>` : '');
 
       body.innerHTML = `${subTabs}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1596,6 +1621,7 @@
           </div>
         </div>
         ${b3}
+        ${t3ElemPickerHtml}
         <div style="overflow-x:auto;"><table class="spec-3rd-table"><tbody>
           ${rows.map((r, rIdx) => {
             const unl = currentTrait3rdLv >= r.lv;
@@ -1716,9 +1742,11 @@
       const el = document.getElementById('jc3_cur_lv'); if (el) el.value = String(currentTrait3rdLv);
       const mv = document.getElementById('minv_job3_lv'); if (mv) mv.value = String(currentTrait3rdLv);
     } else if (step === 4) {
+      const prevLv4 = currentTrait4thLv;
       currentTrait4thLv = Math.max(0, Math.min(85, val));
       const el = document.getElementById('jc4_cur_lv'); if (el) el.value = String(currentTrait4thLv);
       const mv = document.getElementById('minv_job4_lv'); if (mv) mv.value = String(currentTrait4thLv);
+      if (typeof handleTrait4thCrossAlerts === 'function') handleTrait4thCrossAlerts(prevLv4, currentTrait4thLv);
     }
     if (typeof syncSoulConnectJobLv === 'function') syncSoulConnectJobLv();
     renderStageDiagAll();
@@ -1746,6 +1774,12 @@
 
   function toggleDiagT3Pick(rIdx, cIdx) {
     stageDiagState.trait3[rIdx] = (stageDiagState.trait3[rIdx] === cIdx) ? null : cIdx;
+    renderStageDiagAll();
+    triggerAutoSave();
+  }
+
+  function setDiagT3Elem(elemKey) {
+    stageDiagState.trait3Elem = (stageDiagState.trait3Elem === elemKey) ? null : elemKey;
     renderStageDiagAll();
     triggerAutoSave();
   }

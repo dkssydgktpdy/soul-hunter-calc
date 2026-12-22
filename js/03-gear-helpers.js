@@ -124,7 +124,7 @@
     { id:"imm_rg_chojeondo", tier:"immortal", part:"ring", name:"초전도", elem:"light", mult:24001, desc:"'과부하' 적 번개 속성 피해 +2,400,000% (24,001배)", cond:"뇌전검무 9돌파 필수" },
     { id:"imm_rg_jeolmang", tier:"immortal", part:"ring", name:"절망", elem:"dark", mult:24001, desc:"'공포' 적 어둠 속성 피해 +2,400,000% (24,001배)", cond:"암흑붕괴 9돌파 필수" },
     { id:"imm_rg_witch", tier:"immortal", part:"ring", name:"마녀의 반지", mult:250001, pairReq:"imm_nk_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"⚠️ 목걸이 '마녀의 펜던트' 미장착 시 방무 100 고정!" },
-    { id:"imm_rg_daegi", tier:"immortal", part:"ring", name:"대기만성", mult:161161, desc:"룬공 증폭 16,000% × 모든 피해량 100,000% (총 161,161배)", cond:"전투 10초 경과 시 풀스택" },
+    { id:"imm_rg_daegi", tier:"immortal", part:"ring", name:"대기만성", mult:161161, desc:"룬공 증폭 16,000% × 모든 피해량 100,000% (전용 마법석 장착 시 2종 옵션 효율 제곱 증폭 ➔ 반지 종결!)", cond:"전투 10초 경과 (신화↑ 마법석 시 시작 풀스택)" },
     { id:"imm_rg_geukyeom", tier:"immortal", part:"ring", name:"극염", elem:"fire", mult:80001, desc:"3차 전직 버프 최대치일 때 불 속성 피해 +8,000,000% (80,001배)", cond:"화염 + 3차 버프 풀스택" },
     { id:"imm_rg_geuknoe", tier:"immortal", part:"ring", name:"극뇌", elem:"light", mult:80001, desc:"3차 전직 버프 최대치일 때 번개 속성 피해 +8,000,000% (80,001배)", cond:"번개 + 3차 버프 풀스택" },
     { id:"imm_rg_geukam", tier:"immortal", part:"ring", name:"극암", elem:"dark", mult:80001, desc:"3차 전직 버프 최대치일 때 어둠 속성 피해 +8,000,000% (80,001배)", cond:"어둠 + 3차 버프 풀스택" },
@@ -173,7 +173,7 @@
     { id:"imm_nk_nanta", tier:"immortal", part:"neck", name:"난타", jobType:"reaper", mult:24001, desc:"강타 필요 타수 5배, 공속 +50%, 룬 강타 피해 +2,400,000% (24,001배)", cond:"강타 타수 5배 페널티 주의" },
     { id:"imm_nk_witch", tier:"immortal", part:"neck", name:"마녀의 펜던트", mult:250001, pairReq:"imm_rg_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"⚠️ 반지 '마녀의 반지' 미장착 시 방무 피해 100 고정!" },
     { id:"imm_nk_yonggisa", tier:"immortal", part:"neck", name:"용기사", mult:160001, desc:"드래곤 탑승 및 승급 3단계 시 모든 피해량 총 +16,000,000% (160,001배)", cond:"드래곤 승급 3단계 이상" },
-    { id:"imm_nk_geomap", tier:"immortal", part:"neck", name:"검압", jobType:"reaper", mult:80001, desc:"강타 필요 타수 3 고정 + 룬 강타 피해 +8,000,000% (회전율 보정 · 불멸 마마 이전 사신 1티어!)", cond:"대사신(강타) 전용" },
+    { id:"imm_nk_geomap", tier:"immortal", part:"neck", name:"검압", jobType:"reaper", mult:80001, desc:"강타 필요 타수 3 고정 + 룬 강타 피해 +8,000,000% (80,001배)", cond:"대사신(강타) 전용" },
     { id:"imm_nk_yeongchang", tier:"immortal", part:"neck", name:"영창", jobType:"mage", mult:80001, desc:"스킬 7개 이상 장착 시 룬 스킬 피해량 총 +8,000,000% (80,001배)", cond:"아크메이지(스킬 7개) 전용" },
     { id:"imm_nk_gunjip", tier:"immortal", part:"neck", name:"군집", jobType:"lord", mult:80001, desc:"영웅 6개 이상 장착 시 룬 영웅 스킬 피해량 총 +8,000,000% (80,001배)", cond:"팬텀(영웅 6명) 전용" },
     { id:"imm_nk_tamyok", tier:"immortal", part:"neck", name:"탐욕", mult:32001, desc:"보물던전 2 35단계 이상 시 룬공 증폭 총 +3,200,000% (32,001배)", cond:"보물던전 2 35단계 이상" },
@@ -253,7 +253,7 @@
     { id:"imm_ab_simyeonjeongbok", tier:"immortal", part:"abyss", name:"심연 정복자", mult:225001, desc:"태초의 심연 40단계 시 총 +22,500,000% (22.5만 배)", cond:"태초의 심연 40단계" },
     { id:"imm_ab_jeongbok", tier:"immortal", part:"abyss", name:"정복자", mult:300001, desc:"챕터 400 이상 시 룬공 총 +30,000,000% (30만 배)", cond:"스테이지 400챕터 이상" },
     { id:"imm_ab_simyeonjohwa", tier:"immortal", part:"abyss", name:"심연 조화", mult:300001, desc:"심연장식 시너지 30 이상 시 총 +30,000,000% (30만 배)", cond:"심연장식 시너지 30" },
-    { id:"imm_ab_night", tier:"immortal", part:"abyss", name:"영원의 순환:밤", mult:250001, pairWithEmblem:"imm_em_day", pairMult:3750001, desc:"'영원의 순환:낮' 장착 시 영구 지속 모든 피해량 총 +375,000,000% (375만 배, 세트 140조 배!)", cond:"엠블렘 '영원의 순환:낮'과 세트 필수" },
+    { id:"imm_ab_night", tier:"immortal", part:"abyss", name:"영원의 순환:밤", mult:500001, pairWithEmblem:"imm_em_day", pairMult:3750001, desc:"'영원의 순환:낮' 장착 시 영구 지속 모든 피해량 총 +375,000,000% (단독 5,000만% · 세트 140조 배!)", cond:"엠블렘 '영원의 순환:낮'과 세트 권장" },
     { id:"imm_ab_gaehwa", tier:"immortal", part:"abyss", name:"개화", mult:1500001, desc:"룬 획득 후 출석 10일 달성 시 심연장식 룬공 +150,000,000% (150만 배)", cond:"획득 후 10일 출석" },
     { id:"imm_ab_simyeondolpa", tier:"immortal", part:"abyss", name:"심연 돌파", mult:1200001, desc:"고대 이상 심연장식(해/별/달/숲) 1개당 3천만% (4개 시 +120,000,000%, 120만 배)", cond:"고대 심연장식 개수 비례" },
     { id:"imm_ab_geukhan", tier:"immortal", part:"abyss", name:"극한의 저력", mult:1200001, desc:"고대 패시브 각성 합계 6 이상 시 룬공 +120,000,000% (120만 배)", cond:"고대 패시브 각성 합 6 이상" },
@@ -451,7 +451,9 @@
     renderRuneHelperAccordions();
   }
 
+  window._cachedRuneSpecCtx = null;
   function getUserRuneSpecContext() {
+    if (window._cachedRuneSpecCtx) return window._cachedRuneSpecCtx;
     const sLv = parseInt(document.getElementById('rc_ref_scythe_lv')?.value ?? '15', 10);
     const oLv = parseInt(document.getElementById('rc_ref_orb_lv')?.value ?? '15', 10);
     const aLv = parseInt(document.getElementById('rc_ref_acc_lv')?.value ?? '15', 10);
@@ -747,11 +749,6 @@
         if (n && (!n.elem || n.elem === currentRuneElem) && (!n.jobType || n.jobType === currentRuneJob)) {
           if (n.pairWithRing) {
             nMult = (r && r.id === n.pairWithRing) ? n.pairMult : 1;
-          } else if (n.id === 'imm_nk_geomap') {
-            // 사신 [불멸 검압]: 룬 강타 피해(80,001배) × 강타 타수 3고정 회전율 보정(4.5배) × 불멸 엠블렘(골렘화 등) 시너지(1.05배)
-            // ➔ 영원 마마(2.5억 배) 역전 & 불멸 마마(625억 배) 미만 완벽 정렬!
-            const embSyn = (activeEmblemTier === 'immortal') ? 1.05 : 1.0;
-            nMult = Math.max(1, getEffectiveRuneValue(n, new Set()) * 4.5 * embSyn);
           } else {
             nMult = Math.max(1, getEffectiveRuneValue(n, new Set()));
           }
@@ -790,6 +787,7 @@
         let aMult = 1;
         if (a) {
           if (a.pairWithEmblem && e && e.id === a.pairWithEmblem) aMult = a.pairMult;
+          else if (a.id === 'imm_ab_night') aMult = isUsingTotem ? 1 : (a.mult || 500001);
           else if (a.id === 'imm_ab_jeoju2') aMult = hasBleed ? a.mult : a.noBleedMult;
           else if (a.id === 'imm_ab_simyeondolpa') aMult = ancientAbyssCnt > 0 ? (1 + ancientAbyssCnt * 300000) : 1;
           else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
