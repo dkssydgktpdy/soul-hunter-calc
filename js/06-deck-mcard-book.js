@@ -2360,7 +2360,10 @@
     const collectStatuses = (skills, heroes) => {
       const map = { burn: [], shock: [], chaos: [] };
       if (ctx.hasCurse) { map.burn.push('저주 룬'); map.shock.push('저주 룬'); map.chaos.push('저주 룬'); }
-      if (hasLv85AllStatus) { map.burn.push('찰나의 집중 II'); map.shock.push('찰나의 집중 II'); map.chaos.push('찰나의 집중 II'); }
+      if (hasLv85AllStatus) {
+        const lv85Name = (ctx.job === 'reaper') ? '불멸의 일격' : '찰나의 집중 II';
+        map.burn.push(lv85Name); map.shock.push(lv85Name); map.chaos.push(lv85Name);
+      }
       skills.filter(Boolean).forEach(s => getDeckUnitStatuses('skill', s.cleanName, s.awk).forEach(st => map[st].push(s.cleanName)));
       heroes.filter(Boolean).forEach(h => getDeckUnitStatuses('hero', h.cleanName, h.awk).forEach(st => map[st].push(h.cleanName)));
       const set = new Set();

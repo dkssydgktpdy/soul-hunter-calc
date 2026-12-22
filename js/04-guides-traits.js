@@ -1203,7 +1203,7 @@
               mkBuildSlot('오버드라이브','고정 버프','최우선 3각',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★필수 고정!','고대·영원 무기 3종 보유 시 출혈 받피증 압도적!',true,'fix')
             ].join('');
-            s5Note = `👑 <strong>그림리퍼(사신) 완전 종결 해설:</strong> 신스킬 <strong>[${debSkEx}]</strong>(3각 619.8배)가 환영나비(241배)를 완전히 대체합니다! (단, ${debSkEx} 2~3각 전까지는 환영나비 사용 · 4차 Lv.85 <strong>[찰나의 집중 II]</strong> 달성 시 3상태이상 자동 충족으로 영웅에서 다시 <strong>루비</strong> 채택 가능!)`;
+            s5Note = `👑 <strong>그림리퍼(사신) 완전 종결 해설:</strong> 신스킬 <strong>[${debSkEx}]</strong>(3각 619.8배)가 환영나비(241배)를 완전히 대체합니다! (단, ${debSkEx} 2~3각 전까지는 환영나비 사용 · 4차 Lv.85 <strong>[불멸의 일격]</strong> 달성 시 3상태이상 자동 충족으로 영웅에서 다시 <strong>루비</strong> 채택 가능!)`;
           } else if (guideJob === 'mage') {
             s5Cnt = '7슬롯 · 완전 종결 (신스킬 (극) & Lv.85 찰나의 집중 II)';
             s5Slots = [
@@ -1294,15 +1294,15 @@
         let h4Slots = '', h4Cnt = '', h4Note = '';
         if (guideJob === 'reaper') {
           const fifthHero = (guideElem === 'dark' || isFinal)
-            ? mkBuildSlot('루비', isFinal ? '★Lv.85 찰나II 재채택!' : '★어둠사신 종결', isFinal ? '4차 Lv.85 [찰나의 집중 II]로 3상태 자동 충족! (Lv.85 전 화염·번개는 케인 사용)' : '셀렌(감전)+암흑붕괴(혼돈)+루비(화상) 3상태 충족!', false, 'fix')
-            : mkBuildSlot('케인', '★Lv.85 전 화염·번개 종결', '화상 부여(나비 241배 유지) + 모속피 증폭 101배! (4차 Lv.85 찰나 II 달성 시 루비 복귀)', false, 'future');
-          h4Cnt = isFinal ? '5슬롯 · 완전 종결 (Lv.85 찰나 II 기준)' : '5슬롯 (그림리퍼 4차 · Lv.85 이전)';
+            ? mkBuildSlot('루비', isFinal ? '★Lv.85 불멸일격 재채택!' : '★어둠사신 종결', isFinal ? '4차 Lv.85 [불멸의 일격]으로 3상태 자동 충족! (Lv.85 전 화염·번개는 케인 사용)' : '셀렌(감전)+암흑붕괴(혼돈)+루비(화상) 3상태 충족!', false, 'fix')
+            : mkBuildSlot('케인', '★Lv.85 전 화염·번개 종결', '화상 부여(나비 241배 유지) + 모속피 증폭 101배! (4차 Lv.85 불멸의 일격 달성 시 루비 복귀)', false, 'future');
+          h4Cnt = isFinal ? '5슬롯 · 완전 종결 (Lv.85 불멸의 일격 기준)' : '5슬롯 (그림리퍼 4차 · Lv.85 이전)';
           h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 748.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), fifthHero].join('');
           h4Note = isFinal
-            ? `👑 <strong>그림리퍼(사신) 완전 종결 (Lv.85 찰나의 집중 II 기준):</strong> 4차 Lv.85 [찰나의 집중 II]가 맵 전체에 화상·감전·혼돈 3상태이상을 자동 부여하므로, 화염·번개 사신도 다시 <strong>[루비 (3각 121배 · 격화 시 161배)]</strong>를 최종 고정할 수 있습니다! (※ Lv.85 미만 화염·번개 사신은 <strong>케인</strong> 유지)`
+            ? `👑 <strong>그림리퍼(사신) 완전 종결 (Lv.85 불멸의 일격 기준):</strong> 4차 Lv.85 [불멸의 일격]이 강타에 맞은 적에게 화상·감전·혼돈 3상태이상을 자동 부여하므로, 화염·번개 사신도 다시 <strong>[루비 (3각 121배 · 격화 시 161배)]</strong>를 최종 고정할 수 있습니다! (※ Lv.85 미만 화염·번개 사신은 <strong>케인</strong> 유지)`
             : (guideElem === 'dark'
               ? `👑 <strong>어둠 그림리퍼 종결:</strong> 어둠 속성만 3상태이상(감전·혼돈·화상)이 자연 충족되므로 <strong>루비</strong>를 최종 고정합니다!`
-              : `👑 <strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 (4차 Lv.85 이전):</strong> 그림자 포효가 빠지면 루비(3상태 미달) 대신 <strong>[케인 (3각 101배)]</strong>을 쓰다가, <strong>4차 Lv.85 [찰나의 집중 II] 달성 시 다시 [루비]로 복귀</strong>하세요!`);
+              : `👑 <strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 (4차 Lv.85 이전):</strong> 그림자 포효가 빠지면 루비(3상태 미달) 대신 <strong>[케인 (3각 101배)]</strong>을 쓰다가, <strong>4차 Lv.85 [불멸의 일격] 달성 시 다시 [루비]로 복귀</strong>하세요!`);
         } else if (guideJob === 'mage') {
           h4Cnt = isFinal ? '4슬롯 · 완전 종결' : '4슬롯 (슈프림 종결)';
           h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 267.4배',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
@@ -2296,18 +2296,20 @@
     { id:'rp_brand2_light',name:'과부하의 낙인', reqLv:75, tier:'abyss',    desc:'감전 부여 · 기본 +20,000% + 과부하 적 추가 +80,000% (곱연산 약 16만 배!)' },
     { id:'rp_brand2_dark', name:'공포의 낙인',   reqLv:75, tier:'abyss',    desc:'혼돈 부여 · 기본 +20,000% + 공포 적 추가 +80,000% (곱연산 약 16만 배!)' },
     { id:'rp_chain_strike',name:'연쇄 강타',     reqLv:80, tier:'origin',     desc:'스킬 또는 영웅 스킬 발동 시 강타 3회 발동 · 강타 피해량 +150,000% (곱연산!)' },
-    { id:'rp_flash_focus2',name:'찰나의 집중 II',reqLv:85, tier:'primordial', desc:'버프 지속시간 +50% · 모든 강타 피해량 +200,000% (곱연산) · 사용 시 맵 전체 적 화상·감전·혼돈 부여 (루비 재채택 가능!)' }
+    { id:'rp_immortal_hit',name:'불멸의 일격',   reqLv:85, tier:'primordial', desc:'강타가 불멸 등급 강타로 변경 (기본 공격 150회마다 자동 발동, 피해량 5,000,000,000%, 타격 수 4) · 강타에 맞은 적에게 화상·감전·혼돈 부여 (※ 영원한 일격과 동시 착용 불가!)' }
   ];
 
   function getTrait4ReaperLinkById(id) {
-    return TRAIT_4TH_REAPER_LINKS_DB.find(x => x.id === id) || TRAIT_4TH_REAPER_LINKS_DB[0];
+    const normId = (id === 'rp_flash_focus2') ? 'rp_immortal_hit' : id;
+    return TRAIT_4TH_REAPER_LINKS_DB.find(x => x.id === normId) || TRAIT_4TH_REAPER_LINKS_DB[0];
   }
 
   function getTrait4ReaperSvg(linkId) {
     const base = `width="30" height="30" viewBox="0 0 28 28" fill="none" style="filter:drop-shadow(0 0 4px rgba(254,205,211,0.75));"`;
     const scythe = `<path d="M18.5 5C12 5 7 9.5 6.5 15.5C9.5 12 13 10.5 17 10.5L18.5 5Z" fill="#ffffff"/><line x1="17.5" y1="6" x2="10" y2="23.5" stroke="#fecdd3" stroke-width="2.1" stroke-linecap="round"/>`;
-    if (linkId === 'rp_eternal_hit') {
-      return `<svg ${base}><path d="M14 3.5L16.8 10L23.5 11.5L18 16L19.5 23L14 19.2L8.5 23L10 16L4.5 11.5L11.2 10L14 3.5Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.4"/>${scythe}</svg>`;
+    if (linkId === 'rp_eternal_hit' || linkId === 'rp_immortal_hit') {
+      const col = linkId === 'rp_immortal_hit' ? '#fde047' : '#ffffff';
+      return `<svg ${base}><path d="M14 3.5L16.8 10L23.5 11.5L18 16L19.5 23L14 19.2L8.5 23L10 16L4.5 11.5L11.2 10L14 3.5Z" fill="rgba(255,255,255,0.28)" stroke="${col}" stroke-width="1.5"/>${scythe}</svg>`;
     }
     if (linkId === 'rp_hyper_spd') {
       return `<svg ${base}>${scythe}<path d="M17 19L23 13M23 13H18.5M23 13V17.5" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 23L19 18" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/></svg>`;
@@ -2755,15 +2757,15 @@
       tip = 'Lv.80~84 (5슬롯 · 실전 검증): [영원한 일격 · 75렙 상위 낙인 · 연쇄 강타(+15만% & 3회) · 기세 증폭 II · 사신의 수확] 5종 완성! [초가속] 졸업 후 장비 어빌리티를 [옵션 공격력]으로 복귀하세요!';
     } else {
       slots = [
-        { linkId: 'rp_eternal_hit',  note: '2.4억% 4타 영원 강타' },
+        { linkId: 'rp_immortal_hit', note: '★50억% 4타 불멸 강타 + 3상태!' },
         { linkId: brand2Id,          note: '75렙 상위 낙인 (약 16만배)' },
         { linkId: 'rp_chain_strike', note: '강타 3회 + 15만% 곱연산!' },
-        { linkId: 'rp_flash_focus2', note: '★Lv.85 찰나의 집중 II (+20만% · 전 맵 3상태!)' },
-        { linkId: 'rp_harvest',      note: '연쇄강타×초강타 (기세증폭II와 비교)' }
+        { linkId: 'rp_momentum2',    note: '강타 버프 +50,000% (어빌 옵공!)' },
+        { linkId: 'rp_harvest',      note: '연쇄강타×초강타 (+50만%)' }
       ];
-      tip = 'Lv.85 최종 종결 (5슬롯): [찰나의 집중 II (+20만% · 전 맵 화상·감전·혼돈)] 투입으로 전 속성 사신이 3상태이상을 자동 충족하게 되어 영웅에서 [루비]를 다시 채택할 수 있습니다!';
+      tip = 'Lv.85 최종 종결 (5슬롯 · 실전 검증): [영원한 일격]과 [불멸의 일격]은 동시 착용 불가! [영원한 일격]을 [불멸의 일격(50억% 4타 · 화상·감전·혼돈 부여)]으로 업그레이드하고, [75렙 상위 낙인 · 연쇄 강타 · 기세 증폭 II · 사신의 수확] 5종을 완성합니다! (3상태 자동 충족 ➔ 영웅 루비 재채택 가능!)';
     }
-    return { unlockedSlots, slots, tip, isEstimated, isEternalStrike: lv >= 65 };
+    return { unlockedSlots, slots, tip, isEstimated, isEternalStrike: lv >= 65 && lv < 85, isImmortalStrike: lv >= 85 };
   }
 
   let mage4th80Mode = 'fate2'; // 'fate2': 운명 전환 II (확률 20%) | 'cycle2': 주기 전환 II (쿨 0.5초)
@@ -3247,7 +3249,7 @@
     if (lv >= 75) {
       return `<span class="mini-tag" style="background:#059669; color:#ecfdf5; margin-right:6px;">Lv.75+ 초가속 졸업 · 옵공 복귀!</span>
         <strong style="color:#fde047;">기세 증폭 II + 옵션 공격력 어빌리티 복귀 가이드:</strong>
-        Lv.75 이상에서는 <strong>[초가속]보다 [기세 증폭 II]</strong>를 넣고, 공속으로 바꿨던 <strong>대낫 · 오브 · 장식 어빌리티를 다시 [옵션 공격력]으로 복귀</strong>하는 것이 더 강합니다! (Lv.85 <strong>찰나의 집중 II</strong> 달성 시 3상태 자동 충족 ➔ 루비 재채택!)`;
+        Lv.75 이상에서는 <strong>[초가속]보다 [기세 증폭 II]</strong>를 넣고, 공속으로 바꿨던 <strong>대낫 · 오브 · 장식 어빌리티를 다시 [옵션 공격력]으로 복귀</strong>하는 것이 더 강합니다! (Lv.85 <strong>불멸의 일격</strong>으로 영원한 일격 업그레이드 시 3상태 자동 충족 ➔ 루비 재채택!)`;
     }
     return `<span class="mini-tag" style="background:#0891b2; color:#ecfeff; margin-right:6px;">Lv.55~74 초가속 구간</span>
       <strong style="color:#67e8f9;">초가속 세팅 공속 올인 가이드:</strong>
@@ -3282,7 +3284,7 @@
     const boardTitle = document.getElementById('t4_board_title_text');
     if (boardTitle) {
       boardTitle.innerText = isReaper
-        ? `그림리퍼 강타 소울 링크 추천 (Lv.${currentTrait4thLv} · ${rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계'})`
+        ? `그림리퍼 강타 소울 링크 추천 (Lv.${currentTrait4thLv} · ${rec.isImmortalStrike ? '불멸 등급 강타' : (rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계')})`
         : (isLord
           ? `소울이터 영웅 소울 링크 추천 (Lv.${currentTrait4thLv} · 주력 영웅: ${rec.mainHr})`
           : `소울 링크 추천 배치 (Lv.${currentTrait4thLv} · 주력기: ${rec.mainSk})`);
@@ -3299,7 +3301,7 @@
       lordSyncEl.innerHTML = buildLord4thSyncBannerInnerHtml(currentTrait4thLv, rec.rec3rdPreset);
     }
     const rpTargetTxt = document.getElementById('t4_reaper_strike_stage');
-    if (rpTargetTxt) rpTargetTxt.innerText = rec.isEternalStrike ? '영원 등급 강타 (240,000,000% · 4타)' : '강타 26단계 (고대 대낫 3)';
+    if (rpTargetTxt) rpTargetTxt.innerText = rec.isImmortalStrike ? '불멸 등급 강타 (5,000,000,000% · 4타)' : (rec.isEternalStrike ? '영원 등급 강타 (240,000,000% · 4타)' : '강타 26단계 (고대 대낫 3)');
     const spdAlert = document.getElementById('t4_reaper_speed_alert');
     if (spdAlert) {
       if (isReaper && currentTrait4thLv >= 55) {
@@ -3436,7 +3438,7 @@
             <div class="trait4-icon-box" style="width:42px; height:42px; border-color:#38bdf8; background:radial-gradient(circle, rgba(56,189,248,0.35), #082f49);">${getTrait4ReaperSvg('rp_eternal_hit')}</div>
             <div>
               <div style="font-size:11px; color:#94a3b8; font-weight:700;">링크 대상 (강타 전용)</div>
-              <strong id="t4_reaper_strike_stage" style="font-size:13.5px; color:#7dd3fc;">${rec.isEternalStrike ? '영원 등급 강타 (240,000,000% · 4타)' : '강타 26단계 (고대 대낫 3)'}</strong>
+              <strong id="t4_reaper_strike_stage" style="font-size:13.5px; color:#7dd3fc;">${rec.isImmortalStrike ? '불멸 등급 강타 (5,000,000,000% · 4타)' : (rec.isEternalStrike ? '영원 등급 강타 (240,000,000% · 4타)' : '강타 26단계 (고대 대낫 3)')}</strong>
             </div>
           </div>
           <span style="font-size:11.5px; color:#fde68a; font-weight:800;">아래 해금된 슬롯에 링크를 순서대로 장착하세요</span>
@@ -3482,7 +3484,7 @@
 
       <div class="trait4-link-board ${isReaper ? 'reaper-theme' : ''}" style="${boardStyleExtra}">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid ${isReaper ? 'rgba(244,63,94,0.35)' : (isLord ? 'rgba(168,85,247,0.4)' : 'rgba(217,119,6,0.35)')};">
-          <strong id="t4_board_title_text" style="font-size:14.5px; color:#fef08a;">${isReaper ? `그림리퍼 강타 소울 링크 추천 (Lv.${clampedLv} · ${rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계'})` : (isLord ? `소울이터 영웅 소울 링크 추천 (Lv.${clampedLv} · 주력 영웅: ${rec.mainHr})` : `소울 링크 추천 배치 (Lv.${clampedLv} · 주력기: ${rec.mainSk})`)}</strong>
+          <strong id="t4_board_title_text" style="font-size:14.5px; color:#fef08a;">${isReaper ? `그림리퍼 강타 소울 링크 추천 (Lv.${clampedLv} · ${rec.isImmortalStrike ? '불멸 등급 강타' : (rec.isEternalStrike ? '영원 등급 강타' : '강타 26단계')})` : (isLord ? `소울이터 영웅 소울 링크 추천 (Lv.${clampedLv} · 주력 영웅: ${rec.mainHr})` : `소울 링크 추천 배치 (Lv.${clampedLv} · 주력기: ${rec.mainSk})`)}</strong>
           <span style="font-size:11px; color:#fdba74;">해금 구간: Lv.5 / Lv.20 / Lv.40 / Lv.60 / Lv.80</span>
         </div>
         ${reaperTargetBarHtml}

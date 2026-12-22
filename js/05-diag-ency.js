@@ -2029,6 +2029,12 @@
       return;
     }
     if (guideJob === 'reaper') {
+      const conflictId = linkId === 'rp_immortal_hit' ? 'rp_eternal_hit' : (linkId === 'rp_eternal_hit' ? 'rp_immortal_hit' : null);
+      if (conflictId) {
+        stageDiagState.trait4 = stageDiagState.trait4.map((x, idx) =>
+          (idx !== diagPickerCtx.slotIdx && x && x.linkId === conflictId) ? null : x
+        );
+      }
       stageDiagState.trait4[diagPickerCtx.slotIdx] = { skill: null, linkId };
       closeDiagPickerModal();
       renderStageDiagAll();
