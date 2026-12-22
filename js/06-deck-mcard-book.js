@@ -994,7 +994,7 @@
   // 인게임 3탭(기본 · 스킬 · 영웅) 48개 전 노드 정식 명칭 & 실제 CP 비용(관문 1/5/10/20/30/50/70/90 · 노드 3/7/10/15/25/40/60/80) 정밀 반영
   function buildBasicTraitTreeDef() {
     const mk = (id, name, shortName, max, cost, icon, role, statName, perLv, unit = '%', extraNote = '') => ({
-      id, name, shortName, max, cost, icon, role, statName, perLv, unit, extraNote, cur: 0, isExtra: false
+      id, name, shortName, max, cost, icon, role, statName, perLv, unit, extraNote, cur: 0, isExtra: false, extraStage: 0
     });
     return {
       basic: [
@@ -1105,27 +1105,32 @@
     const trees = buildBasicTraitTreeDef();
 
     const allNodes = [...trees.basic.flat(), ...trees.skill.flat(), ...trees.hero.flat()];
+    const byId = Object.fromEntries(allNodes.map(n => [n.id, n]));
     const byRole = (r) => allNodes.filter(n => n.role === r);
-    const investNode = (node, extraMark = false, maxCap = null) => {
+    const investNode = (node, extraStage = 0, maxCap = null) => {
+      if (!node) return;
       const lim = maxCap !== null ? Math.min(node.max, maxCap) : node.max;
       while (node.cur < lim && remCP >= node.cost) {
         node.cur++;
         remCP -= node.cost;
-        if (extraMark) node.isExtra = true;
+        if (extraStage > 0) {
+          node.isExtra = true;
+          if (!node.extraStage) node.extraStage = extraStage;
+        }
       }
     };
 
     // 1. 상반부(1~5관문) 필수 관문 + 초반 공통 딜 노드 + 직업별 3단계
     const LOWER_GATES = new Set(['b_g6','b_g7','b_g8','s_g6','s_g7','s_g8','h_g6','h_g7','h_g8']);
-    byRole('core').filter(n => !LOWER_GATES.has(n.id)).forEach(n => investNode(n));
-    if (job === 'reaper') byRole('reaper_early').forEach(n => investNode(n));
-    else byRole('non_reaper_early').forEach(n => investNode(n));
+    byRole('core').filter(n => !LOWER_GATES.has(n.id)).forEach(n => investNode(n, 0));
+    if (job === 'reaper') byRole('reaper_early').forEach(n => investNode(n, 0));
+    else byRole('non_reaper_early').forEach(n => investNode(n, 0));
 
     // 2. 속성 피해량 (3차 Lv.30+면 3속성 전부, 미만이면 주속성만!)
     if (job3Lv30) {
-      ['elem_fire', 'elem_light', 'elem_dark'].forEach(r => byRole(r).forEach(n => investNode(n)));
+      ['elem_fire', 'elem_light', 'elem_dark'].forEach(r => byRole(r).forEach(n => investNode(n, 0)));
     } else {
-      byRole('elem_' + elem).forEach(n => investNode(n));
+      byRole('elem_' + elem).forEach(n => investNode(n, 0));
     }
 
     // 3. 하반부 관문(6·7·8) 순차 해금 — 반드시 전 단계 -1 또는 -2 중 하나를 20/20 MAX 찍어야 다음 관문 개방!
@@ -1140,37 +1145,35 @@
 
     tabOrder.forEach(tabKey => {
       const rows = trees[tabKey];
-      // [행9(5-1/5-2 MAX) ➔ 행10(g6)], [행11(6-1/6-2 MAX) ➔ 행12(g7)], [행13(7-1/7-2 MAX) ➔ 행14(g8)]
       [[9, 10], [11, 12], [13, 14]].forEach(([prevRowIdx, gateRowIdx]) => {
         const prevGate = rows[prevRowIdx - 1][0];
         if (prevGate.cur < 1) return;
         const pair = rows[prevRowIdx];
         const gate = rows[gateRowIdx][0];
         const bridge = activeLeftRoles.has(pair[0].role) ? pair[0] : pair[1];
-        investNode(bridge, false); // 반드시 20/20 MAX까지 투자
-        if (bridge.cur >= bridge.max && gate.cur < 1) investNode(gate, false, 1);
+        investNode(bridge, 0);
+        if (bridge.cur >= bridge.max && gate.cur < 1) investNode(gate, 0, 1);
       });
     });
 
     // 4. 8관문이 열린 주력 / 전환 탭의 8-1 (특성 피해 II · 40/40) 최우선 마스터!
     if (job === 'reaper') {
-      if (trees.basic[14][0].cur >= 1) investNode(trees.basic[15][0], false); // 기본 8-1 (특성 강타 II)
-      if (job3Lv10 && trees.skill[14][0].cur >= 1) investNode(trees.skill[15][0], false); // 스킬 8-1 (특성 스킬 II)
+      if (trees.basic[14][0].cur >= 1) investNode(trees.basic[15][0], 0);
+      if (job3Lv10 && trees.skill[14][0].cur >= 1) investNode(trees.skill[15][0], 0);
     } else if (job === 'mage') {
-      if (trees.skill[14][0].cur >= 1) investNode(trees.skill[15][0], false); // 스킬 8-1 (특성 스킬 II)
+      if (trees.skill[14][0].cur >= 1) investNode(trees.skill[15][0], 0);
     } else {
-      if (trees.hero[14][0].cur >= 1) investNode(trees.hero[15][0], false);   // 영웅 8-1 (특성 영스피 II)
+      if (trees.hero[14][0].cur >= 1) investNode(trees.hero[15][0], 0);
     }
 
-    // 5. 남는 CP: 기본·스킬·영웅 [모든 피해량(-2)]은 전부 합연산(단일 버킷)!
-    // 1CP당 상승%가 가장 높은 순: 8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P) 순으로 투자!
+    // 5. 남는 CP 1순위: [모든 피해량(-2)] — 1CP당 효율 최고 순 (8-2 ➔ 7-2 ➔ 6-2 ➔ 5-2)
     const allDmgOrderTabs = job === 'reaper' ? ['hero', 'skill', 'basic'] : (job === 'mage' ? ['basic', 'hero', 'skill'] : ['basic', 'skill', 'hero']);
     const overflowCandidates = [];
     allDmgOrderTabs.forEach((tabKey, tIdx) => {
       const rows = trees[tabKey];
       [15, 13, 11, 9].forEach(rIdx => {
         if (rows[rIdx - 1][0].cur >= 1) {
-          const allNode = rows[rIdx][1]; // -2 (모든 피해량)
+          const allNode = rows[rIdx][1];
           if (allNode.cur < allNode.max) {
             overflowCandidates.push({ node: allNode, rate: allNode.perLv / allNode.cost, tabPri: tIdx });
           }
@@ -1178,14 +1181,70 @@
       });
     });
     overflowCandidates.sort((a, b) => (b.rate - a.rate) || (a.tabPri - b.tabPri));
-    overflowCandidates.forEach(item => investNode(item.node, true));
+    overflowCandidates.forEach(item => investNode(item.node, 1));
+
+    // 6~8. 모피증 12칸 100% 완료 후 남는 CP 순차 최적화 (이전 단계 완료 전 잔여 CP 유출 방지!)
+    const allDmgDone = allNodes.filter(n => n.role.endsWith('_all')).every(n => n.cur >= n.max);
+    const gateReq = {
+      b_10a:'b_g5', b_12a:'b_g6', b_14a:'b_g7', b_16a:'b_g8',
+      s_10a:'s_g5', s_12a:'s_g6', s_14a:'s_g7', s_16a:'s_g8',
+      h_10a:'h_g5', h_12a:'h_g6', h_14a:'h_g7', h_16a:'h_g8'
+    };
+    const investSeq = (ids, stage) => {
+      for (const id of ids) {
+        const g = gateReq[id];
+        if (g && (!byId[g] || byId[g].cur < 1)) continue;
+        const nd = byId[id];
+        if (!nd) continue;
+        investNode(nd, stage);
+        if (nd.cur < nd.max) return false;
+      }
+      return true;
+    };
+
+    let postPhase = allDmgDone ? 1 : 0; // 0: 모피증 진행중 | 1: 딜·유틸 | 2: 생존 | 3: 비주력 올마스터 | 4: 전체 올마스터(40,728)
+    if (allDmgDone) {
+      // 6단계(extraStage=2): 유효 딜·유틸 (최피증 ➔ 방무 CP효율순 ➔ 쿨감연동 게이지 ➔ 4-1 합연산 공증 업타임순 ➔ 크피)
+      const postDpsIds = job === 'reaper'
+        ? ['s_4a', 'b_6c', 'b_8a', 's_8a', 'h_8a', 'b_4b']
+        : (job === 'mage'
+          ? ['h_8c', 's_4a', 'b_6b', 'b_8a', 's_8a', 'h_8a', 'b_4b']
+          : ['h_8c', 's_4a', 'b_6b', 'b_8a', 'h_8a', 's_8a', 'b_4b']);
+      if (investSeq(postDpsIds, 2)) {
+        postPhase = 2;
+        // 7단계(extraStage=3): 생존 체력·회복 (체력% 효율순 ➔ %회복 ➔ 고정 체력/회복)
+        const survIds = ['h_2b', 'b_2b', 's_2b', 'h_4b', 's_8c', 'b_8c'];
+        if (investSeq(survIds, 3)) {
+          postPhase = 3;
+          // 8단계(extraStage=4): 잉여 CP 비주력/전환 미적용 노드 올마스터
+          const fillIds = job === 'reaper'
+            ? ['h_12a', 'h_10a', 'h_16a', 'h_14a']
+            : (job === 'mage'
+              ? ['h_16a', 'h_14a', 'b_12a', 'b_6a', 'b_10a', 'b_16a', 'b_14a']
+              : ['s_16a', 's_14a', 'b_12a', 'b_6a', 'b_10a', 'b_16a', 'b_14a']);
+          const fillOk = investSeq(fillIds, 4);
+          if (fillOk) {
+            // 3차 토글 OFF 등으로 미투자된 노드가 남아있으면 마무리 투자
+            for (const nd of allNodes) {
+              const g = gateReq[nd.id];
+              if (g && (!byId[g] || byId[g].cur < 1)) continue;
+              if (nd.cur < nd.max) {
+                investNode(nd, 4);
+                if (nd.cur < nd.max) break;
+              }
+            }
+          }
+          if (allNodes.every(n => n.cur >= n.max)) postPhase = 4;
+        }
+      }
+    }
 
     const overflowRole = job === 'reaper' ? 'basic_all' : (job === 'mage' ? 'skill_all' : 'hero_all');
     const tabCP = {};
     ['basic', 'skill', 'hero'].forEach(k => {
       tabCP[k] = trees[k].flat().reduce((acc, n) => acc + n.cur * n.cost, 0);
     });
-    return { lv, totalCP: lv, usedCP: lv - remCP, remCP, trees, tabCP, overflowRole };
+    return { lv, totalCP: lv, usedCP: lv - remCP, remCP, trees, tabCP, overflowRole, allDmgDone, postPhase };
   }
 
   function setBasicTraitLv(val) {
@@ -1236,8 +1295,15 @@
     const n = (window._latestBtraitNodesMap || {})[nodeId];
     const bar = document.getElementById('btrait_node_info_bar');
     if (!n || !bar) return;
-    bar.style.borderColor = n.isExtra ? '#38bdf8' : '#fde047';
-    bar.innerHTML = `<strong style="color:${n.isExtra?'#7dd3fc':'#fde047'};">${n.name} (${n.cur}/${n.max} · 레벨당 ${n.cost} CP)</strong>${n.isExtra ? ' <span class="mini-tag" style="background:#0284c7;color:#fff;">남는 CP 투자 구간</span>' : ''}<div style="color:#e2e8f0; margin-top:3px;">${formatBtraitNodeEffectText(n)}</div>`;
+    const stMeta = {
+      1: { bCol:'#38bdf8', tCol:'#7dd3fc', bg:'#0284c7', lbl:'남는 CP 1순위 · 모피증' },
+      2: { bCol:'#10b981', tCol:'#6ee7b7', bg:'#059669', lbl:'모피증 완료 후 1순위 · 딜/유틸' },
+      3: { bCol:'#a855f7', tCol:'#d8b4fe', bg:'#7e22ce', lbl:'모피증 완료 후 2순위 · 생존' },
+      4: { bCol:'#94a3b8', tCol:'#cbd5e1', bg:'#475569', lbl:'잉여 CP · 비주력 올마스터' }
+    }[n.extraStage || 0];
+    bar.style.borderColor = stMeta ? stMeta.bCol : '#fde047';
+    const tagHtml = stMeta ? ` <span class="mini-tag" style="background:${stMeta.bg};color:#fff;">${stMeta.lbl}</span>` : '';
+    bar.innerHTML = `<strong style="color:${stMeta ? stMeta.tCol : '#fde047'};">${n.name} (${n.cur}/${n.max} · 레벨당 ${n.cost} CP)</strong>${tagHtml}<div style="color:#e2e8f0; margin-top:3px;">${formatBtraitNodeEffectText(n)}</div>`;
   }
 
   function renderBasicTraitAll() {
@@ -1294,7 +1360,11 @@
       const bodyRows = sliceRows.map((rowNodes, idx) => {
         const conn = idx === 0 ? '' : (rowNodes.length > 1 ? '<div class="btrait-conn-bracket"></div>' : '<div class="btrait-conn-line"></div>');
         const nodesHtml = rowNodes.map(n => {
-          const stCls = n.cur > 0 ? (n.isExtra ? 'is-on is-extra' : 'is-on') : 'is-off';
+          const exCls = n.extraStage === 1 ? 'is-extra'
+            : (n.extraStage === 2 ? 'is-post-dps'
+            : (n.extraStage === 3 ? 'is-post-surv'
+            : (n.extraStage === 4 ? 'is-post-fill' : '')));
+          const stCls = n.cur > 0 ? (`is-on ${exCls}`).trim() : 'is-off';
           return `<div class="btrait-node-wrap th-${tab} ${stCls}" onclick="showBasicTraitNodeById('${n.id}')">
             ${n.cost >= 25 ? `<span class="btrait-cost-tag">${n.cost}P</span>` : ''}
             <div class="btrait-hex"><div class="btrait-hex-inner">${getBtraitNodeSvg(n.icon, tab)}</div></div>
@@ -1313,15 +1383,26 @@
     }
 
     const tipEl = document.getElementById('btrait_summary_tip');
-      if (tipEl) {
-        if (job === 'reaper') {
-          tipEl.innerHTML = `💡 <strong style="color:#fde047;">[사신] 핵심 규칙 &amp; CP 투자 우선순위 (20/20 개방 + 모피증 합연산 최대 효율):</strong><br>
-            • <strong>우선 순서:</strong> ① 3탭 하반부 관문(6·7·8) 순차 해금 (기본 <code>5-1~7-1</code> · 스킬 <code>5-1~7-1</code> · 영웅 <code>5-2~7-2</code> 각 <strong>20/20 MAX</strong>) ➔ ② <strong>기본 8-1(특성강타 II) · 스킬 8-1(특성스킬 II)</strong> 마스터 ➔ ③ 남는 CP(하늘색)는 전부 합연산인 <strong>모든 피해량</strong>에 1CP당 효율 최고 순인 <strong>8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P)</strong> 순으로 투자! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
-        } else {
-          tipEl.innerHTML = `💡 <strong style="color:#fde047;">[${jobKr}] 핵심 규칙 &amp; 남는 CP 투자 가이드 (20/20 개방 + 모피증 합연산 최대 효율):</strong><br>
-            • <strong>우선 순서:</strong> 3탭 하반부 관문(6·7·8) 해금을 위해 각 줄 <code>-1</code> 또는 <code>-2</code>를 <strong>20/20 MAX</strong> 찍고 주력 <code>8-1</code>을 마스터한 뒤, 남는 CP(하늘색)는 전부 합연산인 <strong>모든 피해량</strong>에 1CP당 효율 최고 순인 <strong>8-2(10%/P) ➔ 7-2(8.33%/P) ➔ 6-2(6.25%/P) ➔ 5-2(5%/P)</strong> 순으로 투자합니다! (잔여 <strong style="color:#6ee7b7;">${sim.remCP}P</strong>)`;
-        }
-      }
+    if (tipEl) {
+      const postDpsTxt = job === 'reaper'
+        ? '스킬 2-1 적중방무(3.57/P) ➔ 일반 3-3 방무(1.50/P) ➔ 4-1 합연산 공증(평타➔스킬➔영웅) ➔ 일반 2-2 크피'
+        : (job === 'mage'
+          ? '영웅 4-3 영웅 최피증(5중첩) ➔ 스킬 2-1 적중방무 ➔ 일반 3-2 게이지(스킬4 쿨감) ➔ 4-1 합연산 공증(평타➔스킬➔영웅) ➔ 일반 2-2 크피'
+          : '영웅 4-3 영웅 최피증(5중첩) ➔ 스킬 2-1 적중방무 ➔ 일반 3-2 게이지(스킬4 쿨감) ➔ 4-1 합연산 공증(평타➔영웅➔스킬) ➔ 일반 2-2 크피');
+      const phaseBadge = sim.postPhase === 4
+        ? `<span class="mini-tag" style="background:#059669; color:#fff; margin-left:6px;">전체 78노드 올마스터 완료 (40,728 CP)</span>`
+        : (sim.allDmgDone
+          ? `<span class="mini-tag" style="background:#0d9488; color:#fff; margin-left:6px;">모피증 MAX 완료 ➔ 추가 효율 투자 중</span>`
+          : '');
+      const baseLine = job === 'reaper'
+        ? '① 3탭 하반부 관문(6·7·8) 해금 (기본 <code>5-1~7-1</code> · 스킬 <code>5-1~7-1</code> · 영웅 <code>5-2~7-2</code> 각 20/20) ➔ ② <strong>기본/스킬 8-1</strong> 마스터 ➔ ③ <span style="color:#7dd3fc; font-weight:800;">모피증(하늘)</span> <strong>8-2 ➔ 7-2 ➔ 6-2 ➔ 5-2</strong> 순 투자'
+        : '① 3탭 하반부 관문(6·7·8) 해금 및 주력 <code>8-1</code> 마스터 ➔ ② <span style="color:#7dd3fc; font-weight:800;">모피증(하늘)</span> <strong>8-2 ➔ 7-2 ➔ 6-2 ➔ 5-2</strong> 순 투자';
+
+      tipEl.innerHTML = `💡 <strong style="color:#fde047;">[${jobKr}] CP 자동 최적화 순서 (잔여 <strong style="color:#6ee7b7;">${sim.remCP.toLocaleString()}P</strong>)</strong>${phaseBadge}<br>
+        • <strong>핵심 ~ 모피증 MAX:</strong> ${baseLine}<br>
+        • <strong style="color:#6ee7b7;">모피증 완료 후 1순위(민트 · 딜/유틸):</strong> ${postDpsTxt}<br>
+        • <strong style="color:#d8b4fe;">2순위(보라 · 생존):</strong> 체력%(영웅 1-2 ➔ 일반 1-2) ➔ %체회(스킬 1-2 ➔ 영웅 2-2) ➔ 고정 체력/체회(스킬 4-3 ➔ 일반 4-3) ➔ <span style="color:#cbd5e1;">3순위(은색): 잉여 CP 비주력 올마스터</span>`;
+    }
   }
 
   // ==================== ☀️/🌙 다크 · 라이트 모드 (기기 자동 인식 + 수동 전환) ====================
