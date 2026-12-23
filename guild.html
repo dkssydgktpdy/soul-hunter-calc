@@ -1126,7 +1126,6 @@
               <button type="button" class="ov-view-btn" id="ov_btn_table" onclick="setAllGuildViewMode('table')">한눈에 표</button>
             </div>
             <input type="text" id="guildSearchInput" placeholder="길드명 검색..." onkeyup="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
-            <input type="text" id="guildSearchInput" placeholder="길드명 검색..." onkeyup="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
             <select id="guildSortSelect" onchange="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
               <option value="total">총 점수 높은 순</option>
               <option value="stones">예상 각성석 많은 순</option>
@@ -1180,8 +1179,7 @@
 
 <script>
   let activeGuildPw = sessionStorage.getItem("guild_auth_pw") || "";
-  const SPREADSHEET_ID = "1k5IvfxaEFlI6BKYIbHnbKIY71lxBlVN4i1UU7S1LTeY";
-  const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxjyf_C3Me9HLimtqH4hQ_FZ5vT6QlymFIA4F1FgRv093rTTUYzhqxEX8KwvRUlJmwB/exec";
+  const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby2Ls6PceY6m5lr6KWIOcEdAAReEzIEYgB0OENymhauAZwRwyqOf3rdxVlrH5KcLoqx/exec";
   const SAVED_GUILDS_KEY = "shk_saved_guilds_v1";
   const LAST_ACTIVE_GUILD_KEY = "shk_last_active_guild_v1";
   const SAVED_MEMBER_PWS_KEY = "shk_saved_member_pws_v1";
@@ -1981,46 +1979,22 @@
     return parseSheetRows(rows);
   }
 
-  async function loadGvizSheetParsed(sheetName) {
-    if (!sheetName) return parseSheetRows([]);
-    const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`;
-    const res = await fetch(csvUrl);
-    if (!res.ok) throw new Error("시트 로드 오류");
-    return parseSheetCSV(await res.text());
-  }
-
   async function loadSingleSheetParsed(sheetName, forceFresh = false) {
-    if (!sheetName) return parseSheetRows([]);
+    if (!sheetName || !activeGuildPw || !GOOGLE_WEBHOOK_URL) return parseSheetRows([]);
     const ended = (getSeasonPhase(sheetName) === 'final');
     if (!forceFresh && parsedSheetMemoryCache.has(sheetName)) {
       const cached = parsedSheetMemoryCache.get(sheetName);
       if (ended || (Date.now() - cached.ts) < 15000) return cached.parsed;
     }
-    if (ended) {
-      try {
-        const parsed = await loadGvizSheetParsed(sheetName);
-        if (parsed && parsed.guildList.length > 0) {
-          parsedSheetMemoryCache.set(sheetName, { parsed, ts: Date.now() });
-          return parsed;
-        }
-      } catch (e) {}
+    const res = await fetch(`${GOOGLE_WEBHOOK_URL}?sheetName=${encodeURIComponent(sheetName)}&pw=${encodeURIComponent(activeGuildPw)}&_t=${Date.now()}`);
+    if (!res.ok) throw new Error("인증된 시트 로드 오류");
+    const json = await res.json();
+    if (!json || json.ok === false || !Array.isArray(json.rows)) {
+      throw new Error("인증 실패 또는 시트 데이터 없음");
     }
-    if (GOOGLE_WEBHOOK_URL) {
-      try {
-        const res = await fetch(`${GOOGLE_WEBHOOK_URL}?sheetName=${encodeURIComponent(sheetName)}&pw=${encodeURIComponent(activeGuildPw)}&_t=${Date.now()}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json && Array.isArray(json.rows) && json.rows.length > 0) {
-            const parsed = parseSheetRows(json.rows);
-            parsedSheetMemoryCache.set(sheetName, { parsed, rawRows: json.rows, ts: Date.now() });
-            return parsed;
-          }
-        }
-      } catch (e) {}
-    }
-    const fallbackParsed = await loadGvizSheetParsed(sheetName);
-    parsedSheetMemoryCache.set(sheetName, { parsed: fallbackParsed, ts: Date.now() });
-    return fallbackParsed;
+    const parsed = parseSheetRows(json.rows);
+    parsedSheetMemoryCache.set(sheetName, { parsed, rawRows: json.rows, ts: Date.now() });
+    return parsed;
   }
 
   // 3단계 상태 반환: 'live'(진행중) | 'scanning'(23:55~00:29 종료·스캔중) | 'final'(00:30~ 스캔완료·최종)
@@ -2124,57 +2098,8 @@
   }
 
   async function autoDetectSheetSeasons() {
-    const selectEl = document.getElementById("season_select");
-    if (selectEl) selectEl.innerHTML = `<option value="">데이터가 있는 최신 주차 자동 탐색 중...</option>`;
-    const candidateNames = [];
-    [{ y: "26년 ", m: 11 }, { y: "26년 ", m: 12 }, { y: "27년 ", m: 1 }].forEach(({ y, m }) => {
-      for (let w = 1; w <= 5; w++) candidateNames.push(`${y}${m}월 ${w}주차`);
-    });
-
-    let checkedCnt = 0;
-    SheetLoader.start(`주차별 시트 자동 탐색 중... (0/${candidateNames.length})`, 10, 82);
-    const checkResults = await Promise.all(candidateNames.map(async (sName) => {
-      try {
-        const parsed = await loadGvizSheetParsed(sName);
-        const hasData = parsed && parsed.guildList && parsed.guildList.length > 0 && parsed.guildList.some(g => g.totalScore > 0);
-        if (!hasData) return null;
-        const fp = ZONE_KEYS.map(zk => { const top = (parsed.zoneRankings[zk] || [])[0]; return top ? `${top.guildName}:${top.score}` : ''; }).join('|');
-        return { sheetName: sName, parsed, fp };
-      } catch (e) { return null; }
-      finally {
-        checkedCnt++;
-        const pct = 10 + Math.round((checkedCnt / candidateNames.length) * 68);
-        if (SheetLoader.active) SheetLoader.step(pct, `주차별 시트 탐색 중... (${checkedCnt}/${candidateNames.length})`, Math.min(86, pct + 8));
-      }
-    }));
-
-    const validSheets = [];
-    const seenFp = new Set();
-    checkResults.forEach(res => {
-      if (!res || !res.fp || seenFp.has(res.fp)) return;
-      seenFp.add(res.fp);
-      validSheets.push(res);
-    });
-
-    if (validSheets.length > 0) {
-      validSheets.reverse();
-      latestActiveSheetName = validSheets[0].sheetName;
-      availableSeasons = validSheets.map((item, idx) => {
-        return { name: `${item.sheetName}${getSeasonOptionTag(item.sheetName, idx)}`, sheetName: item.sheetName };
-      });
-    } else {
-      availableSeasons = [{ name: "26년 11월 2주차 [종료]", sheetName: "26년 11월 2주차" }];
-      latestActiveSheetName = availableSeasons[0].sheetName;
-    }
-
-    validSheets.forEach(item => {
-      if (item && item.sheetName && item.parsed) parsedSheetMemoryCache.set(item.sheetName, { parsed: item.parsed, ts: Date.now() });
-    });
-
-    currentSelectedSheet = availableSeasons[0].sheetName;
-    prevCompareSheet = availableSeasons[1] ? availableSeasons[1].sheetName : "";
-    renderSeasonDropdown();
-    fetchSheetData(false);
+    if (!activeGuildPw || !GOOGLE_WEBHOOK_URL) return;
+    await verifyGatePassword(activeGuildPw, true);
   }
 
   function renderSeasonDropdown() {
