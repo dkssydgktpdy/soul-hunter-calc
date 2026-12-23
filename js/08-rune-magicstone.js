@@ -860,6 +860,7 @@ window.calculateBestRuneLoadout = function () {
             <div class="rune-ms-box-body">
               ${nameEl ? nameEl.outerHTML : `<div class="rune-slot-name">${rObj.name}</div>`}
               ${statEl ? statEl.outerHTML : ''}
+              ${rObj.id === 'imm_ar_yuhaeng' ? `<div style="font-size:9px; color:#fda4af; font-weight:800; line-height:1.25;">심연의 기사 머리 미착용 시 미적용</div>` : ''}
             </div>
           </div>
           <div class="rune-ms-link-mid" aria-hidden="true">
@@ -955,8 +956,25 @@ window.calculateBestRuneLoadout = function () {
     msEnabled = _prevMsEnabled;
   }
 
+  const packMsPick = p => p ? { id: p.ms.id, tier: p.tier } : null;
+  const msSlotsOut = {
+    armor_top: packMsPick(finalArmor.msSlots[0]),
+    armor_mid: packMsPick(finalArmor.msSlots[1]),
+    armor_bot: packMsPick(finalArmor.msSlots[2]),
+    abyss:     packMsPick(finalEmbAb.abyssMs),
+    ring:      packMsPick(finalAcc.ringMs),
+    neck:      packMsPick(finalAcc.neckMs),
+    emblem:    packMsPick(finalEmbAb.emblemMs),
+    weap_1:    packMsPick(finalWeap.msSlots[0]),
+    weap_2:    packMsPick(finalWeap.msSlots[1]),
+    weap_3:    packMsPick(finalWeap.msSlots[2])
+  };
+
   window._latestBestRuneEval = {
     log10: diagRuneOnlyLog10,
+    combinedLog10: combinedLog10,
+    hasMs: isMsActiveNow() && Object.values(msSlotsOut).some(Boolean),
+    msSlots: msSlotsOut,
     slots: {
       armor_top: finalArmor.slots[0]?.id || null,
       armor_mid: finalArmor.slots[1]?.id || null,
@@ -1006,7 +1024,10 @@ function ensureRuneMagicStoneUI() {
             <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('mythic')">전부 신화</button>
             <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('ancient')" style="border-color:#06b6d4; color:#67e8f9;">전부 고대(종결)</button>
           </div>
-          <button type="button" onclick="clearAllOwnedMagicStones()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">전체 비우기</button>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button type="button" onclick="clearCurrentPartOwnedMagicStones()" style="background:#1e293b; border:1px solid #f59e0b; color:#fde047; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">현재 부위 해제</button>
+            <button type="button" onclick="clearAllOwnedMagicStones()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">전체 비우기</button>
+          </div>
         </div>
 
         <div class="ms-part-tabs" id="ms_modal_tabs_bar"></div>
@@ -1399,6 +1420,18 @@ function clearAllOwnedMagicStones() {
   triggerAutoSave();
 }
 
+function clearCurrentPartOwnedMagicStones() {
+  const partLabels = { armor:'방어구', ring:'반지', neck:'목걸이', emblem:'엠블렘', abyss:'심연장식', weapon:'무기' };
+  const targetIds = MAGIC_STONE_DB.filter(m => m.part === msModalTab && msOwnedMap[m.id]).map(m => m.id);
+  if (!targetIds.length) return;
+  const pName = partLabels[msModalTab] || '현재 부위';
+  if (!confirm(`[${pName}] 부위에 등록된 마법석 ${targetIds.length}종을 모두 해제하시겠습니까?`)) return;
+  targetIds.forEach(id => { delete msOwnedMap[id]; });
+  renderMsModalContent();
+  calculateBestRuneLoadout();
+  triggerAutoSave();
+}
+
 function renderMsModalContent(preserveScroll = true) {
   if (msModalTab === 'cond') msModalTab = 'armor';
   const prevWinY = window.scrollY;
@@ -1470,7 +1503,10 @@ function renderMsModalContent(preserveScroll = true) {
               <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('mythic')">전부 신화</button>
               <button type="button" class="seg-pill-btn" onclick="applyMsBatchPreset('ancient')" style="border-color:#06b6d4; color:#67e8f9;">전부 고대(종결)</button>
             </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button type="button" onclick="clearCurrentPartOwnedMagicStones()" style="background:#1e293b; border:1px solid #f59e0b; color:#fde047; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">현재 부위 해제</button>
             <button type="button" onclick="clearAllOwnedMagicStones()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:7px; cursor:pointer;">전체 비우기</button>
+          </div>
           </div>
           <div class="ms-part-tabs" id="ms_inline_tabs_bar"></div>
           <div class="acc-scroll-box" id="ms_inline_editor_body" style="max-height:420px;"></div>
@@ -2184,4 +2220,186 @@ function unpackMagicStonesFromCode(packed) {
     owned: map,
     cond: { ...createDefaultMsCondState(), ...((packed && packed.c) || {}) }
   };
+}
+
+// 진단실 전용: 사용자가 직접 선택한 10칸 룬 + 마법석 고정 조합을 룬 도우미와 100% 동일 공식으로 평가
+function evaluateFixedRunesAndMs(runesMap, runeMsMap) {
+  const byId = id => id ? (RUNE_DB.find(r => r.id === id) || null) : null;
+  const armorSlots = [byId(runesMap.armor_top), byId(runesMap.armor_mid), byId(runesMap.armor_bot)];
+  const r = byId(runesMap.ring), n = byId(runesMap.neck), e = byId(runesMap.emblem), a = byId(runesMap.abyss);
+  const weapSlots = [byId(runesMap.weap_1), byId(runesMap.weap_2), byId(runesMap.weap_3)];
+  const filledCnt = [...armorSlots, r, n, e, a, ...weapSlots].filter(Boolean).length;
+  if (filledCnt === 0) return { hasInput: false, hasMsInput: false, log10: 0, filledCnt: 0 };
+
+  const msCtx = getResolvedMsCondContext();
+  const resolveMs = (slotKey, runeObj) => {
+  if (!msEnabled) return null;
+  const raw = (runeMsMap || {})[slotKey];
+  if (!raw || !raw.id || !raw.tier || !runeObj || runeObj.tier !== 'immortal') return null;
+    const ms = MS_BY_ID.get(raw.id);
+    if (!ms || ms.part !== runeObj.part) return null;
+    if (ms.kind === 'ded' && ms.runeId !== runeObj.id) return null;
+    const info = getMagicStoneEffInfo(ms, raw.tier, msCtx);
+    return (info && info.valid) ? { ms, tier: raw.tier, info } : null;
+  };
+
+  const pArmor = [resolveMs('armor_top', armorSlots[0]), resolveMs('armor_mid', armorSlots[1]), resolveMs('armor_bot', armorSlots[2])];
+  const rMs = resolveMs('ring', r), nMs = resolveMs('neck', n), eMs = resolveMs('emblem', e), aMs = resolveMs('abyss', a);
+  const pWeap = [resolveMs('weap_1', weapSlots[0]), resolveMs('weap_2', weapSlots[1]), resolveMs('weap_3', weapSlots[2])];
+  const hasMsInput = [...pArmor, rMs, nMs, eMs, aMs, ...pWeap].some(Boolean);
+
+  // 1) 방어구 3칸 (+ 마법석 중복 방지)
+  const other7AllEternal = [r, n, e, a, ...weapSlots].every(x => x && x.tier === 'eternal');
+  const embTargetTier = getEmblemAmpTargetTier(e);
+  const neckJobPct = getNeckJobDmgPct(n);
+  const validArmor = armorSlots.filter(Boolean);
+  const arIds = new Set(validArmor.map(x => x.id));
+  const ctx = getUserRuneSpecContext();
+
+  let armorMult = 1;
+  if (validArmor.length > 0) {
+    const usedArMs = new Set();
+    const cleanPAr = pArmor.map(p => { if (!p || usedArMs.has(p.ms.id)) return null; usedArMs.add(p.ms.id); return p; });
+    if (arIds.has('imm_ar_star') && arIds.has('imm_ar_moon') && arIds.has('imm_ar_sun')) {
+      let msF = 1;
+      cleanPAr.forEach(p => { if (p && p.info.mult > 1) msF *= p.info.mult; });
+      armorMult = Math.max(1, evaluateArmorCombo(armorSlots, other7AllEternal, embTargetTier, neckJobPct) * msF);
+    } else {
+      const atkByTier = { ancient: 0, eternal: 0, immortal: 0 };
+      let ancSpecialAtk = 0, jobSum = 0, dmgDealSum = 0, allDmgProd = 1, commonMsProd = 1;
+      const kerCnt = validArmor.filter(x => x.id === 'ete_ar_kerberos').length;
+      if (kerCnt === 3) {
+        armorMult = (embTargetTier === 'eternal') ? 105001 : 1000000001;
+      } else {
+        if (kerCnt === 1) atkByTier.eternal += 15000;
+        else if (kerCnt === 2) atkByTier.eternal += 10000000;
+        for (let i = 0; i < 3; i++) {
+          const ar = armorSlots[i];
+          if (!ar || ar.id === 'ete_ar_kerberos') continue;
+          const p = cleanPAr[i];
+          const isDed = Boolean(p && !p.info.isCommon && p.ms.runeId === ar.id);
+          const effM = isDed ? p.info.mult : 1;
+          if (p && p.info.isCommon) commonMsProd *= p.info.mult;
+          const effIds = (isDed && p.info.unlockSolo && ar.reqRune) ? new Set([...arIds, ar.reqRune]) : arIds;
+          const effVal = (ar.id === 'imm_ar_gimyeon' && isDed && p.info.removePenalty) ? ar.val : getEffectiveRuneValue(ar, effIds);
+          if (effVal <= 0) continue;
+          const sv = effVal * effM;
+          if (ar.cat === 'atk') {
+            atkByTier[ar.tier] += sv;
+            if (ar.pair && arIds.has(ar.pair)) {
+              if (ar.id === 'ete_ar_gongmyeong' || ar.id === 'ete_ar_gongjin') { if (other7AllEternal && ar.pairBonus) atkByTier.eternal += ar.pairBonus; }
+              else if (ar.id === 'anc_ar_sangsaeng2' || ar.id === 'anc_ar_sanggeuk2') { if (ar.pairBonus) ancSpecialAtk += ar.pairBonus; }
+              else if (ar.pairBonus) atkByTier[ar.tier] += ar.pairBonus;
+            }
+          } else if (ar.cat === 'job') jobSum += sv;
+          else if (ar.cat === 'dmg_deal') {
+            let dv = sv;
+            if (ar.id.includes('gyeokhwa') && !ownedRunes.has('ete_ab_jeoju') && !ownedRunes.has('imm_ab_jeoju2') && ctx.dragonStatus === 'none') dv = 0;
+            dmgDealSum += dv;
+          } else if (ar.cat === 'all_dmg') allDmgProd *= (1 + sv / 100);
+        }
+        const hasAncAmp = (!embTargetTier || embTargetTier === 'ancient');
+        const effAtk = embTargetTier === 'immortal'
+          ? (atkByTier.immortal + atkByTier.eternal * 0.0005 + atkByTier.ancient * 0.00005)
+          : (embTargetTier === 'eternal' ? (atkByTier.immortal + atkByTier.eternal + atkByTier.ancient * 0.01) : (atkByTier.immortal + atkByTier.eternal + atkByTier.ancient));
+        const ancSpM = ancSpecialAtk > 0 ? (hasAncAmp ? ((1 + ancSpecialAtk / 100) * 10) : (embTargetTier === 'eternal' ? (1 + ancSpecialAtk / 1000) : 1)) : 1;
+        const eteBonus = (arIds.has('ete_ar_myeongwang') && atkByTier.immortal > 0) ? 1.5 : ((arIds.has('ete_ar_myeongwang') && arIds.has('imm_ar_myeonghwang')) ? 5.6 : 1);
+        const effJobM = neckJobPct > 0 ? ((1 + (neckJobPct + jobSum) / 100) / (1 + neckJobPct / 100)) : (1 + jobSum / 100);
+        const costumeTB = arIds.has('imm_ar_yuhaeng') ? 0.9999 : 1.0;
+        armorMult = Math.max(1, (1 + effAtk / 100) * ancSpM * effJobM * (1 + dmgDealSum / 100) * allDmgProd * eteBonus * commonMsProd * costumeTB);
+      }
+    }
+  }
+
+  // 2) 반지 + 목걸이
+  const elisiaAwk = parseInt(document.getElementById('rune_elisia_awk')?.value ?? '-1', 10);
+  const overdriveAwk = parseInt(document.getElementById('rune_overdrive_awk')?.value ?? '-1', 10);
+  const isGrad = (document.getElementById('rune_cond_solaris9')?.value === '1') && (overdriveAwk >= 3 || overdriveAwk > elisiaAwk);
+  const RUNE_AMP_IDS = new Set([
+    'anc_rg_myeongjung','anc_rg_powi','anc_rg_junbi','anc_rg_somo',
+    'ete_rg_somo','ete_rg_seongjwa','ete_rg_jeolje',
+    'imm_rg_seongjwa','imm_rg_jeolje','imm_rg_mulyok',
+    'anc_nk_apdo','anc_nk_geoin','anc_nk_soin',
+    'ete_nk_apdo','ete_nk_geoin','ete_nk_soin','ete_nk_wolgwang','ete_nk_pokju','ete_nk_jiwon','ete_nk_wanryeok',
+    'imm_nk_geoin','imm_nk_soin','imm_nk_wolgwang','imm_nk_wanryeok','imm_nk_tamyok'
+  ]);
+  const rPairBroken = Boolean(r && r.pairReq && (!n || n.id !== r.pairReq) && !(r.id === 'imm_rg_witch' && rMs?.info?.unlockSolo));
+  const nPairBroken = Boolean(n && n.pairReq && (!r || r.id !== n.pairReq) && !(n.id === 'imm_nk_witch' && nMs?.info?.unlockSolo));
+
+  let accMult = 1;
+  if (!rPairBroken && !nPairBroken) {
+    let rMult = 1, nMult = 1;
+    if (r && (!r.elem || r.elem === currentRuneElem) && (!r.jobType || r.jobType === currentRuneJob)) {
+      if (r.id === 'ete_rg_gwaseong') rMult = (elisiaAwk < 0 || isGrad) ? 1 : (6600690 * (1 + elisiaAwk * 0.2));
+      else if (r.id === 'anc_rg_gwaseong') rMult = (elisiaAwk < 0 || isGrad) ? 1 : r.mult;
+      else rMult = Math.max(1, getEffectiveRuneValue(r, new Set()));
+    }
+    if (n && (!n.elem || n.elem === currentRuneElem) && (!n.jobType || n.jobType === currentRuneJob)) {
+      nMult = n.pairWithRing ? ((r && r.id === n.pairWithRing) ? n.pairMult : 1) : Math.max(1, getEffectiveRuneValue(n, new Set()));
+    }
+    const rFinal = rMult * (rMs ? rMs.info.mult : 1);
+    const nFinal = nMult * (nMs ? nMs.info.mult : 1);
+    if (r && r.id === 'imm_rg_daegi') {
+      const rDedB = (rMs && !rMs.info.isCommon) ? rMs.info.mult : 1;
+      const rComB = (rMs && rMs.info.isCommon) ? rMs.info.mult : 1;
+      const nDedB = (nMs && !nMs.info.isCommon) ? nMs.info.mult : 1;
+      const nComB = (nMs && nMs.info.isCommon) ? nMs.info.mult : 1;
+      const dAmp = 16000 * rDedB, dAll = 1 + (100000 * rDedB) / 100;
+      accMult = (n && RUNE_AMP_IDS.has(n.id))
+        ? ((1 + (dAmp + Math.max(0, nMult - 1) * 100 * nDedB) / 100) * dAll * rComB * nComB)
+        : (((1 + dAmp / 100) * dAll * rComB) * nFinal);
+    } else if (r && n && RUNE_AMP_IDS.has(r.id) && RUNE_AMP_IDS.has(n.id)) {
+      accMult = (rMult * (rMs && !rMs.info.isCommon ? rMs.info.mult : 1) + nMult * (nMs && !nMs.info.isCommon ? nMs.info.mult : 1) - 1)
+        * (rMs && rMs.info.isCommon ? rMs.info.mult : 1) * (nMs && nMs.info.isCommon ? nMs.info.mult : 1);
+    } else {
+      accMult = rFinal * nFinal;
+    }
+  }
+  accMult = Math.max(1, Math.round(accMult));
+
+  // 3) 엠블렘 + 심연장식
+  const hasBleed = (document.getElementById('rune_cond_bleed')?.value === '1');
+  const ancCnt = parseInt(document.getElementById('rune_ancient_abyss_cnt')?.value ?? '0', 10);
+  const isUsingTotem = weapSlots.some(w => w && w.id === 'imm_wp_totem');
+  let eMult = 1, aMult = 1;
+  if (e && (!e.jobType || e.jobType === currentRuneJob)) {
+    if (e.pairWithAbyss && a && a.id === e.pairWithAbyss) eMult = e.pairMult;
+    else if (e.id === 'imm_em_day') eMult = (!eMs?.info?.unlockSolo && isUsingTotem) ? 1 : (e.soloMult || 2500001);
+    else eMult = Math.max(1, getEffectiveRuneValue(e, new Set()));
+  }
+  if (a) {
+    if (a.pairWithEmblem && e && e.id === a.pairWithEmblem) aMult = a.pairMult;
+    else if (a.id === 'imm_ab_night') aMult = (!aMs?.info?.unlockSolo && isUsingTotem) ? 1 : (a.mult || 500001);
+    else if (a.id === 'imm_ab_jeoju2') aMult = hasBleed ? a.mult : a.noBleedMult;
+    else if (a.id === 'imm_ab_simyeondolpa') aMult = ancCnt > 0 ? (1 + ancCnt * 300000) : 1;
+    else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
+  }
+  const embAbMult = Math.max(1, Math.round((eMult * (eMs ? eMs.info.mult : 1)) * (aMult * (aMs ? aMs.info.mult : 1))));
+
+  // 4) 무기 3칸 (+ 마법석 중복 방지)
+  const usedWpMs = new Set();
+  const cleanPWp = pWeap.map(p => { if (!p || usedWpMs.has(p.ms.id)) return null; usedWpMs.add(p.ms.id); return p; });
+  let wAtkSum = 0, wDmgProd = 1, wComProd = 1;
+  for (let i = 0; i < 3; i++) {
+    const w = weapSlots[i];
+    if (!w) continue;
+    const p = cleanPWp[i];
+    const isDed = Boolean(p && !p.info.isCommon && p.ms.runeId === w.id);
+    const effM = isDed ? p.info.mult : 1;
+    if (p && p.info.isCommon) wComProd *= p.info.mult;
+    const eff = (w.id === 'imm_wp_sunpung' && isDed && p.info.removePenalty) ? w.val : getEffectiveRuneValue(w, new Set());
+    if (eff <= 0) continue;
+    if (w.wCat === 'dmg') wDmgProd *= (1 + (eff * effM) / 100);
+    else {
+      wAtkSum += eff * effM;
+      if (currentRuneJob === 'reaper') {
+        if (w.id === 'imm_wp_byeondeok') wDmgProd *= (isDed ? (p.info.reaperByeondeokMult || 2.5) : 2.5);
+        else if (w.reaperExtra) wDmgProd *= w.reaperExtra;
+      }
+    }
+  }
+  const weapMult = Math.max(1, (1 + wAtkSum / 100) * wDmgProd * wComProd);
+
+  const log10 = Math.log10(armorMult) + Math.log10(accMult) + Math.log10(embAbMult) + Math.log10(weapMult);
+  return { hasInput: true, hasMsInput, log10, filledCnt, armorMult, accMult, embAbMult, weapMult };
 }

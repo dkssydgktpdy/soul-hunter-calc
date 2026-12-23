@@ -92,8 +92,126 @@
     .tag-scout  { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid #64748b; }
     .tag-move   { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border: 1px solid #ec4899; }
     .tag-surge  { background: rgba(239, 68, 68, 0.25); color: #fecaca; border: 1px solid #ef4444; }
-    .tag-drop   { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid #22c55e; }
-    .tag-king   { background: linear-gradient(135deg, #b45309, #78350f); color: #fef08a; border: 1px solid #fbbf24; }
+    .tag-drop    { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid #22c55e; }
+    .tag-srv1    { background: linear-gradient(135deg, #b45309, #78350f); color: #fef08a; border: 1px solid #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.35); }
+    .tag-srvtop  { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid #38bdf8; }
+    .tag-stone1  { background: linear-gradient(135deg, #047857, #065f46); color: #a7f3d0; border: 1px solid #34d399; box-shadow: 0 0 8px rgba(16,185,129,0.35); }
+    .tag-buff1   { background: linear-gradient(135deg, #9333ea, #6b21a8); color: #f5d0fe; border: 1px solid #e879f9; }
+    .srv-rank-chip {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 900; padding: 1.5px 6px; border-radius: 5px;
+      background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid #475569; white-space: nowrap;
+    }
+    .srv-rank-chip.top3  { background: linear-gradient(135deg, #b45309, #78350f); color: #fef08a; border-color: #fbbf24; }
+    .srv-rank-chip.top10 { background: rgba(2, 132, 199, 0.25); color: #7dd3fc; border-color: #38bdf8; }
+
+    /* 리더보드 헤더 접기 버튼 옆 [이번 주 예측 정확도] 미니 박스 & 상세 바 */
+    .pred-acc-mini-box {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #0f172a; border: 1.5px solid #38bdf8; color: #e0f2fe;
+      padding: 4px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .pred-acc-mini-box:hover { border-color: #fde047; color: #ffffff; box-shadow: 0 0 10px rgba(56,189,248,0.35); }
+    .pred-acc-mini-box.is-strong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); color: #fecdd3; }
+    .pred-acc-mini-box.is-weak   { border-color: #f59e0b; background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .pred-acc-mini-box.is-good   { border-color: #10b981; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .pred-acc-detail-bar {
+      display: none; margin-bottom: 12px; padding: 11px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.96) 0%, rgba(30,27,75,0.85) 100%);
+      border: 1.5px solid #38bdf8; font-size: 12px; color: #e2e8f0; line-height: 1.55;
+    }
+    .pred-acc-detail-bar.show { display: block; }
+
+    /* 네온 SVG 태그 아이콘 정렬 */
+    .tag-neon-ico {
+      width: 13px; height: 13px; display: inline-block; flex-shrink: 0; vertical-align: -2px;
+    }
+
+    /* 🔥 통합 2관왕 (전서버 1위 + 각성석 1위 동시 달성) 불꽃 글로우 애니메이션 */
+    @keyframes dcCardBlaze {
+      0%, 100% {
+        border-color: #f97316;
+        box-shadow: 0 0 14px rgba(249, 115, 22, 0.55), 0 0 28px rgba(239, 68, 68, 0.35), inset 0 0 18px rgba(251, 146, 60, 0.14);
+      }
+      50% {
+        border-color: #fde047;
+        box-shadow: 0 0 22px rgba(250, 204, 21, 0.78), 0 0 40px rgba(249, 115, 22, 0.52), inset 0 0 24px rgba(239, 68, 68, 0.22);
+      }
+    }
+    @keyframes dcRowBlaze {
+      0%, 100% {
+        box-shadow: inset 4px 0 0 #f97316, inset 0 0 18px rgba(249, 115, 22, 0.20);
+      }
+      50% {
+        box-shadow: inset 4px 0 0 #fde047, inset 0 0 26px rgba(239, 68, 68, 0.32);
+      }
+    }
+    @keyframes dcFlameFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes dcSweep {
+      0%   { transform: translateX(-120%) skewX(-20deg); opacity: 0; }
+      25%  { opacity: 0.45; }
+      60%  { opacity: 0.15; }
+      100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+    }
+
+    /* 통합 2관왕 네온 불꽃 태그 */
+    .tag-double-crown {
+      background: linear-gradient(110deg, #991b1b 0%, #ea580c 35%, #d97706 65%, #b91c1c 100%);
+      background-size: 220% 220%;
+      animation: dcFlameFlow 2.8s ease infinite;
+      color: #fef9c3 !important;
+      border: 1px solid #fde047 !important;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.75), 0 0 18px rgba(239, 68, 68, 0.45);
+      text-shadow: 0 0 6px rgba(254, 240, 138, 0.7);
+      letter-spacing: -0.2px;
+    }
+
+    /* 카드형 통합 2관왕 이글거리는 카드 */
+    .double-crown-card {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 12% 0%, rgba(249, 115, 22, 0.26) 0%, rgba(153, 27, 27, 0.18) 34%, #0f172a 76%) !important;
+      border: 2px solid #f97316 !important;
+      animation: dcCardBlaze 2.4s ease-in-out infinite;
+    }
+    .double-crown-card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #ef4444, #f97316, #fde047, #f97316, #ef4444);
+      background-size: 200% 100%;
+      animation: dcFlameFlow 2.2s linear infinite;
+      z-index: 2;
+    }
+    .double-crown-card::after {
+      content: "";
+      position: absolute; top: 0; left: 0; width: 42%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.14), rgba(249, 115, 22, 0.12), transparent);
+      animation: dcSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .dc-guild-name {
+      color: #fef08a !important;
+      text-shadow: 0 0 8px rgba(249, 115, 22, 0.85), 0 0 16px rgba(239, 68, 68, 0.5);
+    }
+
+    /* 순위표 & 구역 리더보드 통합 2관왕 이글거리는 행 */
+    .double-crown-row {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.24) 0%, rgba(249, 115, 22, 0.18) 42%, rgba(234, 179, 8, 0.10) 100%) !important;
+      animation: dcRowBlaze 2.4s ease-in-out infinite;
+      font-weight: 800;
+    }
+    .double-crown-row:hover {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.32) 0%, rgba(249, 115, 22, 0.25) 48%, rgba(234, 179, 8, 0.16) 100%) !important;
+    }
+    .ov-score-bar-fill.is-dc {
+      background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fde047 100%) !important;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.75);
+    }
 
     /* 태그 필터 칩 */
     .filter-chips-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -633,8 +751,35 @@
     html.theme-light .tag-scout  { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
     html.theme-light .tag-move   { background: #fce7f3 !important; color: #9d174d !important; border-color: #f472b6 !important; }
     html.theme-light .tag-surge  { background: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; }
-    html.theme-light .tag-drop   { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
-    html.theme-light .tag-king   { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; }
+    html.theme-light .tag-drop    { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    html.theme-light .tag-srv1    { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; box-shadow: none !important; }
+    html.theme-light .tag-srvtop  { background: #dbeafe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .tag-stone1  { background: #d1fae5 !important; color: #065f46 !important; border-color: #10b981 !important; box-shadow: none !important; }
+    html.theme-light .tag-buff1   { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #a855f7 !important; }
+    html.theme-light .srv-rank-chip { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
+    html.theme-light .srv-rank-chip.top3  { background: #fef3c7 !important; color: #92400e !important; border-color: #d97706 !important; }
+    html.theme-light .srv-rank-chip.top10 { background: #dbeafe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .pred-acc-mini-box { background: #ffffff !important; border-color: #0284c7 !important; color: #0c4a6e !important; }
+    html.theme-light .pred-acc-mini-box.is-strong { background: #ffe4e6 !important; border-color: #e11d48 !important; color: #9f1239 !important; }
+    html.theme-light .pred-acc-mini-box.is-weak   { background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important; }
+    html.theme-light .pred-acc-mini-box.is-good   { background: #dcfce7 !important; border-color: #059669 !important; color: #065f46 !important; }
+    html.theme-light .pred-acc-detail-bar { background: #f1f5f9 !important; border-color: #0284c7 !important; color: #0f172a !important; }
+    html.theme-light .double-crown-card {
+      background: linear-gradient(145deg, #fff7ed 0%, #fef2f2 48%, #fffbeb 100%) !important;
+      border-color: #ea580c !important;
+    }
+    html.theme-light .double-crown-row {
+      background: linear-gradient(90deg, #ffedd5 0%, #fee2e2 55%, #fef9c3 100%) !important;
+    }
+    html.theme-light .dc-guild-name {
+      color: #9a3412 !important;
+      text-shadow: 0 0 8px rgba(249, 115, 22, 0.35) !important;
+    }
+    html.theme-light .tag-double-crown {
+      color: #ffffff !important;
+      border-color: #ea580c !important;
+      box-shadow: 0 0 8px rgba(234, 88, 12, 0.45) !important;
+    }
     html.theme-light .inflow-warn-badge { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
     html.theme-light .inflow-warn-badge.mid { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
     html.theme-light .inflow-warn-badge.low { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
@@ -997,6 +1142,7 @@
         <div id="header_saved_guild_pills" style="display:none; align-items:center; gap:5px; flex-wrap:wrap;"></div>
         <button type="button" onclick="logoutGuildGate()" class="btn-home" style="border:1px solid #475569; cursor:pointer; background:#1e293b;">🔄 길드 추가/전환</button>
         <button type="button" onclick="switchGuildHubTab('member')" class="btn-home" style="background:linear-gradient(135deg,#059669,#047857); border:1px solid #34d399; color:#ffffff; cursor:pointer;">⚙️ 길드원 관리</button>
+        <a href="member.html" class="btn-home" style="background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1px solid #7dd3fc; color:#ffffff;">📊 투력 분석 (member)</a>
         <a href="index.html" class="btn-home">🏠 메인 공략툴</a>
       </div>
     </div>
@@ -1123,11 +1269,11 @@
           <div id="zone_search_box" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <div class="ov-view-seg" id="all_view_mode_seg" role="radiogroup" aria-label="전체 종합 순위 보기 방식">
               <button type="button" class="ov-view-btn active" id="ov_btn_card" onclick="setAllGuildViewMode('card')">카드형</button>
-              <button type="button" class="ov-view-btn" id="ov_btn_table" onclick="setAllGuildViewMode('table')">한눈에 표</button>
+              <button type="button" class="ov-view-btn" id="ov_btn_table" onclick="setAllGuildViewMode('table')">순위표</button>
             </div>
             <input type="text" id="guildSearchInput" placeholder="길드명 검색..." onkeyup="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
             <select id="guildSortSelect" onchange="renderAllGuildCards()" style="padding:6px 10px; font-size:12.5px;">
-              <option value="total">총 점수 높은 순</option>
+              <option value="total">전서버 등수순 (총점)</option>
               <option value="stones">예상 각성석 많은 순</option>
               <option value="prevTotal">저번 주 총점 높은 순 (체급순)</option>
               <option value="lowProgress">전주 대비 진행률 낮은 순 (존버 찾기)</option>
@@ -1135,11 +1281,13 @@
               <option value="name">길드명 가나다순</option>
             </select>
           </div>
+          <button type="button" id="pred_accuracy_mini_box" class="pred-acc-mini-box" onclick="togglePredAccuracyDetail(event)" title="클릭 시 이번 주 예측 정확도 · 강세/이탈 분석 상세 보기">🎯 정확도 계산중</button>
           <span class="acc-arrow-pill" id="main_viewer_acc_btn" onclick="toggleGuildSectionAccordion('main_viewer_card', 'main_viewer_acc_btn')">접기 ▲</span>
         </div>
       </div>
 
       <div class="acc-body-wrap">
+        <div id="pred_accuracy_detail_bar" class="pred-acc-detail-bar"></div>
         <div id="tag_filter_chips_bar" class="filter-chips-bar"></div>
         <div id="guildCardContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 14px;"></div>
         <div id="zoneLeaderboardContainer" style="display: none;"></div>
@@ -1224,11 +1372,12 @@
     activeKey: "global",
 
     _targetMap: {
-      global:     ["sheet_loading_progress_wrap", "sheet_loading_progress_label", "sheet_loading_progress_pct", "sheet_loading_progress_fill"],
-      gate:       ["gate_loading_progress_wrap", "gate_loading_progress_label", "gate_loading_progress_pct", "gate_loading_progress_fill"],
-      tab_order:  ["tab_unlock_progress_wrap_order", "tab_unlock_progress_label_order", "tab_unlock_progress_pct_order", "tab_unlock_progress_fill_order"],
-      tab_member: ["tab_unlock_progress_wrap_member", "tab_unlock_progress_label_member", "tab_unlock_progress_pct_member", "tab_unlock_progress_fill_member"],
-      planner:    ["planner_unlock_progress_wrap", "planner_unlock_progress_label", "planner_unlock_progress_pct", "planner_unlock_progress_fill"]
+      global:       ["sheet_loading_progress_wrap", "sheet_loading_progress_label", "sheet_loading_progress_pct", "sheet_loading_progress_fill"],
+      gate:         ["gate_loading_progress_wrap", "gate_loading_progress_label", "gate_loading_progress_pct", "gate_loading_progress_fill"],
+      tab_order:    ["tab_unlock_progress_wrap_order", "tab_unlock_progress_label_order", "tab_unlock_progress_pct_order", "tab_unlock_progress_fill_order"],
+      tab_member:   ["tab_unlock_progress_wrap_member", "tab_unlock_progress_label_member", "tab_unlock_progress_pct_member", "tab_unlock_progress_fill_member"],
+      planner:      ["planner_unlock_progress_wrap", "planner_unlock_progress_label", "planner_unlock_progress_pct", "planner_unlock_progress_fill"],
+      member_input: ["mem_input_progress_wrap", "mem_input_progress_label", "mem_input_progress_pct", "mem_input_progress_fill"]
     },
 
     _isGateVisible() {
@@ -1394,18 +1543,28 @@
   };
   const ZONE_KEYS = ["ice", "fire", "heaven", "abyss", "grass", "dark"];
 
+  // 영예 태그 전용 네온 SVG 아이콘 (다크·라이트 공용 고대비 · defs 충돌 0%)
+  const TAG_NEON_SVG = {
+    doubleCrown: `<svg class="tag-neon-ico" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 0 4px rgba(253,224,71,0.95));"><path d="M12 1.8C12 1.8 15.2 5.2 14.4 8.2C16.2 6.8 17.5 5.4 17.5 5.4C19.6 8 20.5 11.2 19.2 14.5C18.2 17.2 15.5 18.8 12 18.8C8.5 18.8 5.8 17.2 4.8 14.5C3.5 11.2 4.4 8 6.5 5.4C6.5 5.4 7.8 6.8 9.6 8.2C8.8 5.2 12 1.8 12 1.8Z" fill="#f97316" stroke="#fef08a" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.8 19.5L5.5 12.2L9.4 14.6L12 10.6L14.6 14.6L18.5 12.2L17.2 19.5H6.8Z" fill="#fde047" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/><line x1="6.5" y1="21.5" x2="17.5" y2="21.5" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    srv1: `<svg class="tag-neon-ico" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 0 4px rgba(250,204,21,0.9));"><path d="M3.5 17.5L2.5 7.5L8 11.5L12 5L16 11.5L21.5 7.5L20.5 17.5H3.5Z" fill="#facc15" stroke="#fef9c3" stroke-width="1.4" stroke-linejoin="round"/><line x1="4" y1="20.5" x2="20" y2="20.5" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg>`,
+    stone1: `<svg class="tag-neon-ico" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 0 4px rgba(52,211,153,0.9));"><polygon points="12,2 20,9 12,22 4,9" fill="#10b981" stroke="#a7f3d0" stroke-width="1.4" stroke-linejoin="round"/><polyline points="4.5,9 12,12 19.5,9" stroke="#ecfdf5" stroke-width="1.2"/><line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#ecfdf5" stroke-width="1.1"/></svg>`,
+    buff1: `<svg class="tag-neon-ico" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 0 4px rgba(232,121,249,0.9));"><polygon points="13.5,2 4.5,13.5 11.5,13.5 10.5,22 19.5,10.5 12.5,10.5" fill="#e879f9" stroke="#fae8ff" stroke-width="1.3" stroke-linejoin="round"/></svg>`
+  };
+
   const TAG_FILTER_OPTIONS = [
-    { key: "all",    label: "🌐 전체 보기" },
-    { key: "our",    label: "👑 우리 길드" },
-    { key: "lurk",   label: "🥷 존버중" },
-    { key: "prep",   label: "🔋 몰빵준비중" },
-    { key: "allin",  label: "💥 몰빵중" },
-    { key: "spread", label: "🌐 분산투자중" },
-    { key: "scout",  label: "👀 정찰병 보냈음" },
-    { key: "move",   label: "🔄 주력구역 변경" },
-    { key: "surge",  label: "🔥 화력폭발" },
-    { key: "drop",   label: "📉 화력급감" },
-    { key: "king",   label: "👑 전구역 패왕" }
+    { key: "all",         label: "전체" },
+    { key: "our",         label: "우리 길드" },
+    { key: "serverTop10", label: `${TAG_NEON_SVG.srv1} 전서버 Top 10` },
+    { key: "stone1",      label: `${TAG_NEON_SVG.stone1} 각성석 1위` },
+    { key: "buff1",       label: `${TAG_NEON_SVG.buff1} 구역 1위 버프` },
+    { key: "lurk",        label: "존버중" },
+    { key: "prep",        label: "몰빵준비중" },
+    { key: "allin",       label: "몰빵중" },
+    { key: "spread",      label: "분산투자" },
+    { key: "scout",       label: "정찰병" },
+    { key: "move",        label: "주력 이동" },
+    { key: "surge",       label: "화력폭발" },
+    { key: "drop",        label: "화력급감" }
   ];
 
   function escHtml(str) {
@@ -1658,6 +1817,7 @@
     renderMissingLurkersBanner();
     renderZoneCurrentRankSummary();
     renderPredictedInflowOverview();
+    renderPredAccuracyMiniBox();
     renderTagFilterChips();
     renderCurrentView();
     // 직전 동기화 대비 컷 변동 스냅샷 갱신 + 백그라운드 타임라인 로드
@@ -2109,48 +2269,108 @@
     const hasPrev = prevGuildDatabase.length > 0;
     const prevTop25Names = new Set([...prevGuildDatabase].sort((a, b) => b.totalScore - a.totalScore).slice(0, 25).map(g => g.name));
 
+    // 1) 전서버 총점 순위 (serverRank) & 각성석 보상 1위 산출
+    const byTotal = [...guildDatabase].sort((a, b) => b.totalScore - a.totalScore);
+    byTotal.forEach((g, i) => { g.serverRank = i + 1; });
+    const maxStonesAll = guildDatabase.reduce((mx, g) => Math.max(mx, g.totalStones || 0), 0);
+
     guildDatabase.forEach(g => {
       const tags = [], tagKeys = [];
       const prev = hasPrev ? prevGuildMap.get(g.name) : null;
       g.prevInfo = prev || null;
       g.progressPct = (prev && prev.totalScore > 0) ? Math.round((g.totalScore / prev.totalScore) * 100) : null;
       g.scoreDiff = prev ? (g.totalScore - prev.totalScore) : null;
+      g.maxBuffPct = g.records.reduce((mx, r) => Math.max(mx, getZoneBuffByRank(r.zoneKey, r.rank)), 0);
 
-      if (isOurGuild(g.name)) { tags.push({ key: 'our', label: '👑 우리 길드', cls: 'tag-our' }); tagKeys.push('our'); }
+      const isSrv1 = (g.serverRank === 1 && g.totalScore > 0);
+      const isStone1 = (maxStonesAll > 0 && g.totalStones === maxStonesAll);
+      g.isDoubleCrown = Boolean(isSrv1 && isStone1);
 
-      let hasScout = false;
+      if (isOurGuild(g.name)) { tags.push({ key: 'our', label: '우리 길드', cls: 'tag-our' }); tagKeys.push('our'); }
+
+      // 통합 2관왕 (전서버 1위 + 각성석 1위 동시 달성) vs 단독 영예 태그 (네온 SVG)
+      if (g.isDoubleCrown) {
+        tags.push({
+          key: 'doubleCrown',
+          label: `${TAG_NEON_SVG.doubleCrown} 통합 2관왕 (전서버·각성석 1위)`,
+          cls: 'tag-double-crown'
+        });
+        tagKeys.push('doubleCrown', 'serverTop10', 'stone1');
+      } else {
+        if (isSrv1) {
+          tags.push({ key: 'serverTop10', label: `${TAG_NEON_SVG.srv1} 전서버 1위`, cls: 'tag-srv1' });
+          tagKeys.push('serverTop10');
+        } else if (g.serverRank <= 3 && g.totalScore > 0) {
+          tags.push({ key: 'serverTop10', label: `${TAG_NEON_SVG.srv1} 전서버 ${g.serverRank}위`, cls: 'tag-srv1' });
+          tagKeys.push('serverTop10');
+        } else if (g.serverRank <= 10 && g.totalScore > 0) {
+          tags.push({ key: 'serverTop10', label: `전서버 ${g.serverRank}위`, cls: 'tag-srvtop' });
+          tagKeys.push('serverTop10');
+        }
+
+        if (isStone1) {
+          tags.push({ key: 'stone1', label: `${TAG_NEON_SVG.stone1} 각성석 1위 (${(g.totalStones/10000).toFixed(0)}만)`, cls: 'tag-stone1' });
+          tagKeys.push('stone1');
+        }
+      }
+
+      // 구역 1위 점령 버프 태그 (네온 SVG)
+      const rank1Recs = g.records.filter(r => r.rank === 1);
+      if (rank1Recs.length > 0) {
+        const hasPrem1 = rank1Recs.some(r => isPremiumBuffZone(r.zoneKey));
+        const zLbl = rank1Recs.map(r => ZONE_CONFIG[r.zoneKey].name).join('·');
+        tags.push({ key: 'buff1', label: `${TAG_NEON_SVG.buff1} ${zLbl} 1위 (+${hasPrem1 ? 50 : 30}%)`, cls: 'tag-buff1' });
+        tagKeys.push('buff1');
+      }
+
+      // 2) 정찰병 vs 분산투자 정밀 구분 (일반 전략 태그는 깔끔한 텍스트만!)
+      let rawScoutCount = 0;
+      let realZoneCount = 0;
       g.records.forEach(r => {
-        const isSmallVsZone = r.zoneTopRatio < 0.05 && r.rank >= 15;
-        const isSmallVsSelf = g.totalScore > 0 && (r.score / g.totalScore) < 0.05 && r.rank >= 15;
-        r.isScout = (isSmallVsZone || isSmallVsSelf);
-        if (r.isScout) hasScout = true;
+        const selfShare = g.totalScore > 0 ? (r.score / g.totalScore) : 0;
+        const isPureScout = (r.score < 180000 && r.rank >= 25 && selfShare < 0.05);
+        r.isScout = isPureScout;
+        if (isPureScout) rawScoutCount++;
+        else realZoneCount++;
       });
 
-      if (g.count >= 5 && g.top5Count >= 3) { tags.push({ key: 'king', label: '👑 전구역 패왕', cls: 'tag-king' }); tagKeys.push('king'); }
+      const isSpread = g.totalScore > 0 && (
+        (realZoneCount >= 3 && g.maxZoneShare < 0.78) ||
+        (realZoneCount >= 2 && g.maxZoneShare < 0.65)
+      );
+      if (isSpread) {
+        g.records.forEach(r => { r.isScout = false; });
+      }
+      const hasScout = !isSpread && rawScoutCount > 0;
 
       if (prev && prev.totalScore > 0) {
         const pct = g.progressPct;
         const isPrevStrong = prev.top5Count >= 1 || prevTop25Names.has(g.name) || prev.totalStones >= 100000;
-        if (pct < 15 && isPrevStrong) { tags.push({ key: 'lurk', label: `🥷 존버중 (전주 ${pct}%)`, cls: 'tag-lurk' }); tagKeys.push('lurk'); }
-        else if (pct >= 15 && pct < 55 && g.count <= 3 && isPrevStrong) { tags.push({ key: 'prep', label: `🔋 몰빵준비중 (${pct}%)`, cls: 'tag-prep' }); tagKeys.push('prep'); }
-        else if ((g.count <= 2 || g.maxZoneShare >= 0.70) && pct >= 55 && g.totalScore > 0) { tags.push({ key: 'allin', label: `💥 몰빵중 (${ZONE_CONFIG[g.maxZoneKey].name})`, cls: 'tag-allin' }); tagKeys.push('allin'); }
-        else if (pct < 50 && g.count >= 3 && isPrevStrong) { tags.push({ key: 'drop', label: `📉 화력급감 (${pct}%)`, cls: 'tag-drop' }); tagKeys.push('drop'); }
-        if (pct >= 130) { tags.push({ key: 'surge', label: `🔥 화력폭발 (+${pct - 100}%)`, cls: 'tag-surge' }); tagKeys.push('surge'); }
+        if (pct < 15 && isPrevStrong) { tags.push({ key: 'lurk', label: `존버중 (전주 ${pct}%)`, cls: 'tag-lurk' }); tagKeys.push('lurk'); }
+        else if (pct >= 15 && pct < 55 && realZoneCount <= 2 && isPrevStrong) { tags.push({ key: 'prep', label: `몰빵준비중 (${pct}%)`, cls: 'tag-prep' }); tagKeys.push('prep'); }
+        else if (!isSpread && (realZoneCount <= 1 || g.maxZoneShare >= 0.78) && pct >= 55 && g.totalScore > 0) { tags.push({ key: 'allin', label: `몰빵중 (${ZONE_CONFIG[g.maxZoneKey].name})`, cls: 'tag-allin' }); tagKeys.push('allin'); }
+        else if (pct < 50 && g.count >= 3 && isPrevStrong) { tags.push({ key: 'drop', label: `화력급감 (${pct}%)`, cls: 'tag-drop' }); tagKeys.push('drop'); }
+        if (pct >= 125) { tags.push({ key: 'surge', label: `화력폭발 (+${pct - 100}%)`, cls: 'tag-surge' }); tagKeys.push('surge'); }
         if (prev.maxZoneKey && g.maxZoneKey && prev.maxZoneKey !== g.maxZoneKey && g.totalScore > 0 && g.maxZoneShare >= 0.4) {
-          const pName = ZONE_CONFIG[prev.maxZoneKey].icon + ZONE_CONFIG[prev.maxZoneKey].name;
-          const cName = ZONE_CONFIG[g.maxZoneKey].icon + ZONE_CONFIG[g.maxZoneKey].name;
-          tags.push({ key: 'move', label: `🔄 이동 (${pName}➔${cName})`, cls: 'tag-move' });
+          const pName = ZONE_CONFIG[prev.maxZoneKey].name;
+          const cName = ZONE_CONFIG[g.maxZoneKey].name;
+          tags.push({ key: 'move', label: `이동 (${pName}➔${cName})`, cls: 'tag-move' });
           tagKeys.push('move');
         }
       } else {
-        if ((g.count <= 2 || g.maxZoneShare >= 0.70) && g.maxZoneRank <= 15 && g.totalScore > 0) {
-          tags.push({ key: 'allin', label: `💥 몰빵중 (${ZONE_CONFIG[g.maxZoneKey].name})`, cls: 'tag-allin' });
+        if (!isSpread && (realZoneCount <= 1 || g.maxZoneShare >= 0.78) && g.maxZoneRank <= 15 && g.totalScore > 0) {
+          tags.push({ key: 'allin', label: `몰빵중 (${ZONE_CONFIG[g.maxZoneKey].name})`, cls: 'tag-allin' });
           tagKeys.push('allin');
         }
       }
 
-      if (g.count >= 3 && g.maxZoneShare < 0.50 && g.totalScore > 0) { tags.push({ key: 'spread', label: '🌐 분산투자중', cls: 'tag-spread' }); tagKeys.push('spread'); }
-      if (hasScout) { tags.push({ key: 'scout', label: '👀 정찰병 보냈음', cls: 'tag-scout' }); tagKeys.push('scout'); }
+      if (isSpread) {
+        tags.push({ key: 'spread', label: `분산투자 (${realZoneCount}곳)`, cls: 'tag-spread' });
+        tagKeys.push('spread');
+      } else if (hasScout) {
+        tags.push({ key: 'scout', label: '정찰병', cls: 'tag-scout' });
+        tagKeys.push('scout');
+      }
 
       g.tags = tags;
       g.tagKeys = tagKeys;
@@ -2247,6 +2467,10 @@
     const curMaxBuff = ourCur ? ourCur.records.reduce((mx, r) => Math.max(mx, getZoneBuffByRank(r.zoneKey, r.rank)), 0) : 0;
     const curScore = ourCur ? ourCur.totalScore : 0;
     const progPct = (ourPrev && ourPrev.totalScore > 0) ? Math.round((curScore / ourPrev.totalScore) * 100) : null;
+    const ourOrg = computeOrganicGuildPrediction(OUR_GUILD_NAME, isPredictionFrozenWeek(currentSelectedSheet));
+    const ourActualDiffHtml = (ourOrg.linkedActualPower && ourOrg.actualProjTotal > 0 && ourOrg.statPredictedTotal > 0 && ourOrg.actualVsStatDiffPct !== null)
+      ? `<span class="sheet-actual-pill" style="margin-left:6px;">🔗 실측 ${(ourOrg.actualProjTotal/10000).toFixed(1)}만 (예상 ${(ourOrg.statPredictedTotal/10000).toFixed(1)}만 대비 <strong>${ourOrg.actualVsStatDiffPct >= 0 ? '+' : ''}${ourOrg.actualVsStatDiffPct.toFixed(1)}%</strong>)</span>`
+      : '';
 
     let threatCount = 0;
     const zoneBadges = ourCur ? ourCur.records.map(r => {
@@ -2274,7 +2498,7 @@
           </div>
           <div style="font-size:13px; font-weight:800; color:#ffffff;">
             예상 각성석: <strong style="color:#34d399; font-size:15px;">${curStones.toLocaleString()}개</strong>${curMaxBuff > 0 ? ` <strong style="color:#fde047;">(+${curMaxBuff}% 버프)</strong>` : ''}
-            ${ourPrev ? `<span style="color:#94a3b8; font-size:12px;">(전주 ${prevStones.toLocaleString()}개 / 화력 진행률 <strong style="color:#38bdf8;">${progPct}%</strong>)</span>` : ''}
+            ${ourPrev ? `<span style="color:#94a3b8; font-size:12px;">(전주 ${prevStones.toLocaleString()}개 / 화력 진행률 <strong style="color:#38bdf8;">${progPct}%</strong>)</span>` : ''}${ourActualDiffHtml}
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -2672,21 +2896,26 @@
     return refGuildCalibState.guilds[gName];
   }
 
-  // member.html 실측 투력 조회 (우리 길드 실시간 연동 + 저장된 타 기준 길드의 로컬 캐시 자동 탐색!)
+  // member.html 실측 투력 조회:
+  // - 우리 길드: 현재 세션에서 투력 시트 비밀번호를 인증해 연동(memberPowerStats.linked)했을 때만 표시
+  // - 타 길드: 그 타 길드의 투력 시트 비밀번호까지 직접 입력·연동한 기록(getSavedMemberPw)이 있을 때만 표시 (미연동 타 길드는 절대 노출 안 됨!)
   function getLinkedSheetActualPowerForGuild(gName) {
-    if (isOurGuild(gName) && memberPowerStats.linked && memberPowerStats.enteredSum3x > 0) {
+    if (isOurGuild(gName)) {
+      if (!memberPowerStats.linked || memberPowerStats.enteredSum3x <= 0) return null;
       const per1 = memberPowerStats.enteredCnt > 0 ? Math.round(memberPowerStats.enteredSum3x / memberPowerStats.enteredCnt) : 0;
       return {
         linked: true, enteredCnt: memberPowerStats.enteredCnt, totalCnt: memberPowerStats.totalCnt,
         enteredSum3x: memberPowerStats.enteredSum3x, proj30Sum: memberPowerStats.proj30Sum, per1Avg: per1
       };
     }
+    if (!memberPowerStats.linked) return null;
     try {
       const savedMap = loadSavedGuildsMap();
       const norm = String(gName || '').replace(/\s+/g, '').toLowerCase();
       for (const ent of Object.values(savedMap)) {
         const eNorm = String(ent.guildName || '').replace(/\s+/g, '').toLowerCase();
         if (eNorm && (eNorm === norm || (eNorm === '기부랑길보필수' && norm.startsWith(eNorm)))) {
+          if (!getSavedMemberPw(ent.guildKey)) return null;
           const rawC = localStorage.getItem(`shk_member_rows_cache_${ent.guildKey}`);
           if (!rawC) continue;
           const parsed = JSON.parse(rawC);
@@ -2773,23 +3002,23 @@
   function getBaseUpdateMultiplier(baselineTotal, isSeasonDone = false) {
     if (isSeasonDone) return 1.0;
     const t = baselineTotal || 0;
+    // 12월 3주차(1주년 2차) 실측 반영: 업뎃 스펙업과 인원 이탈 상쇄를 고려한 현실 계수
     if (updateBoostTier === 'major') {
-      if (t >= 5000000) return 1.085;
-      if (t >= 3500000) return 1.105;
-      if (t >= 2000000) return 1.130;
-      return 1.155;
+      if (t >= 5000000) return 1.060;
+      if (t >= 3500000) return 1.075;
+      if (t >= 2000000) return 1.095;
+      return 1.115;
     }
     if (updateBoostTier === 'minor') {
-      if (t >= 5000000) return 1.045;
-      if (t >= 3500000) return 1.060;
-      if (t >= 2000000) return 1.080;
-      return 1.100;
+      if (t >= 5000000) return 1.035;
+      if (t >= 3500000) return 1.045;
+      if (t >= 2000000) return 1.060;
+      return 1.075;
     }
-    // 평시: 12월 2주차 실측(상위권 +1.0~2.8%, 중상위 +3.0~4.5%) 반영
-    if (t >= 5000000) return 1.020;
-    if (t >= 3500000) return 1.030;
-    if (t >= 2000000) return 1.045;
-    return 1.060;
+    if (t >= 5000000) return 1.015;
+    if (t >= 3500000) return 1.025;
+    if (t >= 2000000) return 1.035;
+    return 1.048;
   }
 
   function updateMajorBoostBtnUI() {
@@ -2855,7 +3084,7 @@
     let thisWeekDeltaScore = 0;
 
     if (w1 <= 0) {
-      return { rawW1: 0, effectiveBase: 0, baseMult: 1, finalMult: 1, predictedTotal: 0, reasonBadges: [], linkedActualPower, est1MemberAvg };
+      return { rawW1: 0, effectiveBase: 0, baseMult: 1, finalMult: 1, statPredictedTotal: 0, predictedTotal: 0, actualProjTotal: 0, actualVsStatDiffPct: null, reasonBadges: [], linkedActualPower, est1MemberAvg };
     }
 
     const serverAvgGrowth = computeServerPrevGrowthRatio();
@@ -2870,27 +3099,42 @@
       const tagDetail = (Number(cal.prevMissedScore) > 0) ? `+${(missedSc/10000).toFixed(1)}만` : `+${cal.prevMissedCnt}명`;
       reasonBadges.push({ text: `⚙️ 수동결원보정 (${tagDetail})`, cls: 'is-man' });
     } else {
-      // b) 직전 주 서버 전체 업데이트 인플레를 제거한 상대 비율 기반 결원 반등 / 연속 약화 / 상대 성장 판정
+      // b) 3주 추세 기반 이탈(접음/탈퇴) · 소폭 결원 반등 · 강세 성장 분리 판정
       const pastVals = [w2, w3].filter(v => v > 0);
-      const pastRef = pastVals.length === 2 ? Math.round(w2 * 0.6 + w3 * 0.4) : (pastVals[0] || 0);
+      const pastRef = pastVals.length === 2 ? Math.round(w2 * 0.62 + w3 * 0.38) : (pastVals[0] || 0);
+      var updDampFactor = 1.0;
 
       if (pastRef > 0) {
         const rawRatio = w1 / pastRef;
-        const relRatio = rawRatio / Math.max(0.95, Math.min(1.25, serverAvgGrowth));
-        const isTwoWeekDrop = (w3 > 0 && w2 > 0 && w3 > w2 * 1.03 && w2 > w1 * 1.03);
+        const relRatio = rawRatio / Math.max(0.95, Math.min(1.22, serverAvgGrowth));
+        const isTwoWeekDrop = (w3 > 0 && w2 > 0 && w3 > w2 * 1.025 && w2 > w1 * 1.025);
+        const wasPriorDropping = (w3 > 0 && w2 > 0 && w2 < w3 * 0.96);
 
         if (isTwoWeekDrop) {
+          // 2주 연속 하락 = 영구 인원 이탈/약화 추세 -> 반등 금지 & 업뎃 보너스 45%만 반영
           effectiveBase = w1;
-          decayPenalty = 0.025;
-          reasonBadges.push({ text: '📉 연속약화 (-2.5%)', cls: 'is-down' });
-        } else if (relRatio >= 0.72 && relRatio <= 0.94) {
+          decayPenalty = 0.040;
+          updDampFactor = 0.45;
+          reasonBadges.push({ text: '📉 연속이탈 (-4%)', cls: 'is-down' });
+        } else if (relRatio < 0.85) {
+          // 15% 이상 급락 = 다수 탈퇴/접음 징후 -> 결원반등 금지 & 보수적 감쇠
+          effectiveBase = w1;
+          decayPenalty = 0.030;
+          updDampFactor = 0.55;
+          reasonBadges.push({ text: '📉 인원이탈 의심 (-3%)', cls: 'is-down' });
+        } else if (relRatio >= 0.85 && relRatio <= 0.94 && !wasPriorDropping && w1 >= 2500000) {
+          // 직전까지 안정적이던 250만+ 길드의 1주 소폭 결원만 보수적(25%) 반등
           const expectedNoDrop = Math.round(pastRef * serverAvgGrowth);
-          const estDropMembers = Math.max(1, Math.min(5, Math.round((expectedNoDrop - w1) / Math.max(120000, expectedNoDrop / 30))));
-          effectiveBase = Math.round(expectedNoDrop * 0.55 + w1 * 0.45);
-          reasonBadges.push({ text: `🔄 결원반등 (+약 ${estDropMembers}명)`, cls: '' });
-        } else if (relRatio >= 1.05 && relRatio <= 1.32) {
-          momentumBonus = Math.min(0.035, Math.max(0.010, (relRatio - 1.03) * 0.35));
-          reasonBadges.push({ text: `📈 상대성장 (+${(momentumBonus * 100).toFixed(1)}%)`, cls: 'is-up' });
+          const estDropMembers = Math.max(1, Math.min(3, Math.round((expectedNoDrop - w1) / Math.max(150000, expectedNoDrop / 30))));
+          effectiveBase = Math.round(expectedNoDrop * 0.25 + w1 * 0.75);
+          updDampFactor = 0.75;
+          reasonBadges.push({ text: `🔄 소폭결원반등 (+약 ${estDropMembers}명)`, cls: '' });
+        } else if (relRatio < 0.97) {
+          // 소폭 정체: 업뎃 보너스 65%만 반영 (이탈 상쇄)
+          updDampFactor = 0.65;
+        } else if (relRatio >= 1.05 && relRatio <= 1.35) {
+          momentumBonus = Math.min(0.040, Math.max(0.010, (relRatio - 1.03) * 0.35));
+          reasonBadges.push({ text: `📈 강세성장 (+${(momentumBonus * 100).toFixed(1)}%)`, cls: 'is-up' });
         }
       }
     }
@@ -2906,18 +3150,161 @@
       }
     }
 
-    const baseMult = getBaseUpdateMultiplier(effectiveBase, isFrozen);
+    const rawBaseMult = getBaseUpdateMultiplier(effectiveBase, isFrozen);
+    const dampedBaseMult = isFrozen ? 1.0 : (1 + (rawBaseMult - 1) * (typeof updDampFactor === 'number' ? updDampFactor : 1.0));
+    const baseMult = dampedBaseMult;
     const globalOff = isFrozen ? 0 : getGlobalRefCalibrationOffsetPct();
-    const finalMult = isFrozen ? 1.0 : Math.max(0.92, baseMult + momentumBonus - decayPenalty + globalOff);
-    let predictedTotal = Math.max(0, Math.round(effectiveBase * finalMult) + thisWeekDeltaScore);
+    const finalMult = isFrozen ? 1.0 : Math.max(0.90, dampedBaseMult + momentumBonus - decayPenalty + globalOff);
+    const statPredictedTotal = Math.max(0, Math.round(effectiveBase * finalMult) + thisWeekDeltaScore);
+    let predictedTotal = statPredictedTotal;
 
-    // ★ 연동/캐시된 시트 실측 투력이 충분하면(20명 이상 기입) 실측 30명 환산치를 직접 반영
-    if (!isFrozen && linkedActualPower && linkedActualPower.enteredCnt >= 20 && linkedActualPower.proj30Sum > 0) {
-      predictedTotal = Math.max(0, linkedActualPower.proj30Sum + thisWeekDeltaScore);
-      reasonBadges.unshift({ text: `🔗 실측연동 (${linkedActualPower.enteredCnt}/${linkedActualPower.totalCnt}명)`, cls: 'is-man' });
+    const actualProjTotal = (!isFrozen && linkedActualPower && linkedActualPower.proj30Sum > 0)
+      ? Math.max(0, linkedActualPower.proj30Sum + thisWeekDeltaScore)
+      : 0;
+    const actualVsStatDiffPct = (actualProjTotal > 0 && statPredictedTotal > 0)
+      ? ((actualProjTotal - statPredictedTotal) / statPredictedTotal) * 100
+      : null;
+
+    // ★ 연동된 시트 실측 투력이 충분하면(20명 이상 기입) 실측 30명 환산치를 직접 반영 + 통계 예상치 대비 오차(%) 표기
+    if (!isFrozen && linkedActualPower && linkedActualPower.enteredCnt >= 20 && actualProjTotal > 0) {
+      predictedTotal = actualProjTotal;
+      const diffTxt = actualVsStatDiffPct !== null ? ` · 예상대비 ${actualVsStatDiffPct >= 0 ? '+' : ''}${actualVsStatDiffPct.toFixed(1)}%` : '';
+      reasonBadges.unshift({ text: `🔗 실측연동 (${linkedActualPower.enteredCnt}/${linkedActualPower.totalCnt}명${diffTxt})`, cls: 'is-man' });
     }
 
-    return { rawW1: w1, effectiveBase, baseMult, finalMult, predictedTotal, reasonBadges, linkedActualPower, est1MemberAvg };
+    return { rawW1: w1, effectiveBase, baseMult, finalMult, statPredictedTotal, predictedTotal, actualProjTotal, actualVsStatDiffPct, reasonBadges, linkedActualPower, est1MemberAvg };
+  }
+
+  /* ==================== 🎯 이번 주 예측 정확도 & 강세/이탈 유기적 진단 박스 ==================== */
+  let predAccDetailOpen = false;
+
+  function computeWeeklyPredictionAccuracy() {
+    if (!guildDatabase.length || !prevGuildDatabase.length) {
+      return { count: 0, isEnded: false };
+    }
+    const phase = getSeasonPhase(currentSelectedSheet);
+    const isEnded = (phase !== 'live');
+    const prog = computeLiveSeasonProgress();
+    const samples = [];
+
+    guildDatabase.forEach(g => {
+      const prev = prevGuildMap.get(g.name);
+      if (!prev || prev.totalScore < 1000000) return;
+      // 진행 중일 때는 전주 대비 68% 이상 화력을 뽑은 길드만 표본으로 잡아 존버/미참여 왜곡 방지
+      const vsPrev = g.totalScore / prev.totalScore;
+      if (!isEnded && vsPrev < 0.68) return;
+      if (isEnded && vsPrev < 0.45) return; // 해체/거의 미참여 극단치 제외
+
+      const org = computeOrganicGuildPrediction(g.name, false);
+      const pred = org.statPredictedTotal || org.predictedTotal || 0;
+      if (pred <= 0) return;
+
+      const errPct = ((g.totalScore - pred) / pred) * 100;
+      samples.push({ name: g.name, cur: g.totalScore, pred, errPct, absErr: Math.abs(errPct) });
+    });
+
+    if (samples.length === 0) return { count: 0, isEnded, prog };
+
+    const signedSorted = samples.map(s => s.errPct).sort((a, b) => a - b);
+    const absSorted = samples.map(s => s.absErr).sort((a, b) => a - b);
+    const mid = Math.floor(samples.length / 2);
+    const medianSigned = samples.length % 2 === 0 ? (signedSorted[mid - 1] + signedSorted[mid]) / 2 : signedSorted[mid];
+    const medianAbs = samples.length % 2 === 0 ? (absSorted[mid - 1] + absSorted[mid]) / 2 : absSorted[mid];
+    const accuracyPct = Math.max(0, Math.min(100, 100 - medianAbs));
+
+    const overList = samples.filter(s => s.errPct > 5).sort((a, b) => b.errPct - a.errPct);
+    const hitList  = samples.filter(s => Math.abs(s.errPct) <= 5);
+    const underList = samples.filter(s => s.errPct < -5).sort((a, b) => a.errPct - b.errPct);
+
+    const status = medianSigned >= 2.5 ? 'strong' : (medianSigned <= -2.5 ? 'weak' : 'good');
+    return {
+      count: samples.length, isEnded, prog,
+      accuracyPct, medianSigned, medianAbs,
+      overCnt: overList.length, hitCnt: hitList.length, underCnt: underList.length,
+      hitRatePct: (hitList.length / samples.length) * 100,
+      topOver: overList.slice(0, 3),
+      topUnder: underList.slice(0, 3),
+      status
+    };
+  }
+
+  function applyPredAccuracyOffset(suggestedPct) {
+    const clamped = Math.max(-5, Math.min(10, Math.round(suggestedPct * 2) / 2));
+    refGuildCalibState.useGlobalOffset = true;
+    refGuildCalibState.globalOffsetPct = clamped;
+    saveRefGuildCalibState();
+    recalcAllAfterPredictionChange();
+    showGuildToast(`🎯 전체 예측 오프셋을 ${clamped >= 0 ? '+' : ''}${clamped.toFixed(1)}%로 자동 보정했습니다!`);
+  }
+
+  function togglePredAccuracyDetail(e) {
+    if (e) e.stopPropagation();
+    predAccDetailOpen = !predAccDetailOpen;
+    renderPredAccuracyMiniBox();
+  }
+
+  function renderPredAccuracyMiniBox() {
+    const btn = document.getElementById('pred_accuracy_mini_box');
+    const detail = document.getElementById('pred_accuracy_detail_bar');
+    if (!btn || !detail) return;
+
+    const acc = computeWeeklyPredictionAccuracy();
+    if (!acc || acc.count < 3) {
+      btn.className = 'pred-acc-mini-box';
+      btn.innerHTML = `🎯 정확도 대기 <small style="opacity:0.75;">(${acc ? acc.count : 0}개)</small>`;
+      detail.classList.remove('show');
+      return;
+    }
+
+    const dirTxt = acc.status === 'strong'
+      ? `↑강세 ${acc.medianSigned >= 0 ? '+' : ''}${acc.medianSigned.toFixed(1)}%`
+      : (acc.status === 'weak'
+        ? `↓이탈/약세 ${acc.medianSigned.toFixed(1)}%`
+        : `균형 ${acc.medianSigned >= 0 ? '+' : ''}${acc.medianSigned.toFixed(1)}%`);
+
+    btn.className = `pred-acc-mini-box is-${acc.status}`;
+    btn.innerHTML = `🎯 정확도 <strong>${acc.accuracyPct.toFixed(1)}%</strong> <span style="opacity:0.9;">(${dirTxt})</span>`;
+
+    if (!predAccDetailOpen) {
+      detail.classList.remove('show');
+      return;
+    }
+
+    const verdictTxt = acc.status === 'strong'
+      ? `이번 주는 업뎃/스펙업 효과로 <strong>예상보다 강한 길드(↑${acc.overCnt}개)</strong>가 많습니다.`
+      : (acc.status === 'weak'
+        ? `이번 주는 인원 이탈·결원 등의 영향으로 <strong>예상치에 못 미치는 길드(↓${acc.underCnt}개)</strong>가 많습니다.`
+        : `이번 주 서버 전체 화력이 <strong>예측치와 거의 일치(±5% 적중 ${acc.hitRatePct.toFixed(0)}%)</strong>하고 있습니다.`);
+
+    const overHtml = acc.topOver.length
+      ? acc.topOver.map(x => `<span style="color:#fda4af;">${escHtml(x.name)}(+${x.errPct.toFixed(1)}%)</span>`).join(', ')
+      : '없음';
+    const underHtml = acc.topUnder.length
+      ? acc.topUnder.map(x => `<span style="color:#fde68a;">${escHtml(x.name)}(${x.errPct.toFixed(1)}%)</span>`).join(', ')
+      : '없음';
+    const sugOff = Math.max(-5, Math.min(10, Math.round(acc.medianSigned * 0.75 * 2) / 2));
+
+    detail.classList.add('show');
+    detail.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <div>
+          <strong style="color:#fde047; font-size:13px;">📊 이번 주 예측 정확도 실시간 진단 (${acc.isEnded ? '마감 확정' : '진행중 68%+'} · 표본 ${acc.count}개 길드)</strong>
+          <div style="margin-top:2px;">${verdictTxt}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${Math.abs(sugOff) >= 0.5 ? `<button type="button" onclick="applyPredAccuracyOffset(${sugOff})" class="action-btn" style="background:#7e22ce; padding:5px 10px; font-size:11.5px;">⚡ 오프셋 ${sugOff >= 0 ? '+' : ''}${sugOff.toFixed(1)}% 즉시 보정</button>` : ''}
+          <button type="button" onclick="togglePredAccuracyDetail(event)" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11px;">닫기</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:#cbd5e1;">
+        <span>정확도: <strong style="color:#6ee7b7;">${acc.accuracyPct.toFixed(1)}%</strong> (중앙오차 ${acc.medianSigned >= 0 ? '+' : ''}${acc.medianSigned.toFixed(1)}%)</span>
+        <span>🔥 초과(강자↑): <strong style="color:#fda4af;">${acc.overCnt}개</strong></span>
+        <span>🎯 적중(±5%): <strong style="color:#6ee7b7;">${acc.hitCnt}개 (${acc.hitRatePct.toFixed(0)}%)</strong></span>
+        <span>📉 미달(이탈/약세↓): <strong style="color:#fde68a;">${acc.underCnt}개</strong></span>
+      </div>
+      <div style="margin-top:5px; font-size:11px; color:#94a3b8;">
+        • 예측 상회 TOP: ${overHtml} &nbsp;|&nbsp; • 예측 하회 TOP: ${underHtml}
+      </div>`;
   }
 
   function recalcAllAfterPredictionChange() {
@@ -2927,6 +3314,7 @@
     renderGuildTargetPlanner();
     renderZoneCutlineSummary();
     renderPredictedInflowOverview();
+    renderPredAccuracyMiniBox();
     renderCurrentView();
     if (currentGuildHubTab === 'order') renderOrderTabView();
   }
@@ -3045,15 +3433,18 @@
         </div>`;
       }
 
+      const vsPredTxt = (org.actualVsStatDiffPct !== null)
+        ? ` · 예상대비 <strong style="color:${org.actualVsStatDiffPct >= 0 ? '#6ee7b7' : '#fda4af'};">${org.actualVsStatDiffPct >= 0 ? '+' : ''}${org.actualVsStatDiffPct.toFixed(1)}%</strong>`
+        : '';
       const actualHtml = actual
-        ? `<span class="sheet-actual-pill">🔗 시트실측: 기입 ${(actual.enteredSum3x/10000).toFixed(1)}만(${actual.enteredCnt}/${actual.totalCnt}명) · 30명환산 <strong>${(actual.proj30Sum/10000).toFixed(1)}만</strong>${actualGrowthPct !== null ? ` (전주보정대비 <strong>${Number(actualGrowthPct)>=0?'+':''}${actualGrowthPct}%</strong>)` : ''}</span>`
+        ? `<span class="sheet-actual-pill">🔗 시트실측: 기입 ${(actual.enteredSum3x/10000).toFixed(1)}만(${actual.enteredCnt}/${actual.totalCnt}명) · 30명환산 <strong>${(actual.proj30Sum/10000).toFixed(1)}만</strong>${vsPredTxt}${actualGrowthPct !== null ? ` · 전주대비 <strong>${Number(actualGrowthPct)>=0?'+':''}${actualGrowthPct}%</strong>` : ''}</span>`
         : `<span style="font-size:11px; color:#64748b;">시트 미연동 (통계 예측 기준)</span>`;
 
       return `<div class="calib-row-card ${isOurs ? 'is-our' : ''}">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong style="font-size:13.5px; color:${isOurs ? '#fde047' : '#38bdf8'};">${isOurs ? '👑 ' : ''}${escHtml(gName)}</strong>
-            <span style="font-size:11.5px; color:#cbd5e1;">전주 <strong>${(org.rawW1/10000).toFixed(1)}만</strong> ➔ 보정기준 <strong>${(org.effectiveBase/10000).toFixed(1)}만</strong> ➔ ⚡예측 <strong style="color:#fde047;">${(org.predictedTotal/10000).toFixed(1)}만</strong> <small>(1인평균 ${(org.est1MemberAvg/10000).toFixed(1)}만)</small></span>
+            <span style="font-size:11.5px; color:#cbd5e1;">전주 <strong>${(org.rawW1/10000).toFixed(1)}만</strong> ➔ 보정기준 <strong>${(org.effectiveBase/10000).toFixed(1)}만</strong> ➔ ⚡통계예상 <strong style="color:#fde047;">${((org.statPredictedTotal || org.predictedTotal)/10000).toFixed(1)}만</strong> <small>(1인평균 ${(org.est1MemberAvg/10000).toFixed(1)}만)</small></span>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             ${actualHtml}
@@ -3165,8 +3556,11 @@
       : `<small style="color:#94a3b8;">(전주 ${guildPrevTotal.toLocaleString()}점${org.effectiveBase !== guildPrevTotal ? ` ➔ 보정 ${org.effectiveBase.toLocaleString()}점` : ''})</small>`;
 
     const reasonHtml = (org.reasonBadges || []).map(b => `<span class="org-reason-pill ${b.cls}">${b.text}</span>`).join(' ');
+    const actualDiffStr = (org.actualVsStatDiffPct !== null && org.statPredictedTotal > 0)
+      ? ` (통계예상 ${(org.statPredictedTotal/10000).toFixed(1)}만 대비 <strong>${org.actualVsStatDiffPct >= 0 ? '+' : ''}${org.actualVsStatDiffPct.toFixed(1)}%</strong>)`
+      : '';
     const actualBadgeHtml = (otherZonesCurSum === 0 && org.linkedActualPower)
-      ? ` <span class="sheet-actual-pill">🔗 시트실측 ${(org.linkedActualPower.enteredSum3x/10000).toFixed(1)}만 / 30명 ${(org.linkedActualPower.proj30Sum/10000).toFixed(1)}만</span>`
+      ? ` <span class="sheet-actual-pill">🔗 시트실측 ${(org.linkedActualPower.enteredSum3x/10000).toFixed(1)}만 / 30명 ${(org.linkedActualPower.proj30Sum/10000).toFixed(1)}만${actualDiffStr}</span>`
       : '';
 
     return `
@@ -3239,12 +3633,17 @@
       ? (currentGuildHubTab === 'order' ? 'tab_order' : (currentGuildHubTab === 'member' ? 'tab_member' : 'planner'))
       : 'global');
 
+    const isFollowUpInput = (chosenScope === 'member_input' && SheetLoader.active && SheetLoader.activeKey === 'member_input');
     memberPowerStats.loading = true;
     SheetLoader.activeKey = chosenScope;
     renderGuildTargetPlanner();
     if (currentGuildHubTab === 'order') renderOrderTabView();
     if (currentGuildHubTab === 'member') renderMemberTabView();
-    SheetLoader.start(`${OUR_GUILD_SHORT} 길드원 투력 시트 불러오는 중...`, 18, 86, chosenScope);
+    if (isFollowUpInput) {
+      SheetLoader.step(84, `${OUR_GUILD_SHORT} 길드원 시트 최신화 중...`, 95);
+    } else {
+      SheetLoader.start(`${OUR_GUILD_SHORT} 길드원 투력 시트 불러오는 중...`, 18, 86, chosenScope);
+    }
 
     let syncOk = false;
     let errMsg = "길드원 투력 시트 연동 실패";
@@ -3275,11 +3674,15 @@
       if (inputPw !== null) alert("길드원 투력 시트 연동에 실패했습니다.");
     } finally {
       if (syncOk && (isUnlockFlow || chosenScope !== "global")) {
-        await SheetLoader.doneAndPause(`${OUR_GUILD_SHORT} 길드원 시트 연동 완료!`, 380);
+        const doneMsg = chosenScope === 'member_input'
+          ? `${OUR_GUILD_SHORT} 시트 저장 및 최신화 완료!`
+          : `${OUR_GUILD_SHORT} 길드원 시트 연동 완료!`;
+        await SheetLoader.doneAndPause(doneMsg, chosenScope === 'member_input' ? 650 : 380);
       }
       memberPowerStats.loading = false;
       runGlobalSpilloverSimulation();
       updateOurMemberDeltaDropdownUI();
+      renderOurGuildBriefing();
       renderRefGuildCalibPanel();
       renderGuildTargetPlanner();
       renderZoneCutlineSummary();
@@ -4272,7 +4675,8 @@
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation();">
           <label class="roster-switch-wrap" style="padding:4px 9px; font-size:11px; border-color:#10b981;"><input type="checkbox" ${copyExcludeCommitted ? 'checked' : ''} onchange="toggleCopyExcludeCommitted(this.checked)"><span class="roster-switch-track"></span><span>이미 친 인원 제외</span></label>
-          <button onclick="copyOptimalRosterPlan()" class="action-btn" style="background:#059669; padding:5px 11px; font-size:12px;">오더 복사</button>
+          <button onclick="copyOptimalRosterPlan(false)" class="action-btn" style="background:#059669; padding:5px 10px; font-size:11.5px;">오더 복사</button>
+          <button onclick="copyOptimalRosterPlan(true)" class="action-btn" style="background:#0284c7; padding:5px 10px; font-size:11.5px;">@오더 복사</button>
           <span class="acc-arrow-pill" id="opt_roster_acc_btn" onclick="toggleGuildSectionAccordion('opt_roster_acc_box', 'opt_roster_acc_btn')">${isOptCol ? '펴기 ▼' : '접기 ▲'}</span>
         </div>
       </div>
@@ -4283,8 +4687,8 @@
     </div>`;
   }
 
-  function copyOptimalRosterPlan() {
-    copyUnifiedOrderText();
+  function copyOptimalRosterPlan(withAt = false) {
+    copyUnifiedOrderText(withAt);
   }
 
   function renderGuildTargetPlanner() {
@@ -4489,8 +4893,10 @@
         ? `<span class="ov-main-zone-pill" title="주력 구역: ${mainCfg.name} ${g.maxZoneRank}위">${mainCfg.icon}<span>${mainCfg.name} ${g.maxZoneRank}위</span></span>`
         : '';
 
-      const keyTag = g.tags.find(t => t.key !== 'our' && t.key !== 'scout');
-      const keyTagHtml = keyTag ? `<span class="tac-tag ${keyTag.cls}" style="font-size:10px; padding:1px 5px;">${keyTag.label}</span>` : '';
+      const isDC = Boolean(g.isDoubleCrown);
+      const priorityKeys = ['doubleCrown', 'stone1', 'buff1', 'serverTop10'];
+      const keyTag = g.tags.find(t => priorityKeys.includes(t.key)) || g.tags.find(t => t.key !== 'our' && t.key !== 'scout');
+      const keyTagHtml = keyTag ? `<span class="tac-tag ${keyTag.cls}" style="font-size:10px; padding:1.5px 6px;">${keyTag.label}</span>` : '';
 
       let deltaPctHtml = '';
       if (showCompare && g.progressPct !== null) {
@@ -4498,7 +4904,7 @@
         deltaPctHtml = `<span class="ov-prog-pill ${isUp ? 'is-up' : 'is-mid'}">${g.progressPct}%</span>`;
       }
 
-      const barCls = isOurs ? 'is-our' : (rank <= 3 ? 'is-top3' : (rank <= 10 ? 'is-top10' : ''));
+      const barCls = isDC ? 'is-dc' : (isOurs ? 'is-our' : (rank <= 3 ? 'is-top3' : (rank <= 10 ? 'is-top10' : '')));
 
       const zoneDotsHtml = ZONE_KEYS.map(zk => {
         const rec = g.zoneMap[zk];
@@ -4516,6 +4922,7 @@
       const encName = encodeURIComponent(g.name);
       const rowCls = [
         'ov-row',
+        isDC ? 'double-crown-row' : '',
         isOurs ? 'our-guild-row' : '',
         isExpanded ? 'is-expanded' : ''
       ].filter(Boolean).join(' ');
@@ -4546,7 +4953,7 @@
         <td class="ov-col-rank">${rankHtml}</td>
         <td class="ov-col-name">
           <div class="ov-name-line">
-            <strong class="ov-guild-title ${isOurs ? 'is-our' : ''}">${isOurs ? '👑 ' : ''}${escHtml(g.name)}</strong>
+            <strong class="ov-guild-title ${isOurs ? 'is-our' : ''} ${isDC ? 'dc-guild-name' : ''}">${escHtml(g.name)}</strong>
             ${mainBadge}
             ${keyTagHtml}
             <span class="ov-expand-caret">${isExpanded ? '▲' : '▾'}</span>
@@ -4625,15 +5032,20 @@
 
     container.innerHTML = list.map(g => {
       const isOurs = isOurGuild(g.name);
+      const isDC = Boolean(g.isDoubleCrown);
+      const cardCls = [isDC ? 'double-crown-card' : '', isOurs && !isDC ? 'our-guild-card' : ''].filter(Boolean).join(' ');
       const tagsHtml = g.tags.map(t => `<span class="tac-tag ${t.cls}">${t.label}</span>`).join('');
       const prevHtml = g.prevInfo
         ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #334155; font-size:12px;"><div style="color:#94a3b8; font-size:11px; margin-bottom:2px;">전주 주력: ${g.prevInfo.maxZoneKey ? `${ZONE_CONFIG[g.prevInfo.maxZoneKey].icon}${ZONE_CONFIG[g.prevInfo.maxZoneKey].name} ${g.prevInfo.maxZoneRank}위` : '-'}</div>${buildGuildProgressAndPredHtml(g.totalScore, g.prevInfo.totalScore, 0, 0, g.name)}</div>`
         : '';
 
-      return `<div class="${isOurs ? 'our-guild-card' : ''}" style="background:#0f172a; border:1.5px solid #334155; border-radius:12px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
+      return `<div class="${cardCls}" style="background:#0f172a; border:1.5px solid #334155; border-radius:12px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
         <div>
-          <div style="border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="font-size:16px; color:${isOurs ? '#fde047' : '#38bdf8'};">${isOurs ? '👑 ' : ''}${escHtml(g.name)}</strong>
+          <div style="border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="srv-rank-chip ${g.serverRank <= 3 ? 'top3' : (g.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (g.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${g.serverRank}위</span>
+              <strong class="${isDC ? 'dc-guild-name' : ''}" style="font-size:16px; color:${isOurs ? '#fde047' : '#38bdf8'};">${escHtml(g.name)}</strong>
+            </div>
             <span style="font-size:11.5px; background:rgba(56, 189, 248, 0.15); color:#7dd3fc; border:1px solid #0284c7; padding:2px 8px; border-radius:6px; font-weight:bold; white-space:nowrap;">${g.count}개 구역 출현</span>
           </div>
           ${tagsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:9px;">${tagsHtml}</div>` : ''}
@@ -4644,7 +5056,7 @@
           </div>
         </div>
         <div style="background:#1e293b; border-radius:8px; padding:8px 10px; font-size:12px; color:#cbd5e1; max-height:130px; overflow-y:auto;">
-          ${g.records.map(r => `<div>• <strong>${ZONE_CONFIG[r.zoneKey].icon}${r.zone}구역</strong>: ${r.rank}위 (${r.score.toLocaleString()}점 / ${r.stones.toLocaleString()}개)${r.isScout ? ' <span class="tac-tag tag-scout" style="font-size:9.5px; padding:0 4px;">👀 정찰</span>' : ''}</div>`).join('')}
+          ${g.records.map(r => `<div>• <strong>${ZONE_CONFIG[r.zoneKey].icon}${r.zone}구역</strong>: ${r.rank}위 (${r.score.toLocaleString()}점 / ${r.stones.toLocaleString()}개)${r.isScout ? ' <span class="tac-tag tag-scout" style="font-size:9.5px; padding:0 4px;">정찰</span>' : ''}</div>`).join('')}
         </div>
       </div>`;
     }).join('');
@@ -4740,7 +5152,8 @@
       const rankBadgeCls = item.rank === 1 ? "rank-1" : (item.rank === 2 ? "rank-2" : (item.rank === 3 ? "rank-3" : (item.rank <= 5 ? "rank-top5" : "")));
       const isTop5 = item.rank <= 5;
       const rowStyle = isTop5 ? "background: rgba(56, 189, 248, 0.08); font-weight: bold;" : "";
-      const rowClass = isOurs ? "our-guild-row" : (isSneakingStrong ? "strong-rival-row" : "");
+      const isDC = Boolean(gObj && gObj.isDoubleCrown);
+      const rowClass = isDC ? "double-crown-row" : (isOurs ? "our-guild-row" : (isSneakingStrong ? "strong-rival-row" : ""));
 
       const rankJump = item.rank - expectedRank;
       let estPillCls = expectedRank <= 3 ? "top3" : "";
@@ -4748,12 +5161,12 @@
       const estRankHtml = `<span class="est-rank-pill ${estPillCls}">예상 ${expectedRank}위${rankJump >= 3 ? ` ▲${rankJump}` : ''}</span>`;
 
       let tagsHtml = '';
-      if (isSneakingStrong) tagsHtml += `<span class="tac-tag tag-prep" style="font-size:10px; padding:1px 5px;">⚠️ 전주 강자 (총 ${(prevTotal/10000).toFixed(0)}만)</span> `;
-      else if (isStrongRival && item.isPrevSpreadSide) tagsHtml += `<span class="tac-tag tag-spread" style="font-size:10px; padding:1px 5px;">🧩 강자 분산서브</span> `;
+      if (isSneakingStrong) tagsHtml += `<span class="tac-tag tag-prep" style="font-size:10px; padding:1px 5px;">전주 강자 (총 ${(prevTotal/10000).toFixed(0)}만)</span> `;
+      else if (isStrongRival && item.isPrevSpreadSide) tagsHtml += `<span class="tac-tag tag-spread" style="font-size:10px; padding:1px 5px;">강자 분산서브</span> `;
       if (gObj) tagsHtml += gObj.tags.filter(t => t.key !== 'our').slice(0, 3).map(t => `<span class="tac-tag ${t.cls}" style="font-size:10px; padding:1px 5px;">${t.label}</span>`).join(' ');
-      if (otherZonesSum >= 100000) tagsHtml += ` <span class="tac-tag tag-spread" style="font-size:10px; padding:1px 5px;">🌐 타구역 ${otherZonesCnt}곳 (-${(otherZonesSum/10000).toFixed(1)}만)</span>`;
-      if (item.isScout) tagsHtml += ` <span class="tac-tag tag-scout" style="font-size:10px; padding:1px 5px;">👀 정찰</span>`;
-      if (rank5Score > 0 && item.rank >= 4 && item.rank <= 7 && Math.abs(item.score - rank5Score) <= rank5Score * 0.08) tagsHtml += ` <span class="tac-tag tag-allin" style="font-size:10px; padding:1px 5px;">⚔️ 5위권 접전</span>`;
+      if (otherZonesSum >= 100000) tagsHtml += ` <span class="tac-tag tag-spread" style="font-size:10px; padding:1px 5px;">타구역 ${otherZonesCnt}곳 (-${(otherZonesSum/10000).toFixed(1)}만)</span>`;
+      if (item.isScout) tagsHtml += ` <span class="tac-tag tag-scout" style="font-size:10px; padding:1px 5px;">정찰</span>`;
+      if (rank5Score > 0 && item.rank >= 4 && item.rank <= 7 && Math.abs(item.score - rank5Score) <= rank5Score * 0.08) tagsHtml += ` <span class="tac-tag tag-allin" style="font-size:10px; padding:1px 5px;">5위권 접전</span>`;
 
       const progAndPredBarHtml = buildGuildProgressAndPredHtml(item.score, prevTotal, otherZonesSum, otherZonesCnt, item.guildName);
       const prevColHtml = prevZoneRec
@@ -4771,11 +5184,12 @@
         if (sPart && sPart !== '+0' && rPart !== 'NEW') scoreDeltaHtml = `<div style="font-size:10.5px; font-weight:800; color:#4ade80;">${escHtml(sPart)} <span style="color:#64748b; font-weight:normal;">(${escHtml(tPart || '')})</span></div>`;
       }
 
-      return `<tr class="${rowClass}" style="${(isOurs || isSneakingStrong) ? '' : rowStyle}">
+      return `<tr class="${rowClass}" style="${(isDC || isOurs || isSneakingStrong) ? '' : rowStyle}">
         <td><span class="rank-badge ${rankBadgeCls}">${item.rank}위</span>${rankDeltaHtml}<div style="margin-top:4px;">${estRankHtml}</div></td>
         <td style="text-align:left; min-width:280px;">
           <div style="font-size:14.5px; color:${isOurs ? '#fde047' : (isSneakingStrong ? '#fde68a' : (isTop5 ? '#ffffff' : '#cbd5e1'))}; font-weight:900; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span>${isOurs ? '👑 ' : ''}${escHtml(item.guildName)}</span>
+            <span class="${isDC ? 'dc-guild-name' : ''}">${escHtml(item.guildName)}</span>
+            ${gObj && gObj.serverRank ? `<span class="srv-rank-chip ${gObj.serverRank <= 3 ? 'top3' : (gObj.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (gObj.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${gObj.serverRank}위</span>` : ''}
             ${isOurs ? '<span class="tac-tag tag-our" style="font-size:10px;">우리 길드</span>' : ''}
           </div>
           ${tagsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:3px; margin-top:4px;">${tagsHtml}</div>` : ''}
@@ -5226,7 +5640,7 @@
     if (currentGuildHubTab === 'strategy') renderGuildTargetPlanner();
   }
 
-  function buildCleanMemberOrderCopyText() {
+  function buildCleanMemberOrderCopyText(withAt = false) {
     const { zonePlanMap } = buildOptimalRosterPlan();
     const memberMap = new Map();
 
@@ -5234,7 +5648,7 @@
       const zp = zonePlanMap[zk];
       if (!zp || !Array.isArray(zp.members)) return;
       zp.members.forEach(m => {
-        if (copyExcludeCommitted && m.isManual) return; // 이미 때린(기투입) 타수/인원 제외
+        if (copyExcludeCommitted && m.isManual) return;
         if (!m.hits || m.hits <= 0) return;
         if (!memberMap.has(m.nick)) {
           memberMap.set(m.nick, { nick: m.nick, hitScore: getRosterHitScore(m.nick), zones: {} });
@@ -5252,25 +5666,26 @@
     const headerTag = copyExcludeCommitted ? '미완료 인원' : '전체 인원';
     const lines = [`[${OUR_GUILD_SHORT} 쟁탈전 오더 - ${headerTag}]`];
     sorted.forEach((m, idx) => {
-      // 구역 순서: 빙하 -> 불꽃 -> 천상 -> 절대 -> 초원 -> 암흑 차례대로
       const zParts = ZONE_KEYS
         .filter(zk => (m.zones[zk] || 0) > 0)
         .map(zk => `${ZONE_CONFIG[zk].name} ${m.zones[zk]}타`);
       if (zParts.length > 0) {
-        lines.push(`${idx + 1}. ${m.nick}: ${zParts.join(' ')}`);
+        const dispNick = withAt ? `@${m.nick}` : m.nick;
+        lines.push(`${idx + 1}. ${dispNick}: ${zParts.join(' ')}`);
       }
     });
     return lines.join('\n');
   }
 
-  function copyUnifiedOrderText() {
-    const text = buildCleanMemberOrderCopyText();
+  function copyUnifiedOrderText(withAt = false) {
+    const text = buildCleanMemberOrderCopyText(withAt);
     if (!text) {
       showGuildToast('복사할 배정 인원이 없습니다. (이미 친 인원 제외 상태 확인)');
       return;
     }
+    const tagLbl = withAt ? '@태그 ' : '';
     navigator.clipboard.writeText(text).then(() => {
-      showGuildToast(copyExcludeCommitted ? '오더 복사 완료 (이미 친 인원 제외)' : '오더 복사 완료 (전체 포함)');
+      showGuildToast(copyExcludeCommitted ? `${tagLbl}오더 복사 완료 (이미 친 인원 제외)` : `${tagLbl}오더 복사 완료 (전체 포함)`);
     });
   }
 
@@ -5436,7 +5851,8 @@
               <span class="roster-switch-track"></span>
               <span>이미 친 인원 제외</span>
             </label>
-            <button type="button" onclick="copyUnifiedOrderText()" class="action-btn" style="background:#059669; padding:6px 10px; font-size:11.5px;">오더 복사</button>
+            <button type="button" onclick="copyUnifiedOrderText(false)" class="action-btn" style="background:#059669; padding:6px 10px; font-size:11.5px;">오더 복사</button>
+            <button type="button" onclick="copyUnifiedOrderText(true)" class="action-btn" style="background:#0284c7; padding:6px 10px; font-size:11.5px;">@오더 복사</button>
             <button type="button" onclick="clearAllOrderPlanned()" class="action-btn" style="background:#334155; padding:6px 9px; font-size:11.5px;">예정 초기화</button>
             <button type="button" onclick="clearOrderCustomTargets()" class="action-btn" style="background:#475569; padding:6px 9px; font-size:11.5px;">직접목표 비우기</button>
           </div>
@@ -5619,7 +6035,7 @@
     memberPowerStats.proj30Sum = enteredCnt > 0 ? Math.round((sum3x / enteredCnt) * Math.max(memberPowerStats.totalCnt, 30)) : 0;
 
     renderMemberTabView();
-    SheetLoader.start(`[${matched.nick}] 점수 시트 저장 중...`, 22, 78);
+    SheetLoader.start(`[${matched.nick}] 점수 시트 저장 중...`, 22, 78, "member_input");
     try {
       await fetch(MEMBER_WEBHOOK_URL, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -5627,7 +6043,7 @@
       });
       SheetLoader.step(78, `[${matched.nick}] 시트 반영 확인 중...`, 92);
       showGuildToast(`✅ [${matched.nick}] 1타 ${hitScore.toLocaleString()}점 (3타 ${(hitScore * 3).toLocaleString()}점) 저장 완료!`);
-      setTimeout(() => syncMemberPowerSheet(), 1200);
+      setTimeout(() => syncMemberPowerSheet(null, "member_input"), 1200);
     } catch (e) {
       SheetLoader.fail('시트 전송 중 오류 발생');
       showGuildToast('⚠️ 시트 전송 중 오류가 발생했습니다.');
@@ -5764,13 +6180,14 @@
     return isFriUrgent() ? "need_fri" : "mid_fresh";
   }
 
-  function copyMemTabOutdated() {
+  function copyMemTabOutdated(withAt = false) {
     const missing = [], stalePrev = [], needFri = [];
+    const fmt = (n) => withAt ? `@${n}` : n;
     (memberPowerStats.allRoster || []).forEach(m => {
       const c = getMemFreshCode(m);
-      if (c === "missing") missing.push(m.nick);
-      else if (c === "stale_prev") stalePrev.push(m.nick);
-      else if (c === "need_fri") needFri.push(m.nick);
+      if (c === "missing") missing.push(fmt(m.nick));
+      else if (c === "stale_prev") stalePrev.push(fmt(m.nick));
+      else if (c === "need_fri") needFri.push(fmt(m.nick));
     });
     const tot = missing.length + stalePrev.length + needFri.length;
     if (tot === 0) { showGuildToast("🎉 전원 최신 점수 갱신 완료!"); return; }
@@ -5779,13 +6196,13 @@
     if (missing.length > 0) lines.push(`▪ 미기입 (${missing.length}명): ${missing.join(", ")}`);
     if (stalePrev.length > 0) lines.push(`▪ 이번주 미갱신 (${stalePrev.length}명): ${stalePrev.join(", ")}`);
     if (needFri.length > 0) lines.push(`▪ 금요 재갱신 필요 (${needFri.length}명): ${needFri.join(", ")}`);
-    navigator.clipboard.writeText(lines.join("\n")).then(() => showGuildToast("📋 미갱신 전체 명단이 복사되었습니다!"));
+    navigator.clipboard.writeText(lines.join("\n")).then(() => showGuildToast(withAt ? "📋 @태그 미갱신 명단이 복사되었습니다!" : "📋 미갱신 전체 명단이 복사되었습니다!"));
   }
 
-  function copyMemTabMissing() {
-    const miss = (memberPowerStats.allRoster || []).filter(m => m.hitScore <= 0).map(m => m.nick);
+  function copyMemTabMissing(withAt = false) {
+    const miss = (memberPowerStats.allRoster || []).filter(m => m.hitScore <= 0).map(m => withAt ? `@${m.nick}` : m.nick);
     if (miss.length === 0) { showGuildToast('🎉 미기입 길드원이 없습니다!'); return; }
-    navigator.clipboard.writeText(`[${OUR_GUILD_SHORT} 쟁탈전 1타 점수 미기입 (${miss.length}명)]\n${miss.join(', ')}`).then(() => showGuildToast('📋 0점 미기입 명단이 복사되었습니다!'));
+    navigator.clipboard.writeText(`[${OUR_GUILD_SHORT} 쟁탈전 1타 점수 미기입 (${miss.length}명)]\n${miss.join(', ')}`).then(() => showGuildToast(withAt ? '📋 @태그 0점 미기입 명단이 복사되었습니다!' : '📋 0점 미기입 명단이 복사되었습니다!'));
   }
 
   function downloadMemTabCsv() {
@@ -5914,14 +6331,23 @@
           </div>
           <button type="button" onclick="submitMemTabScore()" class="action-btn" style="background:linear-gradient(135deg,#10b981,#059669); border:1px solid #34d399; padding:8px 15px; font-size:13px;">💾 등록 / 저장</button>
         </div>
+        <div id="mem_input_progress_wrap" class="sheet-progress-wrap ${(SheetLoader.active && SheetLoader.activeKey === 'member_input') ? 'show' : ''}" style="margin:10px 0 0;">
+          <div class="sheet-progress-top">
+            <span id="mem_input_progress_label">${escHtml(SheetLoader.label || '⏳ 시트 저장 중...')}</span>
+            <span id="mem_input_progress_pct" class="sheet-progress-pct">${Math.round(SheetLoader.pct || 0)}%</span>
+          </div>
+          <div class="sheet-progress-track"><div id="mem_input_progress_fill" class="sheet-progress-fill" style="width:${Math.round(SheetLoader.pct || 0)}%;"></div></div>
+        </div>
       </div>
 
       <div class="card" style="border-left:4px solid #f43f5e; padding:10px 14px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
           <strong style="font-size:13.5px; color:#fda4af;">🚨 미기입 · 미갱신 (${totalOutdated}명)</strong>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button type="button" onclick="copyMemTabOutdated()" class="action-btn" style="background:#b45309; padding:4px 8px; font-size:11px;">📋 미갱신 복사</button>
-            <button type="button" onclick="copyMemTabMissing()" class="action-btn" style="background:#334155; padding:4px 8px; font-size:11px;">📋 0점 복사</button>
+            <button type="button" onclick="copyMemTabOutdated(false)" class="action-btn" style="background:#b45309; padding:4px 8px; font-size:11px;">📋 미갱신 복사</button>
+            <button type="button" onclick="copyMemTabOutdated(true)" class="action-btn" style="background:#d97706; padding:4px 8px; font-size:11px;">📋 @미갱신 복사</button>
+            <button type="button" onclick="copyMemTabMissing(false)" class="action-btn" style="background:#334155; padding:4px 8px; font-size:11px;">📋 0점 복사</button>
+            <button type="button" onclick="copyMemTabMissing(true)" class="action-btn" style="background:#0284c7; padding:4px 8px; font-size:11px;">📋 @0점 복사</button>
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:4px;">${outdatedChips}</div>

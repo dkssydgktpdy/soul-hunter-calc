@@ -2506,6 +2506,81 @@
     };
   }
 
+  function evaluateCustomDeckLoadout(skillUids, heroUids, rawCtx) {
+    const ctx = { ...(rawCtx || getDeckResolvedContext()), isIdealMode: false };
+    const fullSkCat = getUnionCatalog('skill').map(u => ({ ...u, cleanName: ssGetCleanUnitName(u.name) }));
+    const fullHrCat = getUnionCatalog('hero').map(u => ({ ...u, cleanName: ssGetCleanUnitName(u.name) }));
+    const skById = new Map(fullSkCat.map(u => [u.uid, u]));
+    const hrById = new Map(fullHrCat.map(u => [u.uid, u]));
+
+    const resolveUnit = (uid, type, byId) => {
+      if (!uid) return null;
+      const base = byId.get(uid);
+      if (!base) return null;
+      const sp = (unionUserSpecs[type] || {})[uid];
+      const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
+      const awk = owned ? Math.min(3, Math.max(0, parseInt(sp.awk, 10) || 0)) : 0;
+      const brk = owned ? (awk > 0 ? 10 : Math.min(10, Math.max(0, parseInt(sp.brk, 10) || 0))) : 0;
+      return { ...base, owned, brk, awk, lv: owned ? calcAutoUnionLevel(brk, awk) : 20 };
+    };
+
+    const skills = Array.from({ length: ctx.slots.skill }, (_, i) => resolveUnit((skillUids || [])[i], 'skill', skById));
+    const heroes = Array.from({ length: ctx.slots.hero },  (_, i) => resolveUnit((heroUids || [])[i],  'hero',  hrById));
+    const filledSk = skills.filter(Boolean);
+    const filledHr = heroes.filter(Boolean);
+    if (!filledSk.length && !filledHr.length) {
+      return { hasInput: false, filledSkillCnt: 0, filledHeroCnt: 0, skills, heroes, stInfo: { map: { burn:[], shock:[], chaos:[] }, set: new Set() }, skillLog10: 0, heroLog10: 0, totalLog10: 0 };
+    }
+
+    const hasLv85AllStatus = (ctx.is4th && ctx.lv4 >= 85);
+    const stMap = { burn: [], shock: [], chaos: [] };
+    if (ctx.hasCurse) { stMap.burn.push('저주 룬'); stMap.shock.push('저주 룬'); stMap.chaos.push('저주 룬'); }
+    if (hasLv85AllStatus) {
+      const lv85Name = (ctx.job === 'reaper') ? '불멸의 일격' : '찰나의 집중 II';
+      stMap.burn.push(lv85Name); stMap.shock.push(lv85Name); stMap.chaos.push(lv85Name);
+    }
+    filledSk.forEach(s => getDeckUnitStatuses('skill', s.cleanName, s.awk).forEach(st => stMap[st].push(s.cleanName)));
+    filledHr.forEach(h => getDeckUnitStatuses('hero', h.cleanName, h.awk).forEach(st => stMap[st].push(h.cleanName)));
+    const stSet = new Set();
+    ['burn', 'shock', 'chaos'].forEach(k => { if (stMap[k].length) stSet.add(k); });
+
+    let bestMageMainUid = null;
+    if (ctx.job === 'mage') {
+      let bestP = 0;
+      filledSk.forEach(s => { const p = calcMageMainSkillPower(s, ctx).power; if (p > bestP) { bestP = p; bestMageMainUid = s.uid; } });
+    }
+    let bestLordMainUid = null;
+    if (ctx.job === 'lord') {
+      let bestP = 0;
+      filledHr.forEach(h => { const p = calcLordMainHeroPower(h, ctx).power; if (p > bestP) { bestP = p; bestLordMainUid = h.uid; } });
+    }
+
+    const mageMains = new Set(['블레이즈 이럽션','플라즈마 이럽션','어비스 이럽션','플레어 필라','볼트 스파이럴','블랙 베일','인페르노 크라운','썬더 익스큐션','암영참']);
+    const lordMains = new Set(['화련','청운','자월','칼리아','카이렌','모르반','레이나','일레나','묵영']);
+    const isElisiaFirst = (heroes[0]?.cleanName === '엘리시아');
+    const ctxForEval = isElisiaFirst ? ctx : { ...ctx, overgrowth: 'off' };
+
+    let skillLog10 = 0, heroLog10 = 0;
+    filledSk.forEach(s => {
+      if (ctx.job === 'mage' && mageMains.has(s.cleanName) && s.uid !== bestMageMainUid) return; // 중복 메인딜 버프 취급 방지
+      skillLog10 += Math.log10(Math.max(1, getDeckUnitRealMult(s, true, ctxForEval, stSet, filledHr, filledSk, bestMageMainUid, filledHr)));
+    });
+    filledHr.forEach(h => {
+      if (ctx.job === 'lord' && lordMains.has(h.cleanName) && h.uid !== bestLordMainUid) return; // 중복 메인딜 버프 취급 방지
+      heroLog10 += Math.log10(Math.max(1, getDeckUnitRealMult(h, false, ctxForEval, stSet, filledHr, filledSk, bestLordMainUid, filledHr)));
+    });
+
+    return {
+      hasInput: true,
+      filledSkillCnt: filledSk.length,
+      filledHeroCnt: filledHr.length,
+      skills, heroes,
+      stInfo: { map: stMap, set: stSet },
+      skillLog10, heroLog10,
+      totalLog10: skillLog10 + heroLog10
+    };
+  }
+
   function setDeckPref(key, val) { deckHelperPref[key] = val; saveDeckHelperPref(); renderDeckHelperAll(); }
   function toggleDeckIosBool(key, currentResolvedBool) {
     deckHelperPref[key] = currentResolvedBool ? 'off' : 'on';

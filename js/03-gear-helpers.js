@@ -308,7 +308,7 @@
     document.getElementById("floating_back_btn").style.display = "flex";
     document.getElementById("floating_guide_btn").style.display = "flex";
     document.getElementById("floating_back_text").innerText = "도우미 모음으로 돌아가기";
-    setFloatingGuideContext('rune', '룬 착용 도우미');
+    setFloatingGuideContext('rune', '룬 & 마법석 도우미');
 
     renderRuneHelperAccordions();
     calculateBestRuneLoadout();
@@ -961,6 +961,14 @@
       HELPER_DIFF_STATE.rune.diffs = {};
       if (window._latestBestRuneEval?.slots && typeof stageDiagState !== 'undefined') {
         stageDiagState.runes = { ...stageDiagState.runes, ...window._latestBestRuneEval.slots };
+        if (window._latestBestRuneEval.msSlots) {
+          const nextMs = {};
+          Object.keys(stageDiagState.runes).forEach(k => {
+            const m = window._latestBestRuneEval.msSlots[k];
+            nextMs[k] = m ? { id: m.id, tier: m.tier } : null;
+          });
+          stageDiagState.runeMs = nextMs;
+        }
       }
       calculateBestRuneLoadout();
     } else if (kind === 'connect') {
@@ -973,6 +981,7 @@
     } else if (kind === 'union') {
       HELPER_DIFF_STATE.union.prev = bm.snap;
       HELPER_DIFF_STATE.union.diffs = { skill: {}, hero: {} };
+      if (typeof syncRecUnionToDiagIfInputted === 'function') syncRecUnionToDiagIfInputted();
       calculateAndRenderUnionBoard();
     } else if (kind === 'mcard') {
       if (window._latestBestMcardEval?.cards && typeof stageDiagState !== 'undefined') {
@@ -983,6 +992,7 @@
       DECK_DIFF_STATE.prev = bm.snap;
       DECK_DIFF_STATE.diffs = {};
       persistPinnedLayout('deck', bm.snap);
+      if (typeof syncRecDeckToDiagIfInputted === 'function') syncRecDeckToDiagIfInputted();
       renderDeckHelperAll();
     }
 
@@ -1282,6 +1292,9 @@
   
     window._latestBestRuneEval = {
       log10: combinedLog10,
+      combinedLog10: combinedLog10,
+      hasMs: false,
+      msSlots: {},
       slots: {
         armor_top: finalArmor.slots[0]?.id || null,
         armor_mid: finalArmor.slots[1]?.id || null,

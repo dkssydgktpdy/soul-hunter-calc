@@ -323,10 +323,10 @@
       </ol>`
     },
     'rune': {
-      title: '🛡️ 룬 착용 도우미 v.2.0.0 사용법',
+      title: '룬 & 마법석 도우미 v.2.0.0 사용법',
       html: `<ol>
-        <li><strong>내 직업·주속성</strong> 및 캐릭터 스펙 조건(엘리시아/오버드라이브/솔라리스/출혈 등)을 설정하세요.</li>
-        <li><strong>[고대 / 영원 / 불멸]</strong> 탭에서 보유 중인 룬을 모두 클릭하면 최선의 10칸 배치와 동일 배율 대체 룬이 자동 계산됩니다.</li>
+        <li><strong>내 직업·주속성</strong> 및 캐릭터 스펙 조건(엘리시아/오버드라이브/솔라리스/출혈/마법석 조건 등)을 설정하세요.</li>
+        <li><strong>[고대 / 영원 / 불멸 룬]</strong>과 <strong>[마법석 64종]</strong>에서 보유 항목을 체크하면 10칸 룬+마법석 동시 최적 배치와 동일 배율 대체 룬이 자동 계산됩니다.</li>
       </ol>`
     }
   };
@@ -1457,6 +1457,7 @@
     }
 
     const runeCnt = ownedRunes.size;
+    const msCnt = (typeof msOwnedMap !== 'undefined' && msOwnedMap) ? Object.keys(msOwnedMap).length : 0;
     let coreCnt = 0;
     ownedCoresMap.forEach(v => coreCnt += v);
     let uSkillCnt = 0, uHeroCnt = 0;
@@ -1477,7 +1478,7 @@
           <span style="color:#c084fc; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openRuneHelperView();" style="background:#131d33; border:1.5px solid #f43f5e; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <div><div style="font-size:13px; font-weight:900; color:#ffe4e6;">🛡️ 보유 룬(고대·영원·불멸) 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">총 <strong style="color:#fde047;">${runeCnt}개</strong> 룬 보유 체크됨</div></div>
+          <div><div style="font-size:13px; font-weight:900; color:#ffe4e6;">보유 룬 · 마법석 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">룬 <strong style="color:#fde047;">${runeCnt}개</strong> · 마법석 <strong style="color:#c084fc;">${msCnt}종</strong> 보유 체크됨</div></div>
           <span style="color:#fb7185; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openDeepCalculator('tab-connect');" style="background:#131d33; border:1.5px solid #38bdf8; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
@@ -2391,7 +2392,7 @@
 
   function clearAllStageDiagInputs() {
     if (typeof stageDiagState === 'undefined' || typeof createDefaultStageDiagState !== 'function') return;
-    if (!confirm('진단실에 입력된 내 현재 세팅(룬 · 소울 · 1~4차 특성 · 몬스터 카드)을 모두 비우시겠습니까?\n(현재/목표 스테이지는 유지됩니다)')) return;
+    if (!confirm('진단실에 입력된 내 현재 세팅(룬·마법석 · 소울 · 1~4차 특성 · 몬스터 카드 · 스킬·영웅 · 유니온)을 모두 비우시겠습니까?\n(현재/목표 스테이지는 유지됩니다)')) return;
     const def = createDefaultStageDiagState();
     stageDiagState.runes = def.runes;
     stageDiagState.cores = def.cores;
@@ -2402,6 +2403,9 @@
     stageDiagState.trait3 = def.trait3;
     stageDiagState.trait4 = def.trait4;
     stageDiagState.mcards = def.mcards;
+    stageDiagState.runeMs = def.runeMs;
+    stageDiagState.deck = def.deck;
+    stageDiagState.union = def.union;
     if (typeof renderStageDiagAll === 'function') renderStageDiagAll();
     triggerAutoSave();
     showGlobalCopyToast('진단실 입력 전체 비우기 완료', '현재 장착 세팅 입력칸이 모두 초기화되었습니다.');

@@ -19,7 +19,7 @@
     { title:"[종합 공략] 캐릭터 성장 기초 (훈련 · 특성 CP · 속성 · 가호)", cat:"종합 공략", badge:"grade-eternal", keywords:"성장 공략 훈련 특성 CP 속성강화 가호 어빌리티 VIP 멤버십", action:()=>{ openEncyclopediaArticle('ency_growth_basic'); } },
     { title:"[종합 공략] 뉴비 초반 직업 · 블루다이아 · 픽업 기초", cat:"종합 공략", badge:"grade-ancient", keywords:"뉴비 초반 사신 직변 블루다이아 픽업 공용 직업 속성", action:()=>{ openEncyclopediaArticle('ency_newbie_start'); } },
     { title:"내 세팅 진단 & 스테이지 돌파 예측기 (1-1~1510-50)", cat:"진단 시뮬레이터", badge:"grade-eternal", keywords:"스테이지 보스 체력 방어력 돌파 몇배 세팅 비교 내세팅 고칠게 룬 소울 특성 예측", action:()=>{ openStageDiagView(); } },
-    { title:"🛡️ 룬 & 마법석 착용 도우미 v.1.5.1", cat:"🛠️ 세팅 도우미", badge:"grade-immortal", keywords:"룬 마법석 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
+    { title:"룬 & 마법석 도우미 v.2.0.0 (10칸 + 마법석 64종 통합)", cat:"🛠️ 세팅 도우미", badge:"grade-immortal", keywords:"룬 마법석 통합 도우미 64종 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
     { title:"🪐 소울커넥트 코어 선택 도우미 v.1.4.0", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"소울커넥트 코어 보석 하크확 하크피 도감 승급전 보스전 32P 28P", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-connect'); } },
     { title:"🏛️ 유니온 세팅 도우미 v.1.1.0 (스킬·영웅)", cat:"🛠️ 세팅 도우미", badge:"grade-unique", keywords:"유니온 스킬유니온 영웅유니온 특수슬롯 일반슬롯 보라칸 500점 2000점 시너지", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-union'); } },
     { title:"🌟 1차 전직 특성 자동 추천 도우미 (Lv.1~150)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"1차 전직 특성 도우미 강화강타 각성기봉인 강타타수감소 버프효과", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(1); } },
@@ -343,7 +343,7 @@
   function createDefaultStageDiagState() {
     return {
       curC: 800, curS: 1, tarC: 850, tarS: 1,
-      activeTab: 'rune',      // 'rune' | 'core' | 'trait'
+      activeTab: 'rune',      // 'rune' | 'core' | 'trait' | 'mcard' | 'deck' | 'union'
       activeTraitStep: 2,     // 1 | 2 | 3 | 4
       activeTrait2Sub: 'mark',// 'mark' | 'crit'
       runes: {
@@ -351,28 +351,47 @@
         ring: null, neck: null, emblem: null,
         weap_1: null, weap_2: null, weap_3: null
       },
-      cores: [null, null, null, null, null, null], // { tier, coreId }
-      trait1: [null, null, null, null, null],      // trait id
+      runeMs: {
+        armor_top: null, armor_mid: null, armor_bot: null, abyss: null,
+        ring: null, neck: null, emblem: null,
+        weap_1: null, weap_2: null, weap_3: null
+      },
+      cores: [null, null, null, null, null, null],
+      trait1: [null, null, null, null, null],
       trait2Initialized: false,
       trait2: {
         markRoot: 0, critRoot: 0,
         mark: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] },
         crit: { r1:[0,0,0,0,0,0], r2:new Array(18).fill(0), r3:[0,0,0,0,0,0], r4:[0,0,0,0] }
       },
-      trait3Elem: null,                                        // 'fire' | 'light' | 'dark' | null (3차 속성 버프)
-      trait3: [null, null, null, null, null, null, null],      // 0 | 1 | 2 (Lv.0~60)
-      trait4: [null, null, null, null, null],       // { skill, linkId } | { linkId }
-      mcards: [null, null, null] // { cardId, syns: [] }
+      trait3Elem: null,
+      trait3: [null, null, null, null, null, null, null],
+      trait4: [null, null, null, null, null],
+      mcards: [null, null, null],
+      deck: {
+        skills: [null, null, null, null, null, null, null],
+        heroes: [null, null, null, null, null, null]
+      },
+      union: {
+        activeType: 'skill',
+        skill: Array.from({ length: 5 }, () => [null, null, null, null, null]),
+        hero:  Array.from({ length: 5 }, () => [null, null, null, null, null])
+      }
     };
   }
 
   function mergeDefaultStageDiagState(saved) {
     const def = createDefaultStageDiagState();
     if (!saved || typeof saved !== 'object') return def;
+    const norm5x5 = (mat) => Array.from({ length: 5 }, (_, r) => {
+      const row = Array.isArray(mat?.[r]) ? mat[r] : [];
+      return Array.from({ length: 5 }, (__, c) => row[c] || null);
+    });
     return {
       ...def, ...saved,
-      runes: { ...def.runes, ...(saved.runes || {}) },
-      cores: Array.isArray(saved.cores) ? saved.cores.slice(0, 6).concat(Array(6).fill(null)).slice(0, 6) : def.cores,
+      runes:  { ...def.runes,  ...(saved.runes  || {}) },
+      runeMs: { ...def.runeMs, ...(saved.runeMs || {}) },
+      cores:  Array.isArray(saved.cores)  ? saved.cores.slice(0, 6).concat(Array(6).fill(null)).slice(0, 6) : def.cores,
       trait1: Array.isArray(saved.trait1) ? saved.trait1.slice(0, 5).concat(Array(5).fill(null)).slice(0, 5) : def.trait1,
       trait2: saved.trait2 ? {
         markRoot: saved.trait2.markRoot || 0,
@@ -393,7 +412,16 @@
       trait3Elem: ['fire', 'light', 'dark'].includes(saved.trait3Elem) ? saved.trait3Elem : null,
       trait3: Array.isArray(saved.trait3) ? saved.trait3.slice(0, 7).concat(Array(7).fill(null)).slice(0, 7) : def.trait3,
       trait4: Array.isArray(saved.trait4) ? saved.trait4.slice(0, 5).concat(Array(5).fill(null)).slice(0, 5) : def.trait4,
-      mcards: Array.isArray(saved.mcards) ? saved.mcards.slice(0, 3).concat([null, null, null]).slice(0, 3) : def.mcards
+      mcards: Array.isArray(saved.mcards) ? saved.mcards.slice(0, 3).concat([null, null, null]).slice(0, 3) : def.mcards,
+      deck: {
+        skills: Array.isArray(saved.deck?.skills) ? saved.deck.skills.slice(0, 7).concat(Array(7).fill(null)).slice(0, 7) : def.deck.skills,
+        heroes: Array.isArray(saved.deck?.heroes) ? saved.deck.heroes.slice(0, 6).concat(Array(6).fill(null)).slice(0, 6) : def.deck.heroes
+      },
+      union: {
+        activeType: saved.union?.activeType === 'hero' ? 'hero' : 'skill',
+        skill: norm5x5(saved.union?.skill),
+        hero:  norm5x5(saved.union?.hero)
+      }
     };
   }
 
@@ -628,57 +656,79 @@
   };
 
   function evaluateUserCustomRunes() {
-    const s = stageDiagState.runes;
-    const byId = id => id ? (RUNE_DB.find(r => r.id === id) || null) : null;
-    const armorSlots = [byId(s.armor_top), byId(s.armor_mid), byId(s.armor_bot)];
-    const r = byId(s.ring), n = byId(s.neck), e = byId(s.emblem), a = byId(s.abyss);
-    const weapSlots = [byId(s.weap_1), byId(s.weap_2), byId(s.weap_3)];
-    const filledCnt = [...armorSlots, r, n, e, a, ...weapSlots].filter(Boolean).length;
-    if (filledCnt === 0) return { hasInput: false, log10: 0, filledCnt: 0 };
+    if (typeof evaluateFixedRunesAndMs === 'function') {
+      return evaluateFixedRunesAndMs(stageDiagState.runes || {}, stageDiagState.runeMs || {});
+    }
+    return { hasInput: false, hasMsInput: false, log10: 0, filledCnt: 0 };
+  }
 
-    const all7OtherEternal = [r, n, e, a, ...weapSlots].every(x => x && x.tier === 'eternal');
-    const armorMult = Math.max(1, evaluateArmorCombo(armorSlots, all7OtherEternal, getEmblemAmpTargetTier(e), getNeckJobDmgPct(n)));
+  function evaluateUserCustomDeck() {
+    if (typeof getDeckResolvedContext !== 'function' || typeof evaluateCustomDeckLoadout !== 'function' || typeof solveOptimalDeck !== 'function') {
+      return { hasInput: false, deltaLog: 0, userEval: { hasInput: false, totalLog10: 0 }, recEval: { totalLog10: 0, skills: [], heroes: [], ownedCnt: { skill: 0, hero: 0 } }, ctx: null };
+    }
+    const ctx = getDeckResolvedContext();
+    const userEval = evaluateCustomDeckLoadout(stageDiagState.deck?.skills || [], stageDiagState.deck?.heroes || [], ctx);
+    const recEval  = solveOptimalDeck(ctx, false, typeof DECK_DIFF_STATE !== 'undefined' ? DECK_DIFF_STATE.prev : null);
+    const hasRec   = (recEval.ownedCnt.skill > 0 || recEval.ownedCnt.hero > 0) && recEval.totalLog10 > 0;
+    const deltaLog = (userEval.hasInput && hasRec) ? (recEval.totalLog10 - userEval.totalLog10) : 0;
+    return { hasInput: userEval.hasInput, userEval, recEval, deltaLog, ctx };
+  }
 
-    const elisiaAwk = parseInt(document.getElementById('rune_elisia_awk')?.value ?? '-1', 10);
-    const overdriveAwk = parseInt(document.getElementById('rune_overdrive_awk')?.value ?? '-1', 10);
-    const hasSolaris9 = (document.getElementById('rune_cond_solaris9')?.value === '1');
-    const isGrad = hasSolaris9 && (overdriveAwk >= 3 || overdriveAwk > elisiaAwk);
+  function evaluateUserCustomUnionType(type) {
+    const milestone = UNION_STAGE_MILESTONES[currentUnionStageIdx] || UNION_STAGE_MILESTONES[0];
+    const unlockedRows = type === 'skill' ? milestone.skillRows : milestone.heroRows;
+    const mat = (stageDiagState.union && stageDiagState.union[type]) || Array.from({ length: 5 }, () => [null, null, null, null, null]);
+    const catMap = new Map(getUnionCatalog(type).map(u => [u.uid, u]));
+    const specs = (unionUserSpecs && unionUserSpecs[type]) || {};
 
-    let rMult = 1, nMult = 1;
-    if ((r && r.pairReq && (!n || n.id !== r.pairReq)) || (n && n.pairReq && (!r || r.id !== n.pairReq))) {
-      rMult = 1; nMult = 1;
-    } else {
-      if (r && (!r.elem || r.elem === currentRuneElem) && (!r.jobType || r.jobType === currentRuneJob)) {
-        if (r.id === 'ete_rg_gwaseong') rMult = (elisiaAwk < 0 || isGrad) ? 1 : (6600690 * (1 + elisiaAwk * 0.2));
-        else if (r.id === 'anc_rg_gwaseong') rMult = (elisiaAwk < 0 || isGrad) ? 1 : r.mult;
-        else rMult = Math.max(1, getEffectiveRuneValue(r, new Set()));
+    let filledCnt = 0, totalMult = 1;
+    const rowsData = [];
+    for (let r = 0; r < 5; r++) {
+      const unlocked = (r + 1) <= unlockedRows;
+      const rowUids = mat[r] || [null, null, null, null, null];
+      const resolveCell = (uid) => {
+        if (!uid) return null;
+        const base = catMap.get(uid);
+        if (!base) return null;
+        const sp = specs[uid];
+        const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
+        const awk = owned ? Math.min(3, Math.max(0, parseInt(sp.awk, 10) || 0)) : 0;
+        const brk = owned ? (awk > 0 ? 10 : Math.min(10, Math.max(0, parseInt(sp.brk, 10) || 0))) : 0;
+        const lv  = owned ? calcAutoUnionLevel(brk, awk) : 0;
+        const score = owned ? getUnionUnitScore(base.grade, lv, brk, awk) : 0;
+        return { ...base, owned, lv, brk, awk, score };
+      };
+      const normalSlots = [0, 1, 2, 3].map(c => resolveCell(rowUids[c]));
+      const specialSlot = resolveCell(rowUids[4]);
+      if (unlocked) {
+        filledCnt += normalSlots.filter(Boolean).length + (specialSlot ? 1 : 0);
       }
-      if (n && (!n.elem || n.elem === currentRuneElem) && (!n.jobType || n.jobType === currentRuneJob)) {
-        if (n.pairWithRing) nMult = (r && r.id === n.pairWithRing) ? n.pairMult : 1;
-        else nMult = Math.max(1, getEffectiveRuneValue(n, new Set()));
-      }
+      const normalSum = normalSlots.reduce((acc, u) => acc + (u ? u.score : 0), 0);
+      const specialScore = specialSlot ? specialSlot.score : 0;
+      const normalPct = unlocked ? getUnionNormalSynergyPct(normalSum) : 0;
+      const specialPct = unlocked ? getUnionSpecialSynergyPct(r + 1, specialScore) : 0;
+      const rowMult = (1 + normalPct / 100) * (1 + specialPct / 100);
+      if (unlocked) totalMult *= rowMult;
+      rowsData.push({ rowNum: r + 1, unlocked, normalSlots, specialSlot, normalSum, specialScore, normalPct, specialPct, rowMult });
     }
-    const accMult = Math.max(1, rMult * nMult);
+    return { hasInput: filledCnt > 0, filledCnt, unlockedRows, rowsData, totalMult, log10: Math.log10(Math.max(1, totalMult)) };
+  }
 
-    const hasBleed = (document.getElementById('rune_cond_bleed')?.value === '1');
-    const ancCnt = parseInt(document.getElementById('rune_ancient_abyss_cnt')?.value ?? '0', 10);
-    const isUsingTotem = weapSlots.some(w => w && w.id === 'imm_wp_totem');
-    let eMult = 1, aMult = 1;
-    if (e && (!e.jobType || e.jobType === currentRuneJob)) {
-      if (e.pairWithAbyss && a && a.id === e.pairWithAbyss) eMult = e.pairMult;
-      else if (e.id === 'imm_em_day') eMult = isUsingTotem ? 1 : (e.soloMult || 2500001);
-      else eMult = Math.max(1, getEffectiveRuneValue(e, new Set()));
-    }
-    if (a) {
-      if (a.pairWithEmblem && e && e.id === a.pairWithEmblem) aMult = a.pairMult;
-      else if (a.id === 'imm_ab_jeoju2') aMult = hasBleed ? a.mult : a.noBleedMult;
-      else if (a.id === 'imm_ab_simyeondolpa') aMult = ancCnt > 0 ? (1 + ancCnt * 300000) : 1;
-      else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
-    }
-    const embAbMult = Math.max(1, eMult * aMult);
-    const weapMult = Math.max(1, evaluateWeaponCombo(weapSlots, true));
-    const log10 = Math.log10(armorMult) + Math.log10(accMult) + Math.log10(embAbMult) + Math.log10(weapMult);
-    return { hasInput: true, log10, filledCnt, armorMult, accMult, embAbMult, weapMult };
+  function evaluateUserCustomUnion() {
+    const userSkill = evaluateUserCustomUnionType('skill');
+    const userHero  = evaluateUserCustomUnionType('hero');
+    const recSkill  = computeOptimalUnionForType('skill');
+    const recHero   = computeOptimalUnionForType('hero');
+    const recSkLog  = Math.log10(Math.max(1, recSkill.totalMult || 1));
+    const recHrLog  = Math.log10(Math.max(1, recHero.totalMult || 1));
+    const skillDeltaLog = (userSkill.hasInput && recSkLog > 0) ? (recSkLog - userSkill.log10) : 0;
+    const heroDeltaLog  = (userHero.hasInput  && recHrLog > 0) ? (recHrLog - userHero.log10)  : 0;
+    return {
+      hasInput: userSkill.hasInput || userHero.hasInput,
+      userSkill, userHero, recSkill, recHero,
+      skillDeltaLog, heroDeltaLog,
+      deltaLog: skillDeltaLog + heroDeltaLog
+    };
   }
 
   function evaluateUserCustomCores() {
@@ -735,23 +785,29 @@
   }
 
   function computeFullDiagnosisReport() {
-    const recRune = window._latestBestRuneEval || { log10: 0, slots: {} };
+    const recRune = window._latestBestRuneEval || { log10: 0, combinedLog10: 0, hasMs: false, slots: {}, msSlots: {} };
     const recCore = window._latestBestConnectEval || { log10: 0, slots: [] };
     const sim2 = simulate2ndJobTree(currentTrait2ndLv);
     const recT2Log = Math.log10(Math.max(1, sim2.totalMarkMult)) + Math.log10(Math.max(1, sim2.totalCritMult)) + Math.log10(Math.max(1, sim2.totalCurseMult));
 
     const userRune = evaluateUserCustomRunes();
     const userCore = evaluateUserCustomCores();
-    const userT2 = evaluateUserCustomTrait2();
+    const userT2   = evaluateUserCustomTrait2();
     const recMcard = window._latestBestMcardEval || { log10: 0, cards: [] };
     const userMcard = evaluateUserCustomMcards();
-    const mcardDeltaLog = (userMcard.hasInput && recMcard.log10 > 0) ? (recMcard.log10 - userMcard.log10) : 0;
+    const deckRep  = evaluateUserCustomDeck();
+    const unionRep = evaluateUserCustomUnion();
 
-    const runeDeltaLog = (userRune.hasInput && recRune.log10 > 0) ? (recRune.log10 - userRune.log10) : 0;
-    const coreDeltaLog = (userCore.hasInput && recCore.log10 > 0) ? (recCore.log10 - userCore.log10) : 0;
-    const t2DeltaLog   = userT2.hasInput ? (recT2Log - userT2.log10) : 0;
+    const useRuneMsCmp = Boolean(userRune.hasMsInput || (typeof isMsActiveNow === 'function' && isMsActiveNow() && recRune.hasMs));
+    const targetRecRuneLog = useRuneMsCmp ? (recRune.combinedLog10 ?? recRune.log10 ?? 0) : (recRune.log10 ?? 0);
+    const runeDeltaLog  = (userRune.hasInput  && targetRecRuneLog > 0) ? (targetRecRuneLog - userRune.log10) : 0;
+    const coreDeltaLog  = (userCore.hasInput  && recCore.log10 > 0)    ? (recCore.log10 - userCore.log10)    : 0;
+    const t2DeltaLog    = userT2.hasInput ? (recT2Log - userT2.log10) : 0;
+    const mcardDeltaLog = (userMcard.hasInput && recMcard.log10 > 0)   ? (recMcard.log10 - userMcard.log10)  : 0;
+    const deckDeltaLog  = deckRep.deltaLog  || 0;
+    const unionDeltaLog = unionRep.deltaLog || 0;
 
-    // 1차·3차·4차 불일치 검사 (현재 선택된 직업 데이터만 필터링 + 슈프림 4차는 스킬+링크 쌍으로 정밀 비교)
+    // 1차·3차·4차 불일치 검사
     const validT1JobIds = new Set((TRAIT_1ST_DB[guideJob] || []).map(t => t.id));
     const t1Filled = stageDiagState.trait1.filter(id => id && validT1JobIds.has(id));
     const recT1Ids = new Set(getRecommended1stTraits(guideJob, currentTrait1stLv, traitUseOvergrowth).activeTraits.map(t => t.id));
@@ -788,25 +844,31 @@
       }
     }
 
-    const totalGainLog = Math.max(0, runeDeltaLog) + Math.max(0, coreDeltaLog) + Math.max(0, t2DeltaLog) + Math.max(0, mcardDeltaLog);
+    const totalGainLog = Math.max(0, runeDeltaLog) + Math.max(0, coreDeltaLog) + Math.max(0, t2DeltaLog)
+      + Math.max(0, mcardDeltaLog) + Math.max(0, deckDeltaLog) + Math.max(0, unionDeltaLog);
+
     const changes = [];
-    if (runeDeltaLog > 0.002) changes.push({ key:'rune', label:'룬 10칸 세팅', deltaLog: runeDeltaLog, goto: () => { switchMainMode('helpers'); openRuneHelperView(); }, btnText:'룬 착용 도우미로 이동' });
-    if (coreDeltaLog > 0.002) changes.push({ key:'core', label:'소울커넥트 코어', deltaLog: coreDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-connect'); }, btnText:'소울커넥트 도우미로 이동' });
-    if (t2DeltaLog > 0.002)   changes.push({ key:'trait2', label:'2차 전직 특성', deltaLog: t2DeltaLog, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(2); }, btnText:'2차 특성 도우미로 이동' });
-    if (t1Diff)               changes.push({ key:'trait1', label:'1차 전직 특성', deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(1); }, btnText:'1차 특성 도우미로 이동' });
-    if (t3DiffCnt > 0)        changes.push({ key:'trait3', label: t3ElemDiff ? `3차 속성 버프·특화 (${t3DiffCnt}건 차이)` : `3차 특화 (${t3DiffCnt}줄 차이)`, deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(3); }, btnText:'3차 특화 도우미로 이동' });
-    if (t4Diff)               changes.push({ key:'trait4', label:'4차 소울 링크', deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(4); }, btnText:'4차 소울 링크 도우미로 이동' });
-    if (mcardDeltaLog > 0.002) changes.push({ key:'mcard', label:'몬스터 카드 3장', deltaLog: mcardDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-mcard'); }, btnText:'몬스터 카드 도우미로 이동' });
+    if (runeDeltaLog > 0.002)  changes.push({ key:'rune',   label: useRuneMsCmp ? '룬 · 마법석 10칸' : '룬 10칸 세팅', deltaLog: runeDeltaLog,  goto: () => { switchMainMode('helpers'); openRuneHelperView(); }, btnText:'룬 & 마법석 도우미로 이동' });
+    if (coreDeltaLog > 0.002)  changes.push({ key:'core',   label:'소울커넥트 코어', deltaLog: coreDeltaLog,  goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-connect'); }, btnText:'소울커넥트 도우미로 이동' });
+    if (t2DeltaLog > 0.002)    changes.push({ key:'trait2', label:'2차 전직 특성',   deltaLog: t2DeltaLog,    goto: () => { openTraitHelperFromHub(); changeTraitTabStep(2); }, btnText:'2차 특성 도우미로 이동' });
+    if (t1Diff)                changes.push({ key:'trait1', label:'1차 전직 특성',   deltaLog: null,          goto: () => { openTraitHelperFromHub(); changeTraitTabStep(1); }, btnText:'1차 특성 도우미로 이동' });
+    if (t3DiffCnt > 0)         changes.push({ key:'trait3', label: t3ElemDiff ? `3차 속성 버프·특화 (${t3DiffCnt}건)` : `3차 특화 (${t3DiffCnt}줄)`, deltaLog: null, goto: () => { openTraitHelperFromHub(); changeTraitTabStep(3); }, btnText:'3차 특화 도우미로 이동' });
+    if (t4Diff)                changes.push({ key:'trait4', label:'4차 소울 링크',   deltaLog: null,          goto: () => { openTraitHelperFromHub(); changeTraitTabStep(4); }, btnText:'4차 소울 링크 도우미로 이동' });
+    if (mcardDeltaLog > 0.002) changes.push({ key:'mcard',  label:'몬스터 카드 3장', deltaLog: mcardDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-mcard'); }, btnText:'몬스터 카드 도우미로 이동' });
+    if (deckDeltaLog > 0.002)  changes.push({ key:'deck',   label:'스킬 · 영웅 덱',  deltaLog: deckDeltaLog,  goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-deck'); }, btnText:'스킬·영웅 도우미로 이동' });
+    if (unionDeltaLog > 0.002) changes.push({ key:'union',  label:'유니온 배치',     deltaLog: unionDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-union'); }, btnText:'유니온 도우미로 이동' });
 
     return {
-      userRune, recRune, runeDeltaLog,
+      userRune, recRune, runeDeltaLog, useRuneMsCmp, targetRecRuneLog,
       userCore, recCore, coreDeltaLog,
       userT2, recT2Log, t2DeltaLog, sim2,
       t1Diff, t1FilledCnt: t1Filled.length,
       t3DiffCnt, t3FilledCnt, t3ElemDiff, recT3Elem,
       t4Diff, t4FilledCnt: t4Filled.length,
-      totalGainLog, changes,
-      userMcard, recMcard, mcardDeltaLog
+      userMcard, recMcard, mcardDeltaLog,
+      deckRep, deckDeltaLog,
+      unionRep, unionDeltaLog,
+      totalGainLog, changes
     };
   }
 
@@ -976,6 +1038,16 @@
     const rArr = rKeys.map(k => (st.runes && st.runes[k] && runeIdxMap.has(st.runes[k])) ? runeIdxMap.get(st.runes[k]) : -1);
     if (rArr.some(v => v >= 0)) out.rn = rArr;
 
+    if (st.runeMs && typeof MAGIC_STONE_DB !== 'undefined') {
+      const msIdxMap = new Map(MAGIC_STONE_DB.map((m, i) => [m.id, i]));
+      const tShort = { normal:'0', middle:'1', advanced:'2', unique:'3', legend:'4', mythic:'5', ancient:'6' };
+      const rmsArr = rKeys.map(k => {
+        const m = st.runeMs[k];
+        return (m && m.id && msIdxMap.has(m.id) && tShort[m.tier]) ? `${msIdxMap.get(m.id)}:${tShort[m.tier]}` : null;
+      });
+      if (rmsArr.some(Boolean)) out.rms = rmsArr;
+    }
+
     const tMap = { ancient:'a', mythic:'m', legend:'l', unique:'u', advanced:'d' };
     if (Array.isArray(st.cores) && st.cores.some(Boolean)) {
       out.cr = st.cores.slice(0, 6).map(x => x ? [tMap[x.tier] || 'a', x.coreId] : null);
@@ -989,6 +1061,18 @@
     if (Array.isArray(st.trait3) && st.trait3.some(v => v !== null && v !== undefined)) out.t3 = st.trait3.slice(0, 7);
     if (Array.isArray(st.trait4) && st.trait4.some(x => x && x.linkId)) out.t4 = st.trait4.slice(0, 5).map(x => x && x.linkId ? (x.skill ? [x.linkId, x.skill] : x.linkId) : null);
     if (Array.isArray(st.mcards) && st.mcards.some(x => x && x.cardId)) out.mc = st.mcards.slice(0, 3);
+
+    const shortSk = u => u ? String(u).replace(/^skill_/, '') : null;
+    const shortHr = u => u ? String(u).replace(/^hero_/, '')  : null;
+    if (st.deck && ((st.deck.skills || []).some(Boolean) || (st.deck.heroes || []).some(Boolean))) {
+      out.dk = { s: (st.deck.skills || []).slice(0, 7).map(shortSk), h: (st.deck.heroes || []).slice(0, 6).map(shortHr) };
+    }
+    if (st.union && ((st.union.skill || []).some(r => (r || []).some(Boolean)) || (st.union.hero || []).some(r => (r || []).some(Boolean)))) {
+      out.un = {
+        s: (st.union.skill || []).slice(0, 5).map(r => (r || []).slice(0, 5).map(shortSk)),
+        h: (st.union.hero  || []).slice(0, 5).map(r => (r || []).slice(0, 5).map(shortHr))
+      };
+    }
     return out;
   }
 
@@ -999,9 +1083,19 @@
       st.curC = dg.cs[0] || 800; st.curS = dg.cs[1] || 1;
       st.tarC = dg.cs[2] || 850; st.tarS = dg.cs[3] || 1;
     }
+    const rKeys = ['armor_top','armor_mid','armor_bot','abyss','ring','neck','emblem','weap_1','weap_2','weap_3'];
     if (Array.isArray(dg.rn)) {
-      const rKeys = ['armor_top','armor_mid','armor_bot','abyss','ring','neck','emblem','weap_1','weap_2','weap_3'];
       rKeys.forEach((k, i) => { const idx = dg.rn[i]; st.runes[k] = (idx >= 0 && RUNE_DB[idx]) ? RUNE_DB[idx].id : null; });
+    }
+    if (Array.isArray(dg.rms) && typeof MAGIC_STONE_DB !== 'undefined') {
+      const tRev = { '0':'normal', '1':'middle', '2':'advanced', '3':'unique', '4':'legend', '5':'mythic', '6':'ancient' };
+      rKeys.forEach((k, i) => {
+        const tok = dg.rms[i];
+        if (!tok) return;
+        const [iStr, tStr] = String(tok).split(':');
+        const m = MAGIC_STONE_DB[parseInt(iStr, 10)];
+        if (m && tRev[tStr]) st.runeMs[k] = { id: m.id, tier: tRev[tStr] };
+      });
     }
     if (Array.isArray(dg.cr)) {
       const tRev = { a:'ancient', m:'mythic', l:'legend', u:'unique', d:'advanced' };
@@ -1020,12 +1114,27 @@
     if (Array.isArray(dg.t3)) st.trait3 = dg.t3.slice(0, 7);
     if (Array.isArray(dg.t4)) st.trait4 = dg.t4.slice(0, 5).map(v => !v ? null : (Array.isArray(v) ? { linkId: v[0], skill: v[1] || null } : { linkId: v, skill: null }));
     if (Array.isArray(dg.mc)) st.mcards = dg.mc.slice(0, 3);
+    const fullSk = s => s ? (String(s).startsWith('skill_') ? s : `skill_${s}`) : null;
+    const fullHr = s => s ? (String(s).startsWith('hero_')  ? s : `hero_${s}`)  : null;
+    if (dg.dk) {
+      st.deck = {
+        skills: (dg.dk.s || []).slice(0, 7).map(fullSk),
+        heroes: (dg.dk.h || []).slice(0, 6).map(fullHr)
+      };
+    }
+    if (dg.un) {
+      st.union = {
+        activeType: 'skill',
+        skill: (dg.un.s || []).slice(0, 5).map(r => (r || []).slice(0, 5).map(fullSk)),
+        hero:  (dg.un.h || []).slice(0, 5).map(r => (r || []).slice(0, 5).map(fullHr))
+      };
+    }
     return mergeDefaultStageDiagState(st);
   }
 
   function switchStageDiagTab(tab) {
     stageDiagState.activeTab = tab;
-    ['rune', 'core', 'trait', 'mcard'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === tab));
+    ['rune', 'core', 'trait', 'mcard', 'deck', 'union'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === tab));
     renderStageDiagBody();
     triggerAutoSave();
   }
@@ -1037,7 +1146,7 @@
   }
 
   function renderStageDiagAll() {
-    ['rune', 'core', 'trait', 'mcard'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === stageDiagState.activeTab));
+    ['rune', 'core', 'trait', 'mcard', 'deck', 'union'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === stageDiagState.activeTab));
     renderStageDiagDashboard();
     renderStageDiagBody();
     updateStageDiagEntryBadge();
@@ -1081,13 +1190,15 @@
     const predCard = document.getElementById('diag_predict_result_card');
     if (predCard) {
       predCard.classList.toggle('has-change', rep.changes.length > 0);
-      const anyNumericInput = rep.userRune.hasInput || rep.userCore.hasInput || rep.userT2.hasInput || rep.userMcard.hasInput;
+      const anyNumericInput = rep.userRune.hasInput || rep.userCore.hasInput || rep.userT2.hasInput || rep.userMcard.hasInput || rep.deckRep.hasInput || rep.unionRep.hasInput;
       const pred = predictStageFromDeltaLog10(curC, curS, rep.totalGainLog);
       const predDef = getStageMonsterDef(pred.c, pred.s);
       const defDiff = predDef - curDef;
 
       let breakdownLines = [];
-      if (rep.userRune.hasInput) breakdownLines.push(`• 룬 10칸: <strong style="color:${rep.runeDeltaLog>0.002?'#fde047':'#34d399'};">${rep.runeDeltaLog>0.002 ? formatDeltaMultiplierText(rep.runeDeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
+      if (rep.deckRep.hasInput)  breakdownLines.push(`• 스킬 · 영웅: <strong style="color:${rep.deckDeltaLog>0.002?'#fde047':'#34d399'};">${rep.deckDeltaLog>0.002 ? formatDeltaMultiplierText(rep.deckDeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
+      if (rep.unionRep.hasInput) breakdownLines.push(`• 유니온 배치: <strong style="color:${rep.unionDeltaLog>0.002?'#fde047':'#34d399'};">${rep.unionDeltaLog>0.002 ? formatDeltaMultiplierText(rep.unionDeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
+      if (rep.userRune.hasInput) breakdownLines.push(`• ${rep.useRuneMsCmp ? '룬 · 마법석 10칸' : '룬 10칸'}: <strong style="color:${rep.runeDeltaLog>0.002?'#fde047':'#34d399'};">${rep.runeDeltaLog>0.002 ? formatDeltaMultiplierText(rep.runeDeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
       if (rep.userCore.hasInput) breakdownLines.push(`• 소울 6칸: <strong style="color:${rep.coreDeltaLog>0.002?'#fde047':'#34d399'};">${rep.coreDeltaLog>0.002 ? formatDeltaMultiplierText(rep.coreDeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
       if (rep.userT2.hasInput)   breakdownLines.push(`• 2차 특성: <strong style="color:${rep.t2DeltaLog>0.002?'#fde047':'#34d399'};">${rep.t2DeltaLog>0.002 ? formatDeltaMultiplierText(rep.t2DeltaLog) + ' 상승' : '현재 추천과 동일(최적)'}</strong>`);
       if (rep.t1Diff || rep.t3DiffCnt > 0 || rep.t4Diff) {
@@ -1100,7 +1211,7 @@
         ? `<div>
             <div style="font-size:12px; font-weight:800; color:#6ee7b7;">추천 세팅으로 변경 시 예상 도달 스테이지</div>
             <div style="font-size:21px; font-weight:900; color:#94a3b8; margin:8px 0;">아래에서 현재 착용 세팅을 입력하세요</div>
-            <div style="font-size:12px; color:#cbd5e1; line-height:1.6;">아래 스위치에서 <strong>내 현재 룬 / 소울 / 2차 특성</strong>을 입력하면, 시뮬레이터 추천 세팅 대비 <strong>몇 배 강해지고 몇 스테이지까지 뚫을 수 있는지</strong> 즉시 계산됩니다.</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.6;">아래 스위치에서 <strong>내 현재 룬·마법석 / 소울 / 특성 / 몬카 / 스킬·영웅 / 유니온</strong>을 입력하면, 시뮬레이터 추천 세팅 대비 <strong>몇 배 강해지고 몇 스테이지까지 뚫을 수 있는지</strong> 즉시 계산됩니다.</div>
           </div>`
         : `<div>
             <div style="font-size:12px; font-weight:800; color:#6ee7b7;">추천 세팅 변경 시 총 상승 배율 &amp; 예상 도달</div>
@@ -1132,12 +1243,14 @@
     const anyTraitDiff = rep.t2DeltaLog > 0.002 || rep.t1Diff || rep.t3DiffCnt > 0 || rep.t4Diff;
     setTabBadge('diag_tab_badge_trait', anyTraitIn, anyTraitDiff);
     setTabBadge('diag_tab_badge_mcard', rep.userMcard.hasInput, rep.mcardDeltaLog > 0.002);
+    setTabBadge('diag_tab_badge_deck',  rep.deckRep.hasInput,  rep.deckDeltaLog  > 0.002);
+    setTabBadge('diag_tab_badge_union', rep.unionRep.hasInput, rep.unionDeltaLog > 0.002);
 
     // 종합 변경사항 감지 & 도우미 유도 배너
     const alertWrap = document.getElementById('diag_master_alert_wrap');
     if (alertWrap) {
       if (rep.changes.length === 0) {
-        alertWrap.innerHTML = anyTraitIn || rep.userRune.hasInput || rep.userCore.hasInput || rep.userMcard.hasInput
+        alertWrap.innerHTML = anyTraitIn || rep.userRune.hasInput || rep.userCore.hasInput || rep.userMcard.hasInput || rep.deckRep.hasInput || rep.unionRep.hasInput
           ? `<div class="diag-alert-banner all-good"><strong style="font-size:13.5px; color:#6ee7b7;">입력하신 모든 항목이 현재 시뮬레이터 추천 세팅과 일치합니다.</strong></div>`
           : '';
       } else {
@@ -1157,9 +1270,31 @@
     }
   }
 
+  function syncRecDeckToDiagIfInputted() {
+    if (!stageDiagState?.deck) return;
+    if (!(stageDiagState.deck.skills || []).some(Boolean) && !(stageDiagState.deck.heroes || []).some(Boolean)) return;
+    copyRecDeckToDiag(true);
+  }
+
+  function syncRecUnionToDiagIfInputted() {
+    if (!stageDiagState?.union) return;
+    const hasSk = (stageDiagState.union.skill || []).some(r => (r || []).some(Boolean));
+    const hasHr = (stageDiagState.union.hero  || []).some(r => (r || []).some(Boolean));
+    if (hasSk) copyRecUnionToDiag('skill', true);
+    if (hasHr) copyRecUnionToDiag('hero', true);
+  }
+
   function applyAllRecommendationsToDiag() {
     if (window._latestBestRuneEval?.slots && Object.values(stageDiagState.runes || {}).some(Boolean)) {
       stageDiagState.runes = { ...stageDiagState.runes, ...window._latestBestRuneEval.slots };
+      if (window._latestBestRuneEval.msSlots) {
+        const nextMs = {};
+        Object.keys(stageDiagState.runes).forEach(k => {
+          const m = window._latestBestRuneEval.msSlots[k];
+          nextMs[k] = m ? { id: m.id, tier: m.tier } : null;
+        });
+        stageDiagState.runeMs = nextMs;
+      }
       pinHelperBenchmark('rune', true);
     }
     if (window._latestBestConnectEval?.slots && (stageDiagState.cores || []).some(Boolean)) {
@@ -1173,6 +1308,14 @@
     if (window._latestBestMcardEval?.cards && (stageDiagState.mcards || []).some(x => x && x.cardId)) {
       stageDiagState.mcards = [0, 1, 2].map(i => window._latestBestMcardEval.cards[i] ? { cardId: window._latestBestMcardEval.cards[i].cardId, syns: [...window._latestBestMcardEval.cards[i].syns] } : null);
       pinHelperBenchmark('mcard', true);
+    }
+    if ((stageDiagState.deck?.skills || []).some(Boolean) || (stageDiagState.deck?.heroes || []).some(Boolean)) {
+      syncRecDeckToDiagIfInputted();
+      pinHelperBenchmark('deck', true);
+    }
+    if ((stageDiagState.union?.skill || []).some(r => (r || []).some(Boolean)) || (stageDiagState.union?.hero || []).some(r => (r || []).some(Boolean))) {
+      syncRecUnionToDiagIfInputted();
+      pinHelperBenchmark('union', true);
     }
     renderStageDiagAll();
     updateStageDiagEntryBadge();
@@ -1188,17 +1331,26 @@
 
   // ---- D. 하단 3대 스위치 탭 렌더링 (룬 / 소울 / 1~4차 특성) ----
   function copyRecRunesToDiag() {
-    const rec = window._latestBestRuneEval?.slots;
-    if (!rec || !Object.values(rec).some(Boolean)) {
-      alert('먼저 [룬 착용 도우미]에서 보유 중인 룬을 선택해 주세요.');
+    const rec = window._latestBestRuneEval;
+    if (!rec?.slots || !Object.values(rec.slots).some(Boolean)) {
+      alert('먼저 [룬 & 마법석 도우미]에서 보유 중인 룬을 선택해 주세요.');
       return;
     }
-    stageDiagState.runes = { ...stageDiagState.runes, ...rec };
+    stageDiagState.runes = { ...stageDiagState.runes, ...rec.slots };
+    const nextMs = createDefaultStageDiagState().runeMs;
+    if (rec.msSlots) {
+      Object.keys(nextMs).forEach(k => {
+        const m = rec.msSlots[k];
+        nextMs[k] = m ? { id: m.id, tier: m.tier } : null;
+      });
+    }
+    stageDiagState.runeMs = nextMs;
     renderStageDiagAll();
     triggerAutoSave();
   }
   function clearDiagRunes() {
-    stageDiagState.runes = createDefaultStageDiagState().runes;
+    stageDiagState.runes  = createDefaultStageDiagState().runes;
+    stageDiagState.runeMs = createDefaultStageDiagState().runeMs;
     renderStageDiagAll();
     triggerAutoSave();
   }
@@ -1273,8 +1425,11 @@
 
     // 1. 내 현재 룬 (10칸)
     if (stageDiagState.activeTab === 'mcard') { renderStageDiagMcardTab(body, rep); return; }
+    if (stageDiagState.activeTab === 'deck')  { renderStageDiagDeckTab(body, rep);  return; }
+    if (stageDiagState.activeTab === 'union') { renderStageDiagUnionTab(body, rep); return; }
     if (stageDiagState.activeTab === 'rune') {
-      const recSlots = rep.recRune.slots || {};
+      const recSlots   = rep.recRune.slots || {};
+      const recMsSlots = rep.recRune.msSlots || {};
       const recArmorSet = new Set([recSlots.armor_top, recSlots.armor_mid, recSlots.armor_bot].filter(Boolean));
       const recWeapSet  = new Set([recSlots.weap_1, recSlots.weap_2, recSlots.weap_3].filter(Boolean));
       const isRuneDifferent = rep.runeDeltaLog > 0.002;
@@ -1282,13 +1437,21 @@
       const mkRuneSlot = (slotKey, partKey, label) => {
         const rid = stageDiagState.runes[slotKey];
         const r = rid ? RUNE_DB.find(x => x.id === rid) : null;
-        let isMis = false;
+        const curMs = (r && r.tier === 'immortal') ? (stageDiagState.runeMs?.[slotKey] || null) : null;
+        const msObj = (curMs && typeof MS_BY_ID !== 'undefined') ? MS_BY_ID.get(curMs.id) : null;
+        const recMs = recMsSlots[slotKey] || null;
+        const recMsObj = (recMs && typeof MS_BY_ID !== 'undefined') ? MS_BY_ID.get(recMs.id) : null;
+
+        let isRuneMis = false;
         if (rep.userRune.hasInput && isRuneDifferent && recSlots[slotKey]) {
-          if (partKey === 'armor' && (!r || !r.slotPos)) isMis = !recArmorSet.has(rid);
-          else if (partKey === 'weapon') isMis = !recWeapSet.has(rid);
-          else isMis = (recSlots[slotKey] !== rid);
+          if (partKey === 'armor' && (!r || !r.slotPos)) isRuneMis = !recArmorSet.has(rid);
+          else if (partKey === 'weapon') isRuneMis = !recWeapSet.has(rid);
+          else isRuneMis = (recSlots[slotKey] !== rid);
         }
+        const isMsMis = Boolean(rep.userRune.hasInput && isRuneDifferent && rep.useRuneMsCmp && !isRuneMis && recMs && (!curMs || curMs.id !== recMs.id || curMs.tier !== recMs.tier));
+        const isMis = isRuneMis || isMsMis;
         const recName = recSlots[slotKey] ? RUNE_DB.find(x => x.id === recSlots[slotKey])?.name : '';
+
         if (!r) {
           return `<div class="rune-slot-block diag-slot-clickable ${isMis?'diag-slot-mismatch':''}" onclick="openDiagRunePicker('${slotKey}','${partKey}','${label}')">
             <div class="rune-slot-part-tag"><span>${label}</span><span style="color:#38bdf8;">클릭 선택</span></div>
@@ -1296,26 +1459,38 @@
             <div class="rune-slot-stat" style="color:#475569;">${isMis && recName ? `추천: ${recName}` : '-'}</div>
           </div>`;
         }
+
+        let msPillHtml = '';
+        if (r.tier === 'immortal') {
+          if (msObj && curMs) {
+            const tm = MS_TIER_META[curMs.tier] || MS_TIER_META.unique;
+            msPillHtml = `<div class="diag-ms-mini-pill mst-${curMs.tier} ${isMsMis ? 'is-ms-diff' : ''}">◆ ${tm.kr} ${msObj.name}${isMsMis && recMsObj ? ` ➔ ${MS_TIER_META[recMs.tier]?.short || ''}:${recMsObj.name}` : ''}</div>`;
+          } else {
+            msPillHtml = `<div class="diag-ms-mini-pill is-empty-ms ${isMsMis ? 'is-ms-diff' : ''}">${isMsMis && recMsObj ? `추천 마법석: ${MS_TIER_META[recMs.tier]?.kr || ''} ${recMsObj.name}` : '+ 마법석 미장착'}</div>`;
+          }
+        }
+
         return `<div class="rune-slot-block tier-${r.tier} diag-slot-clickable ${isMis?'diag-slot-mismatch':''}" onclick="openDiagRunePicker('${slotKey}','${partKey}','${label}')">
           <div class="rune-slot-part-tag"><span>${label}</span><span class="grade-badge ${getRuneTierBadgeClass(r.tier)}" style="font-size:9.5px; padding:1px 5px;">${getRuneTierKr(r.tier)}</span></div>
           <div class="rune-slot-name">${r.name}</div>
-          <div class="rune-slot-stat">${isMis && recName ? `<span style="color:#fda4af;">추천: ${recName}</span>` : r.desc.split(/\s*\(/)[0]}</div>
+          <div class="rune-slot-stat">${isRuneMis && recName ? `<span style="color:#fda4af;">추천: ${recName}</span>` : r.desc.split(/\s*\(/)[0]}</div>
+          ${msPillHtml}
         </div>`;
       };
 
       const statusBanner = !rep.userRune.hasInput
         ? `<div style="background:#0f172a; border:1px dashed #475569; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">각 부위 슬롯을 클릭해 현재 인게임에서 착용 중인 룬을 선택하거나, 우측 상단 <strong>[추천 세팅 그대로 복사]</strong> 후 다르게 낀 1~2칸만 바꿔보세요.</div>`
-        : (rep.recRune.log10 <= 0
-          ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13px;">아직 [룬 착용 도우미]에 보유 중인 룬이 선택되어 있지 않습니다.</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 룬을 먼저 체크해야 추천 세팅과 배율 비교가 가능합니다.</div></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openRuneHelperView();">보유 룬 체크하러 가기 ➔</button></div>`
+        : (rep.targetRecRuneLog <= 0
+          ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13px;">아직 [룬 &amp; 마법석 도우미]에 보유 중인 룬이 선택되어 있지 않습니다.</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 룬을 먼저 체크해야 추천 세팅과 배율 비교가 가능합니다.</div></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openRuneHelperView();">보유 룬 체크하러 가기 ➔</button></div>`
           : (rep.runeDeltaLog > 0.002
-            ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">룬 추천 변경사항 발생 — 추천 룬으로 변경 시 ${formatDeltaMultiplierText(rep.runeDeltaLog)} 강해집니다!</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">빨간 테두리 슬롯이 현재 추천 세팅과 다른 부위입니다.</div></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openRuneHelperView();">룬 착용 도우미에서 상세 보기 ➔</button></div>`
+            ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">룬 추천 변경사항 발생 — 추천 룬으로 변경 시 ${formatDeltaMultiplierText(rep.runeDeltaLog)} 강해집니다!</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">빨간 테두리 슬롯이 현재 추천 세팅과 다른 부위입니다.</div></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openRuneHelperView();">룬 &amp; 마법석 도우미에서 상세 보기 ➔</button></div>`
             : (rep.runeDeltaLog < -0.002
-              ? `<div class="diag-alert-banner" style="border-color:#38bdf8; border-left-color:#38bdf8;"><div><strong style="color:#7dd3fc; font-size:13px;">현재 장착 룬이 [룬 착용 도우미]에 체크된 보유 룬 추천보다 높습니다.</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">착용 중인 상위 룬을 [룬 착용 도우미] 보유 목록에도 체크해 주세요.</div></div><button type="button" class="diag-goto-btn" style="background:#0284c7; border-color:#7dd3fc;" onclick="switchMainMode('helpers'); openRuneHelperView();">보유 룬 확인 ➔</button></div>`
+              ? `<div class="diag-alert-banner" style="border-color:#38bdf8; border-left-color:#38bdf8;"><div><strong style="color:#7dd3fc; font-size:13px;">현재 장착 룬이 [룬 &amp; 마법석 도우미]에 체크된 보유 룬 추천보다 높습니다.</strong><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">착용 중인 상위 룬을 [룬 &amp; 마법석 도우미] 보유 목록에도 체크해 주세요.</div></div><button type="button" class="diag-goto-btn" style="background:#0284c7; border-color:#7dd3fc;" onclick="switchMainMode('helpers'); openRuneHelperView();">보유 룬 확인 ➔</button></div>`
               : `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">현재 장착 중인 룬 세팅이 보유 룬 기준 최고 배율(최적)입니다.</strong></div>`)));
 
       body.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-size:13px; color:#cbd5e1; font-weight:700;">슬롯 클릭 시 해당 부위 룬 목록 + 검색창이 열립니다.</span>
+          <span style="font-size:13px; color:#cbd5e1; font-weight:700;">슬롯 클릭 시 해당 부위 룬 + (불멸 룬은 마법석까지) 선택창이 열립니다.</span>
           <div style="display:flex; gap:6px;">
             <button type="button" onclick="copyRecRunesToDiag()" style="background:#0284c7; border:1px solid #7dd3fc; color:#fff; padding:6px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">추천 세팅 그대로 복사</button>
             <button type="button" onclick="clearDiagRunes()" style="background:#1e293b; border:1px solid #475569; color:#fca5a5; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">비우기</button>
@@ -1793,15 +1968,41 @@
   }
 
   function openDiagRunePicker(slotKey, partKey, label) {
-    diagPickerCtx = { type: 'rune', slotKey, partKey, tierFilter: 'all' };
-    document.getElementById('diag_picker_title').innerText = `[${label}] 현재 장착 룬 선택`;
-    document.getElementById('diag_picker_subtitle').innerText = '검색창에 이름이나 옵션을 입력하거나 등급 필터로 빠르게 찾으세요';
+    const curRid = stageDiagState.runes[slotKey] || null;
+    const curMs  = stageDiagState.runeMs?.[slotKey] ? { ...stageDiagState.runeMs[slotKey] } : null;
+    diagPickerCtx = { type: 'rune', slotKey, partKey, tierFilter: 'all', selectedRuneId: curRid, selectedMs: curMs };
+    document.getElementById('diag_picker_title').innerText = `[${label}] 현재 장착 룬 · 마법석 선택`;
+    document.getElementById('diag_picker_subtitle').innerText = '불멸 룬 선택 시 상단에서 장착 중인 마법석(전용·공용)과 등급도 함께 설정할 수 있습니다';
     const inp = document.getElementById('diag_picker_search_input');
     if (inp) inp.value = '';
     document.getElementById('diag_picker_search_wrap').style.display = 'block';
     renderDiagPickerList();
     document.getElementById('diag_picker_modal_overlay').style.display = 'flex';
     setTimeout(() => inp?.focus(), 60);
+  }
+
+  function pickDiagRuneMsOption(msId, tier) {
+    if (!diagPickerCtx || diagPickerCtx.type !== 'rune') return;
+    if (!msId || !tier || (diagPickerCtx.selectedMs && diagPickerCtx.selectedMs.id === msId && diagPickerCtx.selectedMs.tier === tier)) {
+      diagPickerCtx.selectedMs = null;
+    } else {
+      diagPickerCtx.selectedMs = { id: msId, tier };
+    }
+    renderDiagPickerList();
+  }
+
+  function applyDiagRuneAndMsPicker() {
+    if (!diagPickerCtx || diagPickerCtx.type !== 'rune') return;
+    const rid = diagPickerCtx.selectedRuneId || null;
+    const r = rid ? RUNE_DB.find(x => x.id === rid) : null;
+    stageDiagState.runes[diagPickerCtx.slotKey] = rid;
+    if (!stageDiagState.runeMs) stageDiagState.runeMs = createDefaultStageDiagState().runeMs;
+    stageDiagState.runeMs[diagPickerCtx.slotKey] = (r && r.tier === 'immortal' && diagPickerCtx.selectedMs)
+      ? { id: diagPickerCtx.selectedMs.id, tier: diagPickerCtx.selectedMs.tier }
+      : null;
+    closeDiagPickerModal();
+    renderStageDiagAll();
+    triggerAutoSave();
   }
 
   function openDiagCorePicker(slotIdx) {
@@ -1856,7 +2057,10 @@
     const wrapEl = document.getElementById('diag_picker_list_wrap');
     const q = (document.getElementById('diag_picker_search_input')?.value || '').trim().toLowerCase();
 
-    if (diagPickerCtx.type === 'mcard') { renderDiagMcardPickerList(ctrlEl, wrapEl, q); return; }
+   if (diagPickerCtx.type === 'mcard') { renderDiagMcardPickerList(ctrlEl, wrapEl, q); return; }
+    if (diagPickerCtx.type === 'deck')  { renderDiagDeckPickerList(ctrlEl, wrapEl, q);  return; }
+    if (diagPickerCtx.type === 'union') { renderDiagUnionPickerList(ctrlEl, wrapEl, q); return; }
+
     if (diagPickerCtx.type === 'rune') {
       const tiers = [
         { k:'all',      l:'전체 등급', cls:'' },
@@ -1864,7 +2068,41 @@
         { k:'eternal',  l:'영원',     cls:'diag-tier-pill-eternal' },
         { k:'ancient',  l:'고대',     cls:'diag-tier-pill-ancient' }
       ];
-      ctrlEl.innerHTML = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+      const selR = diagPickerCtx.selectedRuneId ? RUNE_DB.find(x => x.id === diagPickerCtx.selectedRuneId) : null;
+      let msBoxHtml = '';
+      if (selR && selR.tier === 'immortal' && typeof MAGIC_STONE_DB !== 'undefined') {
+        const ded = MS_BY_RUNE_ID.get(selR.id);
+        const commons = MAGIC_STONE_DB.filter(m => m.kind === 'common' && m.part === selR.part);
+        const msPool = [...(ded ? [ded] : []), ...commons];
+        const curMs = diagPickerCtx.selectedMs;
+        const rowsHtml = msPool.map(ms => {
+          const tList = ms.kind === 'common' ? MS_TIER_ORDER : ['unique', 'legend', 'mythic', 'ancient'];
+          const ownedT = (msOwnedMap || {})[ms.id] || '';
+          return `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; background:#131d33; border:1px solid #2d3b54; border-radius:8px; padding:6px 8px;">
+            <div style="font-size:11.5px; font-weight:800; color:#f8fafc;">${ms.name} ${ownedT ? `<span class="mini-tag" style="background:#059669; color:#fff;">보유:${MS_TIER_META[ownedT].kr}</span>` : ''}</div>
+            <div style="display:flex; gap:3px; flex-wrap:wrap;">
+              ${tList.map(t => {
+                const act = curMs && curMs.id === ms.id && curMs.tier === t;
+                return `<button type="button" class="ms-tier-btn mst-${t} ${act ? 'active' : ''}" onclick="pickDiagRuneMsOption('${ms.id}','${t}')" style="padding:3px 7px; font-size:10.5px;">${MS_TIER_META[t].kr}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('');
+
+        const curMsLabel = (curMs && MS_BY_ID.get(curMs.id)) ? `${MS_TIER_META[curMs.tier].kr} ${MS_BY_ID.get(curMs.id).name}` : '미장착';
+        msBoxHtml = `<div style="background:#0b1120; border:1.5px solid #a855f7; border-radius:10px; padding:9px 11px; margin-bottom:9px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+            <strong style="font-size:12px; color:#e9d5ff;">선택 불멸 룬: <span style="color:#fde047;">${selR.name}</span> · 마법석: <span style="color:#6ee7b7;">${curMsLabel}</span></strong>
+            <div style="display:flex; gap:5px;">
+              ${curMs ? `<button type="button" onclick="pickDiagRuneMsOption(null,null)" style="background:#1e293b; border:1px solid #64748b; color:#cbd5e1; padding:4px 8px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer;">마법석 해제</button>` : ''}
+              <button type="button" onclick="applyDiagRuneAndMsPicker()" style="background:linear-gradient(135deg,#059669,#047857); border:1px solid #6ee7b7; color:#fff; padding:4px 11px; border-radius:7px; font-size:11.5px; font-weight:900; cursor:pointer;">장착 적용 ✓</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px; max-height:145px; overflow-y:auto;">${rowsHtml}</div>
+        </div>`;
+      }
+
+      ctrlEl.innerHTML = `${msBoxHtml}<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
         <div class="radio-pill-group" style="flex:1;">${tiers.map(t => `<div class="radio-pill ${t.cls} ${diagPickerCtx.tierFilter===t.k?'selected':''}" onclick="diagPickerCtx.tierFilter='${t.k}'; renderDiagPickerList();" style="padding:6px; font-size:12px;">${t.l}</div>`).join('')}</div>
         <button type="button" onclick="pickDiagRune(null)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:6px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">장착 해제</button>
       </div>`;
@@ -1873,7 +2111,7 @@
         .sort((a, b) => (ownedRunes.has(b.id) ? 1 : 0) - (ownedRunes.has(a.id) ? 1 : 0));
 
       wrapEl.innerHTML = `<div class="item-compact-grid">${list.map(r => {
-        const isSel = stageDiagState.runes[diagPickerCtx.slotKey] === r.id;
+        const isSel = diagPickerCtx.selectedRuneId === r.id;
         const isOwned = ownedRunes.has(r.id);
         return `<div class="item-select-box diag-rune-card tier-${r.tier} ${isSel?'selected':''}" onclick="pickDiagRune('${r.id}')">
           <div class="item-box-badges">
@@ -1983,10 +2221,42 @@
 
   function pickDiagRune(runeId) {
     if (!diagPickerCtx) return;
-    stageDiagState.runes[diagPickerCtx.slotKey] = runeId;
-    closeDiagPickerModal();
-    renderStageDiagAll();
-    triggerAutoSave();
+    if (!runeId) {
+      stageDiagState.runes[diagPickerCtx.slotKey] = null;
+      if (stageDiagState.runeMs) stageDiagState.runeMs[diagPickerCtx.slotKey] = null;
+      closeDiagPickerModal();
+      renderStageDiagAll();
+      triggerAutoSave();
+      return;
+    }
+    const r = RUNE_DB.find(x => x.id === runeId);
+    if (!r || r.tier !== 'immortal' || typeof MAGIC_STONE_DB === 'undefined') {
+      stageDiagState.runes[diagPickerCtx.slotKey] = runeId;
+      if (stageDiagState.runeMs) stageDiagState.runeMs[diagPickerCtx.slotKey] = null;
+      closeDiagPickerModal();
+      renderStageDiagAll();
+      triggerAutoSave();
+      return;
+    }
+    // 불멸 룬 클릭 시: 같은 룬을 한 번 더 누르거나 마법석 선택 후 [장착 적용]
+    const prevRid = diagPickerCtx.selectedRuneId;
+    if (prevRid === runeId) {
+      applyDiagRuneAndMsPicker();
+      return;
+    }
+    diagPickerCtx.selectedRuneId = runeId;
+    // 이전 룬의 전용 마법석이었다면 새 룬에 맞게 초기화 (새 룬 전용 마법석을 보유 중이면 자동 프리필!)
+    const curMsObj = diagPickerCtx.selectedMs ? MS_BY_ID.get(diagPickerCtx.selectedMs.id) : null;
+    if (curMsObj && curMsObj.kind === 'ded' && curMsObj.runeId !== runeId) {
+      diagPickerCtx.selectedMs = null;
+    }
+    if (!diagPickerCtx.selectedMs && prevRid !== runeId) {
+      const ded = MS_BY_RUNE_ID.get(runeId);
+      if (ded && msOwnedMap && msOwnedMap[ded.id]) {
+        diagPickerCtx.selectedMs = { id: ded.id, tier: msOwnedMap[ded.id] };
+      }
+    }
+    renderDiagPickerList();
   }
   function pickDiagCore(coreId) {
     if (!diagPickerCtx) return;
@@ -2048,6 +2318,380 @@
     } else {
       renderDiagPickerList();
     }
+  }
+
+  // ---- F. 진단실 5번 탭: 내 현재 스킬 · 영웅 (3-3-1 + 2열) ----
+  function copyRecDeckToDiag(silent = false) {
+    const rep = evaluateUserCustomDeck();
+    const rec = rep.recEval;
+    if (!rec || (!rec.skills.some(Boolean) && !rec.heroes.some(Boolean))) {
+      if (!silent) alert('먼저 [스킬 & 영웅 도우미] 또는 [유니온 도우미]에서 보유 스킬·영웅을 등록해 주세요.');
+      return;
+    }
+    stageDiagState.deck = {
+      skills: Array.from({ length: 7 }, (_, i) => rec.skills[i]?.uid || null),
+      heroes: Array.from({ length: 6 }, (_, i) => rec.heroes[i]?.uid || null)
+    };
+    if (!silent) { renderStageDiagAll(); triggerAutoSave(); }
+  }
+
+  function clearDiagDeck() {
+    stageDiagState.deck = createDefaultStageDiagState().deck;
+    renderStageDiagAll();
+    triggerAutoSave();
+  }
+
+  function openDiagDeckPicker(unitType, slotIdx) {
+    const tpKr = unitType === 'skill' ? '스킬' : '영웅';
+    diagPickerCtx = { type: 'deck', unitType, slotIdx, gradeFilter: 'all' };
+    document.getElementById('diag_picker_title').innerText = `[${tpKr} ${slotIdx + 1}번 슬롯] 현재 장착 ${tpKr} 선택`;
+    document.getElementById('diag_picker_subtitle').innerText = '유니온·인벤토리의 돌파·각성 스펙이 자동 반영됩니다';
+    const inp = document.getElementById('diag_picker_search_input');
+    if (inp) inp.value = '';
+    document.getElementById('diag_picker_search_wrap').style.display = 'block';
+    renderDiagPickerList();
+    document.getElementById('diag_picker_modal_overlay').style.display = 'flex';
+    setTimeout(() => inp?.focus(), 60);
+  }
+
+  function pickDiagDeckUnit(uid) {
+    if (!diagPickerCtx || diagPickerCtx.type !== 'deck') return;
+    const key = diagPickerCtx.unitType === 'skill' ? 'skills' : 'heroes';
+    const arr = stageDiagState.deck[key];
+    if (uid) {
+      const dupIdx = arr.indexOf(uid);
+      if (dupIdx !== -1 && dupIdx !== diagPickerCtx.slotIdx) {
+        arr[dupIdx] = arr[diagPickerCtx.slotIdx] || null;
+      }
+    }
+    arr[diagPickerCtx.slotIdx] = uid || null;
+    closeDiagPickerModal();
+    renderStageDiagAll();
+    triggerAutoSave();
+  }
+
+  function renderDiagDeckPickerList(ctrlEl, wrapEl, q) {
+    const tp = diagPickerCtx.unitType;
+    const key = tp === 'skill' ? 'skills' : 'heroes';
+    const curArr = stageDiagState.deck[key] || [];
+    const curUid = curArr[diagPickerCtx.slotIdx];
+    const grades = [{ k:'all', l:'전체' }, { k:'mythic', l:'신화' }, { k:'legend', l:'전설' }, { k:'unique', l:'특급' }];
+
+    ctrlEl.innerHTML = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+      <div class="radio-pill-group" style="flex:1;">${grades.map(g => `<div class="radio-pill ${diagPickerCtx.gradeFilter===g.k?'selected':''}" onclick="diagPickerCtx.gradeFilter='${g.k}'; renderDiagPickerList();" style="padding:6px; font-size:12px;">${g.l}</div>`).join('')}</div>
+      <button type="button" onclick="pickDiagDeckUnit(null)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:6px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">장착 해제</button>
+    </div>`;
+
+    const list = getUnionCatalog(tp).map(u => {
+      const sp = (unionUserSpecs[tp] || {})[u.uid];
+      const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
+      const awk = owned ? (parseInt(sp.awk, 10) || 0) : 0;
+      const brk = owned ? (awk > 0 ? 10 : (parseInt(sp.brk, 10) || 0)) : 0;
+      return { ...u, clean: ssGetCleanUnitName(u.name), owned, brk, awk };
+    }).filter(u => (diagPickerCtx.gradeFilter === 'all' || u.grade === diagPickerCtx.gradeFilter) && (!q || u.clean.toLowerCase().includes(q)))
+      .sort((a, b) => (b.owned - a.owned) || (b.awk - a.awk) || (b.brk - a.brk));
+
+    wrapEl.innerHTML = `<div class="item-compact-grid">${list.map(u => {
+      const isSel = curUid === u.uid;
+      const inOther = !isSel && curArr.includes(u.uid);
+      return `<div class="item-select-box ${isSel ? 'selected' : ''}" onclick="pickDiagDeckUnit('${u.uid}')">
+        <div class="item-box-badges">
+          ${inOther ? `<span class="mini-tag" style="background:#d97706; color:#fff;">장착중</span>` : ''}
+          ${u.owned ? `<span class="mini-tag" style="background:#059669; color:#fff;">${u.brk}돌${u.awk>0?'·'+u.awk+'각':''}</span>` : `<span class="mini-tag" style="background:#334155; color:#94a3b8;">미보유</span>`}
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:12px;">
+          ${u.img ? `<img src="${u.img}" alt="" style="width:28px; height:28px; border-radius:6px; object-fit:cover; flex-shrink:0;" onerror="this.style.display='none';">` : ''}
+          <div style="min-width:0;">
+            <div class="item-box-name" style="margin-top:0;">${u.clean}</div>
+            <div class="item-box-sub">${getGradeKrName(u.grade)} ${u.attr || ''}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderStageDiagDeckTab(body, rep) {
+    const dk = rep.deckRep;
+    const ctx = dk.ctx || getDeckResolvedContext();
+    const skCount = ctx.slots.skill, hrCount = ctx.slots.hero;
+    const recSkSet = new Set((dk.recEval.skills || []).filter(Boolean).map(x => x.uid));
+    const recHrSet = new Set((dk.recEval.heroes || []).filter(Boolean).map(x => x.uid));
+    const isDiff = dk.deltaLog > 0.002;
+    const hasRec = dk.recEval.ownedCnt.skill > 0 || dk.recEval.ownedCnt.hero > 0;
+
+    const banner = !dk.hasInput
+      ? `<div style="background:#0f172a; border:1px dashed #475569; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">슬롯을 클릭해 현재 인게임에서 장착 중인 스킬·영웅을 선택하거나 <strong>[추천 세팅 그대로 복사]</strong> 후 다르게 낀 칸만 수정하세요.</div>`
+      : (!hasRec
+        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13px;">먼저 [스킬 &amp; 영웅 도우미] 또는 [유니온 도우미]에 보유 스펙을 등록해 주세요.</strong></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openDeepCalculator('tab-deck');">스킬·영웅 도우미로 이동 ➔</button></div>`
+        : (isDiff
+          ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">스킬 · 영웅 추천 변경사항 발생 — 추천 조합 적용 시 ${formatDeltaMultiplierText(dk.deltaLog)} 강해집니다!</strong></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openDeepCalculator('tab-deck');">스킬·영웅 도우미로 이동 ➔</button></div>`
+          : `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">현재 장착 중인 스킬·영웅 덱이 보유 스펙 기준 최고 배율(최적)입니다.</strong></div>`));
+
+    const mkSlot = (u, idx, isSkill) => {
+      const tp = isSkill ? 'skill' : 'hero';
+      const recSet = isSkill ? recSkSet : recHrSet;
+      const isMis = Boolean(dk.hasInput && isDiff && u && !recSet.has(u.uid));
+      if (!u) {
+        return `<div class="deck-slot-card is-empty diag-slot-clickable" onclick="openDiagDeckPicker('${tp}',${idx})">
+          <span class="build-slot-tag" style="background:#334155; color:#cbd5e1;">${idx + 1}번</span>
+          <div style="font-size:11.5px; color:#38bdf8; font-weight:800; margin-top:6px;">+ 클릭 선택</div>
+        </div>`;
+      }
+      const fk = (isSkill ? SKILL_ICON_MAP : HERO_ICON_MAP)[u.cleanName];
+      const imgSrc = u.img || (fk ? `images/${fk}.png` : '');
+      const stars = u.awk > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(u.awk)}</div>` : (u.brk > 0 ? `<div class="icon-stars-top">${getBreakStarHtml(u.brk)}</div>` : '');
+      return `<div class="deck-slot-card diag-slot-clickable ${isMis ? 'diag-slot-mismatch' : ''}" onclick="openDiagDeckPicker('${tp}',${idx})">
+        <span class="build-slot-tag" style="background:${isMis ? '#e11d48' : '#0284c7'}; color:#fff;">${idx + 1}번 · ${u.owned ? `${u.brk}돌${u.awk>0?'·'+u.awk+'각':''}` : '미등록'}</span>
+        <div class="build-slot-thumb icon-clean-wrap" style="width:44px; height:44px; margin-bottom:4px;">
+          ${stars}
+          ${imgSrc ? `<img src="${imgSrc}" alt="${u.cleanName}" onerror="this.style.display='none';">` : `<div class="deck-thumb-fallback">${u.cleanName.slice(0,2)}</div>`}
+        </div>
+        <div class="build-slot-name" style="font-size:12.5px;">${u.cleanName}</div>
+        ${isMis ? `<div style="font-size:10px; font-weight:800; color:#fda4af; margin-top:2px;">추천 교체 권장</div>` : ''}
+      </div>`;
+    };
+
+    const st = dk.userEval.stInfo;
+    const mkStChip = (lbl, arr, col) => `<span class="cond-chip ${arr.length?'is-on':'is-off'}" style="${arr.length?`border-color:${col};`:''}">${lbl}: <strong style="color:${arr.length?col:'#64748b'};">${arr.length ? arr.slice(0,2).join(', ') : '미부여'}</strong></span>`;
+    const row1 = [0, 1, 2].map(i => mkSlot(dk.userEval.skills[i], i, true)).join('');
+    const row2 = [3, 4, 5].filter(i => i < skCount).map(i => mkSlot(dk.userEval.skills[i], i, true)).join('');
+    const row3 = skCount >= 7 ? `<div class="deck-skill-row-1">${mkSlot(dk.userEval.skills[6], 6, true)}</div>` : '';
+    const heroCards = Array.from({ length: hrCount }, (_, i) => mkSlot(dk.userEval.heroes[i], i, false)).join('');
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="font-size:13px; color:#cbd5e1; font-weight:700;">현재 전직 기준 스킬 ${skCount}칸 · 영웅 ${hrCount}칸 (클릭하여 장착)</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="copyRecDeckToDiag(false)" style="background:#0284c7; border:1px solid #7dd3fc; color:#fff; padding:6px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">추천 세팅 그대로 복사</button>
+          <button type="button" onclick="clearDiagDeck()" style="background:#1e293b; border:1px solid #475569; color:#fca5a5; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">비우기</button>
+        </div>
+      </div>
+      ${banner}
+      <div class="deck-board-panel">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:11px; padding-bottom:9px; border-bottom:1px dashed #334155;">
+          <strong style="font-size:11.5px; color:#fde047;">내 덱 상태이상 (${st.set.size}/3)</strong>
+          ${mkStChip('화상', st.map.burn, '#fb923c')}
+          ${mkStChip('감전', st.map.shock, '#38bdf8')}
+          ${mkStChip('혼돈', st.map.chaos, '#c084fc')}
+          ${dk.hasInput ? `<span style="margin-left:auto; font-size:12px; font-weight:800; color:#7dd3fc;">현재 덱 배율: ${formatLog10ShortMult(dk.userEval.totalLog10)}</span>` : ''}
+        </div>
+        <div class="deck-split-stage">
+          <div>
+            <div class="deck-col-head"><span class="deck-col-title">내 현재 스킬 (${skCount}슬롯)</span></div>
+            <div class="deck-skill-rows">
+              <div class="deck-skill-row-3">${row1}</div>
+              ${row2 ? `<div class="deck-skill-row-3">${row2}</div>` : ''}
+              ${row3}
+            </div>
+          </div>
+          <div class="deck-split-vline"></div>
+          <div>
+            <div class="deck-col-head"><span class="deck-col-title">내 현재 영웅 (${hrCount}슬롯)</span></div>
+            <div class="deck-hero-grid">${heroCards}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ---- G. 진단실 6번 탭: 내 현재 유니온 (스킬 · 영웅 5줄 × 5칸) ----
+  function switchDiagUnionType(type) {
+    stageDiagState.union.activeType = (type === 'hero') ? 'hero' : 'skill';
+    renderStageDiagBody();
+    triggerAutoSave();
+  }
+
+  function copyRecUnionToDiag(targetType, silent = false) {
+    const types = targetType === 'both' ? ['skill', 'hero'] : [targetType || stageDiagState.union.activeType || 'skill'];
+    let copiedAny = false;
+    types.forEach(tp => {
+      const rec = computeOptimalUnionForType(tp);
+      const hasAny = rec.rowsData.some(r => r.unlocked && (r.specialSlot || r.normalSlots.some(Boolean)));
+      if (!hasAny) return;
+      copiedAny = true;
+      stageDiagState.union[tp] = rec.rowsData.map(r => r.unlocked
+        ? [r.normalSlots[0]?.uid || null, r.normalSlots[1]?.uid || null, r.normalSlots[2]?.uid || null, r.normalSlots[3]?.uid || null, r.specialSlot?.uid || null]
+        : [null, null, null, null, null]);
+    });
+    if (!copiedAny && !silent) {
+      alert('먼저 [유니온 세팅 도우미]에서 보유 스킬·영웅 스펙을 등록해 주세요.');
+      return;
+    }
+    if (!silent) { renderStageDiagAll(); triggerAutoSave(); }
+  }
+
+  function clearDiagUnion(targetType) {
+    const tp = targetType || stageDiagState.union.activeType || 'skill';
+    stageDiagState.union[tp] = Array.from({ length: 5 }, () => [null, null, null, null, null]);
+    renderStageDiagAll();
+    triggerAutoSave();
+  }
+
+  function openDiagUnionPicker(unitType, rowIdx, colIdx) {
+    const tpKr = unitType === 'skill' ? '스킬' : '영웅';
+    const slotTxt = colIdx === 4 ? `${rowIdx + 1}줄 특수(보라)` : `${rowIdx + 1}줄 일반 ${colIdx + 1}번`;
+    diagPickerCtx = { type: 'union', unitType, rowIdx, colIdx, gradeFilter: 'all' };
+    document.getElementById('diag_picker_title').innerText = `[${tpKr} 유니온 · ${slotTxt}] 현재 배치 선택`;
+    document.getElementById('diag_picker_subtitle').innerText = '유니온 점수 높은 순 정렬 · 이미 다른 칸에 배치된 항목을 누르면 자동으로 위치가 이동합니다';
+    const inp = document.getElementById('diag_picker_search_input');
+    if (inp) inp.value = '';
+    document.getElementById('diag_picker_search_wrap').style.display = 'block';
+    renderDiagPickerList();
+    document.getElementById('diag_picker_modal_overlay').style.display = 'flex';
+    setTimeout(() => inp?.focus(), 60);
+  }
+
+  function pickDiagUnionUnit(uid) {
+    if (!diagPickerCtx || diagPickerCtx.type !== 'union') return;
+    const { unitType, rowIdx, colIdx } = diagPickerCtx;
+    const mat = stageDiagState.union[unitType];
+    const prevAtTarget = mat[rowIdx][colIdx] || null;
+    if (uid) {
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if ((r !== rowIdx || c !== colIdx) && mat[r][c] === uid) {
+            mat[r][c] = prevAtTarget;
+          }
+        }
+      }
+    }
+    mat[rowIdx][colIdx] = uid || null;
+    closeDiagPickerModal();
+    renderStageDiagAll();
+    triggerAutoSave();
+  }
+
+  function renderDiagUnionPickerList(ctrlEl, wrapEl, q) {
+    const { unitType, rowIdx, colIdx } = diagPickerCtx;
+    const mat = stageDiagState.union[unitType];
+    const curUid = mat[rowIdx][colIdx];
+    const placedPos = new Map();
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (mat[r][c]) placedPos.set(mat[r][c], c === 4 ? `${r+1}줄 특수` : `${r+1}줄 일반`);
+      }
+    }
+    const grades = [{ k:'all', l:'전체' }, { k:'mythic', l:'신화' }, { k:'legend', l:'전설' }, { k:'unique', l:'특급' }];
+    ctrlEl.innerHTML = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+      <div class="radio-pill-group" style="flex:1;">${grades.map(g => `<div class="radio-pill ${diagPickerCtx.gradeFilter===g.k?'selected':''}" onclick="diagPickerCtx.gradeFilter='${g.k}'; renderDiagPickerList();" style="padding:6px; font-size:12px;">${g.l}</div>`).join('')}</div>
+      <button type="button" onclick="pickDiagUnionUnit(null)" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:6px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">칸 비우기</button>
+    </div>`;
+
+    const list = getUnionCatalog(unitType).map(u => {
+      const sp = (unionUserSpecs[unitType] || {})[u.uid];
+      const owned = Boolean(sp && (sp.owned || Number(sp.awk) > 0 || (sp.brk !== undefined && sp.brk !== '' && Number(sp.brk) >= 0)));
+      const awk = owned ? (parseInt(sp.awk, 10) || 0) : 0;
+      const brk = owned ? (awk > 0 ? 10 : (parseInt(sp.brk, 10) || 0)) : 0;
+      const lv = owned ? calcAutoUnionLevel(brk, awk) : 0;
+      const score = owned ? getUnionUnitScore(u.grade, lv, brk, awk) : 0;
+      return { ...u, clean: ssGetCleanUnitName(u.name), owned, brk, awk, score };
+    }).filter(u => (diagPickerCtx.gradeFilter === 'all' || u.grade === diagPickerCtx.gradeFilter) && (!q || u.clean.toLowerCase().includes(q)))
+      .sort((a, b) => (b.score - a.score) || (b.owned - a.owned));
+
+    wrapEl.innerHTML = `<div class="item-compact-grid">${list.map(u => {
+      const isSel = curUid === u.uid;
+      const where = !isSel ? placedPos.get(u.uid) : '';
+      return `<div class="item-select-box ${isSel ? 'selected' : ''}" onclick="pickDiagUnionUnit('${u.uid}')">
+        <div class="item-box-badges">
+          ${where ? `<span class="mini-tag" style="background:#d97706; color:#fff;">${where}</span>` : ''}
+          <span class="mini-tag" style="background:${u.score>0?'#0284c7':'#334155'}; color:#fff;">${u.score}점</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:12px;">
+          ${u.img ? `<img src="${u.img}" alt="" style="width:28px; height:28px; border-radius:6px; object-fit:cover; flex-shrink:0;" onerror="this.style.display='none';">` : ''}
+          <div style="min-width:0;">
+            <div class="item-box-name" style="margin-top:0;">${u.clean}</div>
+            <div class="item-box-sub">${u.owned ? `${u.brk}돌${u.awk>0?'·'+u.awk+'각':''}` : '미보유'}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderStageDiagUnionTab(body, rep) {
+    const ur = rep.unionRep;
+    const tp = stageDiagState.union.activeType || 'skill';
+    const userU = tp === 'skill' ? ur.userSkill : ur.userHero;
+    const recU  = tp === 'skill' ? ur.recSkill  : ur.recHero;
+    const unlockStages = tp === 'skill' ? UNION_SKILL_UNLOCK_STAGES : UNION_HERO_UNLOCK_STAGES;
+    const fmtM = m => m >= 10000 ? `약 ${formatKoreanNumber(Math.round(m))}배` : `${m.toLocaleString(undefined, { maximumFractionDigits: 2 })}배`;
+
+    
+    const hasUnionRec = (ur.recSkill.totalMult > 1 || ur.recHero.totalMult > 1);
+    const banner = !ur.hasInput
+      ? `<div style="background:#0f172a; border:1px dashed #475569; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin-bottom:12px;">각 칸을 클릭해 현재 인게임 유니온 배치를 입력하거나 <strong>[스킬+영웅 전체 추천 복사]</strong> 후 다른 칸만 수정해 비교해 보세요.</div>`
+      : (!hasUnionRec
+        ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13px;">먼저 [유니온 세팅 도우미]에서 보유 스킬·영웅 스펙을 등록해 주세요.</strong></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openDeepCalculator('tab-union');">유니온 도우미로 이동 ➔</button></div>`
+        : (ur.deltaLog > 0.002
+          ? `<div class="diag-alert-banner"><div><strong style="color:#fde047; font-size:13.5px;">유니온 추천 변경사항 발생 — 추천 배치 적용 시 ${formatDeltaMultiplierText(ur.deltaLog)} 강해집니다!</strong></div><button type="button" class="diag-goto-btn" onclick="switchMainMode('helpers'); openDeepCalculator('tab-union');">유니온 도우미로 이동 ➔</button></div>`
+          : `<div class="diag-alert-banner all-good"><strong style="color:#6ee7b7; font-size:13px;">입력하신 유니온 배치가 보유 스펙 기준 최고 효율(최적)입니다.</strong></div>`));
+          
+    const mkUnionCell = (u, rIdx, cIdx, isSp, unlocked) => {
+      const clickAttr = unlocked ? `onclick="openDiagUnionPicker('${tp}',${rIdx},${cIdx})"` : '';
+      if (!u) {
+        return `<div class="union-slot-card ${isSp ? 'special-slot' : ''} ${unlocked ? 'diag-slot-clickable' : ''}" ${clickAttr}>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; font-size:18px; color:${isSp ? '#f0abfc' : '#38bdf8'};">+</div>
+          <div class="union-score-bar"><div class="union-score-fill" style="width:0%;"></div><div class="union-score-text">클릭</div></div>
+        </div>`;
+      }
+      const pctW = Math.min(100, Math.round((u.score / u.maxScore) * 100));
+      const stars = u.awk > 0 ? `<span style="color:#e879f9;">${'★'.repeat(u.awk)}</span>` : getBreakStarHtml(u.brk);
+      return `<div class="union-slot-card ${isSp ? 'special-slot' : `tier-${u.grade}`} ${unlocked ? 'diag-slot-clickable' : ''}" ${clickAttr}>
+        <div class="union-slot-thumb">
+          <div class="union-slot-stars">${stars}</div>
+          ${u.img ? `<img src="${u.img}" alt="" onerror="this.style.display='none';">` : ''}
+          <span class="union-slot-lv">Lv.${u.lv}</span>
+        </div>
+        <div style="font-size:9.5px; font-weight:800; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; margin-top:2px;">${ssGetCleanUnitName(u.name)}</div>
+        <div class="union-score-bar"><div class="union-score-fill" style="width:${pctW}%;"></div><div class="union-score-text">${u.score}/${u.maxScore}</div></div>
+      </div>`;
+    };
+
+    const rowsHtml = userU.rowsData.map((row, rIdx) => `
+      <div class="union-row-box">
+        <div class="union-row-num">${row.rowNum}</div>
+        <div class="union-slots-group">
+          ${row.normalSlots.map((u, ci) => mkUnionCell(u, rIdx, ci, false, row.unlocked)).join('')}
+          <div class="union-divider"></div>
+          ${mkUnionCell(row.specialSlot, rIdx, 4, true, row.unlocked)}
+        </div>
+        ${!row.unlocked ? `<div class="union-row-lock-overlay"><div style="font-size:18px;">🔒</div><div>스테이지 ${unlockStages[rIdx]} 해금</div></div>` : ''}
+      </div>`).join('');
+
+    const rightPanelHtml = `
+      <div>
+        <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:6px; text-align:center; background:#172554; padding:5px; border-radius:6px;">현재 vs 추천 배율 (${tp==='skill'?'스킬':'영웅'})</div>
+        <div style="background:#131d33; border:1px solid #334155; border-radius:9px; padding:8px 10px; font-size:12px; margin-bottom:8px; line-height:1.6;">
+          <div>내 현재 배치: <strong style="color:#38bdf8;">${fmtM(userU.totalMult)}</strong></div>
+          <div>도우미 추천: <strong style="color:#fde047;">${fmtM(recU.totalMult)}</strong></div>
+        </div>
+        <div class="union-syn-grid-2">${userU.rowsData.map((r, i) => {
+          const recRow = recU.rowsData[i];
+          return `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};">
+            <div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}줄 일반 · 특수</div>
+            <div style="font-size:12px; font-weight:900; color:#38bdf8; margin:2px 0;">${r.normalPct}% / <span style="color:#fde047;">${r.specialPct}%</span></div>
+            <div style="font-size:9.5px; color:#94a3b8;">추천 ${recRow ? `${recRow.normalPct}% / ${recRow.specialPct}%` : '-'}</div>
+          </div>`;
+        }).join('')}</div>
+      </div>`;
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="seg-pill-btn ${tp==='skill'?'active':''}" onclick="switchDiagUnionType('skill')" style="padding:6px 12px; font-size:12px;">스킬 유니온 (${ur.userSkill.unlockedRows}/5줄)</button>
+          <button type="button" class="seg-pill-btn ${tp==='hero'?'active':''}" onclick="switchDiagUnionType('hero')" style="padding:6px 12px; font-size:12px;">영웅 유니온 (${ur.userHero.unlockedRows}/5줄)</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" onclick="copyRecUnionToDiag('${tp}', false)" style="background:#0284c7; border:1px solid #7dd3fc; color:#fff; padding:6px 10px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">현재 탭 추천 복사</button>
+          <button type="button" onclick="copyRecUnionToDiag('both', false)" style="background:#4f46e5; border:1px solid #a5b4fc; color:#fff; padding:6px 10px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">스킬+영웅 전체 복사</button>
+          <button type="button" onclick="clearDiagUnion('${tp}')" style="background:#1e293b; border:1px solid #475569; color:#fca5a5; padding:6px 9px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">비우기</button>
+        </div>
+      </div>
+      ${banner}
+      <div class="union-ingame-window">
+        <div class="union-ingame-body is-diag-union">
+          <div class="union-center-rows">${rowsHtml}</div>
+          <div class="union-right-synergy-panel">${rightPanelHtml}</div>
+        </div>
+      </div>`;
   }
 
   // =========================================================================
@@ -2680,7 +3324,7 @@
           <strong style="font-size:13px; color:#94a3b8;">연계 공략 &amp; 도우미 바로가기</strong>
           <div class="ency-jump-btns">
             <button type="button" class="ency-jump-btn" onclick="openEncyclopediaArticle('ency_abyss_enchant')">심연장비 인챈트 공략 보기 ➔</button>
-            <button type="button" class="ency-jump-btn is-helper" onclick="switchMainMode('helpers'); openRuneHelperView();">룬 착용 도우미 ➔</button>
+            <button type="button" class="ency-jump-btn is-helper" onclick="switchMainMode('helpers'); openRuneHelperView();">룬 &amp; 마법석 도우미 ➔</button>
             <button type="button" class="ency-jump-btn is-calc" onclick="switchMainMode('calcs'); openDeepCalculator('tab-enchant');">심연장비 인챈트 계산기 &amp; 미니게임 ➔</button>
           </div>
         </div>`

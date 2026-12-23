@@ -455,7 +455,7 @@
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <div id="m_header_saved_pills" style="display:none; align-items:center; gap:5px; flex-wrap:wrap;"></div>
-        <a href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; border-color:#38bdf8; color:#7dd3fc;">⚔️ 전략 분석실</a>
+        <a href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; background:linear-gradient(135deg,#4338ca,#312e81); border-color:#818cf8; color:#ffffff;">⚔️ 쟁탈전 분석실</a>
         <a href="index.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center;">🏠 공략툴</a>
         <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 추가/전환</button>
         <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
@@ -476,7 +476,10 @@
         <div id="friday_banner_title" style="font-size:14px; font-weight:900; color:#fde047;">📢 이번 주 쟁탈전 점수 기입 기간입니다!</div>
         <div id="friday_banner_sub" style="font-size:12px; color:#e2e8f0;">금요일 00:00 이후 아직 점수를 갱신하지 않은 인원을 확인해 주세요.</div>
       </div>
-      <button class="btn-sub" style="border-color:#f59e0b; color:#fde047;" onclick="copyOutdatedList()">📋 미갱신 명단 복사</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-sub" style="border-color:#f59e0b; color:#fde047;" onclick="copyOutdatedList(false)">📋 미갱신 명단 복사</button>
+        <button class="btn-sub" style="border-color:#38bdf8; color:#7dd3fc;" onclick="copyOutdatedList(true)">📋 @미갱신 태그 복사</button>
+      </div>
     </div>
 
     <div id="admin_manager_panel" class="admin-bar">
@@ -554,14 +557,23 @@
         </div>
 
         <div id="form_msg_box" class="msg-box"></div>
+        <div id="mem_input_progress_wrap" class="sheet-progress-wrap" style="margin:10px 0 0;">
+          <div class="sheet-progress-top">
+            <span id="mem_input_progress_label">⏳ 시트 저장 중...</span>
+            <span id="mem_input_progress_pct" class="sheet-progress-pct">0%</span>
+          </div>
+          <div class="sheet-progress-track"><div id="mem_input_progress_fill" class="sheet-progress-fill"></div></div>
+        </div>
       </div>
 
       <div class="card" style="border-left:4px solid #f43f5e;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2 style="font-size:15px; color:#fda4af;">🚨 미기입 · 미갱신 길드원 (<span id="missing_cnt_title">0</span>명)</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-sub" onclick="copyOutdatedList()">📋 미갱신 전체 복사</button>
-            <button class="btn-sub" onclick="copyMissingList()">📋 0점만 복사</button>
+            <button class="btn-sub" onclick="copyOutdatedList(false)">📋 미갱신 전체 복사</button>
+            <button class="btn-sub" style="border-color:#f59e0b; color:#fde047;" onclick="copyOutdatedList(true)">📋 @미갱신 복사</button>
+            <button class="btn-sub" onclick="copyMissingList(false)">📋 0점만 복사</button>
+            <button class="btn-sub" style="border-color:#38bdf8; color:#7dd3fc;" onclick="copyMissingList(true)">📋 @0점 복사</button>
           </div>
         </div>
         <p id="outdated_cutoff_desc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">* 이름을 누르면 위 입력창에 바로 들어갑니다.</p>
@@ -626,7 +638,8 @@
               <span class="toggle-pill-track"></span>
               <span>이미 친 인원 제외</span>
             </label>
-            <button class="btn-sub" style="border-color:#10b981; color:#6ee7b7;" onclick="copyZonePlanText()">📋 오더 복사</button>
+            <button class="btn-sub" style="border-color:#10b981; color:#6ee7b7;" onclick="copyZonePlanText(false)">📋 오더 복사</button>
+            <button class="btn-sub" style="border-color:#38bdf8; color:#7dd3fc;" onclick="copyZonePlanText(true)">📋 @오더 복사</button>
             <button class="btn-danger" onclick="resetAllAllocations()">🗑️ 전체 초기화</button>
           </div>
         </div>
@@ -721,8 +734,9 @@
     activeKey: "global",
 
     _targetMap: {
-      global: ["sheet_loading_progress_wrap", "sheet_loading_progress_label", "sheet_loading_progress_pct", "sheet_loading_progress_fill"],
-      gate:   ["gate_loading_progress_wrap", "gate_loading_progress_label", "gate_loading_progress_pct", "gate_loading_progress_fill"]
+      global:       ["sheet_loading_progress_wrap", "sheet_loading_progress_label", "sheet_loading_progress_pct", "sheet_loading_progress_fill"],
+      gate:         ["gate_loading_progress_wrap", "gate_loading_progress_label", "gate_loading_progress_pct", "gate_loading_progress_fill"],
+      member_input: ["mem_input_progress_wrap", "mem_input_progress_label", "mem_input_progress_pct", "mem_input_progress_fill"]
     },
 
     _isGateVisible() {
@@ -1398,15 +1412,16 @@
 
   document.addEventListener("click", (e) => { if (!e.target.closest(".ac-wrap")) document.getElementById("ac_dropdown").style.display = "none"; });
 
-  async function loadFromSheet(isManual) {
+  async function loadFromSheet(isManual, scope = null) {
     const badge = document.getElementById("sync_status_badge");
     if (!activePw) { document.getElementById("gate_lock_overlay").style.display = "flex"; return; }
     if (!MEMBER_WEBHOOK_URL) return verifyPw(activePw, true);
     const showBar = Boolean(isManual || SheetLoader.active);
     if (isManual) {
       badge.innerText = "🔄 불러오는 중...";
-      SheetLoader.start(`[${CURRENT_GUILD_SHORT}] 길드원 시트 동기화 중...`, 16, 86);
+      SheetLoader.start(`[${CURRENT_GUILD_SHORT}] 길드원 시트 동기화 중...`, 16, 86, scope || "global");
     } else if (SheetLoader.active) {
+      if (scope && SheetLoader._targetMap[scope]) SheetLoader.activeKey = scope;
       SheetLoader.step(82, `[${CURRENT_GUILD_SHORT}] 최신 시트 반영 확인 중...`, 95);
     }
     try {
@@ -1446,7 +1461,7 @@
 
     const btn = document.getElementById("btn_submit_score");
     btn.disabled = true; btn.innerText = "전송 중...";
-    SheetLoader.start(`[${matchedNick}] 점수 시트 저장 중...`, 22, 76);
+    SheetLoader.start(`[${matchedNick}] 점수 시트 저장 중...`, 22, 76, "member_input");
     try {
       await fetch(MEMBER_WEBHOOK_URL, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1455,7 +1470,7 @@
       SheetLoader.step(78, `[${matchedNick}] 시트 반영 확인 중...`, 92);
       showFormMsg(`✅ [${matchedNick}] 1타 ${hitScore.toLocaleString()}점 (3타 ${(hitScore*3).toLocaleString()}점) 반영 완료!`, false);
       showToast(`✅ ${matchedNick} 점수 저장 완료!`);
-      setTimeout(() => loadFromSheet(false), 1200);
+      setTimeout(() => loadFromSheet(false, "member_input"), 1200);
     } catch (e) {
       SheetLoader.fail("시트 전송 오류");
       showFormMsg("⚠️ 시트 전송 중 오류가 발생했습니다.", true);
@@ -1593,9 +1608,10 @@
     sendAdminAction({ action: "admin_add", rowNum: rowNum || 0, newNick: trimmed }, `✅ [${trimmed}] 길드원 추가 완료!`);
   }
 
-  function copyOutdatedList() {
+  function copyOutdatedList(withAt = false) {
     const missing = [], stalePrev = [], needFri = [];
-    dynamicRoster.forEach(n => { const f = getMemberFreshness(memberData[n]); if (f.code === "missing") missing.push(n); else if (f.code === "stale_prev") stalePrev.push(n); else if (f.code === "need_fri") needFri.push(n); });
+    const fmt = (n) => withAt ? `@${n}` : n;
+    dynamicRoster.forEach(n => { const f = getMemberFreshness(memberData[n]); if (f.code === "missing") missing.push(fmt(n)); else if (f.code === "stale_prev") stalePrev.push(fmt(n)); else if (f.code === "need_fri") needFri.push(fmt(n)); });
     const totalNeed = missing.length + stalePrev.length + needFri.length;
     if (totalNeed === 0) { showToast("🎉 전원 최신 점수 갱신 완료!"); return; }
     const isUrgent = isFridayUrgentWindow(), baseDt = isUrgent ? getThisWeekFridayMidnight() : getLatestMondayMidnight();
@@ -1603,7 +1619,7 @@
     if (missing.length > 0) lines.push(`▪ 미기입 (${missing.length}명): ${missing.join(", ")}`);
     if (stalePrev.length > 0) lines.push(`▪ 이번주 미갱신 (${stalePrev.length}명): ${stalePrev.join(", ")}`);
     if (needFri.length > 0) lines.push(`▪ 금요 재갱신 필요 (${needFri.length}명): ${needFri.join(", ")}`);
-    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 미갱신 명단이 복사되었습니다!"));
+    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(withAt ? "📋 @태그 미갱신 명단이 복사되었습니다!" : "📋 미갱신 명단이 복사되었습니다!"));
   }
 
   function renderAll() {
@@ -1842,7 +1858,7 @@
       : `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
   }
 
-  function copyZonePlanText() {
+  function copyZonePlanText(withAt = false) {
     const headerTag = copyExcludeDone ? "미완료 예정 오더" : "전체 배분표";
     const lines = [`[${CURRENT_GUILD_SHORT} 쟁탈전 ${headerTag}]`];
     let includedCount = 0;
@@ -1860,17 +1876,18 @@
       list.sort((a, b) => b.sc - a.sc);
       const g = getZoneGoal(z.key), tag = g.mode === "allin" ? " (🔥몰빵)" : (g.mode === "fee" ? " (참가만)" : (g.mode === "target" && g.target > 0 ? ` (목표 ${(g.target/10000).toFixed(0)}만)` : ""));
       if (!copyExcludeDone || list.length > 0) {
-        lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${list.length > 0 ? list.map(x => `${x.done ? '🔒' : ''}${x.nick}(${x.h}타)`).join(", ") : "미배정"}`);
+        lines.push(`▪ ${z.key}${tag} [${sum.toLocaleString()}점]: ${list.length > 0 ? list.map(x => `${x.done ? '🔒' : ''}${withAt ? '@' : ''}${x.nick}(${x.h}타)`).join(", ") : "미배정"}`);
       }
     });
     if (copyExcludeDone && includedCount === 0) { showToast("복사할 미완료 예정 배정이 없습니다."); return; }
-    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(copyExcludeDone ? "📋 오더 복사 완료 (이미 친 인원 제외)" : "📋 전체 영역 오더가 복사되었습니다!"));
+    const tagLbl = withAt ? "@태그 " : "";
+    navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(copyExcludeDone ? `📋 ${tagLbl}오더 복사 완료 (이미 친 인원 제외)` : `📋 ${tagLbl}전체 영역 오더가 복사되었습니다!`));
   }
 
-  function copyMissingList() {
-    const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0);
+  function copyMissingList(withAt = false) {
+    const missing = dynamicRoster.filter(n => !memberData[n] || memberData[n].hitScore <= 0).map(n => withAt ? `@${n}` : n);
     if (missing.length === 0) { showToast("🎉 미기입 길드원이 없습니다!"); return; }
-    navigator.clipboard.writeText(`[${CURRENT_GUILD_SHORT} 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ")).then(() => showToast("📋 미기입 명단이 복사되었습니다!"));
+    navigator.clipboard.writeText(`[${CURRENT_GUILD_SHORT} 쟁탈전 1타 점수 미기입 명단 (${missing.length}명)]\n` + missing.join(", ")).then(() => showToast(withAt ? "📋 @태그 미기입 명단이 복사되었습니다!" : "📋 미기입 명단이 복사되었습니다!"));
   }
 
   function downloadCsv() {
