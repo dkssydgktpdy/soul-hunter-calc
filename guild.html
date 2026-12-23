@@ -1712,29 +1712,19 @@
     const cancelBtn = document.getElementById("gate_cancel_back_btn");
     if (cancelBtn) cancelBtn.style.display = "none";
 
-    // 1) 현재 탭 세션이 있으면 그대로 복원
+    // 1) 현재 탭 세션이 있으면 서버 재검증 통과 후 입장
     if (activeGuildPw) {
-      try {
-        const cachedProf = JSON.parse(sessionStorage.getItem("guild_auth_profile") || "null");
-        if (cachedProf && cachedProf.ok) {
-          applyGuildProfile(cachedProf);
-          if (overlay) overlay.style.display = "none";
-          tryHydrateGuildCacheInstant();
-        }
-      } catch (e) {}
+      if (overlay) overlay.style.display = "flex";
       verifyGatePassword(activeGuildPw, true);
       return;
     }
 
-    // 2) 브라우저를 껐다 켠 경우: 이전에 비밀번호 입력해둔 로컬 캐시(shk_saved_guilds_v1)가 있으면 자동 입장!
+    // 2) 브라우저를 껐다 켠 경우: 저장된 길드 비밀번호로 서버 인증 통과 후 자동 입장
     const savedMap = loadSavedGuildsMap();
     const lastKey = localStorage.getItem(LAST_ACTIVE_GUILD_KEY) || "";
     const autoEntry = (lastKey && savedMap[lastKey]) ? savedMap[lastKey] : Object.values(savedMap)[0];
     if (autoEntry && autoEntry.pw) {
-      activeGuildPw = autoEntry.pw;
-      applyGuildProfile(autoEntry);
-      if (overlay) overlay.style.display = "none";
-      tryHydrateGuildCacheInstant();
+      if (overlay) overlay.style.display = "flex";
       verifyGatePassword(autoEntry.pw, true);
       return;
     }
