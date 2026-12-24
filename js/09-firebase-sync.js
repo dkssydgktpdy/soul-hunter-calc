@@ -1,4 +1,4 @@
-// ==================== 09. Firebase 인증 · 유휴 자동저장 · 보안/밴/금지어 · 관리자 센터 · 게시판 ====================
+// ==================== 09. Firebase 인증 · 유휴 자동저장 · 보안/밴/금지어 · 관리자 센터 · 게시판 (v.16.0.2 통합 완성본) ====================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider,
@@ -62,7 +62,7 @@ window.getShkGuildTagHtml = function(guild) {
 
 const state = {
   user: null, uid: "", nickname: "", guild: "", nickSet: false, nickChangeCount: 0, role: "user",
-  syncStatus: "idle", lastSyncedCode: "", lastSyncedAt: "", dirty: false, idleTimer: null,
+  syncStatus: "idle", lastSyncedCode: "", lastSyncedAt: "", cloudMeta: null, dirty: false, idleTimer: null,
   pendingConflictData: null, authMode: "login", modalLocked: false,
 
   // 보안 · 밴 · IP · 금지어 상태
@@ -80,12 +80,12 @@ const state = {
   lastCommentTs: 0,
 
   // 관리자 센터 상태
-  adminTab: "chat", // 'chat' | 'mod' | 'roles'
+  adminTab: "chat",
   adminChatUnsub: null, adminMessages: [], adminUnread: 0, adminChatInitialized: false,
   adminAlertUnsub: null, adminAlerts: [],
   adminRolesList: [],
 
-  // 커뮤니티 게시판 상태
+  // 커뮤니티 게시판 상태 (기본 탭: 길드 모집)
   commTab: "guild", commLoaded: { free: false, guide: false, guild: false },
   posts: { free: [], guide: [] }, lastDoc: { free: null, guide: null }, hasMore: { free: false, guide: false },
   openPost: null, banners: [], editingBannerId: null
@@ -163,7 +163,6 @@ window.shkCheckForbiddenWord = function(text) {
   return null;
 };
 
-// 글자 입력 중 금지어 감지 시 즉시 알림창 + 테두리 경고
 window.shkOnTextGuardInput = function(el) {
   if (!el || isAdminNow()) return;
   const hit = window.shkCheckForbiddenWord(el.value);
@@ -171,8 +170,8 @@ window.shkOnTextGuardInput = function(el) {
     el.classList.add("fb-input-bad");
     if (el.dataset.lastBadWord !== hit) {
       el.dataset.lastBadWord = hit;
-      alert(`금지된 단어가 감지되었습니다.\n욕설 및 외설적인 표현은 사용할 수 없습니다.`);
-      window.shkReportSpamStrike("금지어 입력 시도", `입력란에서 금지어 감지`, "filter");
+      alert("금지된 단어가 감지되었습니다.\n욕설 및 외설적인 표현은 사용할 수 없습니다.");
+      window.shkReportSpamStrike("금지어 입력 시도", "입력란에서 금지어 감지", "filter");
     }
   } else {
     el.classList.remove("fb-input-bad");
@@ -258,16 +257,14 @@ function showBannedKickModal(title, reason) {
 async function verifyAndRegisterIpAccountLimit(user, isNewAccountFlow) {
   if (isAdminNow()) return true;
   const ipHash = await getClientIpHash();
-  if (!ipHash) return true; // 네트워크 조회 실패 시 정상 유저 차단 방지
+  if (!ipHash) return true;
 
-  // 유저 IP 해시 메타 갱신 (총괄 관리자 IP밴 시 참조용)
   setDoc(doc(db, "user_meta", user.uid), {
     lastIpHash: ipHash,
     nickname: state.nickname || user.displayName || "사용자",
     updatedAt: Date.now()
   }).catch(() => {});
 
-  // 이미 프로필이 확정된 기존 계정은 통과시키되 레지스트리 여유 시 기록
   try {
     const regRef = doc(db, "ip_registry", ipHash);
     const regSnap = await getDoc(regRef);
@@ -275,9 +272,7 @@ async function verifyAndRegisterIpAccountLimit(user, isNewAccountFlow) {
     if (curUids.includes(user.uid)) return true;
 
     if (curUids.length >= 2) {
-      if (isNewAccountFlow || !state.nickSet) {
-        return false; // IP당 최대 2계정 초과!
-      }
+      if (isNewAccountFlow || !state.nickSet) return false;
       return true;
     }
     await setDoc(regRef, { uids: [...curUids, user.uid], updatedAt: Date.now() });
@@ -313,7 +308,6 @@ window.shkReportSpamStrike = async function(reason, detail = "", source = "board
   }
   state.spamStrikes += 1;
 
-  // 3회 이상 지속 시도 시 관리자에게 실시간 알람 발송
   if (state.spamStrikes >= 3) {
     state.spamStrikes = 0;
     try {
@@ -346,7 +340,7 @@ function hideCommunityContainer() {
   }
 });
 
-// ==================== 1. 배너 좌측 상단 UI 렌더링 ====================
+// ==================== 1. 로그인 바 렌더링 ====================
 function renderAuthCornerBar() {
   const bar = document.getElementById("fb_auth_corner_bar");
   if (!bar) return;
@@ -385,203 +379,6 @@ function renderAuthCornerBar() {
         </button>` : ""}
       <button type="button" class="fb-corner-logout-btn" onclick="handleFbLogout()" title="로그아웃">${FB_SVG.logout}</button>
     </div>`;
-}
-
-// ==================== 2. 유휴 대기(12초) 클라우드 자동 저장 ====================
-window.shkNotifyCloudDirty = function(isManual = false) {
-  if (!state.user || window._shkCloudSuppressDirty) return;
-  state.dirty = true;
-  state.syncStatus = "pending";
-  renderAuthCornerBar();
-  if (state.idleTimer) clearTimeout(state.idleTimer);
-  if (isManual) { flushCloudSave(true); return; }
-  state.idleTimer = setTimeout(() => { state.idleTimer = null; flushCloudSave(false); }, CLOUD_IDLE_DELAY_MS);
-};
-
-async function flushCloudSave(isManual = false) {
-  if (!state.user) return;
-  // 기기 간 데이터 충돌이 미해결된 상태에서는 자동저장이 PC 클라우드 데이터를 덮어쓰지 못하게 잠금
-  if (!isManual && (state.pendingConflictData || !state.dirty || window._shkCloudSuppressDirty)) return;
-  if (typeof window.shkExportAllSlotsCode !== "function") {
-    if (isManual) toast("저장 함수 연결 오류", "01-core-storage.js의 shkExportAllSlotsCode를 확인해 주세요.");
-    return;
-  }
-
-  // 저장 직전 현재 화면 입력값을 로컬 슬롯에 먼저 확정 반영
-  if (typeof window.saveUserSettings === "function") {
-    const prevSup = window._shkCloudSuppressDirty;
-    window._shkCloudSuppressDirty = true;
-    try { window.saveUserSettings(false); } catch (e) {}
-    window._shkCloudSuppressDirty = prevSup;
-  }
-
-  const code = window.shkExportAllSlotsCode();
-  if (!code) {
-    if (isManual) toast("저장할 스펙 없음", "내보낼 슬롯 데이터가 비어 있습니다.");
-    return;
-  }
-  if (!isManual && code === state.lastSyncedCode) { state.dirty = false; state.syncStatus = "synced"; renderAuthCornerBar(); return; }
-
-  state.syncStatus = "saving";
-  renderAuthCornerBar();
-  try {
-    const nowTs = Date.now();
-    const slotNames = (window.shkSlotMeta && window.shkSlotMeta.names) ? { ...window.shkSlotMeta.names } : { 1: "본계정", 2: "부계정", 3: "3계정" };
-    await setDoc(doc(db, "users", state.uid), { code, slotNames, updatedAt: nowTs, ver: "16.0" });
-    state.lastSyncedCode = code;
-    state.lastSyncedAt = fmtClock(nowTs);
-    state.cloudMeta = { updatedAt: nowTs, slotNames, sizeKb: (code.length / 1024).toFixed(1) };
-    state.pendingConflictData = null;
-    state.dirty = false;
-    state.syncStatus = "synced";
-    renderAuthCornerBar();
-    if (document.getElementById("fb_profile_cloud_info")) openFbProfileModal();
-    if (isManual) toast("클라우드 저장 완료", `저장 시각: ${fmtDateFull(nowTs)} (${state.cloudMeta.sizeKb}KB)`);
-  } catch (err) {
-    console.error("[Cloud Save Error]", err);
-    state.syncStatus = "error";
-    renderAuthCornerBar();
-    if (isManual) toast("클라우드 저장 실패", `오류: ${err?.code || err?.message || "규칙/용량 확인"}`);
-  }
-}
-
-window.forceFbCloudSaveNow = function() {
-  state.dirty = true;
-  if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
-  flushCloudSave(true);
-};
-
-window.forceFbCloudLoadNow = async function() {
-  if (!state.user) { openFbAuthModal(); return; }
-  try {
-    const snap = await getDoc(doc(db, "users", state.uid));
-    if (!snap.exists() || !snap.data().code) {
-      toast("클라우드 백업 없음", "이 계정에 저장된 스펙 데이터가 아직 없습니다. PC에서 먼저 [지금 클라우드 저장]을 눌러주세요.");
-      return;
-    }
-    const cd = snap.data();
-    const timeStr = cd.updatedAt ? fmtDateFull(cd.updatedAt) : "시각 기록 없음";
-    const sizeKb = (cd.code.length / 1024).toFixed(1);
-    if (!confirm(`클라우드에 저장된 데이터를 불러오시겠습니까?\n\n• 저장 시각: ${timeStr} (${sizeKb}KB)\n• 현재 기기의 1~3번 슬롯을 덮어쓰고 화면을 새로고침합니다.`)) return;
-
-    state.cloudMeta = { updatedAt: cd.updatedAt || 0, slotNames: cd.slotNames || null, sizeKb };
-    state.pendingConflictData = null;
-    closeFbModal(true);
-    applyCloudCodeSilently(cd.code, true);
-  } catch (err) {
-    console.error("[Cloud Load Error]", err);
-    toast("클라우드 불러오기 실패", `오류: ${err?.code || err?.message || "네트워크 확인"}`);
-  }
-};
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && state.user && state.dirty) {
-    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
-    flushCloudSave(false);
-  }
-});
-window.addEventListener("pagehide", () => {
-  if (state.user && state.dirty) {
-    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
-    flushCloudSave(false);
-  }
-});
-
-// ==================== 3. 로그인 후 권한 · 밴 검사 · 프로필 · 동기화 ====================
-async function loadProfileAndRole(user) {
-  let role = "user";
-  try {
-    const rSnap = await getDoc(doc(db, "roles", user.uid));
-    if (rSnap.exists() && (rSnap.data().role === "superadmin" || rSnap.data().role === "subadmin")) {
-      role = rSnap.data().role;
-    } else if (!localStorage.getItem(`shk_sa_probe_${user.uid}`)) {
-      // Firestore 규칙에서 총괄 UID만 쓰기 허용 -> 마스터 계정일 때만 자동 등록되고 일반 유저는 조용히 패스
-      localStorage.setItem(`shk_sa_probe_${user.uid}`, "1");
-      try {
-        await setDoc(doc(db, "roles", user.uid), { role: "superadmin", autoInit: true, updatedAt: Date.now() });
-        role = "superadmin";
-      } catch (e) {}
-    }
-  } catch (e) {}
-  state.role = role;
-  try {
-    const pSnap = await getDoc(doc(db, "profiles", user.uid));
-    if (pSnap.exists()) {
-      const pd = pSnap.data();
-      state.nickname = pd.nickname || "";
-      state.guild = pd.guild || "";
-      state.nickSet = Boolean(pd.nickSet);
-      state.nickChangeCount = Number(pd.nickChangeCount || 0);
-    } else {
-      state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
-    }
-  } catch (e) {
-    state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
-  }
-  renderAuthCornerBar();
-  return state.nickSet;
-}
-
-async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
-  try {
-    const snap = await getDoc(doc(db, "users", uid));
-    const localCode = (typeof window.shkExportAllSlotsCode === "function") ? window.shkExportAllSlotsCode() : "";
-    const hasLocal = (typeof window.shkHasMeaningfulLocalData === "function") ? window.shkHasMeaningfulLocalData() : false;
-
-    if (snap.exists() && snap.data().code) {
-      const cloudData = snap.data();
-      state.cloudMeta = {
-        updatedAt: cloudData.updatedAt || 0,
-        slotNames: cloudData.slotNames || null,
-        sizeKb: (cloudData.code.length / 1024).toFixed(1)
-      };
-      state.lastSyncedCode = cloudData.code;
-      state.lastSyncedAt = cloudData.updatedAt ? fmtClock(cloudData.updatedAt) : "";
-
-      // 방금 클라우드에서 불러와 새로고침한 직후라면 충돌 창 없이 완료 토스트만 띄우고 종료
-      let justLoaded = "";
-      try { justLoaded = sessionStorage.getItem("shk_just_loaded_cloud_code") || ""; } catch (e) {}
-      if (justLoaded && justLoaded === cloudData.code) {
-        try { sessionStorage.removeItem("shk_just_loaded_cloud_code"); } catch (e) {}
-        state.lastSyncedCode = localCode || cloudData.code;
-        state.pendingConflictData = null;
-        state.dirty = false;
-        state.syncStatus = "synced";
-        renderAuthCornerBar();
-        toast("클라우드 스펙 불러오기 완료", `저장 시각: ${cloudData.updatedAt ? fmtDateFull(cloudData.updatedAt) : "최신 백업"}`);
-        return;
-      }
-
-      if (cloudData.code === localCode) {
-        state.pendingConflictData = null;
-        state.syncStatus = "synced";
-        renderAuthCornerBar();
-        return;
-      }
-      if (!hasLocal) {
-        applyCloudCodeSilently(cloudData.code, true);
-      } else {
-        state.pendingConflictData = cloudData;
-        state.syncStatus = "pending";
-        renderAuthCornerBar();
-        if (!deferConflictModal) openFbConflictModal(cloudData.updatedAt, cloudData.slotNames);
-      }
-    } else {
-      state.cloudMeta = null;
-      if (hasLocal && localCode) {
-        state.dirty = true;
-        await flushCloudSave(false);
-        toast("클라우드 첫 백업 완료", "현재 기기의 세팅이 계정에 안전하게 저장되었습니다.");
-      } else {
-        state.syncStatus = "synced";
-        renderAuthCornerBar();
-      }
-    }
-  } catch (err) {
-    console.error("[Cloud Sync On Login Error]", err);
-    state.syncStatus = "error";
-    renderAuthCornerBar();
-  }
 }
 
 // ==================== 2. 유휴 대기(12초) 클라우드 자동 저장 & 기기별 동기화 시각 추적 ====================
@@ -756,7 +553,6 @@ async function loadProfileAndRole(user) {
 
 async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
   try {
-    // 01-core-storage.js / 07-scanner-boot.js 부팅 완료 대기 (슬롯명 · 기본값 확보)
     await waitForAppBootReady();
     if (!state.user || state.uid !== uid) return;
 
@@ -776,7 +572,6 @@ async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
       state.lastSyncedCode = cloudData.code;
       state.lastSyncedAt = cloudTs ? fmtClock(cloudTs) : "";
 
-      // 방금 클라우드 복원 후 자동 새로고침된 직후
       let justLoadedTs = "";
       try { justLoadedTs = sessionStorage.getItem("shk_just_loaded_cloud_ts") || ""; } catch (e) {}
       if (justLoadedTs && String(cloudTs) === justLoadedTs) {
@@ -790,7 +585,6 @@ async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
         return;
       }
 
-      // 1) 이미 이 기기가 최신 클라우드 시각과 동일하고 로컬 수정 없음 -> 팝업 없이 즉시 통과!
       if (syncMeta.syncedAt > 0 && syncMeta.syncedAt === cloudTs && !syncMeta.localDirty) {
         state.pendingConflictData = null;
         state.dirty = false;
@@ -799,7 +593,6 @@ async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
         return;
       }
 
-      // 2) 코드 문자열 자체가 100% 동일 -> 타임스탬프만 맞추고 통과
       if (cloudData.code === localCode) {
         setCloudSyncMeta(uid, { syncedAt: cloudTs, localDirty: false });
         state.pendingConflictData = null;
@@ -809,20 +602,17 @@ async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
         return;
       }
 
-      // 3) 다른 기기에서 클라우드가 더 최신으로 갱신됐고, 이 기기는 수정 안 됨(또는 로컬 비어있음) -> 자동 최신 불러오기!
       if (!hasLocal || (syncMeta.syncedAt > 0 && cloudTs > syncMeta.syncedAt && !syncMeta.localDirty)) {
         applyCloudCodeSilently(cloudData.code, true, cloudTs);
         return;
       }
 
-      // 4) 클라우드는 그대로인데 이 기기만 로컬 수정됨 -> 자동 업로드
       if (syncMeta.syncedAt > 0 && syncMeta.syncedAt === cloudTs && syncMeta.localDirty) {
         state.dirty = true;
         await flushCloudSave(false);
         return;
       }
 
-      // 5) 진짜 충돌 (양쪽 모두 변경됐거나, 기존 로컬 데이터가 있는 기기에서 첫 동기화) -> 선택 팝업 표시
       state.pendingConflictData = cloudData;
       state.syncStatus = "pending";
       renderAuthCornerBar();
@@ -878,7 +668,7 @@ function applyCloudCodeSilently(cloudCode, doReload = true, cloudUpdatedAt = 0) 
   setTimeout(() => { window._shkCloudSuppressDirty = false; }, 1600);
 }
 
-// ==================== 4. 모달 UI (로그인 · 최초 닉네임 · 프로필 · 충돌 선택) ====================
+// ==================== 4. 모달 UI (로그인 · 최초 닉네임/길드 · 프로필 · 충돌 선택) ====================
 function ensureFbModalShell() {
   let ov = document.getElementById("fb_modal_overlay");
   if (!ov) {
@@ -1181,8 +971,8 @@ window.resolveFbConflict = async function(choice) {
 // ==================== 5. 원클릭 밴 · IP밴 공용 함수 (게시글 · 댓글 · 채팅 공용) ====================
 window.shkRenderModActionBtns = function(targetUid, targetNick, targetRole = "user") {
   if (!isAdminNow() || !targetUid || targetUid === state.uid) return "";
-  if (targetRole === "superadmin") return ""; // 총괄 관리자는 누구도 밴 불가
-  if (state.role === "subadmin" && targetRole === "subadmin") return ""; // 부관리자는 타 부관리자 밴 불가
+  if (targetRole === "superadmin") return "";
+  if (state.role === "subadmin" && targetRole === "subadmin") return "";
 
   const safeUid = esc(targetUid);
   const safeNick = esc(targetNick || "유저");
@@ -1274,7 +1064,6 @@ function startAdminListeners() {
   stopAdminListeners();
   if (!isAdminNow()) return;
 
-  // 1) 관리자 비밀 채팅
   state.adminChatInitialized = false;
   state.adminChatUnsub = onSnapshot(query(collection(db, "admin_chat"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
     const msgs = [];
@@ -1291,7 +1080,6 @@ function startAdminListeners() {
     if (isOpen) { state.adminUnread = 0; renderAuthCornerBar(); renderAdminChatMessages(); }
   }, () => {});
 
-  // 2) 도배·금지어 실시간 관리자 알람
   let alertInited = false;
   state.adminAlertUnsub = onSnapshot(query(collection(db, "admin_alerts"), where("resolved", "==", false), limit(30)), (snap) => {
     const arr = [];
@@ -1389,7 +1177,6 @@ window.sendAdminChatMessage = async function() {
 };
 window.deleteAdminChatMessage = async function(id) { try { await deleteDoc(doc(db, "admin_chat", id)); } catch (e) {} };
 
-// 알람 · 블랙리스트(계정/IP) · 추가 금지어 관리 탭
 async function renderAdminModTab() {
   const body = document.getElementById("fb_admin_tab_body");
   if (!body || !isAdminNow()) return;
@@ -1439,7 +1226,6 @@ async function renderAdminModTab() {
       </div>
     </div>`;
 
-  // 계정 밴 목록 로드
   try {
     const bSnap = await getDocs(collection(db, "banned_users"));
     const bList = [];
@@ -1458,7 +1244,6 @@ async function renderAdminModTab() {
     }
   } catch (e) {}
 
-  // IP 밴 목록 로드 (총괄 전용)
   if (isSuper) {
     try {
       const iSnap = await getDocs(collection(db, "ip_bans"));
@@ -1508,7 +1293,6 @@ window.removeCustomForbiddenWord = async function(word) {
   } catch (e) {}
 };
 
-// 부관리자 관리 탭 (총괄 전용)
 async function renderAdminRolesTab() {
   const body = document.getElementById("fb_admin_tab_body");
   if (!body || state.role !== "superadmin") return;
@@ -1598,11 +1382,10 @@ window.revokeSubAdminRole = async function(targetUid, targetNick) {
     if (typeof window.shkSyncRtdbRole === "function") window.shkSyncRtdbRole(targetUid, null);
     toast("권한 해제 완료");
     await refreshCurrentSubAdminsList();
-  }
-  catch (e) { toast("권한 해제 실패"); }
+  } catch (e) { toast("권한 해제 실패"); }
 };
 
-// ==================== 7. 상단 1번 탭 [게시판] (자유·질문 / 유저 공략 / 길드 모집 배너) ====================
+// ==================== 7. 상단 1번 탭 [게시판] (길드 모집 / 자유·질문 / 유저 공략) ====================
 window.openCommunityHub = async function(subTab = null) {
   if (subTab) state.commTab = subTab;
   state.openPost = null;
@@ -1881,7 +1664,6 @@ window.submitCommunityPost = async function(boardKey) {
   if (!title || (!admin && (title.length < 2 || title.length > 50))) { if (errEl) errEl.innerText = "제목은 2~50자로 입력해 주세요."; return; }
   if (!body || (!admin && (body.length < 2 || body.length > maxBody))) { if (errEl) errEl.innerText = `내용은 2~${maxBody.toLocaleString()}자로 입력해 주세요.`; return; }
 
-  // 1) 욕설·외설 차단
   if (!admin && (window.shkCheckForbiddenWord(title) || window.shkCheckForbiddenWord(body))) {
     alert("금지된 단어가 포함되어 글을 등록할 수 없습니다.");
     if (errEl) errEl.innerText = "욕설 또는 외설적인 표현이 감지되었습니다.";
@@ -1889,7 +1671,6 @@ window.submitCommunityPost = async function(boardKey) {
     return;
   }
 
-  // 2) 쿨타임 & 10분 내 도배 차단 (최대 3개)
   if (!admin) {
     if (now - state.lastPostTs < POST_COOLDOWN_MS) {
       const rem = Math.ceil((POST_COOLDOWN_MS - (now - state.lastPostTs)) / 1000);
@@ -1900,11 +1681,10 @@ window.submitCommunityPost = async function(boardKey) {
     state.recentPostTimes = state.recentPostTimes.filter(t => now - t < 10 * 60 * 1000);
     if (state.recentPostTimes.length >= 3) {
       if (errEl) errEl.innerText = "10분 내 최대 3개까지만 작성할 수 있습니다.";
-      await window.shkReportSpamStrike("단시간 다량 도배 시도", `10분 내 4회 이상 글 작성 시도`, boardKey);
+      await window.shkReportSpamStrike("단시간 다량 도배 시도", "10분 내 4회 이상 글 작성 시도", boardKey);
       return;
     }
 
-    // 3) 동일 내용 중복 글 방지 (본인 최근 기록 + 게시판 최신 목록 비교)
     const normContent = `${title}\n${body}`.replace(/\s+/g, " ").trim().toLowerCase();
     const contentHash = await sha256Hex(normContent);
     const localDup = loadRecentPostHashes().some(x => x.h === contentHash);
@@ -1965,7 +1745,6 @@ window.submitCommunityComment = async function(boardKey, postId) {
       await window.shkReportSpamStrike("댓글 다량 도배 시도", "1분 내 6회 이상 댓글 시도", boardKey);
       return;
     }
-    // 동일 댓글 연속 등록 방지
     const lastCmt = (state.openPost?.comments || []).slice(-1)[0];
     if (lastCmt && lastCmt.uid === state.uid && lastCmt.text.trim() === text) {
       toast("중복 댓글 차단", "동일한 댓글을 연속으로 등록할 수 없습니다.");
@@ -2033,25 +1812,7 @@ window.deleteCommunityPost = async function(boardKey, postId) {
   } catch (e) { toast("삭제 실패", "권한이 없습니다."); }
 };
 
-// ==================== 8. 길드 모집 배너 (GitHub 이미지 경로 연동 · 커밋 없이 가리기/등록/삭제) ====================
-async function loadGuildBanners(force = false) {
-  if (!force && state.commLoaded.guild) { renderCommunityContentArea(); return; }
-  const area = document.getElementById("comm_content_area");
-  if (area) area.innerHTML = `<div class="comm-loading">길드 모집 배너를 불러오는 중...</div>`;
-  try {
-    const q = isAdminNow() ? collection(db, "guild_banners") : query(collection(db, "guild_banners"), where("hidden", "==", false));
-    const snap = await getDocs(q);
-    const items = [];
-    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-    items.sort((a, b) => (Number(a.order ?? 999) - Number(b.order ?? 999)) || ((b.clientTs || 0) - (a.clientTs || 0)));
-    state.banners = items;
-    state.commLoaded.guild = true;
-    renderCommunityContentArea();
-  } catch (err) {
-    if (area) area.innerHTML = `<div class="comm-empty">길드 배너를 불러오지 못했습니다.</div>`;
-  }
-}
-
+// ==================== 8. 길드 모집 배너 (GitHub 이미지 경로 연동 · AI 프롬프트 안내 · 총괄 모집 인원) ====================
 const GUILD_AI_BANNER_PROMPT = `모바일 다크 판타지 RPG '소울 헌터 키우기' 길드원 모집용 가로형 웹 배너 이미지를 만들어줘.
 
 [이미지 규격 및 구도]
@@ -2123,6 +1884,24 @@ function buildGuildBannerGuideHtml() {
         </div>
       </div>
     </div>`;
+}
+
+async function loadGuildBanners(force = false) {
+  if (!force && state.commLoaded.guild) { renderCommunityContentArea(); return; }
+  const area = document.getElementById("comm_content_area");
+  if (area) area.innerHTML = `<div class="comm-loading">길드 모집 배너를 불러오는 중...</div>`;
+  try {
+    const q = isAdminNow() ? collection(db, "guild_banners") : query(collection(db, "guild_banners"), where("hidden", "==", false));
+    const snap = await getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+    items.sort((a, b) => (Number(a.order ?? 999) - Number(b.order ?? 999)) || ((b.clientTs || 0) - (a.clientTs || 0)));
+    state.banners = items;
+    state.commLoaded.guild = true;
+    renderCommunityContentArea();
+  } catch (err) {
+    if (area) area.innerHTML = `${buildGuildBannerGuideHtml()}<div class="comm-empty">길드 배너를 불러오지 못했습니다.</div>`;
+  }
 }
 
 function renderGuildBannerListView(area) {
@@ -2407,7 +2186,6 @@ onAuthStateChanged(auth, async (user) => {
 
   const alreadyHasNick = await loadProfileAndRole(user);
 
-  // 1) 밴 & IP밴 즉시 검사 (관리자 제외)
   if (!isAdminNow()) {
     const isIpB = await checkClientIpBan();
     let isUidB = false, uidReason = "";
@@ -2424,7 +2202,6 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
 
-    // 2) IP당 최대 2계정 제한 검사
     const justSignedUp = Boolean(window._shkJustSignedUp);
     window._shkJustSignedUp = false;
     const ipLimitOk = await verifyAndRegisterIpAccountLimit(user, justSignedUp);

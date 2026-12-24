@@ -786,7 +786,7 @@
       const inputsData = {};
       document.querySelectorAll('input[id], select[id]').forEach(el => {
         if (['rune_search_input', 'union_search_input', 'global_omni_input', 'trait2_lv_slider', 'trait4_lv_slider', 'ui_tog_solaris9', 'ui_tog_bleed'].includes(el.id)) return;
-        if (el.id.startsWith('eq_inv_') || el.id.startsWith('u_brk_') || el.id.startsWith('sc_gem_add_') || el.id.startsWith('minv_') || el.id.startsWith('diag_')) return;
+        if (el.id.startsWith('eq_inv_') || el.id.startsWith('u_brk_') || el.id.startsWith('sc_gem_add_') || el.id.startsWith('minv_') || el.id.startsWith('diag_') || el.id.startsWith('shk_') || el.id.startsWith('fb_') || el.id.startsWith('comm_') || el.id.startsWith('gb_') || el.id.startsWith('ss_')) return;
         inputsData[el.id] = (el.type === 'checkbox') ? el.checked : el.value;
       });
 
