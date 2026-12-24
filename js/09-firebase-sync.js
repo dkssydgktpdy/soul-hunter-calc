@@ -92,7 +92,7 @@ window.shkAuthState = {
   get isSuperAdmin() { return state.role === "superadmin"; },
   get isAdmin() { return state.role === "superadmin" || state.role === "subadmin"; },
   get clientIpHash() { return state.clientIpHash; },
-  db, auth
+  app, db, auth
 };
 
 function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m])); }
@@ -438,10 +438,18 @@ async function loadProfileAndRole(user) {
   let role = "user";
   try {
     const rSnap = await getDoc(doc(db, "roles", user.uid));
-    if (rSnap.exists() && (rSnap.data().role === "superadmin" || rSnap.data().role === "subadmin")) role = rSnap.data().role;
+    if (rSnap.exists() && (rSnap.data().role === "superadmin" || rSnap.data().role === "subadmin")) {
+      role = rSnap.data().role;
+    } else if (!localStorage.getItem(`shk_sa_probe_${user.uid}`)) {
+      // Firestore 규칙에서 총괄 UID만 쓰기 허용 -> 마스터 계정일 때만 자동 등록되고 일반 유저는 조용히 패스
+      localStorage.setItem(`shk_sa_probe_${user.uid}`, "1");
+      try {
+        await setDoc(doc(db, "roles", user.uid), { role: "superadmin", autoInit: true, updatedAt: Date.now() });
+        role = "superadmin";
+      } catch (e) {}
+    }
   } catch (e) {}
   state.role = role;
-
   try {
     const pSnap = await getDoc(doc(db, "profiles", user.uid));
     if (pSnap.exists()) {
@@ -813,6 +821,7 @@ window.shkBanUserAccount = async function(targetUid, targetNick, withIpBan = fal
         ipResultMsg = " (계정 밴 완료 · IP 기록 조회 실패)";
       }
     }
+    if (typeof window.shkSyncRtdbBan === "function") window.shkSyncRtdbBan(targetUid, true);
     toast("블랙리스트 등재 완료", `[${targetNick}] 차단 완료${ipResultMsg}`);
     if (document.getElementById("fb_mod_panel_wrap")) renderAdminModTab();
   } catch (err) {
@@ -826,6 +835,7 @@ window.shkUnbanAccount = async function(targetUid, targetNick) {
   if (!confirm(`[${targetNick}] 계정의 밴을 해제할까요?`)) return;
   try {
     await deleteDoc(doc(db, "banned_users", targetUid));
+    if (typeof window.shkSyncRtdbBan === "function") window.shkSyncRtdbBan(targetUid, false);
     toast("계정 밴 해제 완료", `[${targetNick}] 차단이 해제되었습니다.`);
     renderAdminModTab();
   } catch (e) { toast("해제 실패", "권한이 없습니다."); }
@@ -1162,6 +1172,7 @@ window.grantSubAdminRole = async function(targetUid, targetNick) {
   if (state.role !== "superadmin" || !targetUid) return;
   try {
     await setDoc(doc(db, "roles", targetUid), { role: "subadmin", nickname: targetNick || "부관리자", grantedBy: state.uid, grantedAt: Date.now() });
+    if (typeof window.shkSyncRtdbRole === "function") window.shkSyncRtdbRole(targetUid, "subadmin");
     toast("부관리자 임명 완료", `[${targetNick || targetUid}]님께 권한을 부여했습니다.`);
     await refreshCurrentSubAdminsList(); searchUserForSubAdmin();
   } catch (e) { toast("권한 부여 실패"); }
@@ -1170,7 +1181,12 @@ window.grantSubAdminRole = async function(targetUid, targetNick) {
 window.revokeSubAdminRole = async function(targetUid, targetNick) {
   if (state.role !== "superadmin" || !targetUid) return;
   if (!confirm(`[${targetNick || targetUid}]님의 부관리자 권한을 해제할까요?`)) return;
-  try { await deleteDoc(doc(db, "roles", targetUid)); toast("권한 해제 완료"); await refreshCurrentSubAdminsList(); }
+  try {
+    await deleteDoc(doc(db, "roles", targetUid));
+    if (typeof window.shkSyncRtdbRole === "function") window.shkSyncRtdbRole(targetUid, null);
+    toast("권한 해제 완료");
+    await refreshCurrentSubAdminsList();
+  }
   catch (e) { toast("권한 해제 실패"); }
 };
 
@@ -1216,7 +1232,7 @@ function renderCommunityShell() {
     : (t === "guide" ? "유저 공략 · 팁 공유 게시판 (최대 5,000자)" : "길드원 모집 배너 게시판 (모집 등록은 정보방·갠톡 문의)");
   const rightBtn = t === "guild"
     ? (isAdminNow() ? `<button type="button" class="comm-write-btn is-gold" onclick="openGuildBannerEditor()">+ 길드 배너 등록</button>` : "")
-    : `<button type="button" class="comm-write-btn" onclick="openCommunityWriteModal('${t}')">글쓰기</button>`;
+    : `${isAdminNow() ? `<button type="button" class="comm-write-btn is-gold" onclick="openCommunityWriteModal('${t}', true)">+ 공지 쓰기</button>` : ""}<button type="button" class="comm-write-btn" onclick="openCommunityWriteModal('${t}', false)">글쓰기</button>`;
 
   root.innerHTML = `
     <div class="card comm-main-card">
@@ -1397,7 +1413,7 @@ function renderPostDetailView(area) {
     </div>`;
 }
 
-window.openCommunityWriteModal = function(boardKey) {
+window.openCommunityWriteModal = function(boardKey, forceNotice = false) {
   if (window.shkIsCommunityBlocked()) { showBannedKickModal("이용 제한", state.ipBanReason || state.uidBanReason); return; }
   if (!state.user) { openFbAuthModal(); return; }
   if (!state.nickSet) { openFbFirstNickModal(); return; }
@@ -1405,12 +1421,12 @@ window.openCommunityWriteModal = function(boardKey) {
   const ov = ensureFbModalShell();
   const isGuide = boardKey === "guide", admin = isAdminNow(), maxBody = isGuide ? 5000 : 1500;
   const baseTags = isGuide ? ["공략", "세팅", "팁", "실험/데이터"] : ["자유", "질문", "자랑", "건의"];
-  const tags = admin ? ["공지", ...baseTags] : baseTags;
+  const tags = admin ? (forceNotice ? ["공지", ...baseTags] : [...baseTags, "공지"]) : baseTags;
 
   ov.innerHTML = `
     <div class="fb-modal-card fb-admin-modal-card">
       <div class="fb-modal-head">
-        <span class="fb-modal-title">${isGuide ? "유저 공략 작성" : "자유 · 질문 글쓰기"}</span>
+        <span class="fb-modal-title">${forceNotice && admin ? "상단 공지글 작성" : (isGuide ? "유저 공략 작성" : "자유 · 질문 글쓰기")}</span>
         <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
       </div>
       <form onsubmit="event.preventDefault(); submitCommunityPost('${boardKey}');" class="fb-form-stack">
@@ -1422,7 +1438,7 @@ window.openCommunityWriteModal = function(boardKey) {
         </div>
         <textarea id="comm_write_body" class="fb-textarea" ${admin ? 'minlength="1"' : `minlength="2" maxlength="${maxBody}"`} rows="${isGuide ? 11 : 7}" placeholder="${admin ? '내용을 입력하세요 (관리자 · 공지글 글자수 제한 없음)' : `내용을 입력하세요 (최대 ${maxBody.toLocaleString()}자)`}" oninput="shkOnTextGuardInput(this); updateCommBodyCounter(${admin ? 0 : maxBody});" required></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8;">
-          ${admin ? `<label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:#fbbf24; font-weight:800;"><input type="checkbox" id="comm_write_pinned" checked> 상단 공지 고정</label>` : `<span>도배·동일 내용 중복 등록·욕설은 자동 차단됩니다.</span>`}
+          ${admin ? `<label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:#fbbf24; font-weight:800;"><input type="checkbox" id="comm_write_pinned" ${forceNotice ? 'checked' : ''}> 상단 공지 고정</label>` : `<span>도배·동일 내용 중복 등록·욕설은 자동 차단됩니다.</span>`}
           <span id="comm_body_cnt">${admin ? '0자 (무제한)' : `0 / ${maxBody.toLocaleString()}자`}</span>
         </div>
         <div id="comm_write_err" class="fb-err-msg"></div>
@@ -1792,6 +1808,7 @@ onAuthStateChanged(auth, async (user) => {
       state.commLoaded.guild = false; renderCommunityShell();
       if (!window.shkIsCommunityBlocked() && state.commTab === "guild") loadGuildBanners(true);
     }
+    window.dispatchEvent(new CustomEvent("shk-auth-changed"));
     return;
   }
 
@@ -1842,6 +1859,7 @@ onAuthStateChanged(auth, async (user) => {
     state.commLoaded.guild = false; renderCommunityShell();
     if (state.commTab === "guild") loadGuildBanners(true);
   }
+  window.dispatchEvent(new CustomEvent("shk-auth-changed"));
 });
 
 // 초기 로드 시 커스텀 금지어 & IP 차단 상태 백그라운드 확인
