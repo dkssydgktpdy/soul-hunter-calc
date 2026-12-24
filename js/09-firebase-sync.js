@@ -1866,11 +1866,12 @@ window.openGuildBannerApplyModal = function() {
 function buildGuildAskMiniBtnHtml() {
   return `
     <button type="button" class="guild-ask-mini-btn" onclick="openGuildBannerApplyModal()" title="길드 모집 배너 등록 방법 보기">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-        <path d="M18 8a3 3 0 0 1 0 6"/>
-        <path d="M10 8H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h5l6 4V4l-6 4z"/>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+        <path d="M12 2.5L4.5 5.6v5.4c0 4.7 3.1 8.5 7.5 9.8 4.4-1.3 7.5-5.1 7.5-9.8V5.6L12 2.5z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M12 8.2v6.6M8.7 11.5h6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
       </svg>
       <span>길드원을 구하시나요?</span>
+      <span class="guild-ask-arrow">›</span>
     </button>`;
 }
 
