@@ -3476,7 +3476,7 @@
         </div>
 
         <div class="ency-block" style="border-left-color:#f43f5e;">
-          <h3>3. 보물던전 3차 사용처 (3차 Lv.45 ➔ 소울 소탕권[36단+!] ➔ 고패 각성 ➔ 3차 Lv.55)</h3>
+          <h3>3. 보물던전 3차 사용처 (3차 Lv.45 ➔ 소울 적정선[36단+!] &amp; 열쇠 존버 ➔ 5고패 각성 ➔ 3차 Lv.55)</h3>
           <div class="ency-callout warn" style="margin-top:4px;">
             <strong>[보물던전 3 핵심 효율 컷!]</strong> <strong>소울 소탕권</strong>은 <code>1~35단계</code>에서 소탕당 <strong>2개</strong>, <strong style="color:#fde047;">36~89단계에서 3개</strong>씩 줍니다! 반드시 <strong>36단계 이상 달성 후</strong> 소울 소탕권에 투자하세요!<br>
             ※ ${resIcon('res_dragon_glyph.png')}<strong>드래곤 문양 조각</strong>은 보물던전 2에서 수급 가능하므로 <strong>보물던전 3에서는 선택하지 마세요!</strong>
@@ -3484,8 +3484,8 @@
           <ul class="ency-list">
             <li><strong>보물던전 3 핵심 구성품:</strong> 절망의 정수 · 소울 소탕권 · ${resIcon('ancient_stone.png')}고대의 돌 · 드래곤의 영혼 · 몬스터 정수 <small style="color:#94a3b8;">(드래곤 문양 조각 제외)</small></li>
             <li><strong style="color:#fda4af;">[1단계 · 3차 Lv.45까지]</strong> 우선 <strong>절망의 정수</strong>를 선택해 3차 전직 Lv.45까지 빠르게 올립니다.</li>
-            <li><strong style="color:#7dd3fc;">[2단계 · 3차 Lv.45 이후 최우선]</strong> 36단계 이상에서 <strong>소울 소탕권(3개/회)</strong>에 집중해 <strong>고대 소울(코어) 6슬롯 종결</strong>을 먼저 맞춥니다.</li>
-            <li><strong style="color:#c084fc;">[3단계 · 고대 소울 완성 후]</strong> ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>로 <strong>5고패 올 1각 ➔ 올 2각</strong>을 최우선으로 올린 뒤, 아래 심화 비교표에 따라 <strong>고패 올 3각 / 3차 Lv.55</strong>를 선택합니다.</li>
+            <li><strong style="color:#7dd3fc;">[2단계 · 유효 소울 확보 후 열쇠 존버]</strong> 3차 Lv.45 이후 36단계 이상에서 <strong>소울 소탕권(3개/회)</strong>에 투자합니다. 단, 6슬롯 완전 종결은 확률(운) 비중이 너무 커서 전부 올인하지 말고 <strong>유효 신화 · 유효 고대 코어가 어느 정도 모였다면 보던3 열쇠를 존버</strong>하는 것이 정석입니다.</li>
+            <li><strong style="color:#c084fc;">[3단계 · 스킬·영웅 각성작 완료 + 5고패 제작 후]</strong> 5고대 패시브까지 갖춰졌다면 존버해 둔 열쇠를 ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>에 투자해 <strong>5고패 올 1각 ➔ 올 2각</strong>을 최우선으로 올린 뒤, 아래 심화 비교표에 따라 <strong>고패 올 3각 / 3차 Lv.55</strong>를 진행합니다.</li>
             <li><strong style="color:#fde047;">[필요 시 선택]</strong> <strong>드래곤의 영혼</strong>(승급 컷·마법석 [용기사] 조건 직전 부족분 보충)과 <strong>몬스터 정수</strong>(카드 필요 시)는 본인 상황에 맞춰 필요할 때만 유동적으로 선택하세요.</li>
           </ul>
         </div>
@@ -3493,7 +3493,7 @@
         <div class="ency-block" style="border-left-color:#38bdf8;">
           <h3>4. [심화] 보물던전 3 엔드 효율 비교 (5고패 각성 vs 3차 전직 Lv.55)</h3>
           <div class="ency-callout tip" style="margin-top:4px;">
-            <strong>[핵심 요약]</strong> 고대 소울 6슬롯 완성 후에는 3차 Lv.55를 바로 달리기보다 <strong>5고패 올 1각 ➔ 올 2각</strong>을 먼저 끝내는 것이 열쇠 대비 효율이 압도적으로 높습니다. 아래 입력칸에 본인 보물던전 3 보상량을 넣으면 즉시 비교됩니다.
+            <strong>[핵심 요약]</strong> 유효 신화·고대 소울 확보 후 열쇠를 존버해 두었다가, <strong>스킬·영웅 각성작 완료 + 5고대 패시브 제작</strong>이 끝난 시점에는 3차 Lv.55를 바로 달리기보다 <strong>5고패 올 1각 ➔ 올 2각</strong>을 먼저 끝내는 것이 열쇠 대비 효율이 압도적으로 높습니다. 아래 입력칸에 본인 보물던전 3 보상량을 넣으면 즉시 비교됩니다.
           </div>
 
           <div class="grid-3" style="gap:8px; background:#0b1120; border:1px solid #334155; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
