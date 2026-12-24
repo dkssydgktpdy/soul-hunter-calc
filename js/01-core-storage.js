@@ -833,6 +833,7 @@
         setTimeout(() => widget.classList.remove('saved-flash'), 700);
       }
       updateAllSlotUI();
+      if (typeof window.shkNotifyCloudDirty === 'function') window.shkNotifyCloudDirty(isManual);
     } catch (e) {}
   }
 
@@ -1901,6 +1902,63 @@
       }
     });
   }
+
+  // Firebase 클라우드 동기화 전용: 3슬롯 통합 코드(SHK-ALL2) 무음 추출/복원 헬퍼
+  window.shkExportAllSlotsCode = function() {
+    try {
+      const compactSlots = {};
+      [1, 2, 3].forEach(n => {
+        const snap = JSON.parse(localStorage.getItem(SLOT_DATA_PREFIX + n) || 'null');
+        compactSlots[n] = buildCompactSlotFromSnap(snap, window.shkSlotMeta.names[n]);
+      });
+      const allPayload = {
+        v: 'ALL2',
+        a: window.shkSlotMeta.activeSlot || 1,
+        n: window.shkSlotMeta.names,
+        s: compactSlots
+      };
+      return `SHK-ALL2-${encodeCompactPayload(allPayload)}`;
+    } catch (e) {
+      return '';
+    }
+  };
+
+  window.shkHasMeaningfulLocalData = function() {
+    try {
+      return [1, 2, 3].some(n => {
+        const snap = JSON.parse(localStorage.getItem(SLOT_DATA_PREFIX + n) || 'null');
+        if (!snap || !snap.s300) return false;
+        const s = JSON.parse(snap.s300);
+        const hasUnion = s.unionUserSpecs && (Object.keys(s.unionUserSpecs.skill || {}).length > 0 || Object.keys(s.unionUserSpecs.hero || {}).length > 0);
+        return (s.ownedRunes?.length > 0) || (s.ownedCoresEntries?.length > 0) || hasUnion || Object.keys(s.mcardUserSpecs || {}).length > 0;
+      });
+    } catch (e) {
+      return false;
+    }
+  };
+
+  window.shkImportAllSlotsCodeSilent = function(rawCode) {
+    try {
+      const m = String(rawCode || '').match(/SHK-ALL2-([A-Za-z0-9._\-\s]+)/);
+      if (!m) return false;
+      const decoded = decodeCompactPayload(m[1]);
+      if (!decoded || !decoded.s) return false;
+      window.shkSlotMeta.activeSlot = decoded.a || 1;
+      if (decoded.n) window.shkSlotMeta.names = { ...window.shkSlotMeta.names, ...decoded.n };
+      saveSlotMeta();
+      const expandedSnaps = {};
+      [1, 2, 3].forEach(n => {
+        const snap = expandCompactSlotToSnap(decoded.s[n]);
+        expandedSnaps[n] = snap;
+        if (snap) localStorage.setItem(SLOT_DATA_PREFIX + n, JSON.stringify(snap));
+        else localStorage.removeItem(SLOT_DATA_PREFIX + n);
+      });
+      applySnapshotToLiveApp(expandedSnaps[window.shkSlotMeta.activeSlot] || null);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
 
   function copyAllSlotsBackupCode() {
     try {
