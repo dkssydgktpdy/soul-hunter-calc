@@ -1,7 +1,7 @@
 // =========================================================================
   // [SECTION 1] 전역 상태 · 숫자 포맷 · 시즌 테마 · 후원 팝오버
   // =========================================================================
-  let currentMainMode = 'helpers'; // 'helpers' | 'guides' | 'calcs'
+  let currentMainMode = 'community'; // 'helpers' | 'guides' | 'calcs'
   // ==================== 프리미엄 커스텀 SVG 아이콘 팩 (로마숫자 I~V · 스킬 · 영웅) ====================
   const UI_SVG = {
     roman(step, size = 22) {
@@ -449,7 +449,7 @@
     
 
   function resetToHome() {
-    switchMainMode('helpers');
+    switchMainMode('community');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

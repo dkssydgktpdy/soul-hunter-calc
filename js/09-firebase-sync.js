@@ -1862,7 +1862,11 @@ onAuthStateChanged(auth, async (user) => {
   window.dispatchEvent(new CustomEvent("shk-auth-changed"));
 });
 
-// 초기 로드 시 커스텀 금지어 & IP 차단 상태 백그라운드 확인
+// 초기 로드 시 커스텀 금지어 확인 및 첫 화면이 게시판이면 즉시 로드
 loadCustomForbiddenWords();
-checkClientIpBan();
 renderAuthCornerBar();
+if (document.getElementById("mode_community_container")?.style.display === "block") {
+  window.openCommunityHub();
+} else {
+  checkClientIpBan();
+}

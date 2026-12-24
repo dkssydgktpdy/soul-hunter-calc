@@ -3017,7 +3017,7 @@
     if (!localStorage.getItem(SLOT_DATA_PREFIX + window.shkSlotMeta.activeSlot)) {
       syncActiveSlotStorage();
     }
-    switchMainMode('helpers');
+    switchMainMode('community');
     initPwaInstallPrompt();
     initMobileSwipeBackGesture();
     initSmartFloatingDrawers();
