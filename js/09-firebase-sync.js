@@ -1923,7 +1923,7 @@ function startGuildBannerAutoSlide(totalCount) {
     }
     if (state.bannerHoverPaused || document.visibilityState !== "visible") return;
     window.moveGuildBannerSlide(1);
-  }, 5000);
+  }, 8000);
 }
 
 function updateGuildBannerSlideDOM() {
@@ -1983,7 +1983,7 @@ function buildGuildBannerCardHtml(b, isSuper) {
 
   const adminBtns = isAdminNow() ? `
     <div class="guild-banner-admin-bar">
-      ${b.hidden ? `<span class="guild-hidden-pill">숨김됨 (일반 유저 미노출)</span>` : `<span class="guild-live-pill">공개중 · 순서 ${Number(b.order ?? 10)}</span>`}
+      ${b.hidden ? `<span class="guild-hidden-pill">숨김됨 (일반 유저 미노출)</span>` : `<span class="guild-live-pill">공개중</span>`}
       <div style="display:flex; gap:5px;">
         <button type="button" class="comm-mini-act" onclick="toggleGuildBannerHidden('${esc(b.id)}', ${!b.hidden})">${b.hidden ? '다시 보이기' : '가리기'}</button>
         <button type="button" class="comm-mini-act" onclick="openGuildBannerEditor('${esc(b.id)}')">수정</button>
@@ -2029,7 +2029,7 @@ function buildGuildBannerCardHtml(b, isSuper) {
             <strong class="guild-banner-name">${esc(b.guildName)}</strong>
             ${b.server ? `<span class="comm-cat-pill">${esc(b.server)}</span>` : ""}
           </div>
-          ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link">가입 문의 ➔</a>` : ""}
+          ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="#3c1e1e" style="flex-shrink:0;"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.73l-.95 3.49c-.08.28.24.51.49.35l4.16-2.76c.55.08 1.11.12 1.68.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg><span>카톡 가입 문의 ➔</span></a>` : ""}
         </div>
         ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
         ${recruitBarHtml}
@@ -2075,7 +2075,6 @@ function renderGuildBannerListView(area) {
       <div class="guild-car-toolbar">
         <div style="display:flex; align-items:center; gap:6px;">
           <span id="guild_carousel_counter" class="guild-car-badge">${state.bannerSlideIdx + 1} / ${list.length}</span>
-          <span class="guild-car-hint">5초마다 자동 전환</span>
         </div>
         <div style="display:flex; align-items:center; gap:5px;">
           <button type="button" id="guild_car_play_btn" class="comm-mini-act" onclick="toggleGuildBannerAutoPlay()">${state.bannerAutoPlay ? "일시정지" : "자동재생"}</button>
