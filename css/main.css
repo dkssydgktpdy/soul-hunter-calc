@@ -8742,8 +8742,16 @@ html.theme-light .container .diag-ms-mini-pill.is-ms-diff {
 }
 
 /* ==================== 26. 배너 좌측 상단 Firebase 로그인 · 네온 인증 딱지 · 관리자 센터 ==================== */
-.header-badge-row {
-  display: block;
+.header-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.header-action-row .header-donation-wrap {
+  margin-top: 0 !important;
 }
 .fb-auth-corner-bar {
   position: absolute;
@@ -8755,19 +8763,6 @@ html.theme-light .container .diag-ms-mini-pill.is-ms-diff {
   gap: 6px;
 }
 @media (max-width: 768px) {
-  .header-badge-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .header-badge-row .header-badge {
-    margin-bottom: 0;
-    font-size: 11px;
-    padding: 5px 10px;
-  }
   .fb-auth-corner-bar {
     position: static;
     top: auto;
@@ -8778,9 +8773,9 @@ html.theme-light .container .diag-ms-mini-pill.is-ms-diff {
   .fb-corner-profile-btn,
   .fb-corner-admin-btn,
   .fb-corner-logout-btn {
-    height: 28px;
-    padding: 0 9px;
-    font-size: 11.5px;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
   }
 }
 .gb-gh-picker-list {
@@ -9347,7 +9342,7 @@ html.theme-light .fb-danger-mini-btn { background: #ffe4e6; border-color: #f43f5
 .guild-hidden-pill { font-size: 11px; font-weight: 900; color: #fde047; }
 .guild-live-pill { font-size: 11px; font-weight: 800; color: #6ee7b7; }
 .guild-banner-img-wrap { width: 100%; background: #090e1a; display: flex; justify-content: center; }
-.guild-banner-img-wrap img { width: 100%; max-height: 290px; object-fit: cover; display: block; }
+.guild-banner-img-wrap img { width: 100%; height: auto; max-height: 380px; object-fit: contain; display: block; }
 .guild-banner-body { padding: 12px 15px; }
 .guild-banner-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .guild-banner-name { font-size: 16px; font-weight: 900; color: #ffffff; }
@@ -9614,3 +9609,278 @@ html.theme-light .shk-chat-waiting-pill { background: #fef3c7; border-color: #d9
 html.theme-light .shk-chat-waiting-title { color: #0f172a; }
 html.theme-light .shk-chat-online-pill.is-full,
 html.theme-light .shk-chat-gate.is-wait { background: #fef3c7; border-color: #d97706; color: #92400e; }
+
+/* ==================== 30. 길드 모집 배너 등록 양식 & AI 프롬프트 공지 ==================== */
+.guild-guide-box {
+  margin-bottom: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, #0f172a 70%);
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+}
+.guild-guide-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.guild-guide-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.guild-guide-arrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.guild-guide-body {
+  padding: 0 14px 14px;
+  border-top: 1px dashed #334155;
+}
+.guild-guide-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+}
+.guild-guide-sec {
+  background: rgba(9, 14, 26, 0.78);
+  border: 1px solid #26344d;
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+.guild-guide-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.guild-guide-sec-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 7px;
+}
+.guild-guide-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+.guild-guide-list code {
+  background: #1e293b;
+  color: #7dd3fc;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+.guild-guide-tip {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-bottom: 7px;
+  line-height: 1.45;
+}
+.guild-prompt-copy-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid #7dd3fc;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.guild-prompt-copy-btn:hover { filter: brightness(1.08); }
+.guild-prompt-pre {
+  margin: 0;
+  padding: 10px 11px;
+  border-radius: 8px;
+  background: #060a14;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  font-family: inherit;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* 라이트 모드 길드 배너 안내 */
+html.theme-light .guild-guide-box {
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 70%);
+  border-color: #38bdf8;
+}
+html.theme-light .guild-guide-toggle { color: #0f172a; }
+html.theme-light .guild-guide-arrow { color: #0284c7; }
+html.theme-light .guild-guide-body { border-top-color: #cbd5e1; }
+html.theme-light .guild-guide-sec { background: #f8fafc; border-color: #cbd5e1; }
+html.theme-light .guild-guide-sec-title { color: #b45309; }
+html.theme-light .guild-guide-list { color: #334155; }
+html.theme-light .guild-guide-list code { background: #e0f2fe; color: #0369a1; }
+html.theme-light .guild-prompt-pre { background: #ffffff; border-color: #cbd5e1; color: #1e293b; }
+
+/* ==================== 31. 아이디 옆 소속 길드 태그 ==================== */
+.fb-corner-profile-btn { max-width: 270px; }
+.shk-guild-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 5px;
+  padding: 0.5px 5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.shk-guild-tag.is-none {
+  color: #94a3b8;
+  background: rgba(100, 116, 139, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+html.theme-light .shk-guild-tag {
+  color: #047857;
+  background: #dcfce7;
+  border-color: #34d399;
+}
+html.theme-light .shk-guild-tag.is-none {
+  color: #64748b;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* ==================== 32. 길드 배너 하단 모집 인원 현황 바 ==================== */
+.guild-recruit-bar {
+  margin-top: 11px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(9, 14, 26, 0.82);
+  border: 1px solid #26344d;
+}
+.guild-recruit-bar.is-full {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(6, 78, 59, 0.2);
+}
+.guild-recruit-bar.is-unset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-style: dashed;
+}
+.guild-recruit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.guild-recruit-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.guild-recruit-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+.guild-recruit-ratio {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fde047;
+}
+.guild-recruit-bar.is-full .guild-recruit-ratio {
+  color: #6ee7b7;
+}
+.guild-recruit-status {
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+.guild-recruit-status.is-full {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+.guild-rec-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.guild-rec-step-btn {
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #38bdf8;
+  background: #132238;
+  color: #e0f2fe;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.guild-rec-step-btn:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+}
+.guild-rec-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.guild-recruit-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #1e293b;
+  overflow: hidden;
+}
+.guild-recruit-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  transition: width 0.25s ease;
+}
+.guild-recruit-fill.is-full {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+/* 라이트 모드 */
+html.theme-light .guild-recruit-bar { background: #f8fafc; border-color: #cbd5e1; }
+html.theme-light .guild-recruit-bar.is-full { background: #ecfdf5; border-color: #34d399; }
+html.theme-light .guild-recruit-label { color: #475569; }
+html.theme-light .guild-recruit-ratio { color: #b45309; }
+html.theme-light .guild-recruit-bar.is-full .guild-recruit-ratio { color: #047857; }
+html.theme-light .guild-recruit-status { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+html.theme-light .guild-recruit-status.is-full { background: #dcfce7; border-color: #10b981; color: #065f46; }
+html.theme-light .guild-rec-step-btn { background: #ffffff; border-color: #0284c7; color: #0369a1; }
+html.theme-light .guild-recruit-track { background: #e2e8f0; }

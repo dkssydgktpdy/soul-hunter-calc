@@ -53,8 +53,15 @@ window.getShkRoleBadgeHtml = function(role, compact = false) {
   return "";
 };
 
+window.getShkGuildTagHtml = function(guild) {
+  const g = String(guild || "").trim();
+  if (!g) return "";
+  const isNone = (g === "없음" || g === "무소속");
+  return `<span class="shk-guild-tag${isNone ? ' is-none' : ''}">[${esc(g)}]</span>`;
+};
+
 const state = {
-  user: null, uid: "", nickname: "", nickSet: false, nickChangeCount: 0, role: "user",
+  user: null, uid: "", nickname: "", guild: "", nickSet: false, nickChangeCount: 0, role: "user",
   syncStatus: "idle", lastSyncedCode: "", lastSyncedAt: "", dirty: false, idleTimer: null,
   pendingConflictData: null, authMode: "login", modalLocked: false,
 
@@ -79,7 +86,7 @@ const state = {
   adminRolesList: [],
 
   // 커뮤니티 게시판 상태
-  commTab: "free", commLoaded: { free: false, guide: false, guild: false },
+  commTab: "guild", commLoaded: { free: false, guide: false, guild: false },
   posts: { free: [], guide: [] }, lastDoc: { free: null, guide: null }, hasMore: { free: false, guide: false },
   openPost: null, banners: [], editingBannerId: null
 };
@@ -88,6 +95,7 @@ window.shkAuthState = {
   get user() { return state.user; },
   get uid() { return state.uid; },
   get nickname() { return state.nickname; },
+  get guild() { return state.guild; },
   get role() { return state.role; },
   get isSuperAdmin() { return state.role === "superadmin"; },
   get isAdmin() { return state.role === "superadmin" || state.role === "subadmin"; },
@@ -369,6 +377,7 @@ function renderAuthCornerBar() {
         <span class="fb-sync-dot ${dotCls}"></span>
         ${window.getShkRoleBadgeHtml(state.role, true)}
         <span class="fb-corner-nick">${esc(state.nickname || "닉네임 미설정")}</span>
+        ${window.getShkGuildTagHtml(state.guild)}
       </button>
       ${isAdminNow() ? `
         <button type="button" class="fb-corner-admin-btn" onclick="openFbAdminModal()" title="관리자 전용 센터 · 알람 · 비밀 채팅">
@@ -455,13 +464,14 @@ async function loadProfileAndRole(user) {
     if (pSnap.exists()) {
       const pd = pSnap.data();
       state.nickname = pd.nickname || "";
+      state.guild = pd.guild || "";
       state.nickSet = Boolean(pd.nickSet);
       state.nickChangeCount = Number(pd.nickChangeCount || 0);
     } else {
-      state.nickname = ""; state.nickSet = false; state.nickChangeCount = 0;
+      state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
     }
   } catch (e) {
-    state.nickname = ""; state.nickSet = false; state.nickChangeCount = 0;
+    state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
   }
   renderAuthCornerBar();
   return state.nickSet;
@@ -573,15 +583,17 @@ function openFbFirstNickModal() {
   const suggest = (state.nickname || state.user.displayName || "").trim().slice(0, 16);
   ov.innerHTML = `
     <div class="fb-modal-card">
-      <div class="fb-modal-head"><span class="fb-modal-title">사용할 닉네임 설정</span></div>
+      <div class="fb-modal-head"><span class="fb-modal-title">닉네임 &amp; 소속 길드 설정</span></div>
       <div class="fb-modal-desc">
-        게시판·채팅에서 사용할 닉네임을 입력해 주세요.<br>
-        <strong style="color:#fbbf24;">최초 설정 이후 닉네임 변경은 계정당 1회만 가능합니다.</strong>
+        게시판·채팅에서 표시될 닉네임과 소속 길드를 입력해 주세요.<br>
+        <strong style="color:#fbbf24;">닉네임은 최초 설정 후 1회만 변경 가능하며, 길드는 언제든 변경할 수 있습니다.</strong>
       </div>
       <form onsubmit="event.preventDefault(); submitFbFirstNickname();" class="fb-form-stack">
         <input type="text" id="fb_first_nick_inp" class="fb-input" minlength="2" maxlength="16" value="${esc(suggest)}" placeholder="닉네임 입력 (2~16자)" oninput="shkOnTextGuardInput(this)" autocomplete="off" required>
+        <input type="text" id="fb_first_guild_inp" class="fb-input" minlength="1" maxlength="16" value="${esc(state.guild || '')}" placeholder="소속 길드 입력 (길드가 없으면 '없음'으로 기입)" oninput="shkOnTextGuardInput(this)" autocomplete="off" required>
+        <div style="font-size:11px; color:#94a3b8; margin-top:-2px;">※ 소속 길드가 없으시면 <strong>없음</strong>으로 입력해 주세요.</div>
         <div id="fb_first_nick_err" class="fb-err-msg"></div>
-        <button type="submit" id="fb_first_nick_btn" class="fb-primary-btn">닉네임 확정하고 시작하기</button>
+        <button type="submit" id="fb_first_nick_btn" class="fb-primary-btn">설정 완료하고 시작하기</button>
       </form>
     </div>`;
   ov.classList.add("show");
@@ -591,29 +603,31 @@ function openFbFirstNickModal() {
 window.submitFbFirstNickname = async function() {
   if (!state.user) return;
   const val = (document.getElementById("fb_first_nick_inp")?.value || "").trim();
+  const guildVal = (document.getElementById("fb_first_guild_inp")?.value || "").trim();
   const errEl = document.getElementById("fb_first_nick_err");
   const btn = document.getElementById("fb_first_nick_btn");
   if (errEl) errEl.innerText = "";
   if (val.length < 2 || val.length > 16) { if (errEl) errEl.innerText = "닉네임은 2~16자로 입력해 주세요."; return; }
-  if (!isAdminNow() && window.shkCheckForbiddenWord(val)) {
-    alert("해당 단어는 금지되었습니다. 욕설 및 외설적인 닉네임은 사용할 수 없습니다.");
+  if (!guildVal || guildVal.length > 16) { if (errEl) errEl.innerText = "소속 길드를 입력해 주세요 (길드가 없으면 '없음' 입력)."; return; }
+  if (!isAdminNow() && (window.shkCheckForbiddenWord(val) || window.shkCheckForbiddenWord(guildVal))) {
+    alert("해당 단어는 금지되었습니다. 욕설 및 외설적인 표현은 사용할 수 없습니다.");
     if (errEl) errEl.innerText = "금지된 단어가 포함되어 있습니다.";
     return;
   }
   if (btn) { btn.disabled = true; btn.innerText = "저장 중..."; }
   try {
     await setDoc(doc(db, "profiles", state.uid), {
-      nickname: val, nicknameLower: val.toLowerCase(), nickSet: true, nickChangeCount: 0, updatedAt: Date.now()
+      nickname: val, nicknameLower: val.toLowerCase(), guild: guildVal, nickSet: true, nickChangeCount: 0, updatedAt: Date.now()
     });
-    state.nickname = val; state.nickSet = true; state.nickChangeCount = 0;
+    state.nickname = val; state.guild = guildVal; state.nickSet = true; state.nickChangeCount = 0;
     renderAuthCornerBar();
     closeFbModal(true);
-    toast("닉네임 설정 완료", `[${val}]님 환영합니다! (추후 1회 변경 가능)`);
+    toast("프로필 설정 완료", `${val} [${guildVal}]님 환영합니다!`);
     if (state.pendingConflictData) openFbConflictModal(state.pendingConflictData.updatedAt, state.pendingConflictData.slotNames);
   } catch (err) {
-    if (errEl) errEl.innerText = "닉네임 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+    if (errEl) errEl.innerText = "저장에 실패했습니다. 잠시 후 다시 시도해 주세요.";
   } finally {
-    if (btn) { btn.disabled = false; btn.innerText = "닉네임 확정하고 시작하기"; }
+    if (btn) { btn.disabled = false; btn.innerText = "설정 완료하고 시작하기"; }
   }
 };
 
@@ -685,6 +699,7 @@ window.openFbProfileModal = function() {
       <div class="fb-profile-summary">
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <strong style="font-size:15px;">${esc(state.nickname)}</strong>
+          ${window.getShkGuildTagHtml(state.guild || "없음")}
           ${window.getShkRoleBadgeHtml(state.role, false)}
         </div>
         <div class="fb-profile-sub">${esc(state.user.email || "연동된 계정")}</div>
@@ -695,6 +710,13 @@ window.openFbProfileModal = function() {
         <div class="fb-inline-row">
           <input type="text" id="fb_profile_nick_inp" class="fb-input" minlength="2" maxlength="16" value="${esc(state.nickname)}" oninput="shkOnTextGuardInput(this)" ${canChangeNick ? "" : "disabled"}>
           <button type="button" class="fb-secondary-btn" onclick="saveFbProfileNickname()" ${canChangeNick ? "" : "disabled"}>변경</button>
+        </div>
+      </div>
+      <div class="fb-field-block">
+        <label class="fb-field-label">소속 길드 <span style="font-weight:700; color:#6ee7b7;">(길드가 없으면 '없음' 입력 · 자유 변경 가능)</span></label>
+        <div class="fb-inline-row">
+          <input type="text" id="fb_profile_guild_inp" class="fb-input" minlength="1" maxlength="16" value="${esc(state.guild || '없음')}" placeholder="길드명 또는 '없음'" oninput="shkOnTextGuardInput(this)">
+          <button type="button" class="fb-secondary-btn" onclick="saveFbProfileGuild()">저장</button>
         </div>
       </div>
       <div class="fb-field-block">
@@ -727,13 +749,35 @@ window.saveFbProfileNickname = async function() {
   const nextCnt = unlimited ? state.nickChangeCount : (state.nickChangeCount + 1);
   try {
     await setDoc(doc(db, "profiles", state.uid), {
-      nickname: val, nicknameLower: val.toLowerCase(), nickSet: true, nickChangeCount: nextCnt, updatedAt: Date.now()
+      nickname: val, nicknameLower: val.toLowerCase(), guild: state.guild || "없음", nickSet: true, nickChangeCount: nextCnt, updatedAt: Date.now()
     });
     state.nickname = val; state.nickSet = true; state.nickChangeCount = nextCnt;
     renderAuthCornerBar();
     openFbProfileModal();
     toast("닉네임 변경 완료", `[${val}]로 저장되었습니다.`);
   } catch (e) { toast("닉네임 저장 실패", "변경 횟수 제한 또는 네트워크 상태를 확인해 주세요."); }
+};
+
+window.saveFbProfileGuild = async function() {
+  if (!state.user) return;
+  const gVal = (document.getElementById("fb_profile_guild_inp")?.value || "").trim() || "없음";
+  if (!isAdminNow() && gVal.length > 16) { toast("길드명 길이 오류", "최대 16자까지 입력 가능합니다."); return; }
+  if (!isAdminNow() && window.shkCheckForbiddenWord(gVal)) {
+    alert("해당 단어는 금지되었습니다. 욕설 및 외설적인 길드명은 사용할 수 없습니다.");
+    return;
+  }
+  try {
+    await setDoc(doc(db, "profiles", state.uid), {
+      nickname: state.nickname, nicknameLower: state.nickname.toLowerCase(), guild: gVal,
+      nickSet: true, nickChangeCount: state.nickChangeCount, updatedAt: Date.now()
+    });
+    state.guild = gVal;
+    renderAuthCornerBar();
+    openFbProfileModal();
+    toast("소속 길드 저장 완료", `[${gVal}](으)로 반영되었습니다.`);
+  } catch (e) {
+    toast("길드 저장 실패", "Firestore 규칙을 확인해 주세요.");
+  }
 };
 
 function openFbConflictModal(cloudUpdatedAt, cloudSlotNames) {
@@ -953,7 +997,7 @@ function renderAdminChatMessages() {
       <div class="fb-chat-msg ${isMe ? 'is-me' : ''}">
         <div class="fb-chat-meta">
           ${window.getShkRoleBadgeHtml(m.role, true)}
-          <strong>${esc(m.nickname || "관리자")}</strong>
+          <strong>${esc(m.nickname || "관리자")}</strong>${window.getShkGuildTagHtml(m.guild)}
           <span class="fb-chat-time">${esc(m.clientTs ? fmtClock(m.clientTs) : "")}</span>
           ${canDel ? `<button type="button" class="fb-chat-del" onclick="deleteAdminChatMessage('${esc(m.id)}')">삭제</button>` : ""}
         </div>
@@ -971,7 +1015,7 @@ window.sendAdminChatMessage = async function() {
   inp.value = "";
   try {
     await addDoc(collection(db, "admin_chat"), {
-      uid: state.uid, nickname: state.nickname || "관리자", role: state.role, text, clientTs: Date.now(), createdAt: serverTimestamp()
+      uid: state.uid, nickname: state.nickname || "관리자", guild: state.guild || "없음", role: state.role, text, clientTs: Date.now(), createdAt: serverTimestamp()
     });
   } catch (e) { toast("전송 실패"); }
 };
@@ -1238,9 +1282,9 @@ function renderCommunityShell() {
     <div class="card comm-main-card">
       <div class="comm-top-bar">
         <div class="comm-radio-switch" role="tablist">
+          <button type="button" class="comm-radio-btn ${t === 'guild' ? 'active' : ''}" onclick="switchCommunitySubTab('guild')">길드 모집</button>
           <button type="button" class="comm-radio-btn ${t === 'free' ? 'active' : ''}" onclick="switchCommunitySubTab('free')">자유 · 질문</button>
           <button type="button" class="comm-radio-btn ${t === 'guide' ? 'active' : ''}" onclick="switchCommunitySubTab('guide')">유저 공략</button>
-          <button type="button" class="comm-radio-btn ${t === 'guild' ? 'active' : ''}" onclick="switchCommunitySubTab('guild')">길드 모집</button>
         </div>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <button type="button" class="comm-refresh-btn" onclick="refreshCurrentCommunityTab()">새로고침</button>
@@ -1319,7 +1363,7 @@ function renderBoardPostListView(area, boardKey) {
         </div>
         <div class="comm-post-meta">
           ${window.getShkRoleBadgeHtml(p.role, true)}
-          <span class="comm-author">${esc(p.nickname || "유저")}</span>
+          <span class="comm-author">${esc(p.nickname || "유저")}</span>${window.getShkGuildTagHtml(p.guild)}
           <span class="comm-dot">·</span>
           <span>${esc(fmtDateShort(p.clientTs))}</span>
         </div>
@@ -1363,7 +1407,7 @@ function renderPostDetailView(area) {
           <div class="comm-cmt-head">
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
               ${window.getShkRoleBadgeHtml(c.role, true)}
-              <strong>${esc(c.nickname || "유저")}</strong>
+              <strong>${esc(c.nickname || "유저")}</strong>${window.getShkGuildTagHtml(c.guild)}
               <span class="comm-cmt-time">${esc(fmtDateFull(c.clientTs))}</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
@@ -1399,7 +1443,7 @@ function renderPostDetailView(area) {
         <h3 class="comm-detail-title">${esc(post.title)}</h3>
         <div class="comm-post-meta" style="margin-top:6px;">
           ${window.getShkRoleBadgeHtml(post.role, false)}
-          <span class="comm-author">${esc(post.nickname || "유저")}</span>
+          <span class="comm-author">${esc(post.nickname || "유저")}</span>${window.getShkGuildTagHtml(post.guild)}
           <span class="comm-dot">·</span>
           <span>${esc(fmtDateFull(post.clientTs))}</span>
         </div>
@@ -1512,7 +1556,7 @@ window.submitCommunityPost = async function(boardKey) {
   try {
     const colName = isGuide ? "board_guide" : "board_free";
     await addDoc(collection(db, colName), {
-      uid: state.uid, nickname: state.nickname, role: state.role,
+      uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role,
       tag, title, body, pinned, commentCount: 0, clientTs: now, createdAt: serverTimestamp()
     });
     state.lastPostTs = now;
@@ -1567,7 +1611,7 @@ window.submitCommunityComment = async function(boardKey, postId) {
   const colName = boardKey === "guide" ? "board_guide" : "board_free";
   try {
     const ref = await addDoc(collection(db, colName, postId, "comments"), {
-      uid: state.uid, nickname: state.nickname, role: state.role, text, clientTs: now, createdAt: serverTimestamp()
+      uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role, text, clientTs: now, createdAt: serverTimestamp()
     });
     await updateDoc(doc(db, colName, postId), { commentCount: increment(1) }).catch(() => {});
     state.lastCommentTs = now;
@@ -1575,7 +1619,7 @@ window.submitCommunityComment = async function(boardKey, postId) {
     inp.value = "";
     if (state.openPost && state.openPost.post.id === postId) {
       state.openPost.post.commentCount = Number(state.openPost.post.commentCount || 0) + 1;
-      state.openPost.comments = [...(state.openPost.comments || []), { id: ref.id, uid: state.uid, nickname: state.nickname, role: state.role, text, clientTs: now }];
+      state.openPost.comments = [...(state.openPost.comments || []), { id: ref.id, uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role, text, clientTs: now }];
       renderCommunityContentArea();
     }
   } catch (err) { toast("댓글 등록 실패"); }
@@ -1640,15 +1684,96 @@ async function loadGuildBanners(force = false) {
   }
 }
 
+const GUILD_AI_BANNER_PROMPT = `모바일 다크 판타지 RPG '소울 헌터 키우기' 길드원 모집용 가로형 웹 배너 이미지를 만들어줘.
+
+[이미지 규격 및 구도]
+- 비율: 3:1 가로형 와이드 배너 (1200x400px 기준)
+- 여백: 상하좌우 가장자리 10%는 글자가 잘리지 않도록 안전 여백 확보
+- 분위기: 고급스러운 다크 판타지 RPG 스타일, 네온 글로우 이펙트, 선명하고 깔끔한 타이포그래피
+- 배경 테마/색상: [원하는 테마 입력 — 예: 푸른 번개와 검기 / 붉은 화염과 용 / 보라빛 어둠 마법]
+
+[배너에 들어갈 한국어 문구 (오타 없이 선명하게 표시)]
+- 메인 타이틀(크게): [길드명 입력] 길드원 모집
+- 상단 서브 태그: [서버 입력 — 예: 29서버 / 전서버 통합]
+- 하단 핵심 조건(짧게 1줄): [조건 입력 — 예: 길드보스 필수 · 단톡 참여 · 자유로운 분위기]
+
+[주의사항]
+- 한글 글자가 깨지지 않도록 굵고 깔끔한 고딕/판타지 타이틀 폰트 스타일로 중앙에 배치
+- 불필요한 워터마크, 깨진 작은 글씨, 복잡한 배경 잡음 제외`;
+
+window.toggleGuildBannerGuide = function() {
+  const body = document.getElementById("guild_guide_body");
+  const arr = document.getElementById("guild_guide_arrow");
+  if (!body) return;
+  const open = body.style.display === "none";
+  body.style.display = open ? "block" : "none";
+  if (arr) arr.innerText = open ? "접기 ▲" : "펼치기 ▼";
+};
+
+window.copyGuildAiBannerPrompt = function() {
+  const done = () => toast("AI 배너 프롬프트 복사 완료", "Gemini · ChatGPT에 붙여넣어 [괄호] 내용만 바꿔 생성하세요.");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(GUILD_AI_BANNER_PROMPT).then(done).catch(() => {
+      if (typeof window.copyTextToClipboardSafe === "function") window.copyTextToClipboardSafe(GUILD_AI_BANNER_PROMPT, ok => { if (ok) done(); });
+    });
+  } else if (typeof window.copyTextToClipboardSafe === "function") {
+    window.copyTextToClipboardSafe(GUILD_AI_BANNER_PROMPT, ok => { if (ok) done(); });
+  }
+};
+
+function buildGuildBannerGuideHtml() {
+  return `
+    <div class="guild-guide-box">
+      <button type="button" class="guild-guide-toggle" onclick="toggleGuildBannerGuide()">
+        <div class="guild-guide-title-wrap">
+          <span class="comm-pin-badge">안내</span>
+          <strong>길드 배너 등록 양식 &amp; AI 배너 제작 프롬프트</strong>
+        </div>
+        <span id="guild_guide_arrow" class="guild-guide-arrow">펼치기 ▼</span>
+      </button>
+
+      <div id="guild_guide_body" class="guild-guide-body" style="display:none;">
+        <div class="guild-guide-grid">
+          <div class="guild-guide-sec">
+            <div class="guild-guide-sec-title">1. 배너 권장 규격 및 접수 양식</div>
+            <ul class="guild-guide-list">
+              <li><strong>권장 사이즈:</strong> <code>1200 × 360px</code> 또는 <code>1200 × 400px</code> (가로형 3:1 비율 · PNG/JPG/WebP 1MB 이하)</li>
+              <li><strong>접수 방법:</strong> 정보방 단톡 또는 관리자 갠톡으로 아래 양식 + 배너 이미지 전달</li>
+              <li><strong>전달 양식:</strong> <code>길드명 / 서버 / 가입 조건(한 줄 소개) / 오픈채팅 링크(선택)</code></li>
+              <li><strong>모집 마감 시:</strong> 말씀해 주시면 배너를 즉시 비공개(가리기) 처리해 드립니다.</li>
+            </ul>
+          </div>
+
+          <div class="guild-guide-sec">
+            <div class="guild-guide-sec-head">
+              <div class="guild-guide-sec-title" style="margin:0;">2. AI 배너 생성용 프롬프트 (Gemini · ChatGPT 공용)</div>
+              <button type="button" class="guild-prompt-copy-btn" onclick="copyGuildAiBannerPrompt()">프롬프트 복사</button>
+            </div>
+            <div class="guild-guide-tip">아래 프롬프트를 복사해 AI에 붙여넣은 뒤, <strong>[대괄호]</strong> 안의 길드명·서버·조건만 본인 길드에 맞게 고쳐서 생성하세요.</div>
+            <pre class="guild-prompt-pre">${esc(GUILD_AI_BANNER_PROMPT)}</pre>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
 function renderGuildBannerListView(area) {
   if (!state.commLoaded.guild) { area.innerHTML = `<div class="comm-loading">길드 모집 배너를 불러오는 중...</div>`; return; }
+  const guideHtml = buildGuildBannerGuideHtml();
   const list = isAdminNow() ? state.banners : state.banners.filter(b => !b.hidden);
   if (!list.length) {
-    area.innerHTML = `<div class="comm-empty">현재 등록된 길드 모집 배너가 없습니다.<br><small>길드 홍보 배너 등록은 정보방 단톡·갠톡으로 문의해 주세요.</small></div>`;
+    area.innerHTML = `${guideHtml}<div class="comm-empty">현재 등록된 길드 모집 배너가 없습니다.<br><small>위 안내를 참고해 정보방 단톡·갠톡으로 배너 이미지를 보내주시면 등록해 드립니다.</small></div>`;
     return;
   }
-  area.innerHTML = `<div class="guild-banner-stack">${list.map(b => {
+  const isSuper = state.role === "superadmin";
+
+  area.innerHTML = `${guideHtml}<div class="guild-banner-stack">${list.map(b => {
     const linkOk = isSafeUrl(b.contactUrl);
+    const recTar = Math.max(0, parseInt(b.recruitTarget, 10) || 0);
+    const recCur = Math.max(0, Math.min(recTar || 999, parseInt(b.recruitCurrent, 10) || 0));
+    const isFull = recTar > 0 && recCur >= recTar;
+    const pct = recTar > 0 ? Math.min(100, Math.round((recCur / recTar) * 100)) : 0;
+
     const adminBtns = isAdminNow() ? `
       <div class="guild-banner-admin-bar">
         ${b.hidden ? `<span class="guild-hidden-pill">숨김됨 (일반 유저 미노출)</span>` : `<span class="guild-live-pill">공개중 · 순서 ${Number(b.order ?? 10)}</span>`}
@@ -1658,6 +1783,35 @@ function renderGuildBannerListView(area) {
           <button type="button" class="fb-danger-mini-btn" onclick="deleteGuildBanner('${esc(b.id)}','${esc(b.guildName)}')">삭제</button>
         </div>
       </div>` : "";
+
+    let recruitBarHtml = "";
+    if (recTar > 0) {
+      const superCtrls = isSuper ? `
+        <div class="guild-rec-ctrls">
+          <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', -1)" ${recCur <= 0 ? 'disabled' : ''}>-</button>
+          <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', 1)" ${recCur >= recTar ? 'disabled' : ''}>+</button>
+          <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">목표 변경</button>
+        </div>` : "";
+      recruitBarHtml = `
+        <div class="guild-recruit-bar ${isFull ? 'is-full' : ''}">
+          <div class="guild-recruit-top">
+            <div class="guild-recruit-info">
+              <span class="guild-recruit-label">모집 현황</span>
+              <strong class="guild-recruit-ratio">${recCur} / ${recTar}명</strong>
+              <span class="guild-recruit-status ${isFull ? 'is-full' : ''}">${isFull ? '모집 완료' : `${recTar - recCur}자리 남음`}</span>
+            </div>
+            ${superCtrls}
+          </div>
+          <div class="guild-recruit-track"><div class="guild-recruit-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
+        </div>`;
+    } else if (isSuper) {
+      recruitBarHtml = `
+        <div class="guild-recruit-bar is-unset">
+          <span style="font-size:11.5px; color:#94a3b8;">모집 인원 미설정 (일반 유저에게 미표시)</span>
+          <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">+ 모집 인원 설정</button>
+        </div>`;
+    }
+
     return `
       <div class="guild-banner-card ${b.hidden ? 'is-hidden' : ''}">
         ${adminBtns}
@@ -1671,10 +1825,47 @@ function renderGuildBannerListView(area) {
             ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link">가입 문의 ➔</a>` : ""}
           </div>
           ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
+          ${recruitBarHtml}
         </div>
       </div>`;
   }).join("")}</div>`;
 }
+
+window.stepGuildBannerRecruit = async function(bannerId, delta) {
+  if (state.role !== "superadmin" || !bannerId) return;
+  const item = state.banners.find(b => b.id === bannerId);
+  if (!item) return;
+  const tar = Math.max(0, parseInt(item.recruitTarget, 10) || 0);
+  if (tar <= 0) return;
+  const cur = Math.max(0, parseInt(item.recruitCurrent, 10) || 0);
+  const nextCur = Math.max(0, Math.min(tar, cur + delta));
+  if (nextCur === cur) return;
+  try {
+    await updateDoc(doc(db, "guild_banners", bannerId), { recruitCurrent: nextCur });
+    item.recruitCurrent = nextCur;
+    renderCommunityContentArea();
+    toast("모집 인원 변경", `[${item.guildName}] ${nextCur} / ${tar}명`);
+  } catch (e) { toast("변경 실패", "Firestore 규칙을 확인해 주세요."); }
+};
+
+window.promptGuildBannerTarget = async function(bannerId) {
+  if (state.role !== "superadmin" || !bannerId) return;
+  const item = state.banners.find(b => b.id === bannerId);
+  if (!item) return;
+  const curTar = Math.max(0, parseInt(item.recruitTarget, 10) || 0);
+  const ans = prompt(`[${item.guildName}] 총 모집할 길드원 수를 입력하세요.\n(0 입력 시 모집 인원 바 숨김)`, String(curTar || 5));
+  if (ans === null) return;
+  const nextTar = Math.max(0, Math.min(99, parseInt(ans, 10) || 0));
+  const curNow = Math.max(0, parseInt(item.recruitCurrent, 10) || 0);
+  const nextCur = nextTar === 0 ? 0 : Math.min(curNow, nextTar);
+  try {
+    await updateDoc(doc(db, "guild_banners", bannerId), { recruitTarget: nextTar, recruitCurrent: nextCur });
+    item.recruitTarget = nextTar;
+    item.recruitCurrent = nextCur;
+    renderCommunityContentArea();
+    toast("모집 목표 설정 완료", nextTar > 0 ? `[${item.guildName}] ${nextCur} / ${nextTar}명` : "모집 인원 표시를 껐습니다.");
+  } catch (e) { toast("설정 실패", "Firestore 규칙을 확인해 주세요."); }
+};
 
 window.openGuildBannerEditor = function(bannerId = null) {
   if (!isAdminNow()) return;
@@ -1699,6 +1890,17 @@ window.openGuildBannerEditor = function(bannerId = null) {
           <input type="url" id="gb_link" class="fb-input" value="${esc(target?.contactUrl || '')}" placeholder="오픈채팅방 링크 (https://... 선택)">
           <input type="number" id="gb_order" class="fb-input" style="width:82px; flex-shrink:0;" value="${Number(target?.order ?? 10)}" placeholder="순서">
         </div>
+        ${state.role === "superadmin" ? `
+        <div class="fb-inline-row">
+          <div style="flex:1;">
+            <label class="fb-field-label" style="margin-bottom:3px;">구해진 인원 (현재)</label>
+            <input type="number" id="gb_rec_cur" class="fb-input" min="0" max="99" value="${Math.max(0, parseInt(target?.recruitCurrent, 10) || 0)}" placeholder="0">
+          </div>
+          <div style="flex:1;">
+            <label class="fb-field-label" style="margin-bottom:3px;">총 모집 인원 (0=표시 안 함)</label>
+            <input type="number" id="gb_rec_tar" class="fb-input" min="0" max="99" value="${Math.max(0, parseInt(target?.recruitTarget, 10) || 0)}" placeholder="예: 5">
+          </div>
+        </div>` : ""}
         <div class="fb-field-block" style="margin-top:4px; margin-bottom:2px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
             <label class="fb-field-label" style="margin:0;">GitHub 배너 이미지 경로</label>
@@ -1766,6 +1968,12 @@ window.submitGuildBanner = async function() {
   if (btn) { btn.disabled = true; btn.innerText = "저장 중..."; }
   try {
     const payload = { guildName, server, desc, contactUrl, order, imageUrl, updatedBy: state.uid, clientTs: Date.now() };
+    if (state.role === "superadmin") {
+      const recTar = Math.max(0, Math.min(99, parseInt(document.getElementById("gb_rec_tar")?.value || "0", 10) || 0));
+      const recCurRaw = Math.max(0, Math.min(99, parseInt(document.getElementById("gb_rec_cur")?.value || "0", 10) || 0));
+      payload.recruitTarget = recTar;
+      payload.recruitCurrent = recTar > 0 ? Math.min(recCurRaw, recTar) : 0;
+    }
     if (state.editingBannerId) { await updateDoc(doc(db, "guild_banners", state.editingBannerId), payload); toast("길드 배너 수정 완료"); }
     else { await addDoc(collection(db, "guild_banners"), { ...payload, hidden: false, createdAt: serverTimestamp() }); toast("길드 배너 등록 완료"); }
     closeFbModal(true);
@@ -1799,7 +2007,7 @@ window.deleteGuildBanner = async function(bannerId, guildName) {
 // ==================== 9. 인증 상태 리스너 & 초기 보안 검사 ====================
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    state.user = null; state.uid = ""; state.nickname = ""; state.nickSet = false; state.nickChangeCount = 0;
+    state.user = null; state.uid = ""; state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
     state.role = "user"; state.syncStatus = "idle"; state.dirty = false; state.adminUnread = 0; state.pendingConflictData = null;
     if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
     stopAdminListeners();

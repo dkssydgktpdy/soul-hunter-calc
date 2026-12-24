@@ -224,6 +224,7 @@ function bootLiveChat() {
           <div class="shk-cmsg-meta">
             ${roleBadge}
             <strong class="shk-cmsg-nick">${esc(m.nickname || "유저")}</strong>
+            ${typeof window.getShkGuildTagHtml === "function" ? window.getShkGuildTagHtml(m.guild) : ""}
             <span class="shk-cmsg-time">${esc(fmtClock(m.ts))}</span>
             ${canDel ? `<button type="button" class="shk-cmsg-del" onclick="deleteShkLiveChat('${esc(m.id)}')">삭제</button>` : ""}
           </div>
@@ -412,6 +413,7 @@ function bootLiveChat() {
       await push(ref(rtdb, "live_chat"), {
         uid: authState.uid,
         nickname: authState.nickname,
+        guild: authState.guild || "없음",
         role: authState.role || "user",
         text,
         ts: now
