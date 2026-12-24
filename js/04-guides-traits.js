@@ -72,7 +72,7 @@
     '환영나비': '1각 21배 · 3각 241배',
     '썬더 오빗': '1각 42.9배 · 3각 267.4배',
     '보이드 펄스': '1각 42.9배 · 3각 267.4배',
-    '지옥불베기': '1각 14.5배 · 3각 124.8배',
+    '지옥불베기': '1각 17.5배 · 3각 147.3배',
     '불벼락': '3각 111배 (원소창조 881배)',
     '뇌전검무': '3각 111배 (원소창조 881배)',
     '암흑붕괴': '3각 111배 (원소창조 881배)',
@@ -91,9 +91,9 @@
     '플라즈마 이럽션': '4차 번개 종결 딜링기',
     '어비스 이럽션': '4차 어둠 종결 딜링기',
     '나리타': '3각 상시 501배 (필수)',
-    '셀렌': '1각 14.5배 · 3각 748.5배',
+    '셀렌': '1각 17.5배 · 3각 883.5배',
     '카엔': '1각 42.9배 · 3각 267.4배',
-    '카엘': '1각 14.5배 · 3각 124.8배',
+    '카엘': '1각 17.5배 · 3각 147.3배',
     '백운귀': '3각 상시 501배 (시너지300+)',
     '엘리시아': '영원 과성장 1번 슬롯 핵심',
     '솔라리스': '9돌 16배 · 3각 391배',
@@ -734,7 +734,7 @@
           { num:"2순위 (핵심 3각)", color:"#fb7185", items:[
             { name:"나리타", isSkill:false, badge:"무조건 3각 필수!", multTag:"3각 상시 501배", desc:"1·2각에 멈추지 말고 무조건 3각! 조건 없는 상시 501배 깡곱연산" },
             ...(hasElemCreate10 ? [debSkItem] : []),
-            { name:"셀렌", isSkill:false, badge:"사신 핵심 3각", multTag:"3각 748.5배", desc:"Lv.180 타격수 ×6.5(+550%) × 증가(×3) × 증폭(×7.5) × 단일강타(+500% = ×6) = 748.5배!" },
+            { name:"셀렌", isSkill:false, badge:"사신 핵심 3각", multTag:"3각 883.5배", desc:"Lv.180 타격수 +6.5 × 증가(×3) × 증폭(×7.5) × 단일강타(+500% = ×6) = 883.5배!" },
             { name:"크림슨 웨이브", isSkill:true, badge:"영원무기 3종 보유 시!", multTag:"3각 423.6배", desc:"고대·영원 무기(낫·오브·장식) 풀보유 시 출혈 받피증이 423.6배까지 폭등!" }
           ]},
           { num:"3순위", color:"#38bdf8", items:[
@@ -768,7 +768,7 @@
             ...(awkGuideElem !== 'fire' ? [
               { name:"환영나비", isSkill:true, badge:"번개·어둠 종결 필수", multTag:"3각 241배", desc:"지옥불베기(화상)+영웅 상태이상으로 상시 발동! 번개·어둠 아크메이지 종결 7슬롯 핵심 버프" }
             ] : []),
-            { name:"지옥불베기", isSkill:true, badge:"앜메 전용 스킬", multTag:"3각 124.8배", desc:"스킬 타격수 곱연산 버프 극대화 (4차 찰나의 집중/작열의 낙인 링크)" },
+            { name:"지옥불베기", isSkill:true, badge:"앜메 전용 스킬", multTag:"3각 147.3배", desc:"스킬 타격수 곱연산 버프 극대화 (4차 찰나의 집중/작열의 낙인 링크)" },
             ...(hasElemCreate10 ? [debSkExItem] : [])
           ]},
           { num:"4순위 (후순위 마무리 · 시너지 조건 확인)", color:"#c084fc", items:[
@@ -795,7 +795,7 @@
             { name:"엘리멘탈 차지", isSkill:true, badge:"공용 핵심 버프", multTag:"3각 251배", desc:"3차 전직 기준 상시 251배 곱연산 버프" },
             { name:"환영나비", isSkill:true, badge:hasElemCreate10?'원소창조 10돌 시 교체':'3·4차 5슬롯 핵심', multTag:"3각 241배", desc:hasElemCreate10?'원소창조 10돌 달성 시 주속성 디버프(881배)로 교체되므로 3각 후순위':'원소창조 10돌 이전(3·4차) 다크로드 5슬롯 핵심 버프 (3각 241배)' },
             { name:"보이드 펄스", isSkill:true, badge:"닼로 전용 스킬", multTag:"3각 267.4배", desc:"Lv.180 기본 740% × 증가(+350%) × 시너지 100점 증폭(+700%) = 267.4배 영웅스킬 피해 버프" },
-            { name:"카엘", isSkill:false, badge:"닼로 전용 영웅", multTag:"3각 124.8배", desc:"Lv.180 동료 타격수 ×6.5(+550%) × 증가(×3) × 증폭(×7.5) = 124.8배 (100% 혼돈 부여)" },
+            { name:"카엘", isSkill:false, badge:"닼로 전용 영웅", multTag:"3각 147.3배", desc:"Lv.180 동료 타격수 +6.5 × 증가(×3) × 증폭(×7.5) = 147.3배 (100% 혼돈 부여)" },
             ...(hasElemCreate10 ? [debSkExItem] : [])
           ]},
           { num:"4순위 (후순위 마무리 · 시너지 조건 확인)", color:"#c084fc", items:[
@@ -1015,7 +1015,7 @@
           : `🗡️ <strong>다크로드 대낫 &amp; 강타 단계 필수 팁:</strong> 강타는 꼭 <strong>[강타 28단계(고대, 영스피 증폭 1,500%)]</strong> 또는 <strong>[강타 24단계(신화, 500%)]</strong>를 착용하세요!`);
 
         const s1Fixed = [
-          mkBuildSlot(jobOnlySkill, '직업 필수고정', guideJob==='reaper'?'강타 피해 증가':(guideJob==='mage'?'스킬 피해 증가':'영웅스킬 피해 증가'), true, 'fix'),
+          mkBuildSlot(jobOnlySkill, '직업 필수고정', guideJob==='reaper'?'강타 피해 증가':(guideJob==='mage'?'스킬 타격수 증가':'영웅스킬 피해 증가'), true, 'fix'),
           mkBuildSlot(elemDebuffSkill, '주속성 고정', '최소 9돌파 필수 (3각 111배)', true, 'fix'),
           mkBuildSlot('그림자 포효', '과도기 핵심', '9돌~2각 혼돈 · 후반 교체(불앜메 제외)', true, 'flex')
         ].join('');
@@ -1081,7 +1081,7 @@
               : mkBuildSlot(elemDebuffSkill, '주속성 고정 111배', '4차 Lv.75 상위 낙인 & 종결까지 승계!', true, 'fix');
             s3Slots = [
               mkBuildSlot(mage3rdDeal,'★1번슬롯 메인딜','강화스킬 적용용 1번 배치!',true,'fix'),
-              mkBuildSlot('지옥불베기','직업 고정','스킬 피해 버프 + 화상 부여',true,'fix'),
+              mkBuildSlot('지옥불베기','직업 고정','스킬 타격수 증가 버프 + 화상 부여',true,'fix'),
               slot3,
               slot4,
               mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (251배)',true,'fix'),
@@ -1143,7 +1143,7 @@
               : mkBuildSlot('환영나비','번개·어둠 종결 241배','그림자 포효 졸업 · 3각 241배 고정!',true,'fix');
             s4Slots = [
               mkBuildSlot(mage4thDeal,'★4차 1번슬롯 메인딜',`[${mage3rdDeal}] 대체 신규 종결 딜스킬!`,true,'future'),
-              mkBuildSlot('지옥불베기','직업 고정','스킬 피해 버프 (찰나의 집중/낙인 링크)',true,'fix'),
+              mkBuildSlot('지옥불베기','직업 고정','스킬 타격수 증가 버프 (찰나의 집중/낙인 링크)',true,'fix'),
               mkBuildSlot(elemDebuffSkill,'★Lv.75 낙인 필수!','4차 Lv.75 상위 낙인 트리거 (포효 교체!)',true,'future'),
               fourth,
               mkBuildSlot('엘리멘탈 차지','고정 버프','3차 핵심 버프 (251배)',true,'fix'),
@@ -1273,13 +1273,13 @@
         let h3Slots = '', h3Cnt = '';
         if (guideJob === 'reaper') {
           h3Cnt = '5슬롯 (소울리퍼 영웅 +1)';
-          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 748.5배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), mkBuildSlot('루비','화상+디버프','3상태이상 유지',false,'fix')].join('');
+          h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 883.5배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), mkBuildSlot('루비','화상+디버프','3상태이상 유지',false,'fix')].join('');
         } else if (guideJob === 'mage') {
           h3Cnt = '4슬롯 (미스틱 동일)';
           h3Slots = [mkBuildSlot('엘리시아','1번슬롯 고정','오버3각 시 ➔ 솔라리스',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 267.4배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
         } else {
           h3Cnt = '6슬롯 (오버로드 영웅 +1)';
-          h3Slots = [mkBuildSlot('엘리시아','1번슬롯(과성장)','노과성장 시 메인딜을 1번에!',false,'flex'), mkBuildSlot(lord3rdDealHero,'3차 메인딜!','10돌 및 3각 최우선!',false,'fix'), mkBuildSlot('백운귀','닼로 고정','3각 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('카엘','닼로 고정','3각 124.8배',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
+          h3Slots = [mkBuildSlot('엘리시아','1번슬롯(과성장)','노과성장 시 메인딜을 1번에!',false,'flex'), mkBuildSlot(lord3rdDealHero,'3차 메인딜!','10돌 및 3각 최우선!',false,'fix'), mkBuildSlot('백운귀','닼로 고정','3각 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버퍼',`시너지 후 ➔ ${elemNewHero}`,false,'flex'), mkBuildSlot('카엘','닼로 고정','3각 147.3배',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
         }
         const h3Sw = [mkBuildSlot(elemNewHero,'고각성 교체픽',`${elemDebuffHero} 풀돌 < ${elemNewHero} 1각`,false,'future'), mkBuildSlot('솔라리스','과성장 졸업픽','오버3각 시 엘리시아 대체',false,'future'), mkBuildSlot('현묵','★공통 보유효과','미장착 보유효과 (1각 필수!)',false,'future')].join('');
         contentHtml = `<div class="stage-build-card" style="border-left-color:#a855f7;">
@@ -1297,7 +1297,7 @@
             ? mkBuildSlot('루비', isFinal ? '★Lv.85 불멸일격 재채택!' : '★어둠사신 종결', isFinal ? '4차 Lv.85 [불멸의 일격]으로 3상태 자동 충족! (Lv.85 전 화염·번개는 케인 사용)' : '셀렌(감전)+암흑붕괴(혼돈)+루비(화상) 3상태 충족!', false, 'fix')
             : mkBuildSlot('케인', '★Lv.85 전 화염·번개 종결', '화상 부여(나비 241배 유지) + 모속피 증폭 101배! (4차 Lv.85 불멸의 일격 달성 시 루비 복귀)', false, 'future');
           h4Cnt = isFinal ? '5슬롯 · 완전 종결 (Lv.85 불멸의 일격 기준)' : '5슬롯 (그림리퍼 4차 · Lv.85 이전)';
-          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 748.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), fifthHero].join('');
+          h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 883.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), fifthHero].join('');
           h4Note = isFinal
             ? `👑 <strong>그림리퍼(사신) 완전 종결 (Lv.85 불멸의 일격 기준):</strong> 4차 Lv.85 [불멸의 일격]이 강타에 맞은 적에게 화상·감전·혼돈 3상태이상을 자동 부여하므로, 화염·번개 사신도 다시 <strong>[루비 (3각 121배 · 격화 시 161배)]</strong>를 최종 고정할 수 있습니다! (※ Lv.85 미만 화염·번개 사신은 <strong>케인</strong> 유지)`
             : (guideElem === 'dark'
@@ -1314,7 +1314,7 @@
             mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'),
             mkBuildSlot('백운귀','닼로 고정','3각 상시 501배',false,'fix'),
             mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'),
-            mkBuildSlot('카엘','닼로 고정','3각 124.8배',false,'fix'),
+            mkBuildSlot('카엘','닼로 고정','3각 147.3배',false,'fix'),
             mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')
           ].join('');
           h4Note = isFinal
