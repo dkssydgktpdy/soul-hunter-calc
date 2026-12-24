@@ -88,7 +88,8 @@ const state = {
   // 커뮤니티 게시판 상태 (기본 탭: 길드 모집)
   commTab: "guild", commLoaded: { free: false, guide: false, guild: false },
   posts: { free: [], guide: [] }, lastDoc: { free: null, guide: null }, hasMore: { free: false, guide: false },
-  openPost: null, banners: [], editingBannerId: null
+  openPost: null, banners: [], editingBannerId: null,
+  bannerSlideIdx: 0, bannerViewMode: "carousel", bannerAutoPlay: true, bannerHoverPaused: false, bannerTimer: null
 };
 
 window.shkAuthState = {
@@ -1904,7 +1905,140 @@ async function loadGuildBanners(force = false) {
   }
 }
 
+function stopGuildBannerAutoSlide() {
+  if (state.bannerTimer) {
+    clearInterval(state.bannerTimer);
+    state.bannerTimer = null;
+  }
+}
+
+function startGuildBannerAutoSlide(totalCount) {
+  stopGuildBannerAutoSlide();
+  if (totalCount < 2 || state.bannerViewMode !== "carousel" || !state.bannerAutoPlay) return;
+  state.bannerTimer = setInterval(() => {
+    const track = document.getElementById("guild_carousel_track");
+    if (!track || track.offsetParent === null) {
+      stopGuildBannerAutoSlide();
+      return;
+    }
+    if (state.bannerHoverPaused || document.visibilityState !== "visible") return;
+    window.moveGuildBannerSlide(1);
+  }, 5000);
+}
+
+function updateGuildBannerSlideDOM() {
+  const track = document.getElementById("guild_carousel_track");
+  if (!track) return;
+  const total = Number(track.dataset.total || 0);
+  if (total <= 0) return;
+  state.bannerSlideIdx = ((state.bannerSlideIdx % total) + total) % total;
+  track.style.transform = `translate3d(-${state.bannerSlideIdx * 100}%, 0, 0)`;
+
+  const cntEl = document.getElementById("guild_carousel_counter");
+  if (cntEl) cntEl.innerText = `${state.bannerSlideIdx + 1} / ${total}`;
+  document.querySelectorAll("#guild_carousel_dots .guild-car-dot").forEach((dot, i) => {
+    dot.classList.toggle("active", i === state.bannerSlideIdx);
+  });
+}
+
+window.moveGuildBannerSlide = function(delta) {
+  const track = document.getElementById("guild_carousel_track");
+  const total = Number(track?.dataset.total || 0);
+  if (total < 2) return;
+  state.bannerSlideIdx = ((state.bannerSlideIdx + delta) % total + total) % total;
+  updateGuildBannerSlideDOM();
+};
+
+window.goGuildBannerSlide = function(idx) {
+  state.bannerSlideIdx = idx;
+  updateGuildBannerSlideDOM();
+  const track = document.getElementById("guild_carousel_track");
+  startGuildBannerAutoSlide(Number(track?.dataset.total || 0));
+};
+
+window.toggleGuildBannerAutoPlay = function() {
+  state.bannerAutoPlay = !state.bannerAutoPlay;
+  const btn = document.getElementById("guild_car_play_btn");
+  if (btn) btn.innerText = state.bannerAutoPlay ? "일시정지" : "자동재생";
+  const track = document.getElementById("guild_carousel_track");
+  if (state.bannerAutoPlay) startGuildBannerAutoSlide(Number(track?.dataset.total || 0));
+  else stopGuildBannerAutoSlide();
+};
+
+window.toggleGuildBannerViewMode = function() {
+  state.bannerViewMode = state.bannerViewMode === "carousel" ? "grid" : "carousel";
+  renderCommunityContentArea();
+};
+
+window.setGuildBannerHover = function(paused) {
+  state.bannerHoverPaused = Boolean(paused);
+};
+
+function buildGuildBannerCardHtml(b, isSuper) {
+  const linkOk = isSafeUrl(b.contactUrl);
+  const recTar = Math.max(0, parseInt(b.recruitTarget, 10) || 0);
+  const recCur = Math.max(0, Math.min(recTar || 999, parseInt(b.recruitCurrent, 10) || 0));
+  const isFull = recTar > 0 && recCur >= recTar;
+  const pct = recTar > 0 ? Math.min(100, Math.round((recCur / recTar) * 100)) : 0;
+
+  const adminBtns = isAdminNow() ? `
+    <div class="guild-banner-admin-bar">
+      ${b.hidden ? `<span class="guild-hidden-pill">숨김됨 (일반 유저 미노출)</span>` : `<span class="guild-live-pill">공개중 · 순서 ${Number(b.order ?? 10)}</span>`}
+      <div style="display:flex; gap:5px;">
+        <button type="button" class="comm-mini-act" onclick="toggleGuildBannerHidden('${esc(b.id)}', ${!b.hidden})">${b.hidden ? '다시 보이기' : '가리기'}</button>
+        <button type="button" class="comm-mini-act" onclick="openGuildBannerEditor('${esc(b.id)}')">수정</button>
+        <button type="button" class="fb-danger-mini-btn" onclick="deleteGuildBanner('${esc(b.id)}','${esc(b.guildName)}')">삭제</button>
+      </div>
+    </div>` : "";
+
+  let recruitBarHtml = "";
+  if (recTar > 0) {
+    const superCtrls = isSuper ? `
+      <div class="guild-rec-ctrls">
+        <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', -1)" ${recCur <= 0 ? 'disabled' : ''}>-</button>
+        <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', 1)" ${recCur >= recTar ? 'disabled' : ''}>+</button>
+        <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">목표 변경</button>
+      </div>` : "";
+    recruitBarHtml = `
+      <div class="guild-recruit-bar ${isFull ? 'is-full' : ''}">
+        <div class="guild-recruit-top">
+          <div class="guild-recruit-info">
+            <span class="guild-recruit-label">모집 현황</span>
+            <strong class="guild-recruit-ratio">${recCur} / ${recTar}명</strong>
+            <span class="guild-recruit-status ${isFull ? 'is-full' : ''}">${isFull ? '모집 완료' : `${recTar - recCur}자리 남음`}</span>
+          </div>
+          ${superCtrls}
+        </div>
+        <div class="guild-recruit-track"><div class="guild-recruit-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
+      </div>`;
+  } else if (isSuper) {
+    recruitBarHtml = `
+      <div class="guild-recruit-bar is-unset">
+        <span style="font-size:11.5px; color:#94a3b8;">모집 인원 미설정 (일반 유저에게 미표시)</span>
+        <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">+ 모집 인원 설정</button>
+      </div>`;
+  }
+
+  return `
+    <div class="guild-banner-card ${b.hidden ? 'is-hidden' : ''}">
+      ${adminBtns}
+      ${b.imageUrl ? `<div class="guild-banner-img-wrap"><img src="${esc(b.imageUrl)}" alt="${esc(b.guildName)} 모집 배너" loading="lazy"></div>` : ""}
+      <div class="guild-banner-body">
+        <div class="guild-banner-head">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <strong class="guild-banner-name">${esc(b.guildName)}</strong>
+            ${b.server ? `<span class="comm-cat-pill">${esc(b.server)}</span>` : ""}
+          </div>
+          ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link">가입 문의 ➔</a>` : ""}
+        </div>
+        ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
+        ${recruitBarHtml}
+      </div>
+    </div>`;
+}
+
 function renderGuildBannerListView(area) {
+  stopGuildBannerAutoSlide();
   if (!state.commLoaded.guild) { area.innerHTML = `<div class="comm-loading">길드 모집 배너를 불러오는 중...</div>`; return; }
   const guideHtml = buildGuildBannerGuideHtml();
   const list = isAdminNow() ? state.banners : state.banners.filter(b => !b.hidden);
@@ -1912,70 +2046,78 @@ function renderGuildBannerListView(area) {
     area.innerHTML = `${guideHtml}<div class="comm-empty">현재 등록된 길드 모집 배너가 없습니다.<br><small>위 안내를 참고해 정보방 단톡·갠톡으로 배너 이미지를 보내주시면 등록해 드립니다.</small></div>`;
     return;
   }
+
   const isSuper = state.role === "superadmin";
+  if (state.bannerSlideIdx >= list.length) state.bannerSlideIdx = 0;
 
-  area.innerHTML = `${guideHtml}<div class="guild-banner-stack">${list.map(b => {
-    const linkOk = isSafeUrl(b.contactUrl);
-    const recTar = Math.max(0, parseInt(b.recruitTarget, 10) || 0);
-    const recCur = Math.max(0, Math.min(recTar || 999, parseInt(b.recruitCurrent, 10) || 0));
-    const isFull = recTar > 0 && recCur >= recTar;
-    const pct = recTar > 0 ? Math.min(100, Math.round((recCur / recTar) * 100)) : 0;
+  // 배너 1개일 때: 컴팩트 박스 단일 표시
+  if (list.length === 1) {
+    area.innerHTML = `${guideHtml}<div class="guild-carousel-shell">${buildGuildBannerCardHtml(list[0], isSuper)}</div>`;
+    return;
+  }
 
-    const adminBtns = isAdminNow() ? `
-      <div class="guild-banner-admin-bar">
-        ${b.hidden ? `<span class="guild-hidden-pill">숨김됨 (일반 유저 미노출)</span>` : `<span class="guild-live-pill">공개중 · 순서 ${Number(b.order ?? 10)}</span>`}
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="comm-mini-act" onclick="toggleGuildBannerHidden('${esc(b.id)}', ${!b.hidden})">${b.hidden ? '다시 보이기' : '가리기'}</button>
-          <button type="button" class="comm-mini-act" onclick="openGuildBannerEditor('${esc(b.id)}')">수정</button>
-          <button type="button" class="fb-danger-mini-btn" onclick="deleteGuildBanner('${esc(b.id)}','${esc(b.guildName)}')">삭제</button>
+  // 전체 펼쳐보기 (2열 컴팩트 카드 그리드)
+  if (state.bannerViewMode === "grid") {
+    area.innerHTML = `
+      ${guideHtml}
+      <div class="guild-car-toolbar">
+        <span class="guild-car-meta">전체 길드 배너 <strong>${list.length}개</strong></span>
+        <button type="button" class="comm-mini-act" onclick="toggleGuildBannerViewMode()">슬라이드 박스로 보기</button>
+      </div>
+      <div class="guild-banner-grid">${list.map(b => buildGuildBannerCardHtml(b, isSuper)).join("")}</div>`;
+    return;
+  }
+
+  // 기본값: 컴팩트 자동 슬라이드 캐러셀 박스
+  area.innerHTML = `
+    ${guideHtml}
+    <div class="guild-carousel-shell" onmouseenter="setGuildBannerHover(true)" onmouseleave="setGuildBannerHover(false)">
+      <div class="guild-car-toolbar">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="guild_carousel_counter" class="guild-car-badge">${state.bannerSlideIdx + 1} / ${list.length}</span>
+          <span class="guild-car-hint">5초마다 자동 전환</span>
         </div>
-      </div>` : "";
-
-    let recruitBarHtml = "";
-    if (recTar > 0) {
-      const superCtrls = isSuper ? `
-        <div class="guild-rec-ctrls">
-          <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', -1)" ${recCur <= 0 ? 'disabled' : ''}>-</button>
-          <button type="button" class="guild-rec-step-btn" onclick="stepGuildBannerRecruit('${esc(b.id)}', 1)" ${recCur >= recTar ? 'disabled' : ''}>+</button>
-          <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">목표 변경</button>
-        </div>` : "";
-      recruitBarHtml = `
-        <div class="guild-recruit-bar ${isFull ? 'is-full' : ''}">
-          <div class="guild-recruit-top">
-            <div class="guild-recruit-info">
-              <span class="guild-recruit-label">모집 현황</span>
-              <strong class="guild-recruit-ratio">${recCur} / ${recTar}명</strong>
-              <span class="guild-recruit-status ${isFull ? 'is-full' : ''}">${isFull ? '모집 완료' : `${recTar - recCur}자리 남음`}</span>
-            </div>
-            ${superCtrls}
-          </div>
-          <div class="guild-recruit-track"><div class="guild-recruit-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
-        </div>`;
-    } else if (isSuper) {
-      recruitBarHtml = `
-        <div class="guild-recruit-bar is-unset">
-          <span style="font-size:11.5px; color:#94a3b8;">모집 인원 미설정 (일반 유저에게 미표시)</span>
-          <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">+ 모집 인원 설정</button>
-        </div>`;
-    }
-
-    return `
-      <div class="guild-banner-card ${b.hidden ? 'is-hidden' : ''}">
-        ${adminBtns}
-        ${b.imageUrl ? `<div class="guild-banner-img-wrap"><img src="${esc(b.imageUrl)}" alt="${esc(b.guildName)} 모집 배너" loading="lazy"></div>` : ""}
-        <div class="guild-banner-body">
-          <div class="guild-banner-head">
-            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <strong class="guild-banner-name">${esc(b.guildName)}</strong>
-              ${b.server ? `<span class="comm-cat-pill">${esc(b.server)}</span>` : ""}
-            </div>
-            ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link">가입 문의 ➔</a>` : ""}
-          </div>
-          ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
-          ${recruitBarHtml}
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" id="guild_car_play_btn" class="comm-mini-act" onclick="toggleGuildBannerAutoPlay()">${state.bannerAutoPlay ? "일시정지" : "자동재생"}</button>
+          <button type="button" class="comm-mini-act" onclick="toggleGuildBannerViewMode()">전체 보기 (${list.length})</button>
         </div>
-      </div>`;
-  }).join("")}</div>`;
+      </div>
+
+      <div id="guild_carousel_viewport" class="guild-car-viewport">
+        <div id="guild_carousel_track" class="guild-car-track" data-total="${list.length}" style="transform:translate3d(-${state.bannerSlideIdx * 100}%,0,0);">
+          ${list.map(b => `<div class="guild-car-slide">${buildGuildBannerCardHtml(b, isSuper)}</div>`).join("")}
+        </div>
+        <button type="button" class="guild-car-nav is-prev" onclick="moveGuildBannerSlide(-1)" aria-label="이전 배너">‹</button>
+        <button type="button" class="guild-car-nav is-next" onclick="moveGuildBannerSlide(1)" aria-label="다음 배너">›</button>
+      </div>
+
+      <div id="guild_carousel_dots" class="guild-car-dots">
+        ${list.map((b, i) => `<button type="button" class="guild-car-dot ${i === state.bannerSlideIdx ? 'active' : ''}" onclick="goGuildBannerSlide(${i})" title="${esc(b.guildName)}"></button>`).join("")}
+      </div>
+    </div>`;
+
+  // 모바일 좌우 터치 스와이프 연결
+  const vp = document.getElementById("guild_carousel_viewport");
+  if (vp) {
+    let sx = 0, sy = 0;
+    vp.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      state.bannerHoverPaused = true;
+    }, { passive: true });
+    vp.addEventListener("touchend", e => {
+      state.bannerHoverPaused = false;
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        window.moveGuildBannerSlide(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  startGuildBannerAutoSlide(list.length);
 }
 
 window.stepGuildBannerRecruit = async function(bannerId, delta) {
