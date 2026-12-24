@@ -1,4 +1,4 @@
-// ==================== 10. 우측 접이식 실시간 채팅창 · 접속자 수 · 안읽음 배지 · 정원 대기 (Firebase RTDB) ====================
+// ==================== 10. 우측 접이식 실시간 채팅창 · 접속자 수 · 안읽음 배지 · 00시 자동 초기화 (Firebase RTDB) ====================
 import {
   getDatabase, ref, push, set, remove, query, limitToLast,
   onValue, onDisconnect, goOffline, goOnline
@@ -26,16 +26,24 @@ function fmtClock(ts) {
   const d = ts ? new Date(ts) : new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
+// 한국 표준시(KST, UTC+9) 기준 YYYY-MM-DD 키 생성 (00:00:00 KST마다 자동 전환)
+function getKstDateKey(ts = Date.now()) {
+  const kst = new Date(ts + 9 * 60 * 60 * 1000);
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(kst.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
-async function fetchPresenceCountRest() {
+async function fetchRtdbShallowKeys(path) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3500);
-    const res = await fetch(`${RTDB_URL.replace(/\/$/, "")}/presence.json?shallow=true`, { signal: ctrl.signal });
+    const res = await fetch(`${RTDB_URL.replace(/\/$/, "")}/${path}.json?shallow=true`, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!res.ok) return null;
     const data = await res.json();
-    return data && typeof data === "object" ? Object.keys(data).length : 0;
+    return data && typeof data === "object" ? Object.keys(data) : [];
   } catch (e) {
     return null;
   }
@@ -78,6 +86,9 @@ function bootLiveChat() {
   const cState = {
     isOpen: false,
     onlineCount: 1,
+    chatDateKey: getKstDateKey(),
+    chatUnsub: null,
+    cleanedForDateKey: "",
     messages: [],
     unreadCount: 0,
     lastSeenId: "",
@@ -107,9 +118,10 @@ function bootLiveChat() {
 
     <div id="shk_chat_panel" class="shk-chat-panel" role="dialog" aria-label="실시간 유저 채팅">
       <div class="shk-chat-head">
-        <div style="display:flex; align-items:center; gap:7px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <span class="shk-chat-title">실시간 채팅</span>
           <span class="shk-chat-online-pill" id="shk_chat_online_pill"><i class="shk-live-dot" id="shk_chat_head_dot"></i><span id="shk_chat_online_head_cnt">1</span>명 접속중</span>
+          <span style="font-size:10px; color:#94a3b8; font-weight:700;">00시 초기화</span>
         </div>
         <button type="button" class="shk-chat-close-btn" onclick="toggleShkLiveChat(false)" title="채팅창 접기">✕</button>
       </div>
@@ -200,7 +212,7 @@ function bootLiveChat() {
     }
 
     if (!cState.messages.length) {
-      body.innerHTML = `<div class="shk-chat-empty">아직 채팅이 없습니다. 첫 인사를 남겨보세요!</div>`;
+      body.innerHTML = `<div class="shk-chat-empty">아직 오늘의 채팅이 없습니다.<br>첫 인사를 남겨보세요!<br><small style="opacity:0.75;">(매일 00시 자동 초기화)</small></div>`;
       return;
     }
 
@@ -218,13 +230,16 @@ function bootLiveChat() {
       const roleBadge = (typeof window.getShkRoleBadgeHtml === "function")
         ? window.getShkRoleBadgeHtml(msgRole, true)
         : "";
+      const guildTag = (typeof window.getShkGuildTagHtml === "function")
+        ? window.getShkGuildTagHtml(m.guild)
+        : "";
 
       return `
         <div class="shk-cmsg ${isMe ? 'is-me' : ''}">
           <div class="shk-cmsg-meta">
             ${roleBadge}
             <strong class="shk-cmsg-nick">${esc(m.nickname || "유저")}</strong>
-            ${typeof window.getShkGuildTagHtml === "function" ? window.getShkGuildTagHtml(m.guild) : ""}
+            ${guildTag}
             <span class="shk-cmsg-time">${esc(fmtClock(m.ts))}</span>
             ${canDel ? `<button type="button" class="shk-cmsg-del" onclick="deleteShkLiveChat('${esc(m.id)}')">삭제</button>` : ""}
           </div>
@@ -236,26 +251,22 @@ function bootLiveChat() {
     body.scrollTop = body.scrollHeight;
   }
 
-  // ==================== 2. 정원 체크 · 대기 모드 · RTDB 연결 관리 ====================
-  function attachRtdbListenersOnce() {
-    if (cState.listenersAttached) return;
-    cState.listenersAttached = true;
+  // ==================== 2. 00시 자동 초기화 구독 & 총괄 관리자 구버전 기록 정리 ====================
+  function subscribeTodayChat() {
+    if (cState.chatUnsub) {
+      try { cState.chatUnsub(); } catch (e) {}
+      cState.chatUnsub = null;
+    }
+    cState.chatDateKey = getKstDateKey();
+    cState.messages = [];
+    cState.unreadCount = 0;
+    cState.lastSeenId = "";
+    cState.initialized = false;
+    updateUnreadUI();
+    if (cState.isOpen) renderChatMessages();
 
-    onValue(ref(rtdb, ".info/connected"), (snap) => {
-      if (snap.val() === true) {
-        onDisconnect(myPresenceRef).remove().then(() => {
-          set(myPresenceRef, true).catch(() => {});
-        }).catch(() => {});
-      }
-    });
-
-    onValue(ref(rtdb, "presence"), (snap) => {
-      const val = snap.val();
-      cState.onlineCount = val ? Object.keys(val).length : 1;
-      updateOnlineUI();
-    });
-
-    onValue(query(ref(rtdb, "live_chat"), limitToLast(60)), (snap) => {
+    const todayQ = query(ref(rtdb, `live_chat/${cState.chatDateKey}`), limitToLast(60));
+    cState.chatUnsub = onValue(todayQ, (snap) => {
       const list = [];
       snap.forEach(ch => { list.push({ id: ch.key, ...ch.val() }); });
 
@@ -280,6 +291,60 @@ function bootLiveChat() {
       cState.messages = list;
       if (cState.isOpen) renderChatMessages();
     });
+  }
+
+  async function cleanupOldChatDaysIfSuper() {
+    if (!authState.isSuperAdmin) return;
+    const today = getKstDateKey();
+    if (cState.cleanedForDateKey === today) return;
+    cState.cleanedForDateKey = today;
+
+    const keys = await fetchRtdbShallowKeys("live_chat");
+    if (!keys || !keys.length) return;
+    for (const k of keys) {
+      if (k !== today) {
+        remove(ref(rtdb, `live_chat/${k}`)).catch(() => {});
+      }
+    }
+  }
+
+  function checkMidnightReset() {
+    const today = getKstDateKey();
+    if (today !== cState.chatDateKey) {
+      if (cState.listenersAttached) {
+        subscribeTodayChat();
+        cleanupOldChatDaysIfSuper();
+      } else {
+        cState.chatDateKey = today;
+        cState.messages = [];
+        cState.unreadCount = 0;
+        updateUnreadUI();
+        if (cState.isOpen) renderChatMessages();
+      }
+    }
+  }
+
+  // ==================== 3. 정원 체크 · 대기 모드 · RTDB 연결 관리 ====================
+  function attachRtdbListenersOnce() {
+    if (cState.listenersAttached) return;
+    cState.listenersAttached = true;
+
+    onValue(ref(rtdb, ".info/connected"), (snap) => {
+      if (snap.val() === true) {
+        onDisconnect(myPresenceRef).remove().then(() => {
+          set(myPresenceRef, true).catch(() => {});
+        }).catch(() => {});
+      }
+    });
+
+    onValue(ref(rtdb, "presence"), (snap) => {
+      const val = snap.val();
+      cState.onlineCount = val ? Object.keys(val).length : 1;
+      updateOnlineUI();
+    });
+
+    subscribeTodayChat();
+    cleanupOldChatDaysIfSuper();
   }
 
   function enterWaitingMode(curCount) {
@@ -313,23 +378,23 @@ function bootLiveChat() {
   async function tryConnectWithCapacityCheck(forceBypassForAdmin = false) {
     const isAdmin = Boolean(forceBypassForAdmin || authState.isAdmin);
 
-    // ★ 관리자 · 부관리자는 정원 제한 무시하고 무조건 즉시 입장!
     if (isAdmin) {
       clearWaitingMode();
       if (cState.isOffline) { cState.isOffline = false; goOnline(rtdb); }
       attachRtdbListenersOnce();
+      checkMidnightReset();
+      cleanupOldChatDaysIfSuper();
       renderChatFooter();
       if (cState.isOpen) renderChatMessages();
       resetIdleTimer();
       return;
     }
 
-    // 일반 유저: RTDB 소켓을 열기 전에 REST(?shallow=true)로 인원수 먼저 확인
-    const cnt = await fetchPresenceCountRest();
-    if (cnt !== null) {
-      cState.onlineCount = cnt;
-      if (cnt >= CHAT_USER_CAP) {
-        enterWaitingMode(cnt);
+    const keys = await fetchRtdbShallowKeys("presence");
+    if (keys !== null) {
+      cState.onlineCount = keys.length;
+      if (keys.length >= CHAT_USER_CAP) {
+        enterWaitingMode(keys.length);
         return;
       }
     }
@@ -337,6 +402,7 @@ function bootLiveChat() {
     clearWaitingMode();
     if (cState.isOffline) { cState.isOffline = false; goOnline(rtdb); }
     attachRtdbListenersOnce();
+    checkMidnightReset();
     renderChatFooter();
     if (cState.isOpen) renderChatMessages();
     resetIdleTimer();
@@ -353,6 +419,7 @@ function bootLiveChat() {
     cState.isOpen = forceOpen === null ? !cState.isOpen : Boolean(forceOpen);
     dock.classList.toggle("is-open", cState.isOpen);
     if (cState.isOpen) {
+      checkMidnightReset();
       if (cState.isWaiting || cState.isOffline || !cState.listenersAttached) {
         tryConnectWithCapacityCheck(false);
       } else {
@@ -372,6 +439,8 @@ function bootLiveChat() {
     if (!authState.nickname) { if (typeof window.openFbProfileModal === "function") window.openFbProfileModal(); return; }
     if (typeof window.shkIsCommunityBlocked === "function" && window.shkIsCommunityBlocked()) return;
     if (cState.isWaiting && !authState.isAdmin) return;
+
+    checkMidnightReset();
 
     const inp = document.getElementById("shk_live_chat_inp");
     const admin = authState.isAdmin;
@@ -410,7 +479,7 @@ function bootLiveChat() {
 
     inp.value = "";
     try {
-      await push(ref(rtdb, "live_chat"), {
+      await push(ref(rtdb, `live_chat/${cState.chatDateKey}`), {
         uid: authState.uid,
         nickname: authState.nickname,
         guild: authState.guild || "없음",
@@ -430,7 +499,7 @@ function bootLiveChat() {
 
   window.deleteShkLiveChat = async function(msgId) {
     if (!msgId) return;
-    try { await remove(ref(rtdb, `live_chat/${msgId}`)); }
+    try { await remove(ref(rtdb, `live_chat/${cState.chatDateKey}/${msgId}`)); }
     catch (e) { if (typeof window.showGlobalCopyToast === "function") window.showGlobalCopyToast("삭제 실패", "삭제 권한이 없습니다."); }
   };
 
@@ -444,6 +513,9 @@ function bootLiveChat() {
     }, CHAT_IDLE_OFFLINE_MS);
   }
 
+  // 자정(00:00 KST) 넘어감 자동 감지 (15초 주기)
+  setInterval(checkMidnightReset, 15000);
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       if (cState.hiddenTimer) clearTimeout(cState.hiddenTimer);
@@ -455,16 +527,17 @@ function bootLiveChat() {
       }, CHAT_HIDDEN_OFFLINE_MS);
     } else {
       if (cState.hiddenTimer) { clearTimeout(cState.hiddenTimer); cState.hiddenTimer = null; }
+      checkMidnightReset();
       if (cState.isOffline || cState.isWaiting) tryConnectWithCapacityCheck(false);
     }
   });
   ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => { if (!cState.isOffline && !cState.isWaiting) resetIdleTimer(); }, { passive: true }));
 
-  // 로그인·로그아웃 감지: 관리자 로그인 시 대기 중이었더라도 즉시 정원 무시하고 입장!
   window.addEventListener("shk-auth-changed", () => {
     if (authState.isAdmin && (cState.isWaiting || cState.isOffline || !cState.listenersAttached)) {
       tryConnectWithCapacityCheck(true);
     } else {
+      cleanupOldChatDaysIfSuper();
       renderChatFooter();
       if (cState.isOpen) renderChatMessages();
     }
