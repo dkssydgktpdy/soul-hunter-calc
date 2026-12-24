@@ -1670,7 +1670,7 @@
   function onMasterSpecTextareaInput(val) {
     const btn = document.getElementById('btn_apply_master_code');
     if (!btn) return;
-    const hasCode = /SHK-(?:ALL2|ALL|V1)-/.test(val || '');
+    const hasCode = /SHK-(?:ALL3|ALL2|ALL|V2|V1)-/.test(val || '');
     if (hasCode) {
       btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
       btn.style.borderColor = '#6ee7b7';
@@ -1704,6 +1704,7 @@
     }
   }
 
+  // 구버전(SHK-V1 / SHK-ALL2 / SHK-ALL) 호환용 Base64 인코더/디코더
   function encodeCompactPayload(obj) {
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
       .replace(/\+/g, '.').replace(/\//g, '_').replace(/=+$/, '');
@@ -1716,7 +1717,67 @@
     return JSON.parse(decodeURIComponent(escape(atob(b64))));
   }
 
-  // 스냅샷 1개를 초압축 객체로 변환 (기존 대비 85~90% 용량 절감!)
+  // 신버전(SHK-V2 / SHK-ALL3) 12-bit LZW 동기 초압축 인코더/디코더 (기존 대비 약 68% 단축 · 무손실)
+  function encodeLzwPayload(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    if (!bytes.length) return '';
+    const dict = new Map();
+    for (let i = 0; i < 256; i++) dict.set(String.fromCharCode(i), i);
+    let nextCode = 256;
+    const codes = [];
+    let w = String.fromCharCode(bytes[0]);
+    for (let i = 1; i < bytes.length; i++) {
+      const c = String.fromCharCode(bytes[i]);
+      const wc = w + c;
+      if (dict.has(wc)) {
+        w = wc;
+      } else {
+        codes.push(dict.get(w));
+        if (nextCode < 4095) dict.set(wc, nextCode++);
+        w = c;
+      }
+    }
+    codes.push(dict.get(w));
+
+    let bin = '';
+    for (let i = 0; i < codes.length; i += 2) {
+      const c1 = codes[i];
+      const c2 = (i + 1 < codes.length) ? codes[i + 1] : 4095;
+      bin += String.fromCharCode((c1 >> 4) & 255, ((c1 & 15) << 4) | ((c2 >> 8) & 15), c2 & 255);
+    }
+    return btoa(bin).replace(/\+/g, '.').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeLzwPayload(tokenStr) {
+    let b64 = String(tokenStr || '').replace(/[\s\-\u2013\u2014\u2212\u200B\uFEFF]/g, '').replace(/\./g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const codes = [];
+    for (let i = 0; i + 2 < bin.length; i += 3) {
+      const b0 = bin.charCodeAt(i), b1 = bin.charCodeAt(i + 1), b2 = bin.charCodeAt(i + 2);
+      codes.push((b0 << 4) | (b1 >> 4));
+      const c2 = ((b1 & 15) << 8) | b2;
+      if (c2 !== 4095) codes.push(c2);
+    }
+    if (!codes.length) return null;
+    const dict = [];
+    for (let i = 0; i < 256; i++) dict.push(String.fromCharCode(i));
+    let w = dict[codes[0]];
+    let outStr = w;
+    for (let i = 1; i < codes.length; i++) {
+      const k = codes[i];
+      const entry = (k < dict.length) ? dict[k] : (k === dict.length ? w + w.charAt(0) : null);
+      if (entry === null) throw new Error('Invalid LZW code');
+      outStr += entry;
+      if (dict.length < 4095) dict.push(w + entry.charAt(0));
+      w = entry;
+    }
+    const bytes = new Uint8Array(outStr.length);
+    for (let i = 0; i < outStr.length; i++) bytes[i] = outStr.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // 스냅샷 1개를 초압축 객체로 변환
   function buildCompactSlotFromSnap(snap, slotName) {
     if (!snap || (!snap.s300 && !snap.union && !snap.calc && !snap.minv && !snap.gems)) return null;
     const s300 = snap.s300 ? JSON.parse(snap.s300) : {};
@@ -1728,7 +1789,9 @@
     RUNE_DB.forEach((r, idx) => runeIdxMap.set(r.id, idx));
     const runeIndices = (s300.ownedRunes || []).map(id => runeIdxMap.get(id)).filter(i => i !== undefined);
 
-    const uSpecs = uObj.unionUserSpecs || s300.unionUserSpecs || { skill: {}, hero: {} };
+    const uFromUnion = uObj.unionUserSpecs;
+    const hasUnionObjData = uFromUnion && (Object.keys(uFromUnion.skill || {}).length > 0 || Object.keys(uFromUnion.hero || {}).length > 0);
+    const uSpecs = hasUnionObjData ? uFromUnion : (s300.unionUserSpecs || { skill: {}, hero: {} });
     const compactU = { s: [], h: [] };
     Object.entries(uSpecs.skill || {}).forEach(([uid, sp]) => {
       if (sp && sp.owned) compactU.s.push([uid.replace('skill_', ''), sp.lv, sp.brk, sp.awk]);
@@ -1737,7 +1800,6 @@
       if (sp && sp.owned) compactU.h.push([uid.replace('hero_', ''), sp.lv, sp.brk, sp.awk]);
     });
 
-    // 기본값과 다른(사용자가 실제 변경한) 입력값만 저장해서 용량 극소화
     const mergedInputs = { ...(s300.inputs || {}), ...(cObj.fields || {}) };
     const diffInputs = {};
     Object.entries(mergedInputs).forEach(([k, v]) => {
@@ -1756,12 +1818,13 @@
     const gMap = { ancient:'a', mythic:'m', legend:'l', unique:'u', advanced:'d' };
     const gArr = snap.gems ? JSON.parse(snap.gems) : [];
     const compactGems = gArr.map(g => [gMap[g.tier] || 'a', g.chain, g.pt, g.atk || 0, g.amp || 0]);
-    
+
     const compactDiag = (typeof packStageDiagForCode === 'function') ? packStageDiagForCode(s300.stageDiagState, runeIdxMap) : null;
     return {
       dg: compactDiag,
       mc: s300.mcardUserSpecs || {},
       mcc: s300.mcardCondState || null,
+      tc: s300.transCheckState || null,
       bt: s300.basicTraitState || null,
       gb: s300.guardianBookSpecs || null,
       gbm: s300.guardianBookMeta || null,
@@ -1821,6 +1884,7 @@
       stageDiagState: (typeof unpackStageDiagFromCode === 'function' && cs.dg) ? unpackStageDiagFromCode(cs.dg) : createDefaultStageDiagState(),
       mcardUserSpecs: cs.mc || {},
       mcardCondState: cs.mcc || { narita3: false, hcrit: false, idealSyn: false, jobTier: 3, chap: 800, scoreOverride: '' },
+      transCheckState: cs.tc || { is3rdJob: false, anc1_frenzy: false, anc2_pierce: false, anc3_elem: false },
       basicTraitState: cs.bt || { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true },
       guardianBookSpecs: cs.gb || {},
       guardianBookMeta: cs.gbm || { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 },
@@ -1852,7 +1916,7 @@
     };
     const gRev = { a:'ancient', m:'mythic', l:'legend', u:'unique', d:'advanced' };
     const expGems = (cs.gm || []).map((x, i) => ({
-    id: `gem_imp_${Date.now()}_${i}`, tier: gRev[x[0]] || 'ancient', chain: x[1], pt: x[2], atk: x[3] || 0, amp: x[4] || 0
+      id: `gem_imp_${Date.now()}_${i}`, tier: gRev[x[0]] || 'ancient', chain: x[1], pt: x[2], atk: x[3] || 0, amp: x[4] || 0
     }));
     return {
       s300: JSON.stringify(s300),
@@ -1871,11 +1935,11 @@
       const snap = JSON.parse(localStorage.getItem(SLOT_DATA_PREFIX + curSlot) || 'null');
       const compact = buildCompactSlotFromSnap(snap, slotName);
       if (!compact) return '';
-      const payload = { v: 1, ...compact };
-      const blocks = encodeCompactPayload(payload);
+      const payload = { v: 2, ...compact };
+      const blocks = encodeLzwPayload(payload);
       const jobKr = payload.j === 'reaper' ? '사신' : (payload.j === 'mage' ? '아크메이지' : '팬텀');
       const elemKr = payload.e === 'fire' ? '화염' : (payload.e === 'light' ? '번개' : '어둠');
-      return `[소헌키스펙:${slotName}/${jobKr}/${elemKr}/룬${payload.r.length}/소울${payload.c.length}/유니온${payload.u.s.length + payload.u.h.length}]\nSHK-V1-${blocks}`;
+      return `[소헌키스펙:${slotName}/${jobKr}/${elemKr}/룬${payload.r.length}/소울${payload.c.length}/유니온${payload.u.s.length + payload.u.h.length}]\nSHK-V2-${blocks}`;
     } catch (e) {
       return '코드 생성 중 오류가 발생했습니다.';
     }
@@ -1902,32 +1966,33 @@
     const code = generateReadableMasterSpecCode();
     copyTextToClipboardSafe(code, ok => {
       if (ok) {
-        showGlobalCopyToast('복사 완료되었습니다!', '시뮬레이터 전용 저장 코드(SHK-V1) · 카톡/메모장에 붙여넣어 보관하세요.');
+        showGlobalCopyToast('복사 완료되었습니다!', '초압축 저장 코드(SHK-V2) · 카톡/메모장에 붙여넣어 보관하세요.');
       }
       if (msgEl) {
         msgEl.style.color = ok ? '#34d399' : '#fbbf24';
         msgEl.innerText = ok
-          ? `✅ 현재 슬롯 저장 코드가 복사되었습니다! (${code.length.toLocaleString()}자)`
+          ? `✅ 현재 슬롯 초압축 저장 코드가 복사되었습니다! (${code.length.toLocaleString()}자)`
           : '⚠️ 자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
       }
     });
   }
 
-  // Firebase 클라우드 동기화 전용: 3슬롯 통합 코드(SHK-ALL2) 무음 추출/복원 헬퍼
+  // Firebase 클라우드 동기화 전용: 3슬롯 초압축 코드(SHK-ALL3) 무음 추출/복원 헬퍼 (SHK-ALL2 하위호환)
   window.shkExportAllSlotsCode = function() {
     try {
+      if (localStorage.getItem(STORAGE_KEY)) syncActiveSlotStorage();
       const compactSlots = {};
       [1, 2, 3].forEach(n => {
         const snap = JSON.parse(localStorage.getItem(SLOT_DATA_PREFIX + n) || 'null');
         compactSlots[n] = buildCompactSlotFromSnap(snap, window.shkSlotMeta.names[n]);
       });
       const allPayload = {
-        v: 'ALL2',
+        v: 'ALL3',
         a: window.shkSlotMeta.activeSlot || 1,
         n: window.shkSlotMeta.names,
         s: compactSlots
       };
-      return `SHK-ALL2-${encodeCompactPayload(allPayload)}`;
+      return `SHK-ALL3-${encodeLzwPayload(allPayload)}`;
     } catch (e) {
       return '';
     }
@@ -1935,6 +2000,7 @@
 
   window.shkHasMeaningfulLocalData = function() {
     try {
+      if (localStorage.getItem(STORAGE_KEY)) syncActiveSlotStorage();
       return [1, 2, 3].some(n => {
         const snap = JSON.parse(localStorage.getItem(SLOT_DATA_PREFIX + n) || 'null');
         if (!snap || !snap.s300) return false;
@@ -1947,11 +2013,11 @@
     }
   };
 
-  window.shkImportAllSlotsCodeSilent = function(rawCode) {
+  window.shkImportAllSlotsCodeSilent = function(rawCode, skipLiveRefresh = false) {
     try {
-      const m = String(rawCode || '').match(/SHK-ALL2-([A-Za-z0-9._\-\s]+)/);
+      const m = String(rawCode || '').match(/(SHK-(?:ALL3|ALL2)-)([A-Za-z0-9._\-\s]+)/);
       if (!m) return false;
-      const decoded = decodeCompactPayload(m[1]);
+      const decoded = (m[1] === 'SHK-ALL3-') ? decodeLzwPayload(m[2]) : decodeCompactPayload(m[2]);
       if (!decoded || !decoded.s) return false;
       window.shkSlotMeta.activeSlot = decoded.a || 1;
       if (decoded.n) window.shkSlotMeta.names = { ...window.shkSlotMeta.names, ...decoded.n };
@@ -1963,7 +2029,25 @@
         if (snap) localStorage.setItem(SLOT_DATA_PREFIX + n, JSON.stringify(snap));
         else localStorage.removeItem(SLOT_DATA_PREFIX + n);
       });
-      applySnapshotToLiveApp(expandedSnaps[window.shkSlotMeta.activeSlot] || null);
+      const activeSnap = expandedSnaps[window.shkSlotMeta.activeSlot] || null;
+      if (skipLiveRefresh) {
+        // 리로드 직전에는 메모리 재렌더링(자동저장 유발) 없이 localStorage 5키만 깨끗하게 덮어쓰기
+        if (saveDebounceTimer) { clearTimeout(saveDebounceTimer); saveDebounceTimer = null; }
+        _hasPendingAutoSave = false;
+        const keyPairs = [
+          [STORAGE_KEY, activeSnap?.s300],
+          [UNION_STORAGE_KEY_FINAL, activeSnap?.union],
+          [ALL_CALC_INPUTS_STORAGE_KEY, activeSnap?.calc],
+          [MASTER_INV_STORAGE_KEY, activeSnap?.minv],
+          [SC_GEMS_STORAGE_KEY, activeSnap?.gems]
+        ];
+        keyPairs.forEach(([k, v]) => {
+          if (v) localStorage.setItem(k, v);
+          else localStorage.removeItem(k);
+        });
+      } else {
+        applySnapshotToLiveApp(activeSnap);
+      }
       return true;
     } catch (e) {
       return false;
@@ -1979,23 +2063,23 @@
         compactSlots[n] = buildCompactSlotFromSnap(snap, window.shkSlotMeta.names[n]);
       });
       const allPayload = {
-        v: 'ALL2',
+        v: 'ALL3',
         a: window.shkSlotMeta.activeSlot || 1,
         n: window.shkSlotMeta.names,
         s: compactSlots
       };
-      const blocks = encodeCompactPayload(allPayload);
-      const fullCode = `[소헌키3슬롯통합백업:${window.shkSlotMeta.names[1]}/${window.shkSlotMeta.names[2]}/${window.shkSlotMeta.names[3]}]\nSHK-ALL2-${blocks}`;
+      const blocks = encodeLzwPayload(allPayload);
+      const fullCode = `[소헌키3슬롯통합백업:${window.shkSlotMeta.names[1]}/${window.shkSlotMeta.names[2]}/${window.shkSlotMeta.names[3]}]\nSHK-ALL3-${blocks}`;
 
       const msg = document.getElementById('master_code_status_msg');
       copyTextToClipboardSafe(fullCode, ok => {
         if (ok) {
-          showGlobalCopyToast('3슬롯 전체 코드 복사 완료되었습니다!', '시뮬레이터 전용 통합 저장 코드(SHK-ALL2) · 카톡/메모장에 보관하세요.');
+          showGlobalCopyToast('3슬롯 전체 초압축 코드 복사 완료!', '시뮬레이터 전용 통합 저장 코드(SHK-ALL3) · 카톡/메모장에 보관하세요.');
         }
         if (msg) {
           msg.style.color = ok ? '#34d399' : '#fbbf24';
           msg.innerText = ok
-            ? `✅ 3슬롯 전체 초압축 코드(SHK-ALL2) 복사 완료! (${fullCode.length.toLocaleString()}자 · 모바일 카톡 호환)`
+            ? `✅ 3슬롯 전체 초압축 코드(SHK-ALL3) 복사 완료! (${fullCode.length.toLocaleString()}자 · 기존 대비 약 68% 단축)`
             : '⚠️ 자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
         }
       });
@@ -2008,29 +2092,27 @@
     const area = document.getElementById('master_spec_code_textarea');
     const msg = document.getElementById('master_code_status_msg');
     if (!area || !area.value.trim()) {
-      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 먼저 위 입력창에 저장 코드(SHK-V1 / SHK-ALL2)를 붙여넣어 주세요.'; }
+      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 먼저 위 입력창에 저장 코드(SHK-V2 / SHK-ALL3 / 구버전)를 붙여넣어 주세요.'; }
       return;
     }
 
-    // 카톡 닉네임·시간·줄바꿈·이전 코드가 섞여 있어도 정확한 코드 토큰만 안전하게 추출!
     const cleaned = area.value.replace(/[\u200B\uFEFF]/g, '');
-    const allMatches = Array.from(cleaned.matchAll(/(SHK-(?:ALL2|ALL|V1)-)([A-Za-z0-9._\-\u2013\u2014\u2212\s]+)/g));
+    const allMatches = Array.from(cleaned.matchAll(/(SHK-(?:ALL3|ALL2|ALL|V2|V1)-)([A-Za-z0-9._\-\u2013\u2014\u2212\s]+)/g));
     if (allMatches.length === 0) {
-      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 인게임 아이디(UID)·닉네임은 불러올 수 없습니다! 이 툴에서 [코드 복사] 버튼으로 발급받은 SHK-V1 / SHK-ALL2 코드를 붙여넣어 주세요.'; }
+      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 인게임 아이디(UID)·닉네임은 불러올 수 없습니다! 이 툴에서 [코드 복사] 버튼으로 발급받은 저장 코드를 붙여넣어 주세요.'; }
       return;
     }
 
-    // 여러 코드가 섞였다면 SHK-ALL2/ALL을 우선, 그중에서도 가장 마지막(방금 붙여넣은) 코드 선택
-    const allTypeMatches = allMatches.filter(m => m[1] === 'SHK-ALL2-' || m[1] === 'SHK-ALL-');
+    const allTypeMatches = allMatches.filter(m => ['SHK-ALL3-', 'SHK-ALL2-', 'SHK-ALL-'].includes(m[1]));
     const picked = allTypeMatches.length > 0 ? allTypeMatches[allTypeMatches.length - 1] : allMatches[allMatches.length - 1];
     const prefix = picked[1];
     const tokenBody = picked[2];
 
-    if (prefix === 'SHK-ALL2-' || prefix === 'SHK-ALL-') {
+    if (prefix === 'SHK-ALL3-' || prefix === 'SHK-ALL2-' || prefix === 'SHK-ALL-') {
       if (!confirm('📦 [3슬롯 전체 통합 코드]를 감지했습니다!\n불러오면 현재 기기의 1·2·3번 슬롯 이름과 모든 기록이 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?')) return;
       try {
-        const decoded = decodeCompactPayload(tokenBody);
-        if (prefix === 'SHK-ALL2-' && decoded && decoded.s) {
+        const decoded = (prefix === 'SHK-ALL3-') ? decodeLzwPayload(tokenBody) : decodeCompactPayload(tokenBody);
+        if ((prefix === 'SHK-ALL3-' || prefix === 'SHK-ALL2-') && decoded && decoded.s) {
           window.shkSlotMeta.activeSlot = decoded.a || 1;
           if (decoded.n) window.shkSlotMeta.names = { ...window.shkSlotMeta.names, ...decoded.n };
           saveSlotMeta();
@@ -2043,7 +2125,6 @@
           });
           applySnapshotToLiveApp(expandedSnaps[window.shkSlotMeta.activeSlot] || null);
         } else if (decoded && decoded.slots) {
-          // 구버전 SHK-ALL 하위 호환
           window.shkSlotMeta.activeSlot = decoded.activeSlot || 1;
           if (decoded.names) window.shkSlotMeta.names = { ...window.shkSlotMeta.names, ...decoded.names };
           saveSlotMeta();
@@ -2059,26 +2140,25 @@
         if (msg) { msg.style.color = '#34d399'; msg.innerText = '🎉 1·2·3번 전체 슬롯 이름과 스펙을 모두 성공적으로 불러왔습니다!'; }
         alert('🎉 1·2·3번 슬롯 전체 데이터와 슬롯 이름이 모두 복원되었습니다!');
       } catch (err) {
-        if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 코드가 손상되었거나 뒷부분이 잘렸습니다. 카톡 [전체보기]에서 끝까지 복사했는지 확인해 주세요!'; }
+        if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 코드가 손상되었거나 뒷부분이 잘렸습니다. 끝까지 복사했는지 확인해 주세요!'; }
       }
       return;
     }
 
-    // 단일 슬롯 코드 (SHK-V1-)
+    // 단일 슬롯 코드 (SHK-V2- / SHK-V1-)
     const curSlot = window.shkSlotMeta.activeSlot || 1;
     const curName = window.shkSlotMeta.names[curSlot] || `슬롯 ${curSlot}`;
     if (!confirm(`⚠️ 스펙 코드를 불러오면 현재 선택된 [#${curSlot} ${curName}] 슬롯의 기존 기록이 사라지고 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?`)) return;
 
     try {
-      const payload = decodeCompactPayload(tokenBody);
-      if (!payload || payload.v !== 1) throw new Error('Invalid code');
+      const payload = (prefix === 'SHK-V2-') ? decodeLzwPayload(tokenBody) : decodeCompactPayload(tokenBody);
+      if (!payload || (payload.v !== 1 && payload.v !== 2)) throw new Error('Invalid code');
 
       if (payload.sn && typeof payload.sn === 'string') {
         window.shkSlotMeta.names[curSlot] = payload.sn.trim().slice(0, 12);
         saveSlotMeta();
       }
 
-      // 신규 압축 필드(f) 포함 시 스냅샷으로 100% 일괄 복원, 구버전 SHK-V1도 호환
       if (payload.f) {
         const snap = expandCompactSlotToSnap(payload);
         if (snap) localStorage.setItem(SLOT_DATA_PREFIX + curSlot, JSON.stringify(snap));

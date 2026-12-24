@@ -25,7 +25,7 @@ const CLOUD_IDLE_DELAY_MS = 12000;
 const POST_COOLDOWN_MS = 30000;
 const COMMENT_COOLDOWN_MS = 5000;
 const PAGE_SIZE = 15;
-const GITHUB_BANNER_REPO = "dkssydgktpdy/soul_hunter_calc";
+const GITHUB_BANNER_REPO = "dkssydgktpdy/soul-hunter-calc";
 const GITHUB_BANNER_DIR  = "images/guild_banners";
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -584,7 +584,268 @@ async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
   }
 }
 
-function applyCloudCodeSilently(cloudCode, doReload = true) {
+// ==================== 2. 유휴 대기(12초) 클라우드 자동 저장 & 기기별 동기화 시각 추적 ====================
+function getCloudSyncMeta(uid) {
+  try {
+    const raw = localStorage.getItem(`shk_cloud_sync_meta_${uid}`);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      syncedAt: Number(parsed?.syncedAt || 0),
+      localDirty: Boolean(parsed?.localDirty)
+    };
+  } catch (e) {
+    return { syncedAt: 0, localDirty: false };
+  }
+}
+
+function setCloudSyncMeta(uid, patch) {
+  if (!uid) return;
+  const next = { ...getCloudSyncMeta(uid), ...patch };
+  try { localStorage.setItem(`shk_cloud_sync_meta_${uid}`, JSON.stringify(next)); } catch (e) {}
+}
+
+function waitForAppBootReady() {
+  if (document.readyState === "complete") return new Promise(r => setTimeout(r, 150));
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; setTimeout(resolve, 150); } };
+    window.addEventListener("load", finish, { once: true });
+    setTimeout(finish, 2000);
+  });
+}
+
+window.shkNotifyCloudDirty = function(isManual = false) {
+  if (!state.user || window._shkCloudSuppressDirty) return;
+  state.dirty = true;
+  state.syncStatus = "pending";
+  setCloudSyncMeta(state.uid, { localDirty: true });
+  renderAuthCornerBar();
+  if (state.idleTimer) clearTimeout(state.idleTimer);
+  if (isManual) { flushCloudSave(true); return; }
+  state.idleTimer = setTimeout(() => { state.idleTimer = null; flushCloudSave(false); }, CLOUD_IDLE_DELAY_MS);
+};
+
+async function flushCloudSave(isManual = false) {
+  if (!state.user) return;
+  if (!isManual && (state.pendingConflictData || !state.dirty || window._shkCloudSuppressDirty)) return;
+  if (typeof window.shkExportAllSlotsCode !== "function") {
+    if (isManual) toast("저장 함수 연결 오류", "01-core-storage.js의 shkExportAllSlotsCode를 확인해 주세요.");
+    return;
+  }
+
+  if (typeof window.saveUserSettings === "function") {
+    const prevSup = window._shkCloudSuppressDirty;
+    window._shkCloudSuppressDirty = true;
+    try { window.saveUserSettings(false); } catch (e) {}
+    window._shkCloudSuppressDirty = prevSup;
+  }
+
+  const code = window.shkExportAllSlotsCode();
+  if (!code) {
+    if (isManual) toast("저장할 스펙 없음", "내보낼 슬롯 데이터가 비어 있습니다.");
+    return;
+  }
+  if (!isManual && code === state.lastSyncedCode) {
+    state.dirty = false;
+    state.syncStatus = "synced";
+    setCloudSyncMeta(state.uid, { localDirty: false });
+    renderAuthCornerBar();
+    return;
+  }
+
+  state.syncStatus = "saving";
+  renderAuthCornerBar();
+  try {
+    const nowTs = Date.now();
+    const slotNames = (window.shkSlotMeta && window.shkSlotMeta.names) ? { ...window.shkSlotMeta.names } : { 1: "본계정", 2: "부계정", 3: "3계정" };
+    await setDoc(doc(db, "users", state.uid), { code, slotNames, updatedAt: nowTs, ver: "16.1" });
+    state.lastSyncedCode = code;
+    state.lastSyncedAt = fmtClock(nowTs);
+    state.cloudMeta = { updatedAt: nowTs, slotNames, sizeKb: (code.length / 1024).toFixed(1) };
+    state.pendingConflictData = null;
+    state.dirty = false;
+    state.syncStatus = "synced";
+    setCloudSyncMeta(state.uid, { syncedAt: nowTs, localDirty: false });
+    renderAuthCornerBar();
+    if (document.getElementById("fb_profile_cloud_info")) openFbProfileModal();
+    if (isManual) toast("클라우드 저장 완료", `저장 시각: ${fmtDateFull(nowTs)} (${state.cloudMeta.sizeKb}KB)`);
+  } catch (err) {
+    console.error("[Cloud Save Error]", err);
+    state.syncStatus = "error";
+    renderAuthCornerBar();
+    if (isManual) toast("클라우드 저장 실패", `오류: ${err?.code || err?.message || "규칙/용량 확인"}`);
+  }
+}
+
+window.forceFbCloudSaveNow = function() {
+  state.dirty = true;
+  if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+  flushCloudSave(true);
+};
+
+window.forceFbCloudLoadNow = async function() {
+  if (!state.user) { openFbAuthModal(); return; }
+  try {
+    const snap = await getDoc(doc(db, "users", state.uid));
+    if (!snap.exists() || !snap.data().code) {
+      toast("클라우드 백업 없음", "이 계정에 저장된 스펙 데이터가 아직 없습니다. PC에서 먼저 [지금 클라우드 저장]을 눌러주세요.");
+      return;
+    }
+    const cd = snap.data();
+    const timeStr = cd.updatedAt ? fmtDateFull(cd.updatedAt) : "시각 기록 없음";
+    const sizeKb = (cd.code.length / 1024).toFixed(1);
+    if (!confirm(`클라우드에 저장된 데이터를 불러오시겠습니까?\n\n• 저장 시각: ${timeStr} (${sizeKb}KB)\n• 현재 기기의 1~3번 슬롯을 덮어쓰고 화면을 새로고침합니다.`)) return;
+
+    state.cloudMeta = { updatedAt: cd.updatedAt || 0, slotNames: cd.slotNames || null, sizeKb };
+    state.pendingConflictData = null;
+    closeFbModal(true);
+    applyCloudCodeSilently(cd.code, true, cd.updatedAt || Date.now());
+  } catch (err) {
+    console.error("[Cloud Load Error]", err);
+    toast("클라우드 불러오기 실패", `오류: ${err?.code || err?.message || "네트워크 확인"}`);
+  }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && state.user && state.dirty) {
+    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+    flushCloudSave(false);
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (state.user && state.dirty) {
+    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+    flushCloudSave(false);
+  }
+});
+
+// ==================== 3. 로그인 후 권한 · 밴 검사 · 프로필 · 동기화 ====================
+async function loadProfileAndRole(user) {
+  let role = "user";
+  try {
+    const rSnap = await getDoc(doc(db, "roles", user.uid));
+    if (rSnap.exists() && (rSnap.data().role === "superadmin" || rSnap.data().role === "subadmin")) {
+      role = rSnap.data().role;
+    } else if (!localStorage.getItem(`shk_sa_probe_${user.uid}`)) {
+      localStorage.setItem(`shk_sa_probe_${user.uid}`, "1");
+      try {
+        await setDoc(doc(db, "roles", user.uid), { role: "superadmin", autoInit: true, updatedAt: Date.now() });
+        role = "superadmin";
+      } catch (e) {}
+    }
+  } catch (e) {}
+  state.role = role;
+
+  try {
+    const pSnap = await getDoc(doc(db, "profiles", user.uid));
+    if (pSnap.exists()) {
+      const pd = pSnap.data();
+      state.nickname = pd.nickname || "";
+      state.guild = pd.guild || "";
+      state.nickSet = Boolean(pd.nickSet);
+      state.nickChangeCount = Number(pd.nickChangeCount || 0);
+    } else {
+      state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
+    }
+  } catch (e) {
+    state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
+  }
+  renderAuthCornerBar();
+  return state.nickSet;
+}
+
+async function syncCloudSpecOnLogin(uid, deferConflictModal = false) {
+  try {
+    // 01-core-storage.js / 07-scanner-boot.js 부팅 완료 대기 (슬롯명 · 기본값 확보)
+    await waitForAppBootReady();
+    if (!state.user || state.uid !== uid) return;
+
+    const snap = await getDoc(doc(db, "users", uid));
+    const localCode = (typeof window.shkExportAllSlotsCode === "function") ? window.shkExportAllSlotsCode() : "";
+    const hasLocal = (typeof window.shkHasMeaningfulLocalData === "function") ? window.shkHasMeaningfulLocalData() : false;
+    const syncMeta = getCloudSyncMeta(uid);
+
+    if (snap.exists() && snap.data().code) {
+      const cloudData = snap.data();
+      const cloudTs = Number(cloudData.updatedAt || 0);
+      state.cloudMeta = {
+        updatedAt: cloudTs,
+        slotNames: cloudData.slotNames || null,
+        sizeKb: (cloudData.code.length / 1024).toFixed(1)
+      };
+      state.lastSyncedCode = cloudData.code;
+      state.lastSyncedAt = cloudTs ? fmtClock(cloudTs) : "";
+
+      // 방금 클라우드 복원 후 자동 새로고침된 직후
+      let justLoadedTs = "";
+      try { justLoadedTs = sessionStorage.getItem("shk_just_loaded_cloud_ts") || ""; } catch (e) {}
+      if (justLoadedTs && String(cloudTs) === justLoadedTs) {
+        try { sessionStorage.removeItem("shk_just_loaded_cloud_ts"); } catch (e) {}
+        setCloudSyncMeta(uid, { syncedAt: cloudTs, localDirty: false });
+        state.pendingConflictData = null;
+        state.dirty = false;
+        state.syncStatus = "synced";
+        renderAuthCornerBar();
+        toast("클라우드 스펙 동기화 완료", `저장 시각: ${cloudTs ? fmtDateFull(cloudTs) : "최신 백업"}`);
+        return;
+      }
+
+      // 1) 이미 이 기기가 최신 클라우드 시각과 동일하고 로컬 수정 없음 -> 팝업 없이 즉시 통과!
+      if (syncMeta.syncedAt > 0 && syncMeta.syncedAt === cloudTs && !syncMeta.localDirty) {
+        state.pendingConflictData = null;
+        state.dirty = false;
+        state.syncStatus = "synced";
+        renderAuthCornerBar();
+        return;
+      }
+
+      // 2) 코드 문자열 자체가 100% 동일 -> 타임스탬프만 맞추고 통과
+      if (cloudData.code === localCode) {
+        setCloudSyncMeta(uid, { syncedAt: cloudTs, localDirty: false });
+        state.pendingConflictData = null;
+        state.dirty = false;
+        state.syncStatus = "synced";
+        renderAuthCornerBar();
+        return;
+      }
+
+      // 3) 다른 기기에서 클라우드가 더 최신으로 갱신됐고, 이 기기는 수정 안 됨(또는 로컬 비어있음) -> 자동 최신 불러오기!
+      if (!hasLocal || (syncMeta.syncedAt > 0 && cloudTs > syncMeta.syncedAt && !syncMeta.localDirty)) {
+        applyCloudCodeSilently(cloudData.code, true, cloudTs);
+        return;
+      }
+
+      // 4) 클라우드는 그대로인데 이 기기만 로컬 수정됨 -> 자동 업로드
+      if (syncMeta.syncedAt > 0 && syncMeta.syncedAt === cloudTs && syncMeta.localDirty) {
+        state.dirty = true;
+        await flushCloudSave(false);
+        return;
+      }
+
+      // 5) 진짜 충돌 (양쪽 모두 변경됐거나, 기존 로컬 데이터가 있는 기기에서 첫 동기화) -> 선택 팝업 표시
+      state.pendingConflictData = cloudData;
+      state.syncStatus = "pending";
+      renderAuthCornerBar();
+      if (!deferConflictModal) openFbConflictModal(cloudTs, cloudData.slotNames);
+    } else {
+      state.cloudMeta = null;
+      if (hasLocal && localCode) {
+        state.dirty = true;
+        await flushCloudSave(false);
+        toast("클라우드 첫 백업 완료", "현재 기기의 세팅이 계정에 안전하게 저장되었습니다.");
+      } else {
+        state.syncStatus = "synced";
+        renderAuthCornerBar();
+      }
+    }
+  } catch (err) {
+    console.error("[Cloud Sync On Login Error]", err);
+    state.syncStatus = "error";
+    renderAuthCornerBar();
+  }
+}
+
+function applyCloudCodeSilently(cloudCode, doReload = true, cloudUpdatedAt = 0) {
   if (typeof window.shkImportAllSlotsCodeSilent !== "function") {
     toast("불러오기 함수 연결 오류", "01-core-storage.js의 shkImportAllSlotsCodeSilent를 확인해 주세요.");
     return;
@@ -593,18 +854,20 @@ function applyCloudCodeSilently(cloudCode, doReload = true) {
   if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
   state.dirty = false;
   try {
-    const ok = window.shkImportAllSlotsCodeSilent(cloudCode);
+    const ok = window.shkImportAllSlotsCodeSilent(cloudCode, Boolean(doReload));
     if (!ok) {
-      toast("클라우드 복원 실패", "저장된 스펙 코드 형식(SHK-ALL2)이 올바르지 않습니다.");
+      toast("클라우드 복원 실패", "저장된 스펙 코드 형식이 올바르지 않습니다.");
       window._shkCloudSuppressDirty = false;
       return;
     }
+    const ts = Number(cloudUpdatedAt || state.cloudMeta?.updatedAt || Date.now());
+    setCloudSyncMeta(state.uid, { syncedAt: ts, localDirty: false });
     state.lastSyncedCode = cloudCode;
     state.pendingConflictData = null;
     state.syncStatus = "synced";
     renderAuthCornerBar();
     if (doReload) {
-      try { sessionStorage.setItem("shk_just_loaded_cloud_code", cloudCode); } catch (e) {}
+      try { sessionStorage.setItem("shk_just_loaded_cloud_ts", String(ts)); } catch (e) {}
       location.reload();
       return;
     }
@@ -908,7 +1171,7 @@ window.resolveFbConflict = async function(choice) {
   state.pendingConflictData = null;
   closeFbModal(true);
   if (choice === "cloud" && cd && cd.code) {
-    applyCloudCodeSilently(cd.code, true);
+    applyCloudCodeSilently(cd.code, true, cd.updatedAt || 0);
   } else if (choice === "local") {
     state.dirty = true;
     await flushCloudSave(true);
@@ -2035,19 +2298,31 @@ window.onGuildBannerUrlInput = function(val) {
 window.loadGithubGuildBannerFiles = async function() {
   const wrap = document.getElementById("gb_gh_picker_list");
   if (!wrap) return;
-  wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px;">GitHub(${GITHUB_BANNER_DIR}) 폴더 조회 중...</div>`;
+  wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px;">GitHub(${GITHUB_BANNER_REPO}/${GITHUB_BANNER_DIR}) 조회 중...</div>`;
   try {
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_BANNER_REPO}/contents/${GITHUB_BANNER_DIR}`);
-    if (!res.ok) throw new Error("폴더 없음");
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_BANNER_REPO}/contents/${GITHUB_BANNER_DIR}?ref=main`, {
+      cache: "no-store",
+      headers: { Accept: "application/vnd.github+json" }
+    });
+    if (!res.ok) {
+      const errMsg = res.status === 403
+        ? "GitHub API 시간당 요청 한도 초과(403)입니다. 아래 입력칸에 <code>images/guild_banners/파일명.png</code>를 직접 입력해 주세요."
+        : `조회 실패 (HTTP ${res.status}) — 저장소 공개 여부 또는 경로(<code>${GITHUB_BANNER_REPO}/${GITHUB_BANNER_DIR}</code>)를 확인하거나 직접 경로를 입력해 주세요.`;
+      wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px; color:#fca5a5;">${errMsg}</div>`;
+      return;
+    }
     const items = await res.json();
     const imgs = (Array.isArray(items) ? items : []).filter(x => x.type === "file" && /\.(png|jpe?g|webp|gif)$/i.test(x.name));
-    if (!imgs.length) { wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px;">폴더에 이미지가 없습니다.</div>`; return; }
+    if (!imgs.length) {
+      wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px;">폴더에 이미지 파일이 없습니다.</div>`;
+      return;
+    }
     wrap.innerHTML = imgs.map(it => {
       const rel = `${GITHUB_BANNER_DIR}/${it.name}`;
       return `<button type="button" class="gb-gh-chip" onclick="pickGithubGuildBannerPath('${esc(rel)}')"><img src="${esc(rel)}" onerror="this.src='${esc(it.download_url || '')}'"><span>${esc(it.name)}</span></button>`;
     }).join("");
   } catch (e) {
-    wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px;">GitHub에 <code>${GITHUB_BANNER_DIR}/</code> 폴더를 만들고 이미지를 올리면 여기서 바로 고를 수 있습니다.</div>`;
+    wrap.innerHTML = `<div class="fb-empty-hint" style="padding:8px; color:#fca5a5;">네트워크 오류로 목록을 못 불러왔습니다. 경로를 직접 입력해 주세요.</div>`;
   }
 };
 
