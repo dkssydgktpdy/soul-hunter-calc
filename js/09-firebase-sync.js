@@ -2027,41 +2027,51 @@ function buildGuildBannerCardHtml(b, isSuper) {
 function renderGuildBannerListView(area) {
   stopGuildBannerAutoSlide();
   if (!state.commLoaded.guild) { area.innerHTML = `<div class="comm-loading">길드 모집 배너를 불러오는 중...</div>`; return; }
-  const guideHtml = buildGuildBannerGuideHtml();
+  const askBtnHtml = buildGuildAskMiniBtnHtml();
   const list = isAdminNow() ? state.banners : state.banners.filter(b => !b.hidden);
   if (!list.length) {
-    area.innerHTML = `${guideHtml}<div class="comm-empty">현재 등록된 길드 모집 배너가 없습니다.<br><small>위 안내를 참고해 정보방 단톡·갠톡으로 배너 이미지를 보내주시면 등록해 드립니다.</small></div>`;
+    area.innerHTML = `
+      <div class="guild-carousel-shell">
+        <div class="guild-car-toolbar">${askBtnHtml}</div>
+        <div class="comm-empty">현재 등록된 길드 모집 배너가 없습니다.<br><small>좌측 상단 [길드원을 구하시나요?]를 눌러 등록 방법을 확인해 주세요.</small></div>
+      </div>`;
     return;
   }
 
   const isSuper = state.role === "superadmin";
   if (state.bannerSlideIdx >= list.length) state.bannerSlideIdx = 0;
 
-  // 배너 1개일 때: 컴팩트 박스 단일 표시
+  // 배너 1개일 때
   if (list.length === 1) {
-    area.innerHTML = `${guideHtml}<div class="guild-carousel-shell">${buildGuildBannerCardHtml(list[0], isSuper)}</div>`;
+    area.innerHTML = `
+      <div class="guild-carousel-shell">
+        <div class="guild-car-toolbar">${askBtnHtml}</div>
+        ${buildGuildBannerCardHtml(list[0], isSuper)}
+      </div>`;
     return;
   }
 
-  // 전체 펼쳐보기 (2열 컴팩트 카드 그리드)
+  // 전체 펼쳐보기 (2열 그리드)
   if (state.bannerViewMode === "grid") {
     area.innerHTML = `
-      ${guideHtml}
       <div class="guild-car-toolbar">
-        <span class="guild-car-meta">전체 길드 배너 <strong>${list.length}개</strong></span>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          ${askBtnHtml}
+          <span class="guild-car-meta">전체 <strong>${list.length}개</strong></span>
+        </div>
         <button type="button" class="comm-mini-act" onclick="toggleGuildBannerViewMode()">슬라이드 박스로 보기</button>
       </div>
       <div class="guild-banner-grid">${list.map(b => buildGuildBannerCardHtml(b, isSuper)).join("")}</div>`;
     return;
   }
 
-  // 기본값: 컴팩트 자동 슬라이드 캐러셀 박스
+  // 기본값: 자동 슬라이드 캐러셀 박스
   area.innerHTML = `
-    ${guideHtml}
     <div class="guild-carousel-shell" onmouseenter="setGuildBannerHover(true)" onmouseleave="setGuildBannerHover(false)">
       <div class="guild-car-toolbar">
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span id="guild_carousel_counter" class="guild-car-badge">${state.bannerSlideIdx + 1} / ${list.length}</span>
+          ${askBtnHtml}
         </div>
         <div style="display:flex; align-items:center; gap:5px;">
           <button type="button" id="guild_car_play_btn" class="comm-mini-act" onclick="toggleGuildBannerAutoPlay()">${state.bannerAutoPlay ? "일시정지" : "자동재생"}</button>
