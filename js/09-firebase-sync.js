@@ -1814,77 +1814,64 @@ window.deleteCommunityPost = async function(boardKey, postId) {
 };
 
 // ==================== 8. 길드 모집 배너 (GitHub 이미지 경로 연동 · AI 프롬프트 안내 · 총괄 모집 인원) ====================
-const GUILD_AI_BANNER_PROMPT = `모바일 다크 판타지 RPG '소울 헌터 키우기' 길드원 모집용 가로형 웹 배너 이미지를 만들어줘.
+const GUILD_APPLY_TEMPLATE = `@겨울눈사람 길드 배너 등록 신청합니다!
+- 길드명: 
+- 한 줄 소개 / 가입 조건: 
+- 모집 인원: (예: 0/3명)
+- 가입 문의 오픈채팅 링크: (선택)
+※ 배너 이미지(권장 1200×400px, 가로 3:1 비율) 함께 첨부`;
 
-[이미지 규격 및 구도]
-- 비율: 3:1 가로형 와이드 배너 (1200x400px 기준)
-- 여백: 상하좌우 가장자리 10%는 글자가 잘리지 않도록 안전 여백 확보
-- 분위기: 고급스러운 다크 판타지 RPG 스타일, 네온 글로우 이펙트, 선명하고 깔끔한 타이포그래피
-- 배경 테마/색상: [원하는 테마 입력 — 예: 푸른 번개와 검기 / 붉은 화염과 용 / 보라빛 어둠 마법]
-
-[배너에 들어갈 한국어 문구 (오타 없이 선명하게 표시)]
-- 메인 타이틀(크게): [길드명 입력] 길드원 모집
-- 상단 서브 태그: [서버 입력 — 예: 29서버 / 전서버 통합]
-- 하단 핵심 조건(짧게 1줄): [조건 입력 — 예: 길드보스 필수 · 단톡 참여 · 자유로운 분위기]
-
-[주의사항]
-- 한글 글자가 깨지지 않도록 굵고 깔끔한 고딕/판타지 타이틀 폰트 스타일로 중앙에 배치
-- 불필요한 워터마크, 깨진 작은 글씨, 복잡한 배경 잡음 제외`;
-
-window.toggleGuildBannerGuide = function() {
-  const body = document.getElementById("guild_guide_body");
-  const arr = document.getElementById("guild_guide_arrow");
-  if (!body) return;
-  const open = body.style.display === "none";
-  body.style.display = open ? "block" : "none";
-  if (arr) arr.innerText = open ? "접기 ▲" : "펼치기 ▼";
-};
-
-window.copyGuildAiBannerPrompt = function() {
-  const done = () => toast("AI 배너 프롬프트 복사 완료", "Gemini · ChatGPT에 붙여넣어 [괄호] 내용만 바꿔 생성하세요.");
+window.copyGuildApplyTemplate = function() {
+  const done = () => toast("신청 양식 복사 완료", "단톡에 붙여넣어 @겨울눈사람 태그 후 배너 이미지와 함께 보내주세요.");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(GUILD_AI_BANNER_PROMPT).then(done).catch(() => {
-      if (typeof window.copyTextToClipboardSafe === "function") window.copyTextToClipboardSafe(GUILD_AI_BANNER_PROMPT, ok => { if (ok) done(); });
+    navigator.clipboard.writeText(GUILD_APPLY_TEMPLATE).then(done).catch(() => {
+      if (typeof window.copyTextToClipboardSafe === "function") window.copyTextToClipboardSafe(GUILD_APPLY_TEMPLATE, ok => { if (ok) done(); });
     });
   } else if (typeof window.copyTextToClipboardSafe === "function") {
-    window.copyTextToClipboardSafe(GUILD_AI_BANNER_PROMPT, ok => { if (ok) done(); });
+    window.copyTextToClipboardSafe(GUILD_APPLY_TEMPLATE, ok => { if (ok) done(); });
   }
 };
 
-function buildGuildBannerGuideHtml() {
-  return `
-    <div class="guild-guide-box">
-      <button type="button" class="guild-guide-toggle" onclick="toggleGuildBannerGuide()">
-        <div class="guild-guide-title-wrap">
-          <span class="comm-pin-badge">안내</span>
-          <strong>길드 배너 등록 양식 &amp; AI 배너 제작 프롬프트</strong>
-        </div>
-        <span id="guild_guide_arrow" class="guild-guide-arrow">펼치기 ▼</span>
-      </button>
-
-      <div id="guild_guide_body" class="guild-guide-body" style="display:none;">
-        <div class="guild-guide-grid">
-          <div class="guild-guide-sec">
-            <div class="guild-guide-sec-title">1. 배너 권장 규격 및 접수 양식</div>
-            <ul class="guild-guide-list">
-              <li><strong>권장 사이즈:</strong> <code>1200 × 360px</code> 또는 <code>1200 × 400px</code> (가로형 3:1 비율 · PNG/JPG/WebP 1MB 이하)</li>
-              <li><strong>접수 방법:</strong> 정보방 단톡 또는 관리자 갠톡으로 아래 양식 + 배너 이미지 전달</li>
-              <li><strong>전달 양식:</strong> <code>길드명 / 서버 / 가입 조건(한 줄 소개) / 오픈채팅 링크(선택)</code></li>
-              <li><strong>모집 마감 시:</strong> 말씀해 주시면 배너를 즉시 비공개(가리기) 처리해 드립니다.</li>
-            </ul>
-          </div>
-
-          <div class="guild-guide-sec">
-            <div class="guild-guide-sec-head">
-              <div class="guild-guide-sec-title" style="margin:0;">2. AI 배너 생성용 프롬프트 (Gemini · ChatGPT 공용)</div>
-              <button type="button" class="guild-prompt-copy-btn" onclick="copyGuildAiBannerPrompt()">프롬프트 복사</button>
-            </div>
-            <div class="guild-guide-tip">아래 프롬프트를 복사해 AI에 붙여넣은 뒤, <strong>[대괄호]</strong> 안의 길드명·서버·조건만 본인 길드에 맞게 고쳐서 생성하세요.</div>
-            <pre class="guild-prompt-pre">${esc(GUILD_AI_BANNER_PROMPT)}</pre>
-          </div>
+window.openGuildBannerApplyModal = function() {
+  state.modalLocked = false;
+  const ov = ensureFbModalShell();
+  ov.innerHTML = `
+    <div class="fb-modal-card">
+      <div class="fb-modal-head">
+        <span class="fb-modal-title">길드 모집 배너 등록 안내</span>
+        <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
+      </div>
+      <div class="fb-modal-desc" style="margin-bottom:10px;">
+        단톡방에서 <strong style="color:#fde047;">@겨울눈사람</strong>을 태그하고 아래 양식과 <strong>배너 이미지</strong>를 함께 올려주시면 확인 후 등록해 드립니다.
+      </div>
+      <div class="fb-profile-summary" style="margin-bottom:11px;">
+        <div style="font-size:11.5px; line-height:1.6;">
+          • <strong>권장 배너 규격:</strong> 가로형 <code>1200 × 360px</code> ~ <code>1200 × 400px</code> (3:1 비율 · PNG/JPG)<br>
+          • <strong>인원 변경·모집 마감:</strong> 단톡에 <strong>@겨울눈사람</strong> 태그로 말씀해 주시면 즉시 수정·가리기 처리됩니다.
         </div>
       </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+        <label class="fb-field-label" style="margin:0;">단톡 접수 양식</label>
+        <button type="button" class="guild-prompt-copy-btn" onclick="copyGuildApplyTemplate()">양식 복사</button>
+      </div>
+      <pre class="guild-prompt-pre" style="margin-bottom:12px;">${esc(GUILD_APPLY_TEMPLATE)}</pre>
+      <div class="fb-action-row">
+        <a href="https://open.kakao.com/o/gUIl1N4h" target="_blank" rel="noopener noreferrer" class="fb-primary-btn" style="text-align:center; text-decoration:none; background:#fee500; border-color:#eab308; color:#3c1e1e;">정보 소통 단톡방 바로가기 ➔</a>
+        <button type="button" class="fb-secondary-btn" onclick="closeFbModal()" style="flex-shrink:0;">닫기</button>
+      </div>
     </div>`;
+  ov.classList.add("show");
+};
+
+function buildGuildAskMiniBtnHtml() {
+  return `
+    <button type="button" class="guild-ask-mini-btn" onclick="openGuildBannerApplyModal()" title="길드 모집 배너 등록 방법 보기">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <path d="M18 8a3 3 0 0 1 0 6"/>
+        <path d="M10 8H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h5l6 4V4l-6 4z"/>
+      </svg>
+      <span>길드원을 구하시나요?</span>
+    </button>`;
 }
 
 async function loadGuildBanners(force = false) {
@@ -1901,7 +1888,7 @@ async function loadGuildBanners(force = false) {
     state.commLoaded.guild = true;
     renderCommunityContentArea();
   } catch (err) {
-    if (area) area.innerHTML = `${buildGuildBannerGuideHtml()}<div class="comm-empty">길드 배너를 불러오지 못했습니다.</div>`;
+    if (area) area.innerHTML = `<div class="guild-car-toolbar">${buildGuildAskMiniBtnHtml()}</div><div class="comm-empty">길드 배너를 불러오지 못했습니다.</div>`;
   }
 }
 
