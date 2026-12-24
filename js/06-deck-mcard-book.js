@@ -1451,6 +1451,8 @@
   // ==================== 📂 스마트 서랍 자동 숨김/펼침 (되돌아가기 · 테마 · 자동저장) ====================
   let drawerIdleTimer = null;
   let lastDrawerScrollY = 0;
+  let themeDrawerAutoMuted = false;
+  try { themeDrawerAutoMuted = localStorage.getItem('shk_theme_drawer_muted_v1') === '1'; } catch (e) {}
 
   function setBackDrawerFolded(folded) {
     const el = document.getElementById('floating_back_btn');
@@ -1492,7 +1494,12 @@
     if (!el) return;
     const nextFold = !el.classList.contains('folded');
     setThemeDrawerFolded(nextFold);
-    if (!nextFold) scheduleDrawerAutoFold();
+    if (nextFold) {
+      themeDrawerAutoMuted = true;
+      try { localStorage.setItem('shk_theme_drawer_muted_v1', '1'); } catch (err) {}
+    } else {
+      scheduleDrawerAutoFold();
+    }
   }
 
   function scheduleDrawerAutoFold() {
@@ -1507,15 +1514,14 @@
   function initSmartFloatingDrawers() {
     lastDrawerScrollY = window.scrollY || 0;
 
-    // 1) 스크롤 감지: 위쪽 스크롤 ➔ 되돌아가기 & 테마만 쏙 튀어나옴 (자동저장은 안 튀어나옴!) / 아래쪽 스크롤 & 멈춤 ➔ 쏙 들어감
+    // 1) 스크롤 감지: 위쪽 스크롤 ➔ 되돌아가기 & (미음소거 시) 테마만 쏙 튀어나옴 / 아래쪽 스크롤 & 멈춤 ➔ 쏙 들어감
     window.addEventListener('scroll', () => {
       const curY = window.scrollY || 0;
       const dy = curY - lastDrawerScrollY;
       if (dy < -16) {
-        // 위로 스크롤: 되돌아가기(표시 중일 때) & 테마 서랍만 펼침 (자동저장 제외!)
         const backBtn = document.getElementById('floating_back_btn');
         if (backBtn && backBtn.style.display !== 'none') setBackDrawerFolded(false);
-        setThemeDrawerFolded(false);
+        if (!themeDrawerAutoMuted) setThemeDrawerFolded(false);
       } else if (dy > 16) {
         // 아래로 스크롤: 3개 서랍 모두 쏙 접힘
         setBackDrawerFolded(true);

@@ -387,12 +387,15 @@
     const newbieContainer = document.getElementById("mode_newbie_container");
     const guidesContainer = document.getElementById("mode_guides_container");
 
+    document.getElementById("btn_mode_community")?.classList.toggle("active", mode === 'community');
     document.getElementById("btn_mode_helpers")?.classList.toggle("active", mode === 'helpers');
     document.getElementById("btn_mode_guides")?.classList.toggle("active", mode === 'guides');
     document.getElementById("btn_mode_calcs")?.classList.toggle("active", mode === 'calcs');
     document.getElementById("btn_mode_encyclopedia")?.classList.toggle("active", mode === 'encyclopedia');
     const encyEl = document.getElementById("mode_encyclopedia_container");
     if (encyEl) encyEl.style.display = "none";
+    const commEl = document.getElementById("mode_community_container");
+    if (commEl) commEl.style.display = "none";
 
     const deepHub = document.getElementById("deep_hub_view");
     const deepSections = deepHub ? Array.from(deepHub.children).filter(el => el.classList.contains("hub-section")) : [];
@@ -435,6 +438,12 @@
       newbieContainer.style.display = "none";
       if (encyEl) encyEl.style.display = "block";
       openEncyclopediaHub();
+    } else if (mode === 'community') {
+      guidesContainer.style.display = "none";
+      deepContainer.style.display = "none";
+      newbieContainer.style.display = "none";
+      if (commEl) commEl.style.display = "block";
+      if (typeof window.openCommunityHub === 'function') window.openCommunityHub();
     }
   }
     
@@ -446,6 +455,7 @@
 
   function openDeepCalculator(calcTabId, skipScroll = false) {
     const _ec = document.getElementById("mode_encyclopedia_container"); if (_ec) _ec.style.display = "none";
+    const _cm = document.getElementById("mode_community_container"); if (_cm) _cm.style.display = "none";
     const _sd = document.getElementById("mode_stage_diag_container"); if (_sd) _sd.style.display = "none";
     if (calcTabId !== 'tab-connect' && calcTabId !== 'tab-union' && calcTabId !== 'tab-mcard' && calcTabId !== 'tab-btrait' && calcTabId !== 'tab-deck' && calcTabId !== 'tab-guardian-book') currentMainMode = 'calcs';
     
