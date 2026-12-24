@@ -95,8 +95,9 @@
     .tag-drop    { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid #22c55e; }
     .tag-srv1    { background: linear-gradient(135deg, #b45309, #78350f); color: #fef08a; border: 1px solid #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.35); }
     .tag-srvtop  { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid #38bdf8; }
-    .tag-stone1  { background: linear-gradient(135deg, #047857, #065f46); color: #a7f3d0; border: 1px solid #34d399; box-shadow: 0 0 8px rgba(16,185,129,0.35); }
-    .tag-buff1   { background: linear-gradient(135deg, #9333ea, #6b21a8); color: #f5d0fe; border: 1px solid #e879f9; }
+    .tag-stone1      { background: linear-gradient(135deg, #047857, #065f46); color: #a7f3d0; border: 1px solid #34d399; box-shadow: 0 0 8px rgba(16,185,129,0.35); }
+    .tag-stone1-live { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px dashed #34d399; box-shadow: 0 0 6px rgba(52,211,153,0.28); }
+    .tag-buff1       { background: linear-gradient(135deg, #9333ea, #6b21a8); color: #f5d0fe; border: 1px solid #e879f9; }
     .srv-rank-chip {
       display: inline-flex; align-items: center; gap: 2px;
       font-size: 10.5px; font-weight: 900; padding: 1.5px 6px; border-radius: 5px;
@@ -754,8 +755,9 @@
     html.theme-light .tag-drop    { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
     html.theme-light .tag-srv1    { background: #fef3c7 !important; color: #78350f !important; border-color: #d97706 !important; box-shadow: none !important; }
     html.theme-light .tag-srvtop  { background: #dbeafe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
-    html.theme-light .tag-stone1  { background: #d1fae5 !important; color: #065f46 !important; border-color: #10b981 !important; box-shadow: none !important; }
-    html.theme-light .tag-buff1   { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #a855f7 !important; }
+    html.theme-light .tag-stone1      { background: #d1fae5 !important; color: #065f46 !important; border-color: #10b981 !important; box-shadow: none !important; }
+    html.theme-light .tag-stone1-live { background: #ecfdf5 !important; color: #047857 !important; border: 1px dashed #10b981 !important; box-shadow: none !important; }
+    html.theme-light .tag-buff1       { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #a855f7 !important; }
     html.theme-light .srv-rank-chip { background: #e2e8f0 !important; color: #334155 !important; border-color: #94a3b8 !important; }
     html.theme-light .srv-rank-chip.top3  { background: #fef3c7 !important; color: #92400e !important; border-color: #d97706 !important; }
     html.theme-light .srv-rank-chip.top10 { background: #dbeafe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
@@ -2269,7 +2271,8 @@
     const hasPrev = prevGuildDatabase.length > 0;
     const prevTop25Names = new Set([...prevGuildDatabase].sort((a, b) => b.totalScore - a.totalScore).slice(0, 25).map(g => g.name));
 
-    // 1) 전서버 총점 순위 (serverRank) & 각성석 보상 1위 산출
+    // 1) 전서버 총점 순위 (serverRank) & 각성석 보상 1위 산출 (23:55 마감 즉시 확정 전환)
+    const isBattleClosed = isSeasonEnded(currentSelectedSheet);
     const byTotal = [...guildDatabase].sort((a, b) => b.totalScore - a.totalScore);
     byTotal.forEach((g, i) => { g.serverRank = i + 1; });
     const maxStonesAll = guildDatabase.reduce((mx, g) => Math.max(mx, g.totalStones || 0), 0);
@@ -2282,14 +2285,19 @@
       g.scoreDiff = prev ? (g.totalScore - prev.totalScore) : null;
       g.maxBuffPct = g.records.reduce((mx, r) => Math.max(mx, getZoneBuffByRank(r.zoneKey, r.rank)), 0);
 
-      const isSrv1 = (g.serverRank === 1 && g.totalScore > 0);
+      const isSrv1 = (isBattleClosed && g.serverRank === 1 && g.totalScore > 0);
       const isStone1 = (maxStonesAll > 0 && g.totalStones === maxStonesAll);
-      g.isDoubleCrown = Boolean(isSrv1 && isStone1);
+      g.isDoubleCrown = Boolean(isBattleClosed && isSrv1 && isStone1);
 
       if (isOurGuild(g.name)) { tags.push({ key: 'our', label: '우리 길드', cls: 'tag-our' }); tagKeys.push('our'); }
 
-      // 통합 2관왕 (전서버 1위 + 각성석 1위 동시 달성) vs 단독 영예 태그 (네온 SVG)
-      if (g.isDoubleCrown) {
+      // 마감 전: 현재 각성석 1위만 표시 / 마감 후(23:55~): 전서버 순위 + 각성석 1위(또는 통합 2관왕) 표시
+      if (!isBattleClosed) {
+        if (isStone1) {
+          tags.push({ key: 'stone1', label: `${TAG_NEON_SVG.stone1} 현재 각성석 1위 (${(g.totalStones/10000).toFixed(0)}만)`, cls: 'tag-stone1-live' });
+          tagKeys.push('stone1');
+        }
+      } else if (g.isDoubleCrown) {
         tags.push({
           key: 'doubleCrown',
           label: `${TAG_NEON_SVG.doubleCrown} 통합 2관왕 (전서버·각성석 1위)`,
@@ -2796,10 +2804,15 @@
   function renderTagFilterChips() {
     const bar = document.getElementById("tag_filter_chips_bar");
     if (!bar) return;
-    bar.innerHTML = TAG_FILTER_OPTIONS.map(opt => {
-      const cnt = opt.key === 'all' ? guildDatabase.length : guildDatabase.filter(g => g.tagKeys.includes(opt.key)).length;
-      return `<div class="filter-chip ${currentTagFilter === opt.key ? 'active' : ''}" onclick="setTagFilter('${opt.key}')">${opt.label} <span style="opacity:0.75;">(${cnt})</span></div>`;
-    }).join('');
+    const isBattleClosed = isSeasonEnded(currentSelectedSheet);
+    if (!isBattleClosed && currentTagFilter === 'serverTop10') currentTagFilter = 'all';
+    bar.innerHTML = TAG_FILTER_OPTIONS
+      .filter(opt => isBattleClosed || opt.key !== 'serverTop10')
+      .map(opt => {
+        const label = (opt.key === 'stone1' && !isBattleClosed) ? `${TAG_NEON_SVG.stone1} 현재 각성석 1위` : opt.label;
+        const cnt = opt.key === 'all' ? guildDatabase.length : guildDatabase.filter(g => g.tagKeys.includes(opt.key)).length;
+        return `<div class="filter-chip ${currentTagFilter === opt.key ? 'active' : ''}" onclick="setTagFilter('${opt.key}')">${label} <span style="opacity:0.75;">(${cnt})</span></div>`;
+      }).join('');
   }
 
   function setTagFilter(tagKey) { currentTagFilter = tagKey; renderTagFilterChips(); renderAllGuildCards(); }
@@ -4894,8 +4907,10 @@
         : '';
 
       const isDC = Boolean(g.isDoubleCrown);
-      const priorityKeys = ['doubleCrown', 'stone1', 'buff1', 'serverTop10'];
-      const keyTag = g.tags.find(t => priorityKeys.includes(t.key)) || g.tags.find(t => t.key !== 'our' && t.key !== 'scout');
+      const keyTag = g.tags.find(t => t.key === 'doubleCrown')
+        || g.tags.find(t => t.key === 'serverTop10' && g.serverRank === 1)
+        || g.tags.find(t => ['stone1', 'buff1', 'serverTop10'].includes(t.key))
+        || g.tags.find(t => t.key !== 'our' && t.key !== 'scout');
       const keyTagHtml = keyTag ? `<span class="tac-tag ${keyTag.cls}" style="font-size:10px; padding:1.5px 6px;">${keyTag.label}</span>` : '';
 
       let deltaPctHtml = '';
@@ -5043,7 +5058,7 @@
         <div>
           <div style="border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="srv-rank-chip ${g.serverRank <= 3 ? 'top3' : (g.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (g.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${g.serverRank}위</span>
+              ${isSeasonEnded(currentSelectedSheet) ? `<span class="srv-rank-chip ${g.serverRank <= 3 ? 'top3' : (g.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (g.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${g.serverRank}위</span>` : ''}
               <strong class="${isDC ? 'dc-guild-name' : ''}" style="font-size:16px; color:${isOurs ? '#fde047' : '#38bdf8'};">${escHtml(g.name)}</strong>
             </div>
             <span style="font-size:11.5px; background:rgba(56, 189, 248, 0.15); color:#7dd3fc; border:1px solid #0284c7; padding:2px 8px; border-radius:6px; font-weight:bold; white-space:nowrap;">${g.count}개 구역 출현</span>
@@ -5189,7 +5204,7 @@
         <td style="text-align:left; min-width:280px;">
           <div style="font-size:14.5px; color:${isOurs ? '#fde047' : (isSneakingStrong ? '#fde68a' : (isTop5 ? '#ffffff' : '#cbd5e1'))}; font-weight:900; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="${isDC ? 'dc-guild-name' : ''}">${escHtml(item.guildName)}</span>
-            ${gObj && gObj.serverRank ? `<span class="srv-rank-chip ${gObj.serverRank <= 3 ? 'top3' : (gObj.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (gObj.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${gObj.serverRank}위</span>` : ''}
+            ${isSeasonEnded(currentSelectedSheet) && gObj && gObj.serverRank ? `<span class="srv-rank-chip ${gObj.serverRank <= 3 ? 'top3' : (gObj.serverRank <= 10 ? 'top10' : '')}">${isDC ? TAG_NEON_SVG.doubleCrown : (gObj.serverRank === 1 ? TAG_NEON_SVG.srv1 : '')}전서버 ${gObj.serverRank}위</span>` : ''}
             ${isOurs ? '<span class="tac-tag tag-our" style="font-size:10px;">우리 길드</span>' : ''}
           </div>
           ${tagsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:3px; margin-top:4px;">${tagsHtml}</div>` : ''}

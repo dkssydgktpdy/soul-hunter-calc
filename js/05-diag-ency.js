@@ -3459,14 +3459,14 @@
         </div>
 
         <div class="ency-block" style="border-left-color:#c084fc;">
-          <h3>2. ${resIcon('res_key_treasure2.png','보던2')}보물던전 2차 사용처 (2차 Lv.90 ➔ 수호신 도감5종 ➔ 정령 ➔ 드래곤 문양)</h3>
+          <h3>2. ${resIcon('res_key_treasure2.png','보던2')}보물던전 2차 사용처 (2차 Lv.90 ➔ 수호신 올 6돌·잠재 10단위 ➔ 정령 ➔ 드래곤 문양)</h3>
           <ul class="ency-list">
             <li><strong style="color:#d8b4fe;">[1단계 · 2차 Lv.90까지]</strong> 초반에는 ${resIcon('res_ess_job2.png')}<strong>극한의 정수(2차 전직)</strong>로 Lv.90을 먼저 찍습니다. (Lv.90 ➔ Lv.110 구간은 2차 전직 탑 소탕권만으로도 충분히 달성 가능하므로 보던2 열쇠를 아낍니다!)</li>
-            <li><strong style="color:#6ee7b7;">[2단계 · 수호신 재화 — 고대 도감 코어 5종 100%작!]</strong> 2차 Lv.90 이후에는 ${resIcon('res_guardian_token.png')}<strong>수호신의 증표</strong>로 바꿔먹습니다.
-              <br>• 소울커넥트 종결인 <strong>[고대 코어3: 수호신 도감]</strong>을 풀로 받으려면 <strong>도감 100% 수호신 3종(최소 효율) ➔ 5종(최대 맥스)</strong>이 필수입니다!
-              <br>• 도감 %는 <strong>레벨·잠재능력 10단위</strong>마다 오르므로 <strong>5종을 골고루 10단위씩</strong> 올려 도감 100%를 완성한 뒤, 나머지 수호신은 <strong>전원 3돌 ➔ 6돌 ➔ 잠재 100 ➔ 마지막 풀돌</strong> 순으로 진행합니다. (상세 로드맵은 아래 수호신 공략 참고)
+            <li><strong style="color:#6ee7b7;">[2단계 · 수호신 재화 — 올 6돌 &amp; 잠재 10단위 균등 우선!]</strong> 2차 Lv.90 이후에는 ${resIcon('res_guardian_token.png')}<strong>수호신의 증표</strong>로 바꿔먹습니다.
+              <br>• <strong>기본 우선순위:</strong> 내 메인 수호신 10돌 이후에는 도감 100%작을 미리 달리지 말고, <strong>전체 수호신 올 6돌 해금 + 잠재능력 10단위씩(10➔20➔30...) 균등 투자</strong>를 최우선으로 진행하세요!
+              <br>• <strong>고대 도감 코어 획득 시 전환:</strong> 소울커넥트에서 <strong>[고대 코어3: 수호신 도감]</strong>이 나왔을 때 그 시점에 맞춰 <strong>수호신 5종 도감 100%작 (3종 최소 효율 ➔ 5종 MAX)</strong>을 집중 완성합니다. (상세 로드맵은 아래 수호신 공략 참고)
             </li>
-            <li><strong style="color:#7dd3fc;">[3단계 · 정령 속성 시너지작]</strong> 수호신 도감작 이후에는 필요할 때 ${resIcon('res_spirit_stone.png')}<strong>정령석</strong>으로 바꿔먹고 <strong>정령 속성작</strong>을 맞춥니다! (4차 정령 리더는 <strong>속성 시너지 400점+</strong>, 제피라·라바나·모르나류는 <strong>300점+</strong> 필수!)</li>
+            <li><strong style="color:#7dd3fc;">[3단계 · 정령 속성 시너지작]</strong> 수호신 기반 작업 이후에는 필요할 때 ${resIcon('res_spirit_stone.png')}<strong>정령석</strong>으로 바꿔먹고 <strong>정령 속성작</strong>을 맞춥니다! (4차 정령 리더는 <strong>속성 시너지 400점+</strong>, 제피라·라바나·모르나류는 <strong>300점+</strong> 필수!)</li>
             <li><strong style="color:#fda4af;">[4단계 · 엔드 스펙 마무리: 드래곤 문양]</strong> 위 항목들이 모두 끝난 엔드 스펙 구간에서 ${resIcon('res_dragon_glyph.png')}<strong>드래곤 문양 조각</strong>에 투자합니다. (투자 재화 대비 딜 상승폭이 크지 않으므로 엔드 스펙 마무리용으로 권장)</li>
           </ul>
           <div class="ency-fig-grid-2">
@@ -3533,21 +3533,21 @@
       accent: '#10b981',
       html: `
         <div class="ency-block" style="border-left-color:#10b981;">
-          <h3>1. ${resIcon('res_guardian_token.png')}수호신 도감작(5종 100%) &amp; ${resIcon('res_guardian_pot.png')}잠재능력 최고 효율 투자 순서</h3>
+          <h3>1. ${resIcon('res_guardian_token.png')}수호신 올 6돌·잠재 10단위 균등 &amp; ${resIcon('res_guardian_pot.png')}고대 도감 코어(5종 100%) 투자 순서</h3>
           <div class="ency-callout gold" style="margin-top:4px;">
-            <strong>왜 수호신 5종 도감 100%작을 먼저 해야 하나요?</strong><br>
-            소울커넥트 3번 슬롯 종결 코어인 <strong>[고대 코어3: 수호신 도감]</strong>은 도감 100% 달성 수호신이 <strong>3개(16P)</strong>부터 효율이 나오고, <strong>5개(20P)</strong>에서 최대(MAX) 효율이 열립니다! 도감 %는 <strong>돌파</strong>와 <strong>레벨·잠재능력 10단위</strong>마다 오릅니다.
+            <strong>[핵심 원칙] 올 6돌 + 잠재 10단위 균등이 최우선 ➔ 고대 도감 코어 획득 시 5종 100% 전환!</strong><br>
+            소울커넥트 <strong>[고대 코어3: 수호신 도감]</strong>이 없는 상태에서 5종 10돌에 증표를 먼저 묶어두기보다, <strong>전원 올 6돌 해금 후 잠재능력을 10단위씩 골고루 올리는 것</strong>이 훨씬 효율적입니다. 추후 <strong>고대 도감 코어를 얻었을 때</strong> 5종 도감 100%(3종 16P ➔ 5종 20P MAX)로 전환하세요!
           </div>
           <ul class="ency-list">
-            <li><strong style="color:#fde047;">[1단계] 내 직업 메인 수호신 10돌파 최우선:</strong> 10돌파 시 <strong>전투 시작 즉시 변신 + 영구 지속</strong>이 열립니다. (3차 공용: 아우렐 / 3차 전용: 카르미나·루시엘·아자엘 / 4차 전용: 녹티엘·세라핀·카밀라)</li>
-            <li><strong style="color:#7dd3fc;">[2단계] 고대 도감 코어용 5종 도감 100% 완성 (3종 ➔ 5종):</strong> 메인 포함 수호신 5종을 골라 <strong>3돌 ➔ 6돌 ➔ 9돌 ➔ 10돌</strong>로 올리며, <strong>레벨과 ${resIcon('res_guardian_pot.png')}잠재능력을 5종 골고루 10단위씩(10➔20➔30...➔100)</strong> 올려 도감 100%를 <strong>3개(최소 효율) ➔ 5개(맥스)</strong> 순서로 채웁니다.</li>
-            <li><strong style="color:#6ee7b7;">[3단계] 나머지 전체 수호신 골고루 3돌 ➔ 6돌 해금:</strong> 도감 5종을 다 맞춘 뒤부터는 남은 모든 수호신을 골고루 <strong>3돌 ➔ 6돌</strong>까지 올려 잠재능력 보유효과를 전부 엽니다.</li>
-            <li><strong style="color:#c084fc;">[4단계] 6돌 상태에서 전원 ${resIcon('res_guardian_pot.png')}잠재능력 100 마스터 (10단위 균등!):</strong> 6돌파를 마친 수호신들의 잠재능력을 <strong>10단위씩 골고루 전부 100</strong>까지 맞춥니다.</li>
+            <li><strong style="color:#fde047;">[1단계] 내 직업 메인 수호신 10돌파 최우선:</strong> 10돌파 시 <strong>전투 시작 즉시 변신 + 영구 지속</strong>이 열립니다. (3차 공용: 아우렐 / 3차 전용: 카르미나·루시엘·아자엘 / 4차 전용: 녹티엘·세라핀·카밀라 / 4차 공용: 연나래)</li>
+            <li><strong style="color:#6ee7b7;">[2단계 · 최우선] 전체 수호신 올 3돌 ➔ 올 6돌 해금 &amp; ${resIcon('res_guardian_pot.png')}잠재 10단위씩 균등 투자:</strong> 남은 모든 수호신을 먼저 <strong>올 6돌</strong>까지 올려 잠재능력 보유효과를 전부 연 뒤, 전원 잠재능력을 <strong>10단위씩(10➔20➔30...)</strong> 골고루 올립니다.</li>
+            <li><strong style="color:#7dd3fc;">[3단계 · 코어 획득 시] [고대 코어3: 수호신 도감] 나오면 5종 도감 100% 완성:</strong> 고대 도감 코어를 획득한 시점부터 메인 포함 <strong>5종을 골라 10돌·Lv.100·잠재 100</strong>으로 집중 마감해 <strong>도감 100% 3종(최소 효율) ➔ 5종(MAX)</strong>을 채웁니다.</li>
+            <li><strong style="color:#c084fc;">[4단계] 나머지 6돌 수호신 전원 ${resIcon('res_guardian_pot.png')}잠재능력 100 마스터 (10단위 균등!):</strong> 도감 5종 완료 후 남은 6돌 수호신들의 잠재능력을 <strong>10단위씩 골고루 전부 100</strong>까지 맞춥니다.</li>
             <li><strong style="color:#fda4af;">[5단계] 마지막으로 나머지 수호신 전원 10돌파(풀돌):</strong> 잠재 100 완료 후 ${resIcon('res_guardian_token.png')}증표로 남은 수호신들을 10돌파(풀돌)하는 것이 드는 재화 대비 효율이 제일 좋습니다!</li>
           </ul>
           <div class="ency-fig-grid-2">
-            ${fig('images/guardian_guide_karmina.png', '수호신 6돌파 달성 시 잠재능력(보유효과) 해금!')}
-            ${fig('images/guardian_guide_pot.png', '도감 %는 10단위 상승 ➔ 5종 골고루 10단위씩 균등 투자!')}
+            ${fig('images/guardian_guide_karmina.png', '수호신 올 6돌파 달성 시 전원 잠재능력(보유효과) 해금!')}
+            ${fig('images/guardian_guide_pot.png', '전원 잠재 10단위씩 균등 투자 ➔ 고대 도감 코어 획득 시 5종 100%!')}
           </div>
         </div>
 

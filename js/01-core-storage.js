@@ -552,7 +552,6 @@
     else if (calcTabId === 'tab-refine') { initRefSimUI(); }
     else if (calcTabId === 'tab-passive-break') { calculateAncientPassiveBreak(); }
     else if (calcTabId === 'tab-passive-mult' || calcTabId === 'tab-passive-step') { renderAncientPassiveMultTables(); }
-    if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleFloatingBack() {
