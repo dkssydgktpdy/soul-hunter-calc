@@ -3,7 +3,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider,
   signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, deleteUser, sendEmailVerification, sendPasswordResetEmail
+  signOut, deleteUser, sendEmailVerification, sendPasswordResetEmail,
+  EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
@@ -64,7 +65,7 @@ window.getShkGuildTagHtml = function(guild) {
 const state = {
   user: null, uid: "", nickname: "", guild: "", nickSet: false, nickChangeCount: 0, role: "user",
   syncStatus: "idle", lastSyncedCode: "", lastSyncedAt: "", cloudMeta: null, dirty: false, idleTimer: null,
-  pendingConflictData: null, authMode: "login", modalLocked: false,
+  pendingConflictData: null, pendingConflictData: null, authMode: "login", modalLocked: false, unverifiedUser: null,
 
   // 보안 · 밴 · IP · 금지어 상태
   clientIpHash: "",
@@ -697,6 +698,10 @@ function ensureFbModalShell() {
 window.closeFbModal = function(force = false) {
   if (state.modalLocked && !force) return;
   state.modalLocked = false;
+  if (state.unverifiedUser) {
+    state.unverifiedUser = null;
+    signOut(auth).catch(() => {});
+  }
   const ov = document.getElementById("fb_modal_overlay");
   if (ov) { ov.classList.remove("show"); ov.innerHTML = ""; }
 };
@@ -728,7 +733,7 @@ window.openFbAuthModal = async function(mode = "login") {
         <input type="password" id="fb_pw_input" class="fb-input" placeholder="비밀번호 (6자 이상)" autocomplete="${isSignUp ? 'new-password' : 'current-password'}" required>
         ${!isSignUp ? `<div style="text-align:right; margin-top:-2px;"><button type="button" class="fb-link-btn" onclick="openFbPasswordResetModal()">비밀번호 찾기</button></div>` : ""}
         <div id="fb_auth_err_msg" class="fb-err-msg"></div>
-        <button type="submit" id="fb_email_submit_btn" class="fb-primary-btn">${isSignUp ? "가입하고 닉네임 설정" : "이메일 로그인"}</button>
+        <button type="submit" id="fb_email_submit_btn" class="fb-primary-btn">${isSignUp ? "인증 메일 받고 가입하기" : "이메일 로그인"}</button>
       </form>
       <div class="fb-switch-row">
         <span>${isSignUp ? "이미 계정이 있으신가요?" : "처음이신가요?"}</span>
@@ -812,8 +817,76 @@ window.openFbVerifyEmailModal = function(actionLabel = "게시판 · 채팅") {
   ov.classList.add("show");
 };
 
+window.openFbPendingVerifyModal = function(email, isJustSignedUp = true) {
+  state.modalLocked = false;
+  const ov = ensureFbModalShell();
+  ov.innerHTML = `
+    <div class="fb-modal-card" style="border-color:#38bdf8;">
+      <div class="fb-modal-head">
+        <span class="fb-modal-title" style="color:#7dd3fc;">이메일 인증 후 아이디 생성</span>
+        <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
+      </div>
+      <div class="fb-modal-desc">
+        ${isJustSignedUp
+          ? "인증 메일을 발송했습니다. <strong>이메일 인증을 완료해야 계정이 활성화되고 닉네임(아이디)을 생성</strong>할 수 있습니다."
+          : "아직 이메일 인증이 완료되지 않은 계정입니다. <strong>인증 완료 후 로그인 및 닉네임 설정</strong>이 가능합니다."}
+      </div>
+      <div class="fb-profile-summary" style="margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800;">인증 메일 발송 주소</div>
+        <div class="fb-profile-sub">${esc(email || "")}</div>
+        <div class="fb-profile-sub" style="margin-top:4px; color:#fde68a;">메일이 보이지 않으면 스팸함도 함께 확인해 주세요.</div>
+      </div>
+      <div class="fb-action-row" style="flex-direction:column;">
+        <button type="button" id="fb_pending_verify_btn" class="fb-primary-btn" onclick="confirmFbPendingEmailVerify()">인증 완료했어요 → 닉네임 설정하기</button>
+        <button type="button" class="fb-secondary-btn" style="width:100%;" onclick="resendFbVerificationEmail()">인증 메일 다시 보내기</button>
+        <button type="button" class="fb-danger-btn" style="width:100%;" onclick="cancelUnverifiedSignUp()">이메일 오타 / 가입 취소 (임시 계정 삭제)</button>
+      </div>
+    </div>`;
+  ov.classList.add("show");
+};
+
+window.confirmFbPendingEmailVerify = async function() {
+  const u = state.unverifiedUser || auth.currentUser;
+  if (!u) { openFbAuthModal("login"); return; }
+  const btn = document.getElementById("fb_pending_verify_btn");
+  if (btn) { btn.disabled = true; btn.innerText = "인증 상태 확인 중..."; }
+  try {
+    await u.reload();
+    if (u.emailVerified) {
+      await u.getIdToken(true);
+      state.unverifiedUser = null;
+      closeFbModal(true);
+      toast("이메일 인증 완료!", "이제 닉네임과 소속 길드를 설정해 주세요.");
+      await proceedAuthenticatedUser(u, true);
+    } else {
+      toast("아직 미인증 상태", "메일함의 인증 링크를 먼저 클릭한 뒤 다시 눌러주세요.");
+    }
+  } catch (e) {
+    toast("상태 확인 실패", "잠시 후 다시 시도해 주세요.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = "인증 완료했어요 → 닉네임 설정하기"; }
+  }
+};
+
+window.cancelUnverifiedSignUp = async function() {
+  const u = state.unverifiedUser || auth.currentUser;
+  if (!u) { closeFbModal(true); return; }
+  if (!confirm(`미인증 임시 계정(${u.email})을 삭제하고 가입을 취소할까요?\n삭제 후 올바른 이메일로 다시 가입하실 수 있습니다.`)) return;
+  try {
+    state.unverifiedUser = null;
+    await deleteUser(u);
+    closeFbModal(true);
+    toast("가입 취소 완료", "임시 계정이 삭제되었습니다. 다시 가입해 주세요.");
+  } catch (e) {
+    await signOut(auth).catch(() => {});
+    closeFbModal(true);
+    toast("로그아웃 완료", "다시 시도해 주세요.");
+  }
+};
+
 window.resendFbVerificationEmail = async function() {
-  if (!state.user) return;
+  const targetUser = state.user || state.unverifiedUser || auth.currentUser;
+  if (!targetUser) return;
   const now = Date.now();
   if (now - _lastVerifyMailTs < 60000) {
     const rem = Math.ceil((60000 - (now - _lastVerifyMailTs)) / 1000);
@@ -821,19 +894,20 @@ window.resendFbVerificationEmail = async function() {
     return;
   }
   try {
-    await sendEmailVerification(state.user);
+    await sendEmailVerification(targetUser);
     _lastVerifyMailTs = now;
-    toast("인증 메일 발송 완료", `${state.user.email}의 받은편지함·스팸함을 확인해 주세요.`);
+    toast("인증 메일 발송 완료", `${targetUser.email}의 받은편지함·스팸함을 확인해 주세요.`);
   } catch (err) {
     toast("메일 발송 실패", mapAuthError(err.code));
   }
 };
 
 window.refreshFbEmailVerification = async function() {
-  if (!state.user) return;
+  const targetUser = state.user || state.unverifiedUser || auth.currentUser;
+  if (!targetUser) return;
   try {
-    await state.user.reload();
-    if (isEmailVerifiedNow()) {
+    await targetUser.reload();
+    if (targetUser.emailVerified || isEmailVerifiedNow()) {
       closeFbModal(true);
       renderAuthCornerBar();
       if (document.getElementById("mode_community_container")?.style.display === "block") renderCommunityContentArea();
@@ -908,6 +982,7 @@ function mapAuthError(code) {
   if (code === "auth/weak-password") return "비밀번호는 6자 이상으로 입력해 주세요.";
   if (code === "auth/invalid-email") return "올바른 이메일 형식이 아닙니다.";
   if (code === "auth/too-many-requests") return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+  if (code === "auth/requires-recent-login") return "보안을 위해 다시 로그인한 뒤 진행해 주세요.";
   if (code === "auth/popup-closed-by-user") return "로그인 창이 닫혔습니다.";
   return `로그인 오류 (${code || "unknown"})`;
 }
@@ -929,22 +1004,23 @@ window.handleFbEmailSubmit = async function() {
   if (btn) { btn.disabled = true; btn.innerText = "처리 중..."; }
   try {
     if (state.authMode === "signup") {
+      window._shkAuthActionPending = "signup";
       window._shkJustSignedUp = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pw);
       if (cred?.user && !cred.user.emailVerified) {
-        sendEmailVerification(cred.user).catch(() => {});
+        await sendEmailVerification(cred.user).catch(() => {});
         _lastVerifyMailTs = Date.now();
-        toast("인증 메일 발송 완료", "게시판·채팅 이용을 위해 메일함에서 인증 링크를 눌러주세요.");
       }
     } else {
+      window._shkAuthActionPending = "login";
       await signInWithEmailAndPassword(auth, email, pw);
     }
-    closeFbModal(true);
   } catch (err) {
+    window._shkAuthActionPending = "";
     window._shkJustSignedUp = false;
     if (errEl) errEl.innerText = mapAuthError(err.code);
   } finally {
-    if (btn) { btn.disabled = false; btn.innerText = state.authMode === "signup" ? "가입하고 닉네임 설정" : "이메일 로그인"; }
+    if (btn) { btn.disabled = false; btn.innerText = state.authMode === "signup" ? "인증 메일 받고 가입하기" : "이메일 로그인"; }
   }
 };
 
@@ -954,6 +1030,116 @@ window.handleFbLogout = async function() {
   await signOut(auth);
   closeFbModal(true);
   toast("로그아웃 완료", "로컬 기기 저장 데이터는 그대로 유지됩니다.");
+};
+
+window.openFbDeleteAccountModal = function() {
+  if (!state.user) return;
+  if (state.role === "superadmin") {
+    toast("탈퇴 불가", "총괄 관리자 계정은 실수 방지를 위해 여기서 탈퇴할 수 없습니다.");
+    return;
+  }
+  state.modalLocked = false;
+  const ov = ensureFbModalShell();
+  const isGoogle = (state.user.providerData || []).some(p => p.providerId === "google.com");
+
+  ov.innerHTML = `
+    <div class="fb-modal-card" style="border-color:#f43f5e;">
+      <div class="fb-modal-head">
+        <span class="fb-modal-title" style="color:#fda4af;">회원탈퇴</span>
+        <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
+      </div>
+      <div class="fb-modal-desc" style="margin-bottom:10px;">
+        탈퇴 시 아래 데이터가 <strong>즉시 영구 삭제되며 복구할 수 없습니다.</strong>
+      </div>
+      <div class="fb-profile-summary" style="border-color:rgba(244,63,94,0.45); margin-bottom:12px;">
+        <div style="font-size:12px; line-height:1.6;">
+          • <strong>삭제 항목:</strong> 계정 정보, 닉네임·소속 길드 프로필, 클라우드 스펙 백업(1~3슬롯), 댓글 알람<br>
+          • <strong>유지 항목:</strong> 현재 기기 로컬 저장 데이터, 기존에 작성한 게시글·댓글 (필요 시 탈퇴 전 직접 삭제)
+        </div>
+      </div>
+      <form onsubmit="event.preventDefault(); handleFbDeleteAccount();" class="fb-form-stack">
+        ${isGoogle
+          ? `<div style="font-size:12px; color:#cbd5e1;">보안 확인을 위해 탈퇴 버튼 클릭 시 <strong>Google 재인증 팝업</strong>이 열립니다.</div>`
+          : `<input type="password" id="fb_del_pw_inp" class="fb-input" placeholder="본인 확인을 위해 현재 비밀번호 입력" autocomplete="current-password" required>`}
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#e2e8f0; cursor:pointer; margin:2px 0;">
+          <input type="checkbox" id="fb_del_agree_chk" style="width:15px; height:15px; accent-color:#f43f5e;" required>
+          <span>위 내용을 확인했으며 영구 회원탈퇴에 동의합니다.</span>
+        </label>
+        <div id="fb_del_err_msg" class="fb-err-msg"></div>
+        <div class="fb-action-row">
+          <button type="button" class="fb-secondary-btn" onclick="openFbProfileModal()">취소</button>
+          <button type="submit" id="fb_del_submit_btn" class="fb-danger-btn" style="flex:1;">${isGoogle ? "Google 재인증 후 탈퇴" : "영구 회원탈퇴"}</button>
+        </div>
+      </form>
+    </div>`;
+  ov.classList.add("show");
+};
+
+window.handleFbDeleteAccount = async function() {
+  const user = auth.currentUser;
+  if (!user || state.role === "superadmin") return;
+  const errEl = document.getElementById("fb_del_err_msg");
+  const btn = document.getElementById("fb_del_submit_btn");
+  const agree = document.getElementById("fb_del_agree_chk")?.checked;
+  if (errEl) errEl.innerText = "";
+  if (!agree) { if (errEl) errEl.innerText = "탈퇴 동의에 체크해 주세요."; return; }
+
+  const isGoogle = (user.providerData || []).some(p => p.providerId === "google.com");
+  const pw = document.getElementById("fb_del_pw_inp")?.value || "";
+  if (!isGoogle && !pw) { if (errEl) errEl.innerText = "현재 비밀번호를 입력해 주세요."; return; }
+
+  if (btn) { btn.disabled = true; btn.innerText = "재인증 및 삭제 중..."; }
+  try {
+    // 1. 보안 재인증 (실패 시 데이터 삭제 중단)
+    if (isGoogle) {
+      await reauthenticateWithPopup(user, googleProvider);
+    } else {
+      const cred = EmailAuthProvider.credential(user.email, pw);
+      await reauthenticateWithCredential(user, cred);
+    }
+
+    // 2. 자동 저장 중단 및 Firestore 개인 데이터 정리 (계정 삭제 전에 수행)
+    const uid = user.uid;
+    window._shkCloudSuppressDirty = true;
+    state.dirty = false;
+    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+    stopAdminListeners();
+    stopNotifListener();
+
+    const ipHash = await getClientIpHash();
+    const cleanupJobs = [
+      deleteDoc(doc(db, "users", uid)),
+      deleteDoc(doc(db, "profiles", uid)),
+      deleteDoc(doc(db, "user_meta", uid))
+    ];
+    if (ipHash) {
+      cleanupJobs.push((async () => {
+        const regRef = doc(db, "ip_registry", ipHash);
+        const regSnap = await getDoc(regRef);
+        if (regSnap.exists() && Array.isArray(regSnap.data().uids)) {
+          const filtered = regSnap.data().uids.filter(x => x !== uid);
+          await setDoc(regRef, { uids: filtered, updatedAt: Date.now() });
+        }
+      })());
+    }
+    cleanupJobs.push((async () => {
+      const nSnap = await getDocs(query(collection(db, "user_notifications", uid, "items"), limit(50)));
+      await Promise.allSettled(nSnap.docs.map(d => deleteDoc(d.ref)));
+    })());
+    await Promise.allSettled(cleanupJobs);
+    try { localStorage.removeItem(`shk_cloud_sync_meta_${uid}`); } catch (e) {}
+
+    // 3. Firebase Auth 계정 최종 삭제
+    await deleteUser(user);
+    window._shkCloudSuppressDirty = false;
+    closeFbModal(true);
+    toast("회원탈퇴 완료", "계정과 클라우드 데이터가 모두 삭제되었습니다.");
+  } catch (err) {
+    window._shkCloudSuppressDirty = false;
+    if (errEl) errEl.innerText = mapAuthError(err.code);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = isGoogle ? "Google 재인증 후 탈퇴" : "영구 회원탈퇴"; }
+  }
 };
 
 window.openFbProfileModal = function() {
@@ -1017,7 +1203,8 @@ window.openFbProfileModal = function() {
         <button type="button" class="fb-primary-btn" onclick="forceFbCloudSaveNow()">지금 클라우드 저장</button>
       </div>
       <div class="fb-action-row">
-        <button type="button" class="fb-danger-btn" style="width:100%;" onclick="handleFbLogout()">로그아웃</button>
+        <button type="button" class="fb-danger-btn" style="flex:1;" onclick="handleFbLogout()">로그아웃</button>
+        <button type="button" class="fb-secondary-btn" style="color:#fda4af; border-color:rgba(244,63,94,0.45);" onclick="openFbDeleteAccountModal()">회원탈퇴</button>
       </div>
     </div>`;
   ov.classList.add("show");
@@ -2614,21 +2801,8 @@ function startNotifListener(uid) {
 }
 
 // ==================== 9. 인증 상태 리스너 & 초기 보안 검사 ====================
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    state.user = null; state.uid = ""; state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
-    state.role = "user"; state.syncStatus = "idle"; state.dirty = false; state.adminUnread = 0; state.pendingConflictData = null;
-    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
-    stopAdminListeners();
-    stopNotifListener();
-    renderAuthCornerBar();
-    if (document.getElementById("mode_community_container")?.style.display === "block") {
-      state.commLoaded.guild = false; renderCommunityShell();
-      if (!window.shkIsCommunityBlocked() && state.commTab === "guild") loadGuildBanners(true);
-    }
-    window.dispatchEvent(new CustomEvent("shk-auth-changed"));
-    return;
-  }
+async function proceedAuthenticatedUser(user, justSignedUpOverride = false) {
+  if (document.getElementById("fb_email_input")) closeFbModal(true);
 
   state.user = user;
   state.uid = user.uid;
@@ -2653,7 +2827,7 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
 
-    const justSignedUp = Boolean(window._shkJustSignedUp);
+    const justSignedUp = Boolean(justSignedUpOverride || window._shkJustSignedUp);
     window._shkJustSignedUp = false;
     const ipLimitOk = await verifyAndRegisterIpAccountLimit(user, justSignedUp);
     if (!ipLimitOk) {
@@ -2677,6 +2851,53 @@ onAuthStateChanged(auth, async (user) => {
     if (state.commTab === "guild") loadGuildBanners(true);
   }
   window.dispatchEvent(new CustomEvent("shk-auth-changed"));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    state.user = null; state.uid = ""; state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
+    state.role = "user"; state.syncStatus = "idle"; state.dirty = false; state.adminUnread = 0; state.pendingConflictData = null;
+    state.unverifiedUser = null;
+    if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+    stopAdminListeners();
+    stopNotifListener();
+    renderAuthCornerBar();
+    if (document.getElementById("mode_community_container")?.style.display === "block") {
+      state.commLoaded.guild = false; renderCommunityShell();
+      if (!window.shkIsCommunityBlocked() && state.commTab === "guild") loadGuildBanners(true);
+    }
+    window.dispatchEvent(new CustomEvent("shk-auth-changed"));
+    return;
+  }
+
+  const isGoogle = (user.providerData || []).some(p => p.providerId === "google.com");
+  if (!user.emailVerified && !isGoogle) {
+    try { await user.reload(); } catch (e) {}
+  }
+
+  if (!user.emailVerified && !isGoogle) {
+    let isAdm = false;
+    try {
+      const rSnap = await getDoc(doc(db, "roles", user.uid));
+      if (rSnap.exists() && (rSnap.data().role === "superadmin" || rSnap.data().role === "subadmin")) isAdm = true;
+    } catch (e) {}
+
+    if (!isAdm) {
+      const pendingAction = window._shkAuthActionPending || "";
+      window._shkAuthActionPending = "";
+      window._shkJustSignedUp = false;
+      if (pendingAction === "signup" || pendingAction === "login") {
+        state.unverifiedUser = user;
+        openFbPendingVerifyModal(user.email, pendingAction === "signup");
+      } else {
+        await signOut(auth).catch(() => {});
+      }
+      return;
+    }
+  }
+
+  window._shkAuthActionPending = "";
+  await proceedAuthenticatedUser(user, false);
 });
 
 // 초기 로드 시 커스텀 금지어 확인 및 첫 화면이 게시판이면 즉시 로드

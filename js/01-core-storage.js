@@ -2582,3 +2582,82 @@
     triggerAutoSave();
     showGlobalCopyToast('진단실 입력 전체 비우기 완료', '현재 장착 세팅 입력칸이 모두 초기화되었습니다.');
   }
+
+  // ==================== 중앙 팝업 버전 체크 & 강제 새로고침 (v.16.1.0) ====================
+  const SHK_CURRENT_APP_VER = "16.1.0";
+
+  window.shkShowUpdateCenterModal = function(latestVer) {
+    if (document.getElementById("shk_update_center_modal")) return;
+
+    const cleanVer = String(latestVer || "").replace(/^v\./i, "");
+    const ov = document.createElement("div");
+    ov.id = "shk_update_center_modal";
+    ov.style.cssText = [
+      "position:fixed", "inset:0", "z-index:99999",
+      "display:flex", "align-items:center", "justify-content:center",
+      "padding:18px", "background:rgba(2, 6, 23, 0.78)",
+      "backdrop-filter:blur(5px)", "-webkit-backdrop-filter:blur(5px)"
+    ].join(";");
+
+    ov.innerHTML = `
+      <div style="width:100%; max-width:350px; background:linear-gradient(165deg,#0f172a 0%,#172554 65%,#0b1120 100%); border:2px solid #38bdf8; border-radius:16px; padding:22px 20px; text-align:center; color:#f8fafc; box-shadow:0 22px 50px rgba(0,0,0,0.85), 0 0 24px rgba(56,189,248,0.35);">
+        <div style="display:inline-block; background:rgba(56,189,248,0.2); border:1px solid #38bdf8; color:#7dd3fc; font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; margin-bottom:10px;">
+          NEW UPDATE · v.${cleanVer}
+        </div>
+        <div style="font-size:17px; font-weight:900; color:#ffffff; margin-bottom:8px; word-break:keep-all;">
+          새로운 버전이 업데이트되었습니다!
+        </div>
+        <div style="font-size:12.5px; color:#cbd5e1; line-height:1.55; margin-bottom:16px; word-break:keep-all;">
+          최신 기능과 버그 수정 사항을 적용하려면<br>아래 버튼을 눌러 새로고침해 주세요.
+        </div>
+        <button type="button" id="shk_force_refresh_btn" onclick="shkForceHardRefresh('${cleanVer}')"
+          style="width:100%; padding:12px 14px; border-radius:11px; border:1.5px solid #7dd3fc; background:linear-gradient(135deg,#0284c7 0%,#2563eb 100%); color:#ffffff; font-size:14px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(37,99,235,0.45);">
+          지금 업데이트 (강제 새로고침)
+        </button>
+      </div>`;
+
+    document.body.appendChild(ov);
+  };
+
+  window.shkForceHardRefresh = async function(latestVer = "") {
+    const btn = document.getElementById("shk_force_refresh_btn");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = "캐시 정리 및 새로고침 중...";
+    }
+    try {
+      if (latestVer) localStorage.setItem("shk_app_version", String(latestVer));
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", latestVer || String(Date.now()));
+    url.searchParams.set("_r", String(Date.now()));
+    window.location.replace(url.toString());
+  };
+
+  async function shkCheckRemoteVersion() {
+    try {
+      const res = await fetch(`version.json?_t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const remoteVer = String(data && data.v || "").trim();
+      if (remoteVer && remoteVer !== SHK_CURRENT_APP_VER) {
+        window.shkShowUpdateCenterModal(remoteVer);
+      }
+    } catch (e) {}
+  }
+
+  // 최초 로드 시 · 모바일/PC 탭 복귀 시 · 5분마다 자동 버전 체크
+  window.addEventListener("load", () => setTimeout(shkCheckRemoteVersion, 1200));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") shkCheckRemoteVersion();
+  });
+  setInterval(shkCheckRemoteVersion, 5 * 60 * 1000);
