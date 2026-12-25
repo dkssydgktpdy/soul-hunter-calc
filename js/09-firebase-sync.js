@@ -85,6 +85,10 @@ const state = {
   adminAlertUnsub: null, adminAlerts: [],
   adminRolesList: [],
 
+  // 유저 댓글 알람 & 조회수 세션 캐시
+  notifUnsub: null, notifications: [], notifUnread: 0, notifOpen: false,
+  viewedPosts: new Set(),
+
   // 커뮤니티 게시판 상태 (기본 탭: 길드 모집)
   commTab: "guild", commLoaded: { free: false, guide: false, guild: false },
   posts: { free: [], guide: [] }, lastDoc: { free: null, guide: null }, hasMore: { free: false, guide: false },
@@ -1518,17 +1522,54 @@ function renderBoardPostListView(area, boardKey) {
           <span class="comm-author">${esc(p.nickname || "유저")}</span>${window.getShkGuildTagHtml(p.guild)}
           <span class="comm-dot">·</span>
           <span>${esc(fmtDateShort(p.clientTs))}</span>
+          <span class="comm-dot">·</span>
+          <span>조회 ${Number(p.viewCount || 0).toLocaleString()}</span>
         </div>
       </div>`;
   }).join("")}</div>${state.hasMore[boardKey] ? `<button type="button" class="comm-more-btn" onclick="loadMoreBoardPosts('${boardKey}')">이전 글 더보기</button>` : ""}`;
 }
 
+async function recordPostViewOnce(boardKey, postId, postObj) {
+  const cacheKey = `${boardKey}_${postId}`;
+  if (state.viewedPosts.has(cacheKey)) return;
+  state.viewedPosts.add(cacheKey);
+
+  let viewerKey = "";
+  if (state.uid) {
+    viewerKey = `u_${state.uid}`;
+  } else {
+    const ipHash = await getClientIpHash();
+    if (!ipHash) return;
+    viewerKey = `ip_${ipHash}`;
+  }
+
+  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  try {
+    const vRef = doc(db, colName, postId, "views", viewerKey);
+    const vSnap = await getDoc(vRef);
+    if (!vSnap.exists()) {
+      await setDoc(vRef, { ts: Date.now() });
+      await updateDoc(doc(db, colName, postId), { viewCount: increment(1) }).catch(() => {});
+      postObj.viewCount = Number(postObj.viewCount || 0) + 1;
+      if (state.openPost && state.openPost.post.id === postId) renderCommunityContentArea();
+    }
+  } catch (e) {}
+}
+
 window.openCommunityPostDetail = async function(boardKey, postId) {
-  const post = (state.posts[boardKey] || []).find(x => x.id === postId);
-  if (!post) return;
+  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  let post = (state.posts[boardKey] || []).find(x => x.id === postId);
+  if (!post) {
+    try {
+      const pSnap = await getDoc(doc(db, colName, postId));
+      if (!pSnap.exists()) { toast("게시글 없음", "삭제되었거나 존재하지 않는 게시글입니다."); return; }
+      post = { id: pSnap.id, ...pSnap.data() };
+    } catch (e) { return; }
+  }
   state.openPost = { board: boardKey, post, comments: null };
   renderCommunityContentArea();
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  recordPostViewOnce(boardKey, postId, post);
+
   try {
     const snap = await getDocs(query(collection(db, colName, postId, "comments"), orderBy("createdAt", "asc"), limit(100)));
     const cmts = [];
@@ -1598,6 +1639,8 @@ function renderPostDetailView(area) {
           <span class="comm-author">${esc(post.nickname || "유저")}</span>${window.getShkGuildTagHtml(post.guild)}
           <span class="comm-dot">·</span>
           <span>${esc(fmtDateFull(post.clientTs))}</span>
+          <span class="comm-dot">·</span>
+          <span>조회 ${Number(post.viewCount || 0).toLocaleString()}</span>
         </div>
       </div>
       <div class="comm-detail-body">${esc(post.body)}</div>
@@ -1706,7 +1749,7 @@ window.submitCommunityPost = async function(boardKey) {
     const colName = isGuide ? "board_guide" : "board_free";
     await addDoc(collection(db, colName), {
       uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role,
-      tag, title, body, pinned, commentCount: 0, clientTs: now, createdAt: serverTimestamp()
+      tag, title, body, pinned, commentCount: 0, viewCount: 0, clientTs: now, createdAt: serverTimestamp()
     });
     state.lastPostTs = now;
     state.recentPostTimes.push(now);
@@ -1762,6 +1805,21 @@ window.submitCommunityComment = async function(boardKey, postId) {
       uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role, text, clientTs: now, createdAt: serverTimestamp()
     });
     await updateDoc(doc(db, colName, postId), { commentCount: increment(1) }).catch(() => {});
+    const targetPost = state.openPost?.post;
+    if (targetPost && targetPost.uid && targetPost.uid !== state.uid) {
+      addDoc(collection(db, "user_notifications", targetPost.uid, "items"), {
+        board: boardKey,
+        postId,
+        postTitle: String(targetPost.title || "게시글").slice(0, 60),
+        commentText: text.slice(0, 80),
+        fromUid: state.uid,
+        fromNick: state.nickname || "유저",
+        fromGuild: state.guild || "없음",
+        read: false,
+        clientTs: now,
+        createdAt: serverTimestamp()
+      }).catch(() => {});
+    }
     state.lastCommentTs = now;
     state.recentCommentTimes.push(now);
     inp.value = "";
@@ -2302,6 +2360,121 @@ window.deleteGuildBanner = async function(bannerId, guildName) {
   } catch (e) { toast("삭제 실패"); }
 };
 
+// ==================== 8.5. 우측 접이식 댓글 알람 폴더탭 ====================
+function ensureNotifDock() {
+  let dock = document.getElementById("shk_notif_dock");
+  if (!dock) {
+    dock = document.createElement("div");
+    dock.id = "shk_notif_dock";
+    dock.className = "shk-notif-dock";
+    dock.innerHTML = `
+      <button type="button" id="shk_notif_edge_tab" class="shk-notif-edge-tab" onclick="toggleShkNotifDock()" title="내 게시글 댓글 알람">
+        <span id="shk_notif_unread_badge" class="shk-chat-unread-badge" style="display:none;">0</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="shk-notif-tab-txt">알람</span>
+      </button>
+      <div id="shk_notif_panel" class="shk-notif-panel" role="dialog" aria-label="내 게시글 알람">
+        <div class="shk-chat-head">
+          <span class="shk-chat-title">댓글 알람</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="comm-mini-act" onclick="markAllShkNotifsRead()">모두 읽음</button>
+            <button type="button" class="shk-chat-close-btn" onclick="toggleShkNotifDock(false)">✕</button>
+          </div>
+        </div>
+        <div id="shk_notif_list" class="shk-notif-list"></div>
+      </div>`;
+    document.body.appendChild(dock);
+  }
+  return dock;
+}
+
+function updateNotifBadgeUI() {
+  const b = document.getElementById("shk_notif_unread_badge");
+  if (!b) return;
+  if (state.notifUnread > 0) {
+    b.style.display = "inline-flex";
+    b.innerText = state.notifUnread > 99 ? "99+" : String(state.notifUnread);
+  } else {
+    b.style.display = "none";
+  }
+}
+
+function renderNotifList() {
+  const wrap = document.getElementById("shk_notif_list");
+  if (!wrap) return;
+  if (!state.user) {
+    wrap.innerHTML = `<div class="shk-chat-empty">로그인하면 내 게시글에 달린<br>새 댓글 알람을 실시간으로 받습니다.</div>`;
+    return;
+  }
+  if (!state.notifications.length) {
+    wrap.innerHTML = `<div class="shk-chat-empty">아직 도착한 댓글 알람이 없습니다.</div>`;
+    return;
+  }
+  wrap.innerHTML = state.notifications.map(n => `
+    <div class="shk-notif-item ${n.read ? 'is-read' : 'is-unread'}" onclick="openShkNotifTarget('${esc(n.id)}','${esc(n.board)}','${esc(n.postId)}')">
+      <div class="shk-notif-meta">
+        <strong>${esc(n.fromNick || "유저")}</strong>${window.getShkGuildTagHtml(n.fromGuild)}
+        <span class="shk-cmsg-time">${esc(fmtDateShort(n.clientTs))}</span>
+      </div>
+      <div class="shk-notif-post">[${esc(n.postTitle || "게시글")}]에 새 댓글</div>
+      <div class="shk-notif-preview">${esc(n.commentText || "")}</div>
+    </div>`).join("");
+}
+
+window.toggleShkNotifDock = function(forceOpen = null) {
+  const dock = ensureNotifDock();
+  state.notifOpen = forceOpen === null ? !state.notifOpen : Boolean(forceOpen);
+  dock.classList.toggle("is-open", state.notifOpen);
+  if (state.notifOpen) renderNotifList();
+};
+
+window.openShkNotifTarget = async function(notifId, boardKey, postId) {
+  if (state.uid && notifId) {
+    updateDoc(doc(db, "user_notifications", state.uid, "items", notifId), { read: true }).catch(() => {});
+  }
+  window.toggleShkNotifDock(false);
+  if (typeof window.switchMainMode === "function") window.switchMainMode("community");
+  state.commTab = boardKey === "guide" ? "guide" : "free";
+  renderCommunityShell();
+  await window.openCommunityPostDetail(state.commTab, postId);
+};
+
+window.markAllShkNotifsRead = async function() {
+  if (!state.uid) return;
+  const unread = state.notifications.filter(n => !n.read);
+  await Promise.all(unread.map(n => updateDoc(doc(db, "user_notifications", state.uid, "items", n.id), { read: true }).catch(() => {})));
+  toast("알람 확인 완료", "모든 댓글 알람을 읽음 처리했습니다.");
+};
+
+function stopNotifListener() {
+  if (state.notifUnsub) { state.notifUnsub(); state.notifUnsub = null; }
+  state.notifications = [];
+  state.notifUnread = 0;
+  updateNotifBadgeUI();
+  if (state.notifOpen) renderNotifList();
+}
+
+function startNotifListener(uid) {
+  stopNotifListener();
+  ensureNotifDock();
+  if (!uid) return;
+  let inited = false;
+  const q = query(collection(db, "user_notifications", uid, "items"), orderBy("createdAt", "desc"), limit(25));
+  state.notifUnsub = onSnapshot(q, (snap) => {
+    const arr = [];
+    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    const prevUnread = state.notifUnread;
+    state.notifications = arr;
+    state.notifUnread = arr.filter(x => !x.read).length;
+    if (inited && state.notifUnread > prevUnread && arr[0] && !arr[0].read) {
+      toast("새 댓글 알람", `${arr[0].fromNick}님이 [${arr[0].postTitle}]에 댓글을 남겼습니다.`);
+    }
+    inited = true;
+    updateNotifBadgeUI();
+    if (state.notifOpen) renderNotifList();
+  }, () => {});
+}
+
 // ==================== 9. 인증 상태 리스너 & 초기 보안 검사 ====================
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -2309,6 +2482,7 @@ onAuthStateChanged(auth, async (user) => {
     state.role = "user"; state.syncStatus = "idle"; state.dirty = false; state.adminUnread = 0; state.pendingConflictData = null;
     if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
     stopAdminListeners();
+    stopNotifListener();
     renderAuthCornerBar();
     if (document.getElementById("mode_community_container")?.style.display === "block") {
       state.commLoaded.guild = false; renderCommunityShell();
@@ -2358,6 +2532,7 @@ onAuthStateChanged(auth, async (user) => {
   await syncCloudSpecOnLogin(user.uid, !alreadyHasNick);
   if (!alreadyHasNick) openFbFirstNickModal();
   startAdminListeners();
+  startNotifListener(user.uid);
 
   if (document.getElementById("mode_community_container")?.style.display === "block") {
     state.commLoaded.guild = false; renderCommunityShell();
@@ -2368,6 +2543,7 @@ onAuthStateChanged(auth, async (user) => {
 
 // 초기 로드 시 커스텀 금지어 확인 및 첫 화면이 게시판이면 즉시 로드
 loadCustomForbiddenWords();
+ensureNotifDock();
 renderAuthCornerBar();
 if (document.getElementById("mode_community_container")?.style.display === "block") {
   window.openCommunityHub();

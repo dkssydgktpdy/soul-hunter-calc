@@ -816,7 +816,16 @@
         guardianBookMeta,
         msEnabled: (typeof msEnabled !== 'undefined') ? msEnabled : true,
         msOwnedMap: (typeof msOwnedMap !== 'undefined') ? msOwnedMap : {},
-        msCondState: (typeof msCondState !== 'undefined') ? msCondState : null
+        msCondState: (typeof msCondState !== 'undefined') ? msCondState : null,
+        deckHelperPref: (typeof deckHelperPref !== 'undefined') ? deckHelperPref : null,
+        extraCondFlags: {
+          traitUseOvergrowth: typeof traitUseOvergrowth !== 'undefined' ? Boolean(traitUseOvergrowth) : false,
+          reaperHas3Ancient: typeof reaperHas3Ancient !== 'undefined' ? Boolean(reaperHas3Ancient) : false,
+          hasElemCreate10: typeof hasElemCreate10 !== 'undefined' ? Boolean(hasElemCreate10) : false,
+          trait4thMainSkill3Awk: typeof trait4thMainSkill3Awk !== 'undefined' ? Boolean(trait4thMainSkill3Awk) : true,
+          mage4th80Mode: typeof mage4th80Mode !== 'undefined' ? mage4th80Mode : 'fate2',
+          trait4thExSkillMode: typeof trait4thExSkillMode !== 'undefined' ? trait4thExSkillMode : 'auto'
+        }
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -878,6 +887,18 @@
       if (typeof state.msEnabled === 'boolean' && typeof msEnabled !== 'undefined') msEnabled = state.msEnabled;
       if (state.msOwnedMap && typeof msOwnedMap !== 'undefined') msOwnedMap = { ...state.msOwnedMap };
       if (state.msCondState && typeof msCondState !== 'undefined') msCondState = { ...createDefaultMsCondState(), ...state.msCondState };
+      if (state.deckHelperPref && typeof deckHelperPref !== 'undefined') {
+        deckHelperPref = { ...deckHelperPref, ...state.deckHelperPref, showCompare: false, showRoadmap: false };
+      }
+      if (state.extraCondFlags) {
+        const ef = state.extraCondFlags;
+        if (typeof ef.traitUseOvergrowth === 'boolean' && typeof traitUseOvergrowth !== 'undefined') traitUseOvergrowth = ef.traitUseOvergrowth;
+        if (typeof ef.reaperHas3Ancient === 'boolean' && typeof reaperHas3Ancient !== 'undefined') reaperHas3Ancient = ef.reaperHas3Ancient;
+        if (typeof ef.hasElemCreate10 === 'boolean' && typeof hasElemCreate10 !== 'undefined') hasElemCreate10 = ef.hasElemCreate10;
+        if (typeof ef.trait4thMainSkill3Awk === 'boolean' && typeof trait4thMainSkill3Awk !== 'undefined') trait4thMainSkill3Awk = ef.trait4thMainSkill3Awk;
+        if (ef.mage4th80Mode && typeof mage4th80Mode !== 'undefined') mage4th80Mode = ef.mage4th80Mode;
+        if (ef.trait4thExSkillMode && typeof trait4thExSkillMode !== 'undefined') trait4thExSkillMode = ef.trait4thExSkillMode;
+      }
 
       if (state.inputs) {
         Object.keys(state.inputs).forEach(id => {
@@ -1829,6 +1850,8 @@
       gb: s300.guardianBookSpecs || null,
       gbm: s300.guardianBookMeta || null,
       ms: (typeof packMagicStonesForCode === 'function') ? packMagicStonesForCode(s300.msOwnedMap, s300.msCondState, s300.msEnabled ?? true) : null,
+      dkp: s300.deckHelperPref || null,
+      ecf: s300.extraCondFlags || null,
       t2f: [s300.trait2SealAwk65 ?? true, s300.trait2Job1Lv80 ?? false],
       gm: compactGems,
       sn: slotName || '계정',
@@ -1888,6 +1911,8 @@
       basicTraitState: cs.bt || { lv: 25000, subTab: 'basic', job3Lv10: true, job3Lv30: true },
       guardianBookSpecs: cs.gb || {},
       guardianBookMeta: cs.gbm || { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 },
+      deckHelperPref: cs.dkp || null,
+      extraCondFlags: cs.ecf || null,
       ...(() => {
         if (typeof unpackMagicStonesFromCode === 'function' && cs.ms) {
           const u = unpackMagicStonesFromCode(cs.ms);

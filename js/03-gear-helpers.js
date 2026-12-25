@@ -2085,14 +2085,14 @@
         const { effP, coreLog } = getCoreUnlockScore(inst, pSum);
         const hitMaxP = pSum >= maxP ? 1 : 0;
         const overPt = Math.max(0, pSum - maxP);
-        // 1순위: maxP 이상 달성(+1,000,000) > 2순위: 코어 해금배율·effP > 3순위: 불필요한 포인트 오버 최소화(뒷코어 배려) > 4순위: 공/공증·4칸 채움
+        // 1순위: maxP 이상 달성(+1,000,000) > 2순위: 코어 해금배율·effP > 3순위: 4칸 채움(+40) > 4순위: 포인트 오버 최소화(-2) > 5순위: 공/공증
         const statScore = Math.log10(1 + atkSum / 100) + Math.log10(1 + ampSum / 100);
         return (hitMaxP * 1000000)
           + (coreLog * 10000)
           + (effP * 100)
-          - (overPt * 3)
-          + (statScore * 0.25)
-          + (sub.length * 0.05)
+          + (sub.length * 40)
+          - (overPt * 2)
+          + (statScore * 0.5)
           + (tierSum * 0.001);
       }
 
@@ -2222,7 +2222,7 @@
           tSum += (tierWeight[g.tier] || 1);
         }
       }
-      return Math.log10(1 + atk / 100) + Math.log10(1 + amp / 100) + (cnt * 1e-4) + (tSum * 1e-6);
+      return (cnt * 100) + Math.log10(1 + atk / 100) + Math.log10(1 + amp / 100) + (tSum * 1e-6);
     };
 
     let p3Improved = true, p3Guard = 0;
@@ -2277,6 +2277,27 @@
                 }
               }
               if (!p3Improved) { assignments[a][ga] = gA; assignments[b][gb] = gB; }
+            }
+          }
+        }
+      }
+      if (p3Improved) continue;
+
+      // 3-D) 빈 소켓 구제 스왑: 코어 a에 빈 칸이 있고 남은 보석 u가 사슬 초과로 못 들어가면, 코어 b의 보석과 스왑 후 삽입
+      for (let a = 0; a < equippedCores.length && !p3Improved; a++) {
+        if (assignments[a].length >= 4) continue;
+        for (const u of unusedList) {
+          for (let b = 0; b < equippedCores.length && !p3Improved; b++) {
+            if (a === b) continue;
+            for (let gb = 0; gb < assignments[b].length && !p3Improved; gb++) {
+              const gB = assignments[b][gb];
+              assignments[b][gb] = u;
+              assignments[a].push(gB);
+              if (keepsLockedPoints(a) && keepsLockedPoints(b) && evalTotalGemStatObj() > curStatObj + 1e-9) {
+                usedGemIds.add(u.id); p3Improved = true; break;
+              }
+              assignments[a].pop();
+              assignments[b][gb] = gB;
             }
           }
         }
