@@ -10,8 +10,7 @@
       useSeqOrder: true,    // 스킬·영웅 기본 정렬 시퀀스 보정
       manualStartIdx: 16,   // 수동 모드 시작 인덱스 (기본: 신화 1번)
       manualEndIdx: 49,     // 수동 모드 끝 인덱스 (기본: 마지막 신화)
-      runeOwnedOnly: false, // 룬 사전 [보유 중인 룬만 표시] 체크 여부
-      msScanSource: 'dict'  // 'dict': 마법석 도감(8×3 · 24칸) | 'inventory': 보유 인벤토리(4×2 · 8칸)
+      runeOwnedOnly: false // 룬 사전 [보유 중인 룬만 표시] 체크 여부
     },
     debugCanvases: [],
     results: null,
@@ -42,8 +41,8 @@
       guide: '<strong>[소울커넥트 ▸ 커넥트 ▸ 보석 탭]</strong>에서 <strong>위쪽이 잘리지 않게 상단에 맞춰 2×4(총 8개)가 보이도록</strong> 촬영해 주세요. 하급·중급은 자동 스킵되며, 동일 스펙 고대 보석 누락 방지를 위해 <strong>반드시 이전 스샷과 같은 보석이 겹치지 않게</strong> 촬영해 주세요! (불가피하게 겹친 보석은 검수 화면에서 ✕ 삭제)'
     },
     magicstone: {
-      title: '마법석 보유 인벤토리 스캔 (4열 보유창 추천 · 8열 사전도 자동 감지)',
-      guide: '<strong>[심연 장비 ▸ 마법석 ▸ ALL 탭]</strong>의 우측 4열 보유 리스트를 <strong>위쪽이 잘리지 않게</strong> 스크롤하며 촬영해 올려주세요. 등급·부위·이름을 자동 인식해 <strong>종류별 최고 등급</strong>만 깔끔하게 반영합니다.'
+      title: '마법석 도감(사전) 스캔 (8열 × 3줄 · 24칸 자동 판별)',
+      guide: '<strong>[심연 장비 ▸ 마법석 사전 ▸ ALL 탭]</strong>에서 <strong>위쪽 줄이 잘리지 않게 상단에 딱 맞춰 8×3(24칸)</strong>이 온전히 보이도록 스크롤하며 촬영해 주세요. 자물쇠(미보유)는 자동 스킵되며 <strong>종류별 최고 등급</strong>만 깔끔하게 반영됩니다.'
     }
   };
 
@@ -115,23 +114,12 @@
     rune:  { base: 'ss_example_rune',  label: '룬 사전 촬영 예시',   cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 촬영해 주세요. (신화 이하 자동 제외)' },
     core:  { base: 'ss_example_core',  label: '코어 도감 촬영 예시', cap: '위쪽이 잘리지 않게 상단 1줄에 딱 맞춰 스크롤하며 촬영해 주세요.' },
     gem:             { base: 'ss_example_gem',        label: '보유 보석 촬영 예시',       cap: '위쪽이 잘리지 않게 2×4(총 8개)가 이전 스샷과 겹치지 않도록 촬영해 주세요.' },
-    magicstone:      { base: 'ss_example_magicstone', label: '마법석 인벤토리 촬영 예시', cap: '[심연 장비 ▸ 마법석 ▸ ALL 탭] 우측 4×2(8칸) 보유 리스트를 스크롤하며 촬영해 주세요.' },
-    magicstone_dict: { base: 'ss_ex_ms_dict',         label: '마법석 도감(사전) 촬영 예시', cap: '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 8열×3줄(24칸)이 위쪽 잘림 없이 보이게 촬영해 주세요.' }
+    magicstone: { base: 'ss_ex_ms_dict', label: '마법석 도감(사전) 촬영 예시', cap: '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 8열×3줄(24칸)이 위쪽 잘림 없이 보이게 촬영해 주세요.' }
   };
 
-  function setMsScanSource(src) {
-    SS_SCANNER.opts.msScanSource = (src === 'inventory') ? 'inventory' : 'dict';
-    renderScannerModeHeader();
-    if (typeof renderMsModalContent === 'function' && document.getElementById('rune_step3_panel_ms')) {
-      renderMsModalContent();
-    }
-    if (typeof injectInlineScannerExamples === 'function') injectInlineScannerExamples();
-  }
-
-  function getActiveExampleKey(mode) {
-    if (mode === 'magicstone' && SS_SCANNER.opts.msScanSource === 'dict') return 'magicstone_dict';
-    return mode;
-  }
+function getActiveExampleKey(mode) {
+  return mode;
+}
 
   let _ssReturnToScannerAfterHelp = false;
 
@@ -254,8 +242,8 @@
       hero:  '[영웅 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
       rune:  '[룬 사전] 스크린샷 스캐너 상세 사용법 (BETA)',
       core:  '[코어 도감] 스크린샷 스캐너 상세 사용법 (BETA)',
-      gem:        '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)',
-      magicstone: '[마법석 인벤토리] 스크린샷 스캐너 상세 사용법 (BETA)'
+      gem: '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)',
+      magicstone: '[마법석 도감] 스크린샷 스캐너 상세 사용법 (BETA)'
     };
     document.getElementById('help_modal_title').innerText = titleMap[m] || '스크린샷 자동 스캐너 상세 사용법 (BETA)';
 
@@ -293,8 +281,8 @@
       </ul></div>`;
     } else if (m === 'magicstone') {
       guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
-        <li>인게임 <strong>[심연 장비 ▸ 마법석 ▸ ALL 탭]</strong>에서 우측 <strong>4열 × 2줄 (총 8개)</strong>가 위쪽·아래쪽 이름까지 온전히 보이도록 촬영해 주세요.</li>
-        <li>하단 한글 이름과 7등급 테두리·글로우 색상을 함께 분석해 <strong>종류별 최고 등급</strong>만 자동 반영합니다.</li>
+        <li>인게임 <strong>[심연 장비 ▸ 마법석 사전 ▸ ALL 탭]</strong>에서 <strong>위쪽 줄이 잘리지 않게 8열 × 3줄 (24칸)</strong>이 온전히 보이도록 스크롤하며 촬영해 주세요.</li>
+        <li>상단 <code>ALL</code> 탭과 우하단 <code>등급 선택</code> 영역이 함께 보이게 찍으면 292칸 도감 순서로 자동 정렬되며, 자물쇠(미보유)는 자동 스킵되고 <strong>종류별 최고 등급</strong>만 반영됩니다.</li>
       </ul></div>`;
     } else {
       guideHtml = `<div style="font-size:13px; line-height:1.68;"><ul>
@@ -345,13 +333,6 @@
         parts.push(mkSw('unitAutoMode', '위치 자동 인식 모드', SS_SCANNER.opts.unitAutoMode ? 'ON · 아이콘·순서 자동 인식' : 'OFF · 수동 시작~끝 지정 (돌파·각성만 스캔)', SS_SCANNER.opts.unitAutoMode));
       } else if (SS_SCANNER.mode === 'rune') {
         parts.push(mkSw('runeOwnedOnly', '보유 중인 룬만 표시 ON 촬영', SS_SCANNER.opts.runeOwnedOnly ? 'ON · 화면의 모든 룬을 보유로 인식' : 'OFF · 자물쇠/밝기로 자동 판별', SS_SCANNER.opts.runeOwnedOnly));
-      } else if (SS_SCANNER.mode === 'magicstone') {
-        const isDict = SS_SCANNER.opts.msScanSource === 'dict';
-        parts.push(`
-          <div style="grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:10px; border:1px solid #334155;">
-            <button type="button" class="seg-pill-btn ${isDict ? 'active' : ''}" onclick="setMsScanSource('dict')" style="padding:7px 6px; font-size:12px;">마법석 도감 스캔 (8×3 · 24칸 추천)</button>
-            <button type="button" class="seg-pill-btn ${!isDict ? 'active' : ''}" onclick="setMsScanSource('inventory')" style="padding:7px 6px; font-size:12px;">마법석 인벤토리 스캔 (4×2 · 8칸)</button>
-          </div>`);
       }
       optBox.innerHTML = parts.join('');
     }
@@ -2777,7 +2758,7 @@
     if (res.type === 'magicstone') {
       titleEl.innerText = `보유 마법석 ${res.items.length}종 인식 완료 (클릭하여 이름·최고 등급 보정 가능)`;
       if (!res.items.length) {
-        body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 마법석이 없습니다. [심연 장비 ▸ 마법석 ▸ ALL 탭] 화면인지 확인해 주세요.</div>`;
+        body.innerHTML = `<div style="padding:20px; text-align:center; color:#fca5a5;">인식된 마법석이 없습니다. [심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 화면인지 확인해 주세요.</div>`;
         return;
       }
       const partKr = { armor:'방어구', ring:'반지', neck:'목걸이', emblem:'엠블렘', abyss:'심연장식', weapon:'무기' };
@@ -3047,74 +3028,6 @@
     attachAll();
   }
 
-  // ==================== 단일 version.json 기반 자동 업데이트 알림 ====================
-  let _shkLoadedSiteVer = '';
-  let _shkUpdateBannerShown = false;
-
-  async function checkShkSiteVersion() {
-    try {
-      const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const latestV = String(data?.v || '').trim();
-      if (!latestV) return;
-
-      if (!_shkLoadedSiteVer) {
-        _shkLoadedSiteVer = latestV;
-        return;
-      }
-      if (latestV !== _shkLoadedSiteVer && !_shkUpdateBannerShown) {
-        _shkUpdateBannerShown = true;
-        showShkUpdateBanner(latestV);
-      }
-    } catch (e) {}
-  }
-
-  function showShkUpdateBanner(newVer) {
-    let el = document.getElementById('shk_update_toast_bar');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'shk_update_toast_bar';
-      el.className = 'shk-update-banner';
-      document.body.appendChild(el);
-    }
-    el.innerHTML = `
-      <div class="shk-update-banner-txt">
-        <strong>새 버전 (v.${newVer}) 업데이트 완료!</strong>
-        <span>최신 패치 반영을 위해 새로고침해 주세요.</span>
-      </div>
-      <div style="display:flex; gap:6px; flex-shrink:0;">
-        <button type="button" class="shk-update-reload-btn" onclick="applyShkSiteUpdate('${newVer}')">지금 새로고침</button>
-        <button type="button" class="shk-update-close-btn" onclick="document.getElementById('shk_update_toast_bar')?.remove()">✕</button>
-      </div>`;
-  }
-
-  window.applyShkSiteUpdate = async function(newVer) {
-    try {
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.update().catch(() => {})));
-      }
-    } catch (e) {}
-    const url = new URL(location.href);
-    url.searchParams.set('v', newVer || String(Date.now()));
-    location.replace(url.toString());
-  };
-
-  function initShkVersionWatcher() {
-    checkShkSiteVersion();
-    setInterval(() => {
-      if (document.visibilityState === 'visible') checkShkSiteVersion();
-    }, 3 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') checkShkSiteVersion();
-    });
-  }
-
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => { initAllOnStartup(); initShkVersionWatcher(); });
-  else { initAllOnStartup(); initShkVersionWatcher(); }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => { initAllOnStartup(); });
+  else { initAllOnStartup(); }
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }

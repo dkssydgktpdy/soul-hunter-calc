@@ -9273,15 +9273,78 @@ html.theme-light .fb-danger-mini-btn { background: #ffe4e6; border-color: #f43f5
 }
 .fb-textarea:focus { border-color: #38bdf8; }
 
+.comm-guild-top-slot { margin-bottom: 14px; }
 .comm-main-card { border-left: 4px solid #38bdf8; }
-.comm-top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-.comm-radio-switch { display: inline-flex; background: #090e1a; border: 1.5px solid #334155; border-radius: 11px; padding: 3px; gap: 3px; }
-.comm-radio-btn {
-  padding: 7px 14px; border-radius: 8px; border: 1px solid transparent; background: transparent;
-  color: #94a3b8; font-size: 13px; font-weight: 800; cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+
+/* 메인 탭과 동일한 풀폭 2분할 + 중앙 세로 구분선 스위치 */
+.comm-radio-switch {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  gap: 0;
+  background: #0b1120;
+  border: 1.5px solid #334155;
+  border-radius: 13px;
+  padding: 5px;
+  margin-bottom: 11px;
 }
-.comm-radio-btn:hover:not(.active) { color: #f8fafc; }
-.comm-radio-btn.active { background: linear-gradient(135deg, #0284c7, #1d4ed8); border-color: #7dd3fc; color: #ffffff; box-shadow: 0 3px 10px rgba(56, 189, 248, 0.35); }
+.comm-radio-btn {
+  flex: 1;
+  position: relative;
+  padding: 11px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+  text-align: center;
+}
+.comm-radio-btn:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 22%;
+  height: 56%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(148, 163, 184, 0.5), transparent);
+  pointer-events: none;
+}
+.comm-radio-btn.active::after,
+.comm-radio-btn:has(+ .comm-radio-btn.active)::after {
+  opacity: 0;
+}
+.comm-radio-btn:hover:not(.active) { color: #f8fafc; background: rgba(56, 189, 248, 0.08); }
+.comm-radio-btn.active {
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+}
+
+.comm-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #334155;
+}
+.comm-action-bar .comm-sub-desc {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.comm-mini-act.is-gold-mini {
+  border-color: #f59e0b;
+  background: rgba(180, 83, 9, 0.28);
+  color: #fde047;
+}
 
 .comm-write-btn {
   padding: 8px 15px; border-radius: 9px; border: 1px solid #7dd3fc;
@@ -9890,38 +9953,38 @@ html.theme-light .comm-radio-btn.active {
   color: #ffffff !important;
 }
 /* 카톡 가입 문의 버튼 (다크 · 라이트 공통 카카오 공식 컬러) */
-.comm-main-card .guild-banner-card a.guild-apply-link,
-.comm-main-card .guild-banner-card a.guild-apply-link:link,
-.comm-main-card .guild-banner-card a.guild-apply-link:visited,
-html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link,
-html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link:link,
-html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link:visited {
+.comm-guild-top-slot .guild-banner-card a.guild-apply-link,
+.comm-guild-top-slot .guild-banner-card a.guild-apply-link:link,
+.comm-guild-top-slot .guild-banner-card a.guild-apply-link:visited,
+html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link,
+html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link:link,
+html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link:visited {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 5px !important;
   background: #fee500 !important;
   background-image: none !important;
   border: 1.5px solid #eab308 !important;
-  border-radius: 10px !important;
+  border-radius: 9px !important;
   color: #3c1e1e !important;
-  font-size: 13.5px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
-  padding: 7px 14px !important;
+  padding: 5px 11px !important;
   text-decoration: none !important;
   text-shadow: none !important;
   box-shadow: 0 3px 10px rgba(234, 179, 8, 0.28) !important;
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
 }
-.comm-main-card .guild-banner-card a.guild-apply-link:hover,
-html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link:hover {
+.comm-guild-top-slot .guild-banner-card a.guild-apply-link:hover,
+html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link:hover {
   background: #f5dc00 !important;
   color: #191919 !important;
   transform: translateY(-1px) !important;
   box-shadow: 0 5px 14px rgba(234, 179, 8, 0.4) !important;
 }
 
-.comm-main-card .guild-banner-card a.guild-apply-link span,
-html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link span {
+.comm-guild-top-slot .guild-banner-card a.guild-apply-link span,
+html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -9931,62 +9994,65 @@ html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link span {
 }
 
 .guild-carousel-shell {
-  max-width: 860px;
+  max-width: 100%;
   margin: 0 auto;
 }
-.guild-carousel-shell .guild-banner-img-wrap {
+.guild-carousel-shell.is-slim .guild-banner-img-wrap {
   background: #090e1a;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.guild-carousel-shell .guild-banner-img-wrap img {
+.guild-carousel-shell.is-slim .guild-banner-img-wrap img {
   width: 100%;
   height: auto;
-  max-height: 290px;
+  max-height: 185px;
   object-fit: contain;
   display: block;
 }
-.guild-carousel-shell .guild-banner-body {
-  padding: 15px 18px 16px;
+.guild-carousel-shell.is-slim .guild-banner-body {
+  padding: 10px 14px 11px;
 }
 
-/* 배너 카드 내부 글자 크기 */
+/* 슬림 배너 카드 내부 글자·간격 */
 .guild-banner-name {
-  font-size: 19px !important;
+  font-size: 16px !important;
   font-weight: 900;
   letter-spacing: -0.3px;
 }
 .guild-banner-card .comm-cat-pill {
-  font-size: 12.5px;
-  padding: 2.5px 9px;
+  font-size: 11px;
+  padding: 1.5px 7px;
 }
 .guild-banner-desc {
-  font-size: 15px !important;
-  line-height: 1.6 !important;
-  margin-top: 7px !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  margin-top: 4px !important;
 }
 .guild-apply-link {
-  font-size: 13.5px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
-  padding: 7px 14px !important;
+  padding: 5px 11px !important;
 }
 .guild-recruit-bar {
-  margin-top: 13px !important;
-  padding: 11px 14px !important;
+  margin-top: 8px !important;
+  padding: 7px 11px !important;
+}
+.guild-recruit-top {
+  margin-bottom: 5px !important;
 }
 .guild-recruit-label {
-  font-size: 13px !important;
+  font-size: 11.5px !important;
 }
 .guild-recruit-ratio {
-  font-size: 17px !important;
+  font-size: 14px !important;
 }
 .guild-recruit-status {
-  font-size: 12px !important;
-  padding: 2.5px 9px !important;
+  font-size: 10.5px !important;
+  padding: 1.5px 7px !important;
 }
 .guild-recruit-track {
-  height: 8px !important;
+  height: 6px !important;
 }
 
 .guild-car-toolbar {
@@ -10035,32 +10101,53 @@ html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link span {
   box-sizing: border-box;
   overflow: hidden;
 }
+/* 마우스를 안 올리면 스르륵 사라지고, 배너 호버 시 좌우 그라데이션으로 부드럽게 등장 */
 .guild-car-nav {
   position: absolute;
-  top: 40%;
-  transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
-  background: rgba(15, 23, 42, 0.72);
-  color: #ffffff;
-  font-size: 24px;
+  top: 0;
+  bottom: 0;
+  width: 54px;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 30px;
+  font-weight: 700;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 5;
-  backdrop-filter: blur(4px);
-  transition: background 0.16s ease, transform 0.16s ease;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, background 0.2s ease, color 0.18s ease;
 }
-.guild-car-nav:hover {
-  background: rgba(2, 132, 199, 0.92);
-  transform: translateY(-50%) scale(1.06);
+.guild-car-nav.is-prev {
+  left: 0;
+  padding-right: 10px;
+  background: linear-gradient(90deg, rgba(9, 14, 26, 0.68) 0%, rgba(9, 14, 26, 0.24) 62%, transparent 100%);
 }
-.guild-car-nav.is-prev { left: 10px; }
-.guild-car-nav.is-next { right: 10px; }
+.guild-car-nav.is-next {
+  right: 0;
+  padding-left: 10px;
+  background: linear-gradient(270deg, rgba(9, 14, 26, 0.68) 0%, rgba(9, 14, 26, 0.24) 62%, transparent 100%);
+}
+.guild-car-viewport:hover .guild-car-nav,
+.guild-car-viewport:focus-within .guild-car-nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+.guild-car-nav.is-prev:hover {
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.55) 0%, rgba(9, 14, 26, 0.22) 68%, transparent 100%);
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.9);
+}
+.guild-car-nav.is-next:hover {
+  background: linear-gradient(270deg, rgba(2, 132, 199, 0.55) 0%, rgba(9, 14, 26, 0.22) 68%, transparent 100%);
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.9);
+}
 
 .guild-car-dots {
   display: flex;
@@ -10095,12 +10182,12 @@ html.theme-light .comm-main-card .guild-banner-card a.guild-apply-link span {
   object-fit: contain;
 }
 @media (max-width: 720px) {
-  .guild-carousel-shell .guild-banner-img-wrap img { max-height: 210px; }
-  .guild-banner-name { font-size: 17px !important; }
-  .guild-banner-desc { font-size: 14px !important; }
-  .guild-recruit-ratio { font-size: 15.5px !important; }
+  .guild-carousel-shell.is-slim .guild-banner-img-wrap img { max-height: 135px; }
+  .guild-banner-name { font-size: 15px !important; }
+  .guild-banner-desc { font-size: 12.5px !important; }
+  .guild-recruit-ratio { font-size: 13.5px !important; }
   .guild-banner-grid { grid-template-columns: 1fr; }
-  .guild-car-nav { width: 32px; height: 32px; font-size: 20px; }
+  .guild-car-nav { width: 38px; height: 100%; font-size: 24px; }
 }
 
 /* 라이트 모드 */
@@ -10366,3 +10453,88 @@ html.theme-light .sc-gem-mode-banner.is-future {
 html.theme-light .sc-gem-mode-banner strong { color: #065f46 !important; }
 html.theme-light .sc-gem-mode-banner.is-future strong { color: #92400e !important; }
 html.theme-light .sc-gem-mode-banner span { color: #334155 !important; }
+
+/* ==================== 34. 모바일 슬림 배너 · 디시인사이드식 대댓글 UI ==================== */
+@media (max-width: 720px) {
+  .guild-carousel-shell.is-slim .guild-banner-img-wrap img { max-height: 135px; }
+  .guild-car-nav { width: 38px; font-size: 24px; }
+  .comm-radio-btn { padding: 9px 6px; font-size: 13px; }
+}
+
+.comm-cmt-text.is-clickable { cursor: pointer; }
+.comm-cmt-text.is-clickable:hover { color: #ffffff; }
+.comm-cmt-deleted { font-size: 12px; color: #64748b; font-style: italic; padding: 2px 0; }
+
+.comm-reply-btn {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.75);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.comm-reply-btn:hover,
+.comm-reply-btn.is-active {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.16);
+}
+
+.comm-reply-list {
+  margin-top: 8px;
+  margin-left: 14px;
+  padding-left: 11px;
+  border-left: 2px solid rgba(56, 189, 248, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.comm-reply-item {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.comm-reply-arrow {
+  color: #38bdf8;
+  font-weight: 900;
+  font-size: 12px;
+}
+.comm-reply-to-tag {
+  color: #7dd3fc;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.comm-reply-form-box {
+  margin-top: 8px;
+  margin-left: 14px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+}
+.comm-reply-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+
+/* 라이트 모드 대응 */
+html.theme-light .comm-action-bar { border-bottom-color: #cbd5e1; }
+html.theme-light .comm-mini-act.is-gold-mini { background: #fef3c7; border-color: #d97706; color: #92400e; }
+html.theme-light .comm-cmt-text.is-clickable:hover { color: #0284c7 !important; }
+html.theme-light .comm-reply-btn { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+html.theme-light .comm-reply-btn:hover,
+html.theme-light .comm-reply-btn.is-active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+html.theme-light .comm-reply-list { border-left-color: #7dd3fc; }
+html.theme-light .comm-reply-item { background: #f8fafc; border-color: #cbd5e1; }
+html.theme-light .comm-reply-to-tag { color: #0369a1; }
+html.theme-light .comm-reply-form-box { background: #f0f9ff; border-color: #38bdf8; }
+html.theme-light .comm-reply-form-head { color: #0369a1; }

@@ -2583,13 +2583,27 @@
     showGlobalCopyToast('진단실 입력 전체 비우기 완료', '현재 장착 세팅 입력칸이 모두 초기화되었습니다.');
   }
 
-  // ==================== 중앙 팝업 버전 체크 & 강제 새로고침 (v.16.1.0) ====================
-  const SHK_CURRENT_APP_VER = "16.1.0";
+  // ==================== version.json 단일 연동 (배너·푸터 자동 표시 + 중앙 업데이트 팝업) ====================
+  let shkBootedAppVer = "";
+
+  function shkApplyAppVersionUI(ver) {
+    const cleanVer = String(ver || "").trim().replace(/^v\.?/i, "");
+    if (!cleanVer) return;
+    document.querySelectorAll(".shk-app-version").forEach(el => {
+      el.textContent = `v.${cleanVer}`;
+    });
+  }
+
+  // 최초 렌더링 깜빡임 방지: 직전 저장 버전 즉시 반영
+  try {
+    const cachedVer = localStorage.getItem("shk_app_version");
+    if (cachedVer) shkApplyAppVersionUI(cachedVer);
+  } catch (e) {}
 
   window.shkShowUpdateCenterModal = function(latestVer) {
     if (document.getElementById("shk_update_center_modal")) return;
 
-    const cleanVer = String(latestVer || "").replace(/^v\./i, "");
+    const cleanVer = String(latestVer || "").trim().replace(/^v\.?/i, "");
     const ov = document.createElement("div");
     ov.id = "shk_update_center_modal";
     ov.style.cssText = [
@@ -2625,8 +2639,9 @@
       btn.disabled = true;
       btn.innerText = "캐시 정리 및 새로고침 중...";
     }
+    const cleanVer = String(latestVer || "").trim().replace(/^v\.?/i, "");
     try {
-      if (latestVer) localStorage.setItem("shk_app_version", String(latestVer));
+      if (cleanVer) localStorage.setItem("shk_app_version", cleanVer);
       if ("caches" in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map(k => caches.delete(k)));
@@ -2638,26 +2653,46 @@
     } catch (e) {}
 
     const url = new URL(window.location.href);
-    url.searchParams.set("v", latestVer || String(Date.now()));
+    url.searchParams.set("v", cleanVer || String(Date.now()));
     url.searchParams.set("_r", String(Date.now()));
     window.location.replace(url.toString());
   };
 
-  async function shkCheckRemoteVersion() {
+  async function shkCheckRemoteVersion(isInitial = false) {
     try {
       const res = await fetch(`version.json?_t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      const remoteVer = String(data && data.v || "").trim();
-      if (remoteVer && remoteVer !== SHK_CURRENT_APP_VER) {
+      const remoteVer = String(data && data.v || "").trim().replace(/^v\.?/i, "");
+      if (!remoteVer) return;
+
+      // 1) 상단 배너 & 하단 푸터 버전 자동 동기화
+      shkApplyAppVersionUI(remoteVer);
+
+      // 2) 업데이트 감지 (기존 저장 버전 또는 접속 당시 버전과 다르면 중앙 팝업)
+      let savedVer = "";
+      try { savedVer = String(localStorage.getItem("shk_app_version") || "").trim().replace(/^v\.?/i, ""); } catch (e) {}
+
+      if (isInitial || !shkBootedAppVer) {
+        shkBootedAppVer = savedVer || remoteVer;
+        if (!savedVer) {
+          try { localStorage.setItem("shk_app_version", remoteVer); } catch (e) {}
+        } else if (savedVer !== remoteVer) {
+          window.shkShowUpdateCenterModal(remoteVer);
+        }
+      } else if (remoteVer !== shkBootedAppVer) {
         window.shkShowUpdateCenterModal(remoteVer);
       }
     } catch (e) {}
   }
 
-  // 최초 로드 시 · 모바일/PC 탭 복귀 시 · 5분마다 자동 버전 체크
-  window.addEventListener("load", () => setTimeout(shkCheckRemoteVersion, 1200));
+  // 최초 로드 즉시 동기화 · 탭 복귀 시 · 5분마다 자동 버전 체크
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", () => shkCheckRemoteVersion(true));
+  } else {
+    shkCheckRemoteVersion(true);
+  }
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") shkCheckRemoteVersion();
+    if (document.visibilityState === "visible") shkCheckRemoteVersion(false);
   });
-  setInterval(shkCheckRemoteVersion, 5 * 60 * 1000);
+  setInterval(() => shkCheckRemoteVersion(false), 5 * 60 * 1000);

@@ -1513,21 +1513,17 @@ function renderMsModalContent(preserveScroll = true) {
         </div>
         <div class="step-section-divider">
           <span class="step-num-badge" style="border-color:#a855f7; color:#e9d5ff; background:#3b0764;">STEP 3.1</span>
-          <span class="step-section-title">마법석 인벤토리 · 도감 스크린샷 자동 스캔</span>
+          <span class="step-section-title">마법석 도감(사전) 스크린샷 자동 스캔</span>
           <span class="ss-beta-pill">BETA</span>
         </div>
         <div class="ss-inline-box" id="ss_inline_box_ms"
-             ondragover="event.preventDefault(); this.classList.add('is-dragover');"
-             ondragleave="this.classList.remove('is-dragover');"
-             ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('magicstone', event.dataTransfer.files, 'ss_inline_status_ms');">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#090e1a; padding:4px; border-radius:9px; border:1px solid #334155; margin-bottom:9px;">
-            <button type="button" class="seg-pill-btn" id="ms_inline_src_dict" onclick="setMsScanSource('dict')" style="padding:6px 5px; font-size:11.5px;">마법석 도감 스캔 (8×3 · 24칸)</button>
-            <button type="button" class="seg-pill-btn" id="ms_inline_src_inv" onclick="setMsScanSource('inventory')" style="padding:6px 5px; font-size:11.5px;">인벤토리 스캔 (4×2 · 8칸)</button>
-          </div>
+          ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+          ondragleave="this.classList.remove('is-dragover');"
+          ondrop="event.preventDefault(); this.classList.remove('is-dragover'); runInlineScreenshotScan('magicstone', event.dataTransfer.files, 'ss_inline_status_ms');">
           <div class="ss-inline-top">
             <div style="flex:1; min-width:210px;">
-              <strong id="ms_inline_src_title" style="font-size:13px; color:#ffffff;"></strong>
-              <div id="ms_inline_src_sub" style="font-size:11px; color:#94a3b8; margin-top:2px;"></div>
+              <strong style="font-size:13px; color:#ffffff;">[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 스샷을 올리면 24칸(8×3)을 자동 판별합니다</strong>
+              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">룬 사전과 동일하게 8열×3줄 화면을 여러 장 올리면 자물쇠(미보유)는 자동 스킵되고 최고 등급만 반영됩니다.</div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <input type="file" id="ss_inline_file_ms" accept="image/*" multiple style="display:none;" onchange="runInlineScreenshotScan('magicstone', this.files, 'ss_inline_status_ms'); this.value='';">
@@ -1542,13 +1538,6 @@ function renderMsModalContent(preserveScroll = true) {
     }
     inlineTabsEl.innerHTML = tabsHtml;
     inlineBodyEl.innerHTML = innerBodyHtml;
-    const isInvSrc = Boolean(window.SS_SCANNER && SS_SCANNER.opts.msScanSource === 'inventory');
-    document.getElementById('ms_inline_src_dict')?.classList.toggle('active', !isInvSrc);
-    document.getElementById('ms_inline_src_inv')?.classList.toggle('active', isInvSrc);
-    const tEl = document.getElementById('ms_inline_src_title');
-    const sEl = document.getElementById('ms_inline_src_sub');
-    if (tEl) tEl.innerText = isInvSrc ? '[심연 장비 ▸ 마법석 ▸ ALL 탭] 스샷을 올리면 8칸(4×2)을 자동 판별합니다' : '[심연 장비 ▸ 마법석 사전 ▸ ALL 탭] 스샷을 올리면 24칸(8×3)을 자동 판별합니다';
-    if (sEl) sEl.innerText = isInvSrc ? '우측 4열×2줄 보유 리스트를 위에서 아래로 스크롤하며 여러 장을 한 번에 올리세요.' : '룬 사전과 동일하게 8열×3줄 화면을 여러 장 올리면 자물쇠(미보유)는 자동 스킵되고 최고 등급만 반영됩니다.';
     if (preserveScroll) inlineBodyEl.scrollTop = prevInlineScroll;
       if (preserveScroll) {
       if (bodyEl) bodyEl.scrollTop = prevModalScroll;
@@ -1568,10 +1557,10 @@ function ssClassifyMsGrade(border, botGlow) {
   const v = Math.max(border.v, botGlow.v);
   const grRatio = g / Math.max(1, r);
 
-  if (h >= 165 && h <= 204 && b >= 115 && g >= 110) return 'ancient';  // 고대 (시안)
-  if (h >= 205 && h <= 255 && b > r + 30)           return 'advanced'; // 상급 (파랑)
-  if (h >= 260 && h <= 332 && (r + b) > 2 * g + 28) return 'unique';   // 특급 (보라)
-  if (h >= 86  && h <= 164 && g > r + 22)           return 'middle';   // 중급 (초록)
+  if (h >= 165 && h <= 204 && b >= 115 && g >= 110) return 'ancient'; // 고대 (시안)
+  if (h >= 205 && h <= 255 && b > r + 18) return 'advanced';          // 상급 (파랑)
+  if (h >= 260 && h <= 332 && (r + b) > 2 * g + 28) return 'unique';  // 특급 (보라)
+  if (h >= 86 && h <= 164 && g > r + 14) return 'middle';             // 중급 (초록)
   // 전설(노랑) vs 신화(주황·빨강) — g/r 비율과 avgH로 35° 경계 오판 완벽 차단!
   if (h >= 40 && h <= 74 && v >= 0.45 && r >= 125 && grRatio >= 0.70) return 'legend';
   if ((h <= 39 || h >= 333) && v >= 0.42 && r >= 130 && (r - b) >= 40 && grRatio < 0.72) return 'mythic';
@@ -1929,8 +1918,8 @@ function ssExtractMsNameOcrCanvas(imgObj, cell, cardW) {
   return out;
 }
 
-// 마법석 도감(사전) 자물쇠 정밀 판별: 중앙 자물쇠 영역을 제외한 외곽 90분위 밝기(outerP90) + 중앙 자물쇠 대비 측정
-function ssIsMsDictCellLocked(imgObj, cell) {
+// 마법석 도감(사전) 자물쇠 정밀 판별 (하·중·상 저휘도 프레임 오판 방지 + 특급 이상 기존 정밀도 유지)
+function ssIsMsDictCellLocked(imgObj, cell, tier = '') {
   const { data, w, h } = imgObj;
   const x1 = Math.max(0, Math.round(cell.x + cell.w * 0.05));
   const x2 = Math.min(w - 1, Math.round(cell.x + cell.w * 0.95));
@@ -1941,17 +1930,19 @@ function ssIsMsDictCellLocked(imgObj, cell) {
 
   const outerLums = [];
   const centerLums = [];
-  let lockGoldWhite = 0, centerTot = 0;
+  let lockGoldWhite = 0, lockLowSat = 0, centerTot = 0;
 
   for (let y = y1; y <= y2; y += 2) {
     for (let x = x1; x <= x2; x += 2) {
       const i = (y * w + x) * 4;
       const r = data[i], g = data[i + 1], b = data[i + 2];
       const mx = Math.max(r, g, b);
+      const mn = Math.min(r, g, b);
       if (x >= lx1 && x <= lx2 && y >= ly1 && y <= ly2) {
         centerLums.push(mx);
         centerTot++;
         if (mx >= 165 && r >= 145 && g >= 130) lockGoldWhite++;
+        if (mx >= 145 && (mx - mn) <= 70) lockLowSat++;
       } else {
         outerLums.push(mx);
       }
@@ -1963,8 +1954,15 @@ function ssIsMsDictCellLocked(imgObj, cell) {
   const outerP90 = outerLums[Math.min(outerLums.length - 1, Math.floor(outerLums.length * 0.90))];
   const centerP95 = centerLums.length ? centerLums[Math.min(centerLums.length - 1, Math.floor(centerLums.length * 0.95))] : 0;
   const lockRatio = lockGoldWhite / Math.max(1, centerTot);
+  const lowSatRatio = lockLowSat / Math.max(1, centerTot);
 
-  // 잠긴 카드는 어두운 막으로 외곽 최대 밝기(outerP90)가 급감하고, 중앙에 밝은 금/흰색 자물쇠가 도드라짐
+  // 하급(갈색)·중급(초록)·상급(파랑)은 원래 외곽 광채가 어두우므로 전용 임계값 + 저채도 자물쇠 대비로 판별
+  if (tier === 'normal' || tier === 'middle' || tier === 'advanced') {
+    const darkCut = (tier === 'normal') ? 76 : 84;
+    return (outerP90 < darkCut) || (outerP90 < 112 && lockRatio >= 0.055 && (centerP95 - outerP90) >= 28);
+  }
+
+  // 특급·전설·신화·고대는 기존 검증된 판별식 그대로 유지
   return (outerP90 < 138) || (outerP90 < 164 && lockRatio >= 0.045 && (centerP95 - outerP90) >= 24);
 }
 
@@ -1982,11 +1980,10 @@ function ssBuildMsDictFullSeq() {
 }
 
 async function scanMagicStoneImages(imgObjs) {
-  const isDictMode = (typeof SS_SCANNER !== 'undefined' && SS_SCANNER.opts.msScanSource === 'dict');
   const korWorker = await ssGetOcrWorker('kor');
   const foundMap = new Map();
   const debugCanvases = [];
-  const dictSeq = isDictMode ? ssBuildMsDictFullSeq() : null;
+  const dictSeq = ssBuildMsDictFullSeq();
 
   // 로마자 II / Ⅱ / 11 / ㅣㅣ 정규화
   const cleanTxt = s => (s || '')
@@ -2016,174 +2013,126 @@ async function scanMagicStoneImages(imgObjs) {
   for (let fi = 0; fi < imgObjs.length; fi++) {
     setScannerProgress(
       16 + (fi / imgObjs.length) * 78,
-      `마법석 ${isDictMode ? '도감(8열)' : '인벤토리(4×2)'} 분석 중 (${fi + 1}/${imgObjs.length}장)`,
-      isDictMode ? '8열 격자 + 292칸 시퀀스 정렬 + 외곽 밝기 자물쇠 판별' : '모달 락온 + 4열×2줄(8칸) + 이름 OCR + 7등급 판별'
+      `마법석 도감(8열) 분석 중 (${fi + 1}/${imgObjs.length}장)`,
+      '8열 격자 + 292칸 시퀀스 정렬 + 등급별 자물쇠 정밀 판별'
     );
     const imgObj = imgObjs[fi];
+    const tb = ssTrimLetterbox(imgObj);
+    const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.20;
+    const rb = isFullLandscape
+      ? ssDetectRuneListBounds(imgObj, tb)
+      : { roiX1: 0.01, roiX2: 0.99, roiY1: 0.01, roiY2: 0.99 };
+    const grid = ssDetectPeriodicGrid(imgObj, {
+      roiX1: rb.roiX1, roiX2: rb.roiX2, roiY1: rb.roiY1, roiY2: rb.roiY2,
+      nCols: 8, cardFillRatio: 0.86, bgDistSq: 520, rowThresh: 0.14, cellFillMin: 0.14,
+      minH_ratio: 0.78, maxH_ratio: 1.55, squareCard: true, squareAspect: 1.0, estRowH_ratio: 1.24
+    });
+    const cells = grid.cells;
+    if (!cells.length) continue;
 
-    if (isDictMode) {
-      const tb = ssTrimLetterbox(imgObj);
-      const isFullLandscape = (tb.w / Math.max(1, tb.h)) >= 1.20;
-      const rb = isFullLandscape
-        ? ssDetectRuneListBounds(imgObj, tb)
-        : { roiX1: 0.01, roiX2: 0.99, roiY1: 0.01, roiY2: 0.99 };
-      const grid = ssDetectPeriodicGrid(imgObj, {
-        roiX1: rb.roiX1, roiX2: rb.roiX2, roiY1: rb.roiY1, roiY2: rb.roiY2,
-        nCols: 8, cardFillRatio: 0.86, bgDistSq: 520, rowThresh: 0.14, cellFillMin: 0.14,
-        minH_ratio: 0.78, maxH_ratio: 1.55, squareCard: true, squareAspect: 1.0, estRowH_ratio: 1.24
-      });
-      const cells = grid.cells;
-      const cardW = grid.cardW || (cells[0]?.w || 64);
-      if (!cells.length) continue;
+    const obs = cells.map(cell => {
+      const border = ssSampleBorderStats(imgObj.data, imgObj.w, cell);
+      const botGlow = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.14, cell.y + cell.h * 0.72, cell.x + cell.w * 0.86, cell.y + cell.h * 0.94, 2);
+      const center = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.22, cell.y + cell.h * 0.18, cell.x + cell.w * 0.78, cell.y + cell.h * 0.72, 2);
+      const tier = ssClassifyMsGrade(border, botGlow);
+      const partHint = ssClassifyMsPartHint(center);
+      const locked = ssIsMsDictCellLocked(imgObj, cell, tier);
+      return { cell, gPos: cell.rIdx * 8 + cell.cIdx, tier, partHint, locked };
+    });
 
-      const obs = cells.map(cell => {
-        const border  = ssSampleBorderStats(imgObj.data, imgObj.w, cell);
-        const botGlow = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.14, cell.y + cell.h * 0.72, cell.x + cell.w * 0.86, cell.y + cell.h * 0.94, 2);
-        const center  = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.22, cell.y + cell.h * 0.18, cell.x + cell.w * 0.78, cell.y + cell.h * 0.72, 2);
-        const tier    = ssClassifyMsGrade(border, botGlow);
-        const partHint = ssClassifyMsPartHint(center);
-        const locked  = ssIsMsDictCellLocked(imgObj, cell);
-        return { cell, gPos: cell.rIdx * 8 + cell.cIdx, tier, partHint, locked };
-      });
+    // 해금된 카드 중 최대 6개를 앵커로 샘플 OCR -> 292칸 시퀀스 락온
+    const unlockedObs = obs.filter(o => !o.locked);
+    const anchorPool = unlockedObs.length ? unlockedObs : obs;
+    const anchorIndices = [];
+    const sampleN = Math.min(6, anchorPool.length);
+    for (let k = 0; k < sampleN; k++) {
+      const idx = Math.round((k / Math.max(1, sampleN - 1)) * (anchorPool.length - 1));
+      if (!anchorIndices.includes(idx)) anchorIndices.push(idx);
+    }
 
-      // 해금된 카드 중 최대 6개를 앵커로 샘플 OCR -> 292칸 시퀀스 락온 (속도 4배↑ · 정확도 극대화)
-      const unlockedObs = obs.filter(o => !o.locked);
-      const anchorPool = unlockedObs.length ? unlockedObs : obs;
-      const anchorIndices = [];
-      const sampleN = Math.min(6, anchorPool.length);
-      for (let k = 0; k < sampleN; k++) {
-        const idx = Math.round((k / Math.max(1, sampleN - 1)) * (anchorPool.length - 1));
-        if (!anchorIndices.includes(idx)) anchorIndices.push(idx);
+    const anchorMatches = [];
+    for (const ai of anchorIndices) {
+      const o = anchorPool[ai];
+      try {
+        const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.32), 3, 145);
+        const r1 = await korWorker.recognize(nameCv);
+        const m = matchMsByName(r1?.data?.text || '', o.partHint);
+        if (m) {
+          dictSeq.forEach((ref, sIdx) => {
+            if (ref.ms.id === m.ms.id && ref.tier === o.tier) {
+              anchorMatches.push({ gPos: o.gPos, seqIdx: sIdx, score: m.score });
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    let bestOff = 0, bestScore = -1e9, bestMatchRate = 0;
+    for (let off = 0; off < dictSeq.length; off++) {
+      let sc = (off % 8 === 0) ? 0.35 : 0;
+      let hits = 0, validCnt = 0;
+      for (const o of obs) {
+        const sIdx = off + o.gPos;
+        if (sIdx >= dictSeq.length) { sc -= 4.0; continue; }
+        validCnt++;
+        const ref = dictSeq[sIdx];
+        const tOk = (ref.tier === o.tier);
+        const pOk = (ref.ms.part === o.partHint);
+        sc += tOk ? 3.5 : -2.6;
+        sc += pOk ? 2.2 : -0.7;
+        if (tOk || pOk) hits += (tOk ? 0.65 : 0) + (pOk ? 0.35 : 0);
       }
+      anchorMatches.forEach(a => { if (a.seqIdx - a.gPos === off) sc += 10.0 * a.score; });
+      if (validCnt > 0 && sc > bestScore) {
+        bestScore = sc;
+        bestOff = off;
+        bestMatchRate = hits / validCnt;
+      }
+    }
 
-      const anchorMatches = [];
-      for (const ai of anchorIndices) {
-        const o = anchorPool[ai];
+    const dbgBoxes = [];
+    if (bestMatchRate >= 0.55) {
+      // ALL 탭 시퀀스 매칭 성공 -> 확정된 ref.tier 기준으로 자물쇠 정밀 재판별
+      for (const o of obs) {
+        const ref = dictSeq[bestOff + o.gPos];
+        if (!ref) continue;
+        const isLocked = ssIsMsDictCellLocked(imgObj, o.cell, ref.tier);
+        if (isLocked) {
+          dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
+          continue;
+        }
+        const prev = foundMap.get(ref.ms.id);
+        const cropUrl = ssCropThumbDataUrl(imgObj.canvas, o.cell, 64, 64);
+        if (!prev || MS_TIER_RANK[ref.tier] > MS_TIER_RANK[prev.tier]) {
+          foundMap.set(ref.ms.id, { ms: ref.ms, tier: ref.tier, conf: 0.96, cropUrl });
+        }
+        dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${MS_TIER_META[ref.tier].kr} ${ref.ms.name.slice(0, 3)}` });
+      }
+    } else {
+      // 부위 필터 탭 등 ALL 탭이 아닌 경우 개별 OCR 폴백
+      for (const o of obs) {
+        if (o.locked) {
+          dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
+          continue;
+        }
+        let matched = null;
         try {
           const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.32), 3, 145);
           const r1 = await korWorker.recognize(nameCv);
-          const m = matchMsByName(r1?.data?.text || '', o.partHint);
-          if (m) {
-            dictSeq.forEach((ref, sIdx) => {
-              if (ref.ms.id === m.ms.id && ref.tier === o.tier) {
-                anchorMatches.push({ gPos: o.gPos, seqIdx: sIdx, score: m.score });
-              }
-            });
-          }
+          matched = matchMsByName(r1?.data?.text || '', o.partHint);
         } catch (e) {}
-      }
-
-      let bestOff = 0, bestScore = -1e9, bestMatchRate = 0;
-      for (let off = 0; off < dictSeq.length; off++) {
-        let sc = (off % 8 === 0) ? 0.35 : 0;
-        let hits = 0, validCnt = 0;
-        for (const o of obs) {
-          const sIdx = off + o.gPos;
-          if (sIdx >= dictSeq.length) { sc -= 4.0; continue; }
-          validCnt++;
-          const ref = dictSeq[sIdx];
-          const tOk = (ref.tier === o.tier);
-          const pOk = (ref.ms.part === o.partHint);
-          sc += tOk ? 3.5 : -2.6;
-          sc += pOk ? 2.2 : -0.7;
-          if (tOk || pOk) hits += (tOk ? 0.65 : 0) + (pOk ? 0.35 : 0);
-        }
-        anchorMatches.forEach(a => { if (a.seqIdx - a.gPos === off) sc += 10.0 * a.score; });
-        if (validCnt > 0 && sc > bestScore) {
-          bestScore = sc;
-          bestOff = off;
-          bestMatchRate = hits / validCnt;
-        }
-      }
-
-      const dbgBoxes = [];
-      if (bestMatchRate >= 0.55) {
-        // ALL 탭 시퀀스 매칭 성공 -> 전 행(1~4줄) 100% 정렬 반영
-        for (const o of obs) {
-          const ref = dictSeq[bestOff + o.gPos];
-          if (!ref) continue;
-          if (o.locked) {
-            dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
-            continue;
-          }
-          const prev = foundMap.get(ref.ms.id);
+        if (matched) {
+          const ms = matched.ms;
+          const fixedTier = (ms.kind === 'ded' && MS_TIER_RANK[o.tier] < MS_TIER_RANK.unique) ? 'unique' : o.tier;
+          const prev = foundMap.get(ms.id);
           const cropUrl = ssCropThumbDataUrl(imgObj.canvas, o.cell, 64, 64);
-          if (!prev || MS_TIER_RANK[ref.tier] > MS_TIER_RANK[prev.tier]) {
-            foundMap.set(ref.ms.id, { ms: ref.ms, tier: ref.tier, conf: 0.96, cropUrl });
+          if (!prev || MS_TIER_RANK[fixedTier] > MS_TIER_RANK[prev.tier]) {
+            foundMap.set(ms.id, { ms, tier: fixedTier, conf: matched.score, cropUrl });
           }
-          dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${MS_TIER_META[ref.tier].kr} ${ref.ms.name.slice(0, 3)}` });
+          dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${MS_TIER_META[fixedTier].kr} ${ms.name.slice(0, 3)}` });
+        } else {
+          dbgBoxes.push({ ...o.cell, color: '#f59e0b', label: '?' });
         }
-      } else {
-        // 부위 필터 탭 등 ALL 탭이 아닌 경우 개별 OCR 폴백
-        for (const o of obs) {
-          if (o.locked) {
-            dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
-            continue;
-          }
-          let matched = null;
-          try {
-            const nameCv = ssCropTextForOcr(imgObj, o.cell.x - 4, o.cell.y + o.cell.h + 1, o.cell.w + 8, Math.round(o.cell.h * 0.32), 3, 145);
-            const r1 = await korWorker.recognize(nameCv);
-            matched = matchMsByName(r1?.data?.text || '', o.partHint);
-          } catch (e) {}
-          if (matched) {
-            const ms = matched.ms;
-            const fixedTier = (ms.kind === 'ded' && MS_TIER_RANK[o.tier] < MS_TIER_RANK.unique) ? 'unique' : o.tier;
-            const prev = foundMap.get(ms.id);
-            const cropUrl = ssCropThumbDataUrl(imgObj.canvas, o.cell, 64, 64);
-            if (!prev || MS_TIER_RANK[fixedTier] > MS_TIER_RANK[prev.tier]) {
-              foundMap.set(ms.id, { ms, tier: fixedTier, conf: matched.score, cropUrl });
-            }
-            dbgBoxes.push({ ...o.cell, color: '#34d399', label: `${MS_TIER_META[fixedTier].kr} ${ms.name.slice(0, 3)}` });
-          } else {
-            dbgBoxes.push({ ...o.cell, color: '#f59e0b', label: '?' });
-          }
-        }
-      }
-      debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
-      continue;
-    }
-
-    // [인벤토리 4×2 모드]
-    const det = ssDetectMs4x2Cards(imgObj);
-    const cells = det.cells;
-    const cardW = det.cardW;
-    if (!cells.length) continue;
-
-    const dbgBoxes = [];
-    for (const cell of cells) {
-      const border  = ssSampleBorderStats(imgObj.data, imgObj.w, cell);
-      const botGlow = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.14, cell.y + cell.h * 0.72, cell.x + cell.w * 0.86, cell.y + cell.h * 0.94, 2);
-      const center  = ssSampleRegionStats(imgObj.data, imgObj.w, cell.x + cell.w * 0.26, cell.y + cell.h * 0.22, cell.x + cell.w * 0.74, cell.y + cell.h * 0.72, 2);
-      const tier = ssClassifyMsGrade(border, botGlow);
-      const partHint = ssClassifyMsPartHint(center);
-
-      let matched = null;
-      try {
-        const ocrCv1 = ssExtractMsNameOcrCanvas(imgObj, cell, cardW);
-        if (ocrCv1) {
-          const r1 = await korWorker.recognize(ocrCv1);
-          matched = matchMsByName(r1?.data?.text || '', partHint);
-        }
-        if (!matched) {
-          const padX = Math.max(8, Math.round(cardW * 0.08));
-          const ocrCv2 = ssCropTextForOcr(imgObj, cell.x - padX, cell.y + cell.h + 2, cardW + padX * 2, Math.round(cardW * 0.30), 3, 145);
-          const r2 = await korWorker.recognize(ocrCv2);
-          matched = matchMsByName(r2?.data?.text || '', partHint);
-        }
-      } catch (e) {}
-
-      if (matched) {
-        const ms = matched.ms;
-        const fixedTier = (ms.kind === 'ded' && MS_TIER_RANK[tier] < MS_TIER_RANK.unique) ? 'unique' : tier;
-        const prev = foundMap.get(ms.id);
-        const cropUrl = ssCropThumbDataUrl(imgObj.canvas, cell, 64, 64);
-        if (!prev || MS_TIER_RANK[fixedTier] > MS_TIER_RANK[prev.tier]) {
-          foundMap.set(ms.id, { ms, tier: fixedTier, conf: matched.score, cropUrl });
-        }
-        dbgBoxes.push({ ...cell, color: '#34d399', label: `${MS_TIER_META[fixedTier].kr} ${ms.name.slice(0, 3)}` });
-      } else {
-        dbgBoxes.push({ ...cell, color: '#f59e0b', label: '?' });
       }
     }
     debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));

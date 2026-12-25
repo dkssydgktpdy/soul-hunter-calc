@@ -3361,10 +3361,10 @@
   function quickActionGuardianBookUnit(id, mode) {
     const sp = getGuardianSpec(id);
     if (mode === 'done100') {
-      sp.curBrk = 10; sp.ownedCnt = 0; sp.curLv = Math.max(100, sp.curLv); sp.curPot = 100;
-      sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+      sp.curBrk = 10; sp.ownedCnt = 0; sp.curLv = Math.max(120, sp.curLv); sp.curPot = 100;
+      sp.tarBrk = 10; sp.tarLv = Math.max(120, sp.curLv); sp.tarPot = 100;
     } else if (mode === 'tar100') {
-      sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+      sp.tarBrk = 10; sp.tarLv = Math.max(120, sp.curLv); sp.tarPot = 100;
     } else if (mode === 'match') {
       sp.tarBrk = sp.curBrk; sp.tarLv = sp.curLv; sp.tarPot = sp.curPot;
     }
@@ -3377,7 +3377,7 @@
     GUARDIAN_BOOK_DB.forEach(g => {
       const sp = getGuardianSpec(g.id);
       if (mode === '100') {
-        sp.tarBrk = 10; sp.tarLv = Math.max(100, sp.curLv); sp.tarPot = 100;
+        sp.tarBrk = 10; sp.tarLv = Math.max(120, sp.curLv); sp.tarPot = 100;
       } else if (mode === 'brk3') {
         sp.tarBrk = Math.max(sp.curBrk, 3); sp.tarLv = Math.max(sp.curLv, 50); sp.tarPot = sp.curPot;
       } else if (mode === 'brk6') {
@@ -3514,7 +3514,7 @@
           const prog = calcGuardianBookProgress(sp);
           const isDone = prog.pct >= 100;
           const hasTar = (sp.tarBrk > sp.curBrk || sp.tarLv > sp.curLv || sp.tarPot > sp.curPot);
-          const c100 = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, 10, Math.max(100, sp.curLv), 100);
+          const c100 = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, 10, Math.max(120, sp.curLv), 100);
           const remTxt = isDone
             ? `<strong style="color:#4ade80;">도감 100% 완료!</strong>`
             : `100%까지: <strong style="color:#fde047;">${c100.buyUnits}마리</strong> · 증표 <strong style="color:#67e8f9;">${formatKoreanNumber(c100.totalTokens)}</strong>${c100.scrolls > 0 ? `<br>강화서 ${formatKoreanNumber(c100.scrolls)}` : ''}`;
