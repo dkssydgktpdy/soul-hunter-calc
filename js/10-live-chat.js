@@ -179,6 +179,11 @@ function bootLiveChat() {
       return;
     }
 
+    if (typeof window.shkIsEmailVerified === "function" && !window.shkIsEmailVerified()) {
+      foot.innerHTML = `<button type="button" class="shk-chat-gate" onclick="openFbVerifyEmailModal('실시간 채팅')">이메일 인증 후 실시간 채팅에 참여하세요</button>`;
+      return;
+    }
+
     const admin = authState.isAdmin;
     foot.innerHTML = `
       <form onsubmit="event.preventDefault(); sendShkLiveChat();" class="shk-chat-form">
@@ -436,6 +441,10 @@ function bootLiveChat() {
 
   window.sendShkLiveChat = async function() {
     if (!authState.user) { if (typeof window.openFbAuthModal === "function") window.openFbAuthModal(); return; }
+    if (typeof window.shkIsEmailVerified === "function" && !window.shkIsEmailVerified()) {
+      if (typeof window.openFbVerifyEmailModal === "function") window.openFbVerifyEmailModal("실시간 채팅");
+      return;
+    }
     if (!authState.nickname) { if (typeof window.openFbProfileModal === "function") window.openFbProfileModal(); return; }
     if (typeof window.shkIsCommunityBlocked === "function" && window.shkIsCommunityBlocked()) return;
     if (cState.isWaiting && !authState.isAdmin) return;

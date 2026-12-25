@@ -3,7 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider,
   signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, deleteUser
+  signOut, deleteUser, sendEmailVerification, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
@@ -30,6 +30,7 @@ const GITHUB_BANNER_DIR  = "images/guild_banners";
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
+auth.languageCode = "ko";
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
@@ -107,6 +108,14 @@ window.shkAuthState = {
   get clientIpHash() { return state.clientIpHash; },
   app, db, auth
 };
+
+function isEmailVerifiedNow() {
+  if (!state.user) return false;
+  if (isAdminNow()) return true;
+  if (state.user.emailVerified) return true;
+  return (state.user.providerData || []).some(p => p.providerId === "google.com");
+}
+window.shkIsEmailVerified = isEmailVerifiedNow;
 
 function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m])); }
 function isInAppBrowser() { return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(navigator.userAgent || ""); }
@@ -717,6 +726,7 @@ window.openFbAuthModal = async function(mode = "login") {
       <form onsubmit="event.preventDefault(); handleFbEmailSubmit();" class="fb-form-stack">
         <input type="email" id="fb_email_input" class="fb-input" placeholder="이메일 주소" autocomplete="email" required>
         <input type="password" id="fb_pw_input" class="fb-input" placeholder="비밀번호 (6자 이상)" autocomplete="${isSignUp ? 'new-password' : 'current-password'}" required>
+        ${!isSignUp ? `<div style="text-align:right; margin-top:-2px;"><button type="button" class="fb-link-btn" onclick="openFbPasswordResetModal()">비밀번호 찾기</button></div>` : ""}
         <div id="fb_auth_err_msg" class="fb-err-msg"></div>
         <button type="submit" id="fb_email_submit_btn" class="fb-primary-btn">${isSignUp ? "가입하고 닉네임 설정" : "이메일 로그인"}</button>
       </form>
@@ -726,6 +736,115 @@ window.openFbAuthModal = async function(mode = "login") {
       </div>
     </div>`;
   ov.classList.add("show");
+};
+
+window.openFbPasswordResetModal = function() {
+  const prefill = (document.getElementById("fb_email_input")?.value || "").trim();
+  state.modalLocked = false;
+  const ov = ensureFbModalShell();
+  ov.innerHTML = `
+    <div class="fb-modal-card">
+      <div class="fb-modal-head">
+        <span class="fb-modal-title">비밀번호 찾기</span>
+        <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
+      </div>
+      <div class="fb-modal-desc">가입하신 이메일 주소를 입력하시면 비밀번호 재설정 링크를 보내드립니다. (Google 로그인 계정은 Google에서 비밀번호를 변경해 주세요.)</div>
+      <form onsubmit="event.preventDefault(); handleFbPasswordReset();" class="fb-form-stack">
+        <input type="email" id="fb_reset_email_inp" class="fb-input" value="${esc(prefill)}" placeholder="가입한 이메일 주소" autocomplete="email" required>
+        <div id="fb_reset_msg" class="fb-err-msg"></div>
+        <button type="submit" id="fb_reset_submit_btn" class="fb-primary-btn">재설정 메일 보내기</button>
+      </form>
+      <div class="fb-switch-row">
+        <button type="button" class="fb-link-btn" onclick="openFbAuthModal('login')">← 로그인으로 돌아가기</button>
+      </div>
+    </div>`;
+  ov.classList.add("show");
+  setTimeout(() => document.getElementById("fb_reset_email_inp")?.focus(), 60);
+};
+
+window.handleFbPasswordReset = async function() {
+  const email = (document.getElementById("fb_reset_email_inp")?.value || "").trim();
+  const msgEl = document.getElementById("fb_reset_msg");
+  const btn = document.getElementById("fb_reset_submit_btn");
+  if (msgEl) { msgEl.style.color = ""; msgEl.innerText = ""; }
+  if (!email) { if (msgEl) msgEl.innerText = "이메일 주소를 입력해 주세요."; return; }
+  if (btn) { btn.disabled = true; btn.innerText = "발송 중..."; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    if (msgEl) {
+      msgEl.style.color = "#34d399";
+      msgEl.innerText = "재설정 메일을 발송했습니다. 받은편지함(또는 스팸함)을 확인해 주세요.";
+    }
+    toast("비밀번호 재설정 메일 발송", email);
+  } catch (err) {
+    if (msgEl) msgEl.innerText = mapAuthError(err.code);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = "재설정 메일 보내기"; }
+  }
+};
+
+let _lastVerifyMailTs = 0;
+
+window.openFbVerifyEmailModal = function(actionLabel = "게시판 · 채팅") {
+  if (!state.user) { openFbAuthModal(); return; }
+  state.modalLocked = false;
+  const ov = ensureFbModalShell();
+  ov.innerHTML = `
+    <div class="fb-modal-card" style="border-color:#f59e0b;">
+      <div class="fb-modal-head">
+        <span class="fb-modal-title" style="color:#fde047;">이메일 인증이 필요합니다</span>
+        <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
+      </div>
+      <div class="fb-modal-desc">
+        <strong>${esc(actionLabel)}</strong> 기능은 이메일 인증 완료 후 이용하실 수 있습니다.<br>
+        <span style="color:#7dd3fc;">(스펙 자동 저장·불러오기는 지금도 정상 이용 가능합니다)</span>
+      </div>
+      <div class="fb-profile-summary" style="margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800;">인증 대상 이메일</div>
+        <div class="fb-profile-sub">${esc(state.user.email || "")}</div>
+        <div class="fb-profile-sub" style="margin-top:4px; color:#fde68a;">메일이 보이지 않으면 스팸함도 함께 확인해 주세요.</div>
+      </div>
+      <div class="fb-action-row" style="flex-direction:column;">
+        <button type="button" class="fb-primary-btn" onclick="refreshFbEmailVerification()">인증 완료했어요 (상태 새로고침)</button>
+        <button type="button" class="fb-secondary-btn" style="width:100%;" onclick="resendFbVerificationEmail()">인증 메일 다시 보내기</button>
+      </div>
+    </div>`;
+  ov.classList.add("show");
+};
+
+window.resendFbVerificationEmail = async function() {
+  if (!state.user) return;
+  const now = Date.now();
+  if (now - _lastVerifyMailTs < 60000) {
+    const rem = Math.ceil((60000 - (now - _lastVerifyMailTs)) / 1000);
+    toast("잠시 후 다시 시도", `인증 메일은 ${rem}초 후 재발송할 수 있습니다.`);
+    return;
+  }
+  try {
+    await sendEmailVerification(state.user);
+    _lastVerifyMailTs = now;
+    toast("인증 메일 발송 완료", `${state.user.email}의 받은편지함·스팸함을 확인해 주세요.`);
+  } catch (err) {
+    toast("메일 발송 실패", mapAuthError(err.code));
+  }
+};
+
+window.refreshFbEmailVerification = async function() {
+  if (!state.user) return;
+  try {
+    await state.user.reload();
+    if (isEmailVerifiedNow()) {
+      closeFbModal(true);
+      renderAuthCornerBar();
+      if (document.getElementById("mode_community_container")?.style.display === "block") renderCommunityContentArea();
+      window.dispatchEvent(new CustomEvent("shk-auth-changed"));
+      toast("이메일 인증 완료!", "이제 게시판과 실시간 채팅을 자유롭게 이용하실 수 있습니다.");
+    } else {
+      toast("아직 미인증 상태", "메일함의 인증 링크를 클릭한 뒤 다시 눌러주세요.");
+    }
+  } catch (e) {
+    toast("상태 확인 실패", "잠시 후 다시 시도해 주세요.");
+  }
 };
 
 function openFbFirstNickModal() {
@@ -788,6 +907,7 @@ function mapAuthError(code) {
   if (code === "auth/email-already-in-use") return "이미 가입된 이메일입니다. 로그인으로 전환해 주세요.";
   if (code === "auth/weak-password") return "비밀번호는 6자 이상으로 입력해 주세요.";
   if (code === "auth/invalid-email") return "올바른 이메일 형식이 아닙니다.";
+  if (code === "auth/too-many-requests") return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
   if (code === "auth/popup-closed-by-user") return "로그인 창이 닫혔습니다.";
   return `로그인 오류 (${code || "unknown"})`;
 }
@@ -810,7 +930,12 @@ window.handleFbEmailSubmit = async function() {
   try {
     if (state.authMode === "signup") {
       window._shkJustSignedUp = true;
-      await createUserWithEmailAndPassword(auth, email, pw);
+      const cred = await createUserWithEmailAndPassword(auth, email, pw);
+      if (cred?.user && !cred.user.emailVerified) {
+        sendEmailVerification(cred.user).catch(() => {});
+        _lastVerifyMailTs = Date.now();
+        toast("인증 메일 발송 완료", "게시판·채팅 이용을 위해 메일함에서 인증 링크를 눌러주세요.");
+      }
     } else {
       await signInWithEmailAndPassword(auth, email, pw);
     }
@@ -860,7 +985,15 @@ window.openFbProfileModal = function() {
           ${state.cloudMeta ? `클라우드 최신 백업: ${esc(fmtDateFull(state.cloudMeta.updatedAt))} (${esc(state.cloudMeta.sizeKb)}KB)` : "클라우드 백업: 아직 저장된 기록 없음"}
         </div>
         ${state.pendingConflictData ? `<div style="margin-top:5px; font-size:11px; color:#fde047; font-weight:800;">※ 현재 기기와 클라우드 데이터가 달라 자동저장이 일시 잠금 상태입니다. 아래에서 불러오기 또는 저장을 선택해 주세요.</div>` : ""}
-      </div>
+        ${!isEmailVerifiedNow() ? `
+          <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.5); font-size:11.5px; color:#fde68a;">
+            이메일 미인증 상태입니다 (게시판·채팅 제한)
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button type="button" class="comm-mini-act" onclick="resendFbVerificationEmail()">인증 메일 재발송</button>
+              <button type="button" class="comm-mini-act" onclick="refreshFbEmailVerification()">인증 확인</button>
+            </div>
+          </div>` : ""}
+        </div>
       <div class="fb-field-block">
         <label class="fb-field-label">표시 닉네임 <span style="font-weight:700; color:${canChangeNick ? '#38bdf8' : '#f87171'};">(${nickHint})</span></label>
         <div class="fb-inline-row">
@@ -1611,12 +1744,14 @@ function renderPostDetailView(area) {
           <div class="comm-cmt-text">${esc(c.text)}</div>
         </div>`).join(""));
 
-  const cmtFormHtml = state.user
-    ? `<form onsubmit="event.preventDefault(); submitCommunityComment('${board}','${esc(post.id)}');" class="comm-cmt-form">
-         <input type="text" id="comm_cmt_inp" class="fb-input" ${isAdminNow() ? "" : 'maxlength="300"'} placeholder="댓글을 입력하세요${isAdminNow() ? ' (관리자 제한 없음)' : ' (최대 300자)'}..." oninput="shkOnTextGuardInput(this)" autocomplete="off">
-         <button type="submit" id="comm_cmt_btn" class="fb-primary-btn" style="width:auto; padding:0 16px; flex-shrink:0;">등록</button>
-       </form>`
-    : `<div class="comm-login-gate" onclick="openFbAuthModal()">댓글을 작성하려면 <strong>로그인</strong>이 필요합니다. (클릭하여 로그인)</div>`;
+  const cmtFormHtml = !state.user
+    ? `<div class="comm-login-gate" onclick="openFbAuthModal()">댓글을 작성하려면 <strong>로그인</strong>이 필요합니다. (클릭하여 로그인)</div>`
+    : (!isEmailVerifiedNow()
+      ? `<div class="comm-login-gate" onclick="openFbVerifyEmailModal('댓글 작성')">댓글을 작성하려면 <strong>이메일 인증</strong>이 필요합니다. (클릭하여 인증 안내)</div>`
+      : `<form onsubmit="event.preventDefault(); submitCommunityComment('${board}','${esc(post.id)}');" class="comm-cmt-form">
+           <input type="text" id="comm_cmt_inp" class="fb-input" ${isAdminNow() ? "" : 'maxlength="300"'} placeholder="댓글을 입력하세요${isAdminNow() ? ' (관리자 제한 없음)' : ' (최대 300자)'}..." oninput="shkOnTextGuardInput(this)" autocomplete="off">
+           <button type="submit" id="comm_cmt_btn" class="fb-primary-btn" style="width:auto; padding:0 16px; flex-shrink:0;">등록</button>
+         </form>`);
 
   area.innerHTML = `
     <div class="comm-detail-wrap">
@@ -1655,6 +1790,7 @@ function renderPostDetailView(area) {
 window.openCommunityWriteModal = function(boardKey, forceNotice = false) {
   if (window.shkIsCommunityBlocked()) { showBannedKickModal("이용 제한", state.ipBanReason || state.uidBanReason); return; }
   if (!state.user) { openFbAuthModal(); return; }
+  if (!isEmailVerifiedNow()) { openFbVerifyEmailModal("게시글 작성"); return; }
   if (!state.nickSet) { openFbFirstNickModal(); return; }
   state.modalLocked = false;
   const ov = ensureFbModalShell();
@@ -1695,6 +1831,7 @@ window.updateCommBodyCounter = function(maxLen) {
 
 window.submitCommunityPost = async function(boardKey) {
   if (!state.user || !state.nickSet) return;
+  if (!isEmailVerifiedNow()) { openFbVerifyEmailModal("게시글 작성"); return; }
   const now = Date.now(), admin = isAdminNow();
   const errEl = document.getElementById("comm_write_err");
   if (errEl) errEl.innerText = "";
@@ -1765,6 +1902,7 @@ window.submitCommunityPost = async function(boardKey) {
 
 window.submitCommunityComment = async function(boardKey, postId) {
   if (!state.user) { openFbAuthModal(); return; }
+  if (!isEmailVerifiedNow()) { openFbVerifyEmailModal("댓글 작성"); return; }
   if (!state.nickSet) { openFbFirstNickModal(); return; }
   const now = Date.now(), admin = isAdminNow();
   const inp = document.getElementById("comm_cmt_inp");
