@@ -2230,8 +2230,13 @@
         const m = a === 3 ? 85 : (a === 2 ? 30 : (a === 1 ? 14 : 6 + b * 0.4));
         return { score: m * 2.0, role: '1번 슬롯 (고대 과성장)', pinFirst: true, multTxt: `약 ${m.toFixed(0)}배` };
       }
-      const m = a === 3 ? 67.2 : (a === 2 ? 19.8 : (a === 1 ? 8.35 : 4.5));
-      return { score: isOvergrowthGrad ? m * 0.55 : m, role: isOvergrowthGrad ? '과성장 졸업' : '패시브 버퍼', multTxt: `노과성장 ${m.toFixed(1)}배` };
+      const diluted = Boolean(overSk && overSk.owned);
+      const m = diluted ? (1.1 + a * 0.05) : (a === 3 ? 67.2 : (a === 2 ? 19.8 : (a === 1 ? 8.35 : 4.5)));
+      return {
+        score: diluted ? m : (isOvergrowthGrad ? m * 0.55 : m),
+        role: diluted ? '과성장 졸업 (합연산 제외)' : (isOvergrowthGrad ? '과성장 졸업' : '패시브 버퍼'),
+        multTxt: diluted ? `합연산 희석 (약 ${m.toFixed(2)}배)` : `노과성장 ${m.toFixed(1)}배`
+      };
     }
 
     const m = calcExactHeroBuffMult(n, b, a, ctx, activeStatusSet);
@@ -2350,6 +2355,7 @@
         }
         return baseM;
       }
+      if (overSk && overSk.owned) return 1.1 + a * 0.05;
       return a === 3 ? 67.2 : (a === 2 ? 19.8 : (a === 1 ? 8.35 : 4.5));
     }
     return Math.max(1, calcExactHeroBuffMult(n, b, a, ctx, activeStatusSet));
@@ -2458,10 +2464,61 @@
       return { map, set };
     };
 
+    const calcDeckRealLog10 = (skArr, hrArr, stSet) => {
+      let sLog = 0, hLog = 0;
+      skArr.forEach(s => { if (s) sLog += Math.log10(Math.max(1, getDeckUnitRealMult(s, true, ctx, stSet, ownedHeroes, ownedSkills, bestMageMainUid, hrArr))); });
+      hrArr.forEach(h => { if (h) hLog += Math.log10(Math.max(1, getDeckUnitRealMult(h, false, ctx, stSet, ownedHeroes, ownedSkills, bestMageMainUid, hrArr))); });
+      return sLog + hLog;
+    };
+
     let res = pickWithStatus(initSt);
     let stInfo = collectStatuses(res.skills, res.heroes);
     res = pickWithStatus(stInfo.set);
     stInfo = collectStatuses(res.skills, res.heroes);
+
+    // 실제 최종 상태이상(stInfo.set)으로 스킬·영웅 평가치 즉시 동기화 (1상태인데 나비 61배로 뜨는 버그 차단)
+    res.skills = res.skills.map(s => s ? { ...s, eval: scoreSingleDeckSkill(s, ctx, stInfo.set, bestMageMainUid) } : s);
+    res.heroes = res.heroes.map(h => h ? { ...h, eval: scoreSingleDeckHero(h, ctx, stInfo.set, ownedHeroes, ownedSkills, bestLordMainUid) } : h);
+
+    // 상태이상이 1종뿐이고 환영나비(9돌+) 보유 시: 미보유 상태이상 부여 스킬(예: 그림자 포효 2각+) 교체 실배율 비교
+    const bfOwned = ownedSkills.find(s => s.cleanName === '환영나비' && s.brk >= 9);
+    if (bfOwned && stInfo.set.size < 2) {
+      let bestRealLog = calcDeckRealLog10(res.skills, res.heroes, stInfo.set);
+      const curSkUids = new Set(res.skills.filter(Boolean).map(s => s.uid));
+      const missingStatusSkills = ownedSkills.filter(s =>
+        !curSkUids.has(s.uid) &&
+        getDeckUnitStatuses('skill', s.cleanName, s.awk).some(st => !stInfo.set.has(st))
+      );
+      const protectedCore = new Set(['오버드라이브', '지옥불베기', '썬더 오빗', '보이드 펄스']);
+
+      for (const stSk of missingStatusSkills) {
+        for (let i = 0; i < res.skills.length; i++) {
+          const oldSk = res.skills[i];
+          if (!oldSk || oldSk.eval?.pinFirst || protectedCore.has(oldSk.cleanName) || oldSk.cleanName === '환영나비') continue;
+          const candSk = [...res.skills];
+          candSk[i] = stSk;
+          if (!candSk.some(x => x && x.uid === bfOwned.uid)) {
+            let weakIdx = -1, weakVal = Infinity;
+            candSk.forEach((x, xi) => {
+              if (!x || x.uid === stSk.uid || x.eval?.pinFirst || protectedCore.has(x.cleanName)) return;
+              const v = getDeckUnitRealMult(x, true, ctx, stInfo.set, ownedHeroes, ownedSkills, bestMageMainUid, res.heroes);
+              if (v < weakVal) { weakVal = v; weakIdx = xi; }
+            });
+            if (weakIdx !== -1) candSk[weakIdx] = bfOwned;
+          }
+          const candSt = collectStatuses(candSk, res.heroes);
+          if (candSt.set.size >= 2) {
+            const candLog = calcDeckRealLog10(candSk, res.heroes, candSt.set);
+            if (candLog > bestRealLog + 0.001) {
+              bestRealLog = candLog;
+              res.skills = candSk.map(s => s ? { ...s, eval: scoreSingleDeckSkill(s, ctx, candSt.set, bestMageMainUid) } : s);
+              res.heroes = res.heroes.map(h => h ? { ...h, eval: scoreSingleDeckHero(h, ctx, candSt.set, ownedHeroes, ownedSkills, bestLordMainUid) } : h);
+              stInfo = candSt;
+            }
+          }
+        }
+      }
+    }
 
     const hasButterfly = res.skills.some(s => s && s.cleanName === '환영나비' && s.brk >= 9);
     if (hasButterfly && stInfo.set.size < 2 && res.heroes.length >= 2) {

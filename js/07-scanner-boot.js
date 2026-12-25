@@ -3047,6 +3047,74 @@
     attachAll();
   }
 
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initAllOnStartup);
-  else initAllOnStartup();
+  // ==================== 단일 version.json 기반 자동 업데이트 알림 ====================
+  let _shkLoadedSiteVer = '';
+  let _shkUpdateBannerShown = false;
+
+  async function checkShkSiteVersion() {
+    try {
+      const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const latestV = String(data?.v || '').trim();
+      if (!latestV) return;
+
+      if (!_shkLoadedSiteVer) {
+        _shkLoadedSiteVer = latestV;
+        return;
+      }
+      if (latestV !== _shkLoadedSiteVer && !_shkUpdateBannerShown) {
+        _shkUpdateBannerShown = true;
+        showShkUpdateBanner(latestV);
+      }
+    } catch (e) {}
+  }
+
+  function showShkUpdateBanner(newVer) {
+    let el = document.getElementById('shk_update_toast_bar');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'shk_update_toast_bar';
+      el.className = 'shk-update-banner';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `
+      <div class="shk-update-banner-txt">
+        <strong>새 버전 (v.${newVer}) 업데이트 완료!</strong>
+        <span>최신 패치 반영을 위해 새로고침해 주세요.</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="shk-update-reload-btn" onclick="applyShkSiteUpdate('${newVer}')">지금 새로고침</button>
+        <button type="button" class="shk-update-close-btn" onclick="document.getElementById('shk_update_toast_bar')?.remove()">✕</button>
+      </div>`;
+  }
+
+  window.applyShkSiteUpdate = async function(newVer) {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+      }
+    } catch (e) {}
+    const url = new URL(location.href);
+    url.searchParams.set('v', newVer || String(Date.now()));
+    location.replace(url.toString());
+  };
+
+  function initShkVersionWatcher() {
+    checkShkSiteVersion();
+    setInterval(() => {
+      if (document.visibilityState === 'visible') checkShkSiteVersion();
+    }, 3 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkShkSiteVersion();
+    });
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => { initAllOnStartup(); initShkVersionWatcher(); });
+  else { initAllOnStartup(); initShkVersionWatcher(); }
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }

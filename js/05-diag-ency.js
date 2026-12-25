@@ -1326,6 +1326,7 @@
   function executeDiagGoto(idx) {
     if (window._diagGotoActions && window._diagGotoActions[idx]) {
       window._diagGotoActions[idx]();
+      setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, 60);
     }
   }
 

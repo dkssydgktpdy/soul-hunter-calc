@@ -2950,6 +2950,41 @@
     window._scEquippedGemIds = new Set();
     if (gemAssignments) gemAssignments.forEach(list => list.forEach(g => window._scEquippedGemIds.add(g.id)));
     renderSoulGemInventoryList();
+
+    // 보유 보석 포인트 부족 코어 안내 배너 (코어 등급은 내리지 않고 부족분만 표시)
+    let gemDeficitBanner = document.getElementById('sc_gem_mode_banner');
+    if (!gemDeficitBanner) {
+      const anchor = document.getElementById('sc_diff_summary_bar');
+      if (anchor && anchor.parentNode) {
+        gemDeficitBanner = document.createElement('div');
+        gemDeficitBanner.id = 'sc_gem_mode_banner';
+        anchor.parentNode.insertBefore(gemDeficitBanner, anchor);
+      }
+    }
+    if (gemDeficitBanner) {
+      const deficits = [];
+      if (gemAssignments && bestCombo.length) {
+        bestCombo.forEach((inst, i) => {
+          const maxP = CORE_TIER_META[inst.tier].maxP;
+          const pSum = (gemAssignments[i] || []).reduce((a, g) => a + g.pt, 0);
+          if (pSum < maxP) {
+            deficits.push(`[${CORE_TIER_META[inst.tier].kr}] ${inst.core.name} (${pSum}/${maxP}P · -${maxP - pSum}P)`);
+          }
+        });
+      }
+      if (deficits.length > 0) {
+        gemDeficitBanner.style.display = 'flex';
+        gemDeficitBanner.className = 'sc-gem-mode-banner is-future';
+        gemDeficitBanner.innerHTML = `
+          <div style="flex:1; min-width:200px; line-height:1.55;">
+            <strong style="color:#fde047; font-size:13px;">보석 포인트 부족 코어 감지 (${deficits.length}개) — 고포인트 보석 파밍 필요</strong><br>
+            <span style="font-size:11.5px; color:#e2e8f0;">부족 목록: <strong style="color:#fda4af;">${deficits.join(' · ')}</strong></span>
+          </div>
+          <button type="button" class="sc-gem-mode-btn" onclick="openScGemModal()">보유 보석 관리 ➔</button>`;
+      } else {
+        gemDeficitBanner.style.display = 'none';
+      }
+    }
     const tierKrMap = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
 
     // 소울커넥트 추천 변경 감지 (코어 변경 + 보석 재배분)
@@ -3160,6 +3195,7 @@
     };
     if (typeof mcardCondState !== 'undefined' && bestCombo.length > 0) {
       mcardCondState.hcrit = bestCombo.some(x => x.core.id === 'c5_hcrit_rate') && bestCombo.some(x => x.core.id === 'c6_hcrit_dmg');
+      if (typeof applyMcardCondToDom === 'function') applyMcardCondToDom();
       if (typeof calculateBestMcardLoadout === 'function') calculateBestMcardLoadout();
     }
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
