@@ -2018,9 +2018,7 @@ function renderPostDetailView(area) {
                   ${canDeleteTarget(r.uid, r.role) ? `<button type="button" class="fb-chat-del" onclick="deleteCommunityComment('${board}','${esc(post.id)}','${esc(r.id)}')">삭제</button>` : ""}
                 </div>
               </div>
-              <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${esc(c.id)}','${esc(r.nickname || '')}','${esc(r.uid || '')}')">
-                ${r.replyToNick ? `<span class="comm-reply-to-tag">@${esc(r.replyToNick)}</span> ` : ""}${esc(r.text)}
-              </div>
+              <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${esc(c.id)}','${esc(r.nickname || '')}','${esc(r.uid || '')}')">${r.replyToNick ? `<span class="comm-reply-to-tag">@${esc(r.replyToNick)}</span> ` : ""}${esc(r.text)}</div>
             </div>`).join("")}
         </div>` : "";
 
@@ -2545,25 +2543,37 @@ function buildGuildBannerCardHtml(b, isSuper) {
   } else if (isSuper) {
     recruitBarHtml = `
       <div class="guild-recruit-bar is-unset">
-        <span style="font-size:11.5px; color:#94a3b8;">모집 인원 미설정 (일반 유저에게 미표시)</span>
-        <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">+ 모집 인원 설정</button>
+        <span style="font-size:11px; color:#94a3b8;">모집 인원 미설정</span>
+        <button type="button" class="comm-mini-act" onclick="promptGuildBannerTarget('${esc(b.id)}')">+ 인원 설정</button>
       </div>`;
   }
+
+  const hasRightCol = Boolean(linkOk || recruitBarHtml);
+  const stageCls = [
+    "guild-banner-stage",
+    b.imageUrl ? "has-img" : "no-img",
+    hasRightCol ? "has-right" : "no-right"
+  ].join(" ");
 
   return `
     <div class="guild-banner-card ${b.hidden ? 'is-hidden' : ''}">
       ${adminBtns}
-      ${b.imageUrl ? `<div class="guild-banner-img-wrap"><img src="${esc(b.imageUrl)}" alt="${esc(b.guildName)} 모집 배너" loading="lazy"></div>` : ""}
-      <div class="guild-banner-body">
-        <div class="guild-banner-head">
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+      <div class="${stageCls}">
+        <div class="guild-banner-col-left">
+          <div class="guild-banner-title-row">
             <strong class="guild-banner-name">${esc(b.guildName)}</strong>
             ${b.server ? `<span class="comm-cat-pill">${esc(b.server)}</span>` : ""}
           </div>
-          ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="#3c1e1e" style="flex-shrink:0;"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.73l-.95 3.49c-.08.28.24.51.49.35l4.16-2.76c.55.08 1.11.12 1.68.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg><span>카톡 가입 문의 ➔</span></a>` : ""}
+          ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
         </div>
-        ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
-        ${recruitBarHtml}
+
+        ${b.imageUrl ? `<div class="guild-banner-img-wrap"><img src="${esc(b.imageUrl)}" alt="${esc(b.guildName)} 모집 배너" loading="lazy"></div>` : ""}
+
+        ${hasRightCol ? `
+          <div class="guild-banner-col-right">
+            ${linkOk ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link"><svg width="15" height="15" viewBox="0 0 24 24" fill="#3c1e1e" style="flex-shrink:0;"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.73l-.95 3.49c-.08.28.24.51.49.35l4.16-2.76c.55.08 1.11.12 1.68.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg><span>카톡 가입 문의 ➔</span></a>` : ""}
+            ${recruitBarHtml}
+          </div>` : ""}
       </div>
     </div>`;
 }
