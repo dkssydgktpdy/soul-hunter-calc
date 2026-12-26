@@ -508,6 +508,7 @@ function bootLiveChat() {
 
   window.deleteShkLiveChat = async function(msgId) {
     if (!msgId) return;
+    if (!confirm("이 채팅 메시지를 삭제하시겠습니까?")) return;
     try { await remove(ref(rtdb, `live_chat/${cState.chatDateKey}/${msgId}`)); }
     catch (e) { if (typeof window.showGlobalCopyToast === "function") window.showGlobalCopyToast("삭제 실패", "삭제 권한이 없습니다."); }
   };

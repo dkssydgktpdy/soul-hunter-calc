@@ -687,7 +687,15 @@
       const bBtn = document.getElementById(`banner_slot_btn_${n}`);
       if (bBtn) { bBtn.classList.toggle('active', n === cur); bBtn.innerText = `${n}. ${name}`; }
       const mBtn = document.getElementById(`modal_slot_btn_${n}`);
-      if (mBtn) { mBtn.classList.toggle('active', n === cur); mBtn.innerHTML = `<span style="color:#fde047;">#${n}</span> ${name}`; }
+      if (mBtn) {
+        mBtn.classList.toggle('active', n === cur);
+        mBtn.textContent = '';
+        const tag = document.createElement('span');
+        tag.style.color = '#fde047';
+        tag.textContent = `#${n} `;
+        mBtn.appendChild(tag);
+        mBtn.appendChild(document.createTextNode(String(name).slice(0, 12)));
+      }
     });
     const activeBadge = document.getElementById('modal_active_slot_label');
     if (activeBadge) activeBadge.innerText = `현재 선택: #${cur} ${window.shkSlotMeta.names[cur]}`;
@@ -1978,7 +1986,17 @@
       el.id = 'global_copy_toast';
       document.body.appendChild(el);
     }
-    el.innerHTML = `<div style="font-size:14px; font-weight:900; color:#6ee7b7;">${title}</div>${subText ? `<div style="font-size:11.5px; color:#cbd5e1; margin-top:3px;">${subText}</div>` : ''}`;
+    el.textContent = '';
+    const titleDiv = document.createElement('div');
+    titleDiv.style.cssText = 'font-size:14px; font-weight:900; color:#6ee7b7;';
+    titleDiv.textContent = String(title || '');
+    el.appendChild(titleDiv);
+    if (subText) {
+      const subDiv = document.createElement('div');
+      subDiv.style.cssText = 'font-size:11.5px; color:#cbd5e1; margin-top:3px;';
+      subDiv.textContent = String(subText);
+      el.appendChild(subDiv);
+    }
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');

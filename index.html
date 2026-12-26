@@ -65,7 +65,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="소헌키 툴">
 
-  <link rel="stylesheet" href="css/main.css?v=16.0.4">
+  <script>
+    (function () {
+      var v = "";
+      try { v = localStorage.getItem("shk_app_version") || ""; } catch (e) {}
+      if (!v) {
+        try { v = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+      }
+      v = String(v || Date.now()).replace(/[^0-9A-Za-z._-]/g, "");
+      window.__SHK_ASSET_VER = v;
+      document.write('<link rel="stylesheet" href="css/main.css?v=' + v + '">');
+    })();
+  </script>
 </head>
 
 
@@ -4627,16 +4638,27 @@
     </div>
   </footer>
 
-<script src="js/01-core-storage.js?v=15.3.0"></script>
-<script src="js/02-calcs.js?v=15.3.0"></script>
-<script src="js/03-gear-helpers.js?v=15.3.0"></script>
-<script src="js/04-guides-traits.js?v=15.3.0"></script>
-<script src="js/05-diag-ency.js?v=15.3.0"></script>
-<script src="js/06-deck-mcard-book.js?v=15.3.0"></script>
-<script src="js/08-rune-magicstone.js?v=15.4.0"></script>
-<script src="js/07-scanner-boot.js?v=15.4.0"></script>
-<script type="module" src="js/09-firebase-sync.js?v=15.4.0"></script>
-  <script type="module" src="js/10-live-chat.js?v=15.4.0"></script>
+<script>
+  (function () {
+    var v = encodeURIComponent(window.__SHK_ASSET_VER || String(Date.now()));
+    var scripts = [
+      { src: "js/01-core-storage.js" },
+      { src: "js/02-calcs.js" },
+      { src: "js/03-gear-helpers.js" },
+      { src: "js/04-guides-traits.js" },
+      { src: "js/05-diag-ency.js" },
+      { src: "js/06-deck-mcard-book.js" },
+      { src: "js/07-scanner-boot.js" },
+      { src: "js/08-rune-magicstone.js" },
+      { src: "js/09-firebase-sync.js", mod: true },
+      { src: "js/10-live-chat.js", mod: true }
+    ];
+    for (var i = 0; i < scripts.length; i++) {
+      var s = scripts[i];
+      document.write('<script' + (s.mod ? ' type="module"' : '') + ' src="' + s.src + '?v=' + v + '"><\/script>');
+    }
+  })();
+</script>
 </body>
 </html>
 

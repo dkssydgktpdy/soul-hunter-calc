@@ -91,12 +91,25 @@ const state = {
   notifUnsub: null, notifications: [], notifUnread: 0, notifOpen: false,
   viewedPosts: new Set(),
 
-  // 커뮤니티 게시판 상태 (상단 슬림 길드 배너 상시 배치 + 하단 자유·질문 / 유저 공략 2탭)
-  commTab: "free", commLoaded: { free: false, guide: false, guild: false },
-  posts: { free: [], guide: [] }, lastDoc: { free: null, guide: null }, hasMore: { free: false, guide: false },
+  // 커뮤니티 게시판 상태 (상단 슬림 길드 배너 + 하단 길드 구인·구직 / 자유·질문(기본) / 유저 공략 3탭)
+  commTab: "free", commLoaded: { recruit: false, free: false, guide: false, guild: false },
+  commInFlight: { recruit: null, free: null, guide: null, guild: null },
+  commBooted: false, commBootPromise: null,
+  posts: { recruit: [], free: [], guide: [] }, lastDoc: { recruit: null, free: null, guide: null }, hasMore: { recruit: false, free: false, guide: false },
   openPost: null, replyTarget: null, banners: [], editingBannerId: null,
   bannerSlideIdx: 0, bannerViewMode: "carousel", bannerAutoPlay: true, bannerHoverPaused: false, bannerTimer: null, bannerAdminOpen: false
 };
+
+let _resolveAuthInit = null;
+let _authInitResolved = false;
+const authInitPromise = new Promise(resolve => {
+  _resolveAuthInit = () => {
+    if (_authInitResolved) return;
+    _authInitResolved = true;
+    resolve();
+  };
+});
+setTimeout(() => { if (_resolveAuthInit) _resolveAuthInit(); }, 2000);
 
 window.shkAuthState = {
   get user() { return state.user; },
@@ -119,6 +132,7 @@ function isEmailVerifiedNow() {
 window.shkIsEmailVerified = isEmailVerifiedNow;
 
 function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m])); }
+function escJs(s) { return esc(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\r?\n/g, " ")); }
 function isInAppBrowser() { return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(navigator.userAgent || ""); }
 function fmtClock(ts) { const d = ts ? new Date(ts) : new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
 function fmtDateShort(ts) {
@@ -204,27 +218,34 @@ async function loadCustomForbiddenWords() {
 }
 
 // ==================== B. IP 해시 조회 · IP 밴 체크 · IP당 2계정 제한 ====================
+let _ipHashPromise = null;
 async function getClientIpHash() {
   if (state.clientIpHash) return state.clientIpHash;
-  const endpoints = [
-    "https://api.ipify.org?format=json",
-    "https://api64.ipify.org?format=json",
-    "https://api.seeip.org/jsonip"
-  ];
-  for (const url of endpoints) {
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3500);
-      const res = await fetch(url, { signal: ctrl.signal });
-      clearTimeout(t);
-      const json = await res.json();
-      if (json && json.ip) {
-        state.clientIpHash = await sha256Hex(`shk_ip_v1:${String(json.ip).trim()}`);
-        return state.clientIpHash;
-      }
-    } catch (e) {}
-  }
-  return "";
+  if (_ipHashPromise) return _ipHashPromise;
+  _ipHashPromise = (async () => {
+    const endpoints = [
+      "https://api.ipify.org?format=json",
+      "https://api64.ipify.org?format=json",
+      "https://api.seeip.org/jsonip"
+    ];
+    for (const url of endpoints) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        const json = await res.json();
+        if (json && json.ip) {
+          state.clientIpHash = await sha256Hex(`shk_ip_v1:${String(json.ip).trim()}`);
+          return state.clientIpHash;
+        }
+      } catch (e) {}
+    }
+    return "";
+  })();
+  const res = await _ipHashPromise;
+  _ipHashPromise = null;
+  return res;
 }
 
 async function checkClientIpBan() {
@@ -1300,8 +1321,8 @@ window.shkRenderModActionBtns = function(targetUid, targetNick, targetRole = "us
   if (targetRole === "superadmin") return "";
   if (state.role === "subadmin" && targetRole === "subadmin") return "";
 
-  const safeUid = esc(targetUid);
-  const safeNick = esc(targetNick || "유저");
+  const safeUid = escJs(targetUid);
+  const safeNick = escJs(targetNick || "유저");
   let html = `<button type="button" class="fb-mod-ban-btn" onclick="event.stopPropagation(); shkBanUserAccount('${safeUid}','${safeNick}',false)">계정 밴</button>`;
   if (state.role === "superadmin") {
     html += `<button type="button" class="fb-mod-ipban-btn" onclick="event.stopPropagation(); shkBanUserAccount('${safeUid}','${safeNick}',true)">IP+계정 밴</button>`;
@@ -1547,7 +1568,7 @@ async function renderAdminModTab() {
           <button type="button" class="fb-secondary-btn" onclick="addCustomForbiddenWord()">추가</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:5px;">
-          ${(state.customBannedWords || []).map(w => `<span class="comm-cat-pill" style="display:inline-flex; align-items:center; gap:4px;">${esc(w)}<button type="button" onclick="removeCustomForbiddenWord('${esc(w)}')" style="background:none;border:none;color:#fda4af;cursor:pointer;font-weight:900;">✕</button></span>`).join("") || `<span style="font-size:11px; color:#64748b;">추가 등록된 커스텀 금지어 없음</span>`}
+          ${(state.customBannedWords || []).map(w => `<span class="comm-cat-pill" style="display:inline-flex; align-items:center; gap:4px;">${esc(w)}<button type="button" onclick="removeCustomForbiddenWord('${escJs(w)}')" style="background:none;border:none;color:#fda4af;cursor:pointer;font-weight:900;">✕</button></span>`).join("") || `<span style="font-size:11px; color:#64748b;">추가 등록된 커스텀 금지어 없음</span>`}
         </div>
       </div>
     </div>`;
@@ -1565,7 +1586,7 @@ async function renderAdminModTab() {
               <strong>${esc(b.nickname || "유저")} ${b.withIpBan ? '<span style="color:#fda4af; font-size:10px;">[IP포함]</span>' : ''}</strong>
               <span style="font-size:10.5px; color:#94a3b8;">${esc(b.reason || "")} · ${esc(fmtDateShort(b.clientTs))}</span>
             </div>
-            <button type="button" class="comm-mini-act" onclick="shkUnbanAccount('${esc(b.uid)}','${esc(b.nickname || '')}')">밴 해제</button>
+            <button type="button" class="comm-mini-act" onclick="shkUnbanAccount('${escJs(b.uid)}','${escJs(b.nickname || '')}')">밴 해제</button>
           </div>`).join("");
     }
   } catch (e) {}
@@ -1584,7 +1605,7 @@ async function renderAdminModTab() {
                 <strong>${esc(b.nickname || "유저")} <code class="fb-role-uid">(${esc(b.ipHash.slice(0, 12))}...)</code></strong>
                 <span style="font-size:10.5px; color:#94a3b8;">${esc(b.reason || "")} · ${esc(fmtDateShort(b.clientTs))}</span>
               </div>
-              <button type="button" class="comm-mini-act" onclick="shkUnbanIp('${esc(b.ipHash)}','${esc(b.nickname || '')}')">IP 해제</button>
+              <button type="button" class="comm-mini-act" onclick="shkUnbanIp('${escJs(b.ipHash)}','${escJs(b.nickname || '')}')">IP 해제</button>
             </div>`).join("");
       }
     } catch (e) {}
@@ -1654,7 +1675,7 @@ async function refreshCurrentSubAdminsList() {
             <div style="display:flex; align-items:center; gap:6px;">${window.getShkRoleBadgeHtml("subadmin", true)}<strong>${esc(it.nickname || "부관리자")}</strong></div>
             <code class="fb-role-uid">${esc(it.uid)}</code>
           </div>
-          <button type="button" class="fb-danger-mini-btn" onclick="revokeSubAdminRole('${esc(it.uid)}','${esc(it.nickname || '')}')">권한 해제</button>
+          <button type="button" class="fb-danger-mini-btn" onclick="revokeSubAdminRole('${escJs(it.uid)}','${escJs(it.nickname || '')}')">권한 해제</button>
         </div>`).join("");
   } catch (e) { wrap.innerHTML = `<div class="fb-empty-hint">목록을 불러오지 못했습니다.</div>`; }
 }
@@ -1683,8 +1704,8 @@ window.searchUserForSubAdmin = async function() {
       const isMeSuper = u.uid === state.uid && state.role === "superadmin";
       const isAlreadySub = state.adminRolesList.some(r => r.uid === u.uid);
       const btnHtml = isMeSuper ? `<span class="shk-role-badge is-super is-compact">총괄</span>`
-        : (isAlreadySub ? `<button type="button" class="fb-danger-mini-btn" onclick="revokeSubAdminRole('${esc(u.uid)}','${esc(u.nickname || '')}')">해제</button>`
-        : `<button type="button" class="fb-primary-mini-btn" onclick="grantSubAdminRole('${esc(u.uid)}','${esc(u.nickname || '')}')">부관리자 임명</button>`);
+        : (isAlreadySub ? `<button type="button" class="fb-danger-mini-btn" onclick="revokeSubAdminRole('${escJs(u.uid)}','${escJs(u.nickname || '')}')">해제</button>`
+        : `<button type="button" class="fb-primary-mini-btn" onclick="grantSubAdminRole('${escJs(u.uid)}','${escJs(u.nickname || '')}')">부관리자 임명</button>`);
       return `<div class="fb-role-row"><div class="fb-role-info"><strong>${esc(u.nickname || "사용자")}</strong><code class="fb-role-uid">${esc(u.uid)}</code></div>${btnHtml}</div>`;
     }).join("");
   } catch (e) { wrap.innerHTML = `<div class="fb-empty-hint">검색 오류</div>`; }
@@ -1711,28 +1732,137 @@ window.revokeSubAdminRole = async function(targetUid, targetNick) {
   } catch (e) { toast("권한 해제 실패"); }
 };
 
-// ==================== 7. 상단 1번 탭 [게시판] (상단 슬림 길드 배너 + 하단 자유·질문 / 유저 공략) ====================
+// ==================== 7. 상단 1번 탭 [게시판] (상단 슬림 길드 배너 + 하단 길드 구인·구직 / 자유·질문 / 유저 공략) ====================
+function normalizeBoardTab(tab) {
+  if (tab === "recruit" || tab === "guide") return tab;
+  return "free";
+}
+function getBoardColName(boardKey) {
+  if (boardKey === "guide") return "board_guide";
+  if (boardKey === "recruit") return "board_recruit";
+  return "board_free";
+}
+
+function bootCommunityOnce() {
+  if (state.commBootPromise) return state.commBootPromise;
+  const tab = normalizeBoardTab(state.commTab);
+
+  state.commBootPromise = (async () => {
+    try {
+      // 1) 인증·권한 확인 + IP 밴 체크 + 기본 게시판 글 선로딩을 백그라운드 병렬 처리 (중간 깜빡임 없음)
+      const postsPrefetch = loadBoardPosts(tab, false, false, true);
+      await Promise.all([authInitPromise, checkClientIpBan()]);
+
+      if (window.shkIsCommunityBlocked()) {
+        state.commBooted = true;
+        renderCommunityShell();
+        return;
+      }
+
+      // 2) 권한 확정 후 길드 배너와 게시글 로딩 완료까지 대기
+      await Promise.all([
+        loadGuildBanners(false, true),
+        postsPrefetch
+      ]);
+
+      // 3) 모든 데이터 준비 완료 후 단 1회 일괄 표시
+      state.commBooted = true;
+      renderCommunityShell();
+    } finally {
+      state.commBootPromise = null;
+    }
+  })();
+
+  return state.commBootPromise;
+}
+
 window.openCommunityHub = async function(subTab = null) {
   if (window._shkSkipNextHubOpen) return;
-  if (subTab === "free" || subTab === "guide") state.commTab = subTab;
-  else if (state.commTab !== "guide") state.commTab = "free";
+  const targetTab = subTab ? normalizeBoardTab(subTab) : normalizeBoardTab(state.commTab);
+
+  // 최초 로딩 중 중복 호출은 기존 부팅 작업에 합류 (다중 새로고침 차단)
+  if (!state.commBooted) {
+    state.commTab = targetTab;
+    return bootCommunityOnce();
+  }
+
+  const tabChanged = (state.commTab !== targetTab);
+  const wasViewingPost = Boolean(state.openPost);
+  state.commTab = targetTab;
   state.openPost = null;
   state.replyTarget = null;
-  await checkClientIpBan();
-  renderCommunityShell();
-  if (window.shkIsCommunityBlocked()) return;
-  loadGuildBanners(false);
-  loadBoardPosts(state.commTab, false);
+
+  if (window.shkIsCommunityBlocked()) {
+    renderCommunityShell();
+    return;
+  }
+
+  const hasShell = Boolean(document.getElementById("comm_content_area") && document.getElementById("comm_guild_banner_slot"));
+  if (!hasShell) {
+    renderCommunityShell();
+  } else if (tabChanged || wasViewingPost) {
+    renderCommunityBoardShellOnly();
+  }
+
+  if (!state.commLoaded.guild) {
+    await loadGuildBanners(false, true);
+    renderGuildBannerArea();
+  }
+  if (!state.commLoaded[targetTab]) {
+    loadBoardPosts(targetTab, false);
+  }
 };
 
 window.switchCommunitySubTab = function(subTab) {
-  state.commTab = (subTab === "guide") ? "guide" : "free";
+  const nextTab = normalizeBoardTab(subTab);
+  if (state.commTab === nextTab && !state.openPost) return;
+  state.commTab = nextTab;
   state.openPost = null;
   state.replyTarget = null;
-  renderCommunityShell();
-  if (window.shkIsCommunityBlocked()) return;
+  if (window.shkIsCommunityBlocked()) {
+    renderCommunityShell();
+    return;
+  }
+  if (document.getElementById("comm_board_main_card")) {
+    renderCommunityBoardShellOnly();
+  } else {
+    renderCommunityShell();
+  }
   loadBoardPosts(state.commTab, false);
 };
+
+function buildCommunityBoardCardInnerHtml(t) {
+  const subLabel = t === "guide"
+    ? "유저 공략 · 팁 공유 게시판 (최대 5,000자)"
+    : (t === "recruit"
+      ? "유저 길드원 모집 · 길드 구함 홍보 게시판 (최대 1,500자)"
+      : "자유로운 소통 · 세팅 질문 게시판 (최대 1,500자)");
+  const rightBtn = `
+    ${isAdminNow() ? `<button type="button" class="comm-write-btn is-gold" onclick="openCommunityWriteModal('${t}', true)">+ 공지 쓰기</button>` : ""}
+    <button type="button" class="comm-write-btn" onclick="openCommunityWriteModal('${t}', false)">글쓰기</button>`;
+
+  return `
+    <div class="comm-radio-switch is-3tabs" role="tablist">
+      <button type="button" class="comm-radio-btn ${t === 'recruit' ? 'active' : ''}" onclick="switchCommunitySubTab('recruit')">길드 구인 · 구직</button>
+      <button type="button" class="comm-radio-btn ${t === 'free' ? 'active' : ''}" onclick="switchCommunitySubTab('free')">자유 · 질문 게시판</button>
+      <button type="button" class="comm-radio-btn ${t === 'guide' ? 'active' : ''}" onclick="switchCommunitySubTab('guide')">유저 공략 게시판</button>
+    </div>
+    <div class="comm-action-bar">
+      <div class="comm-sub-desc">${subLabel} · 읽기는 누구나 가능, 글·댓글은 로그인 후 작성</div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+        <button type="button" class="comm-refresh-btn" onclick="refreshCurrentCommunityTab()">새로고침</button>
+        ${rightBtn}
+      </div>
+    </div>
+    <div id="comm_content_area"></div>`;
+}
+
+function renderCommunityBoardShellOnly() {
+  const card = document.getElementById("comm_board_main_card");
+  if (!card) { renderCommunityShell(); return; }
+  card.innerHTML = buildCommunityBoardCardInnerHtml(normalizeBoardTab(state.commTab));
+  renderCommunityContentArea();
+}
 
 function renderCommunityShell() {
   const root = document.getElementById("mode_community_container");
@@ -1752,31 +1882,10 @@ function renderCommunityShell() {
     return;
   }
 
-  const t = state.commTab === "guide" ? "guide" : "free";
-  const subLabel = t === "guide"
-    ? "유저 공략 · 팁 공유 게시판 (최대 5,000자)"
-    : "자유로운 소통 · 세팅 질문 게시판 (최대 1,500자)";
-  const rightBtn = `
-    ${isAdminNow() ? `<button type="button" class="comm-write-btn is-gold" onclick="openCommunityWriteModal('${t}', true)">+ 공지 쓰기</button>` : ""}
-    <button type="button" class="comm-write-btn" onclick="openCommunityWriteModal('${t}', false)">글쓰기</button>`;
-
+  const t = normalizeBoardTab(state.commTab);
   root.innerHTML = `
     <div id="comm_guild_banner_slot" class="comm-guild-top-slot"></div>
-
-    <div class="card comm-main-card">
-      <div class="comm-radio-switch" role="tablist">
-        <button type="button" class="comm-radio-btn ${t === 'free' ? 'active' : ''}" onclick="switchCommunitySubTab('free')">자유 · 질문 게시판</button>
-        <button type="button" class="comm-radio-btn ${t === 'guide' ? 'active' : ''}" onclick="switchCommunitySubTab('guide')">유저 공략 게시판</button>
-      </div>
-      <div class="comm-action-bar">
-        <div class="comm-sub-desc">${subLabel} · 읽기는 누구나 가능, 글·댓글은 로그인 후 작성</div>
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
-          <button type="button" class="comm-refresh-btn" onclick="refreshCurrentCommunityTab()">새로고침</button>
-          ${rightBtn}
-        </div>
-      </div>
-      <div id="comm_content_area"></div>
-    </div>`;
+    <div id="comm_board_main_card" class="card comm-main-card">${buildCommunityBoardCardInnerHtml(t)}</div>`;
 
   renderGuildBannerArea();
   renderCommunityContentArea();
@@ -1785,7 +1894,7 @@ function renderCommunityShell() {
 window.refreshCurrentCommunityTab = function() {
   state.openPost = null;
   state.replyTarget = null;
-  loadBoardPosts(state.commTab === "guide" ? "guide" : "free", true);
+  loadBoardPosts(normalizeBoardTab(state.commTab), true);
 };
 
 function renderGuildBannerArea() {
@@ -1798,40 +1907,54 @@ function renderCommunityContentArea() {
   const area = document.getElementById("comm_content_area");
   if (!area) return;
   if (state.openPost) { renderPostDetailView(area); return; }
-  renderBoardPostListView(area, state.commTab === "guide" ? "guide" : "free");
+  renderBoardPostListView(area, normalizeBoardTab(state.commTab));
 }
 
-async function loadBoardPosts(boardKey, force = false, loadMore = false) {
-  if (!force && !loadMore && state.commLoaded[boardKey]) { renderCommunityContentArea(); return; }
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
-  const area = document.getElementById("comm_content_area");
-  if (!loadMore && area) area.innerHTML = `<div class="comm-loading">게시글을 불러오는 중...</div>`;
-  try {
-    const constraints = [orderBy("createdAt", "desc"), limit(PAGE_SIZE)];
-    if (loadMore && state.lastDoc[boardKey]) constraints.push(startAfter(state.lastDoc[boardKey]));
-    const [snap, pinnedSnap] = await Promise.all([
-      getDocs(query(collection(db, colName), ...constraints)),
-      !loadMore ? getDocs(query(collection(db, colName), where("pinned", "==", true))) : Promise.resolve(null)
-    ]);
-    const fetched = [];
-    snap.forEach(d => fetched.push({ id: d.id, ...d.data() }));
-    state.lastDoc[boardKey] = snap.docs[snap.docs.length - 1] || state.lastDoc[boardKey];
-    state.hasMore[boardKey] = snap.docs.length === PAGE_SIZE;
-
-    if (loadMore) {
-      const ids = new Set(state.posts[boardKey].map(x => x.id));
-      fetched.forEach(x => { if (!ids.has(x.id)) state.posts[boardKey].push(x); });
-    } else {
-      const merged = [], seen = new Set();
-      if (pinnedSnap) pinnedSnap.forEach(d => { seen.add(d.id); merged.push({ id: d.id, ...d.data() }); });
-      fetched.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); merged.push(x); } });
-      state.posts[boardKey] = merged;
-    }
-    state.commLoaded[boardKey] = true;
-    renderCommunityContentArea();
-  } catch (err) {
-    if (area) area.innerHTML = `<div class="comm-empty">게시글을 불러오지 못했습니다.</div>`;
+async function loadBoardPosts(boardKey, force = false, loadMore = false, silent = false) {
+  if (!force && !loadMore && state.commLoaded[boardKey]) {
+    if (!silent) renderCommunityContentArea();
+    return;
   }
+  if (!force && !loadMore && state.commInFlight[boardKey]) {
+    return state.commInFlight[boardKey];
+  }
+  const colName = getBoardColName(boardKey);
+  const area = !silent ? document.getElementById("comm_content_area") : null;
+  if (!loadMore && area) area.innerHTML = `<div class="comm-loading">게시글을 불러오는 중...</div>`;
+
+  const job = (async () => {
+    try {
+      const constraints = [orderBy("createdAt", "desc"), limit(PAGE_SIZE)];
+      if (loadMore && state.lastDoc[boardKey]) constraints.push(startAfter(state.lastDoc[boardKey]));
+      const [snap, pinnedSnap] = await Promise.all([
+        getDocs(query(collection(db, colName), ...constraints)),
+        !loadMore ? getDocs(query(collection(db, colName), where("pinned", "==", true))) : Promise.resolve(null)
+      ]);
+      const fetched = [];
+      snap.forEach(d => fetched.push({ id: d.id, ...d.data() }));
+      state.lastDoc[boardKey] = snap.docs[snap.docs.length - 1] || state.lastDoc[boardKey];
+      state.hasMore[boardKey] = snap.docs.length === PAGE_SIZE;
+
+      if (loadMore) {
+        const ids = new Set(state.posts[boardKey].map(x => x.id));
+        fetched.forEach(x => { if (!ids.has(x.id)) state.posts[boardKey].push(x); });
+      } else {
+        const merged = [], seen = new Set();
+        if (pinnedSnap) pinnedSnap.forEach(d => { seen.add(d.id); merged.push({ id: d.id, ...d.data() }); });
+        fetched.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); merged.push(x); } });
+        state.posts[boardKey] = merged;
+      }
+      state.commLoaded[boardKey] = true;
+      if (!silent) renderCommunityContentArea();
+    } catch (err) {
+      if (!silent && area) area.innerHTML = `<div class="comm-empty">게시글을 불러오지 못했습니다.</div>`;
+    } finally {
+      state.commInFlight[boardKey] = null;
+    }
+  })();
+
+  if (!loadMore) state.commInFlight[boardKey] = job;
+  return job;
 }
 window.loadMoreBoardPosts = (k) => loadBoardPosts(k, true, true);
 
@@ -1877,7 +2000,7 @@ async function recordPostViewOnce(boardKey, postId, postObj) {
     viewerKey = `ip_${ipHash}`;
   }
 
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   try {
     const vRef = doc(db, colName, postId, "views", viewerKey);
     const vSnap = await getDoc(vRef);
@@ -1891,7 +2014,7 @@ async function recordPostViewOnce(boardKey, postId, postObj) {
 }
 
 window.openCommunityPostDetail = async function(boardKey, postId) {
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   let post = (state.posts[boardKey] || []).find(x => x.id === postId);
   if (!post) {
     try {
@@ -1917,7 +2040,7 @@ window.openCommunityPostDetail = async function(boardKey, postId) {
 window.closeCommunityPostDetail = function() {
   state.openPost = null;
   state.replyTarget = null;
-  const t = state.commTab === "guide" ? "guide" : "free";
+  const t = normalizeBoardTab(state.commTab);
   if (!state.commLoaded[t]) loadBoardPosts(t, false);
   else renderCommunityContentArea();
 };
@@ -1994,12 +2117,12 @@ function renderPostDetailView(area) {
               <span class="comm-cmt-time">${esc(fmtDateFull(c.clientTs))}</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="comm-reply-btn ${isReplyingHere ? 'is-active' : ''}" onclick="openCommentReplyForm('${esc(c.id)}','${esc(c.nickname || '')}','${esc(c.uid || '')}')">답글</button>
+              <button type="button" class="comm-reply-btn ${isReplyingHere ? 'is-active' : ''}" onclick="openCommentReplyForm('${escJs(c.id)}','${escJs(c.nickname || '')}','${escJs(c.uid || '')}')">답글</button>
               ${window.shkRenderModActionBtns(c.uid, c.nickname, c.role)}
-              ${canDeleteTarget(c.uid, c.role) ? `<button type="button" class="fb-chat-del" onclick="deleteCommunityComment('${board}','${esc(post.id)}','${esc(c.id)}')">삭제</button>` : ""}
+              ${canDeleteTarget(c.uid, c.role) ? `<button type="button" class="fb-chat-del" onclick="deleteCommunityComment('${board}','${escJs(post.id)}','${escJs(c.id)}')">삭제</button>` : ""}
             </div>
           </div>
-          <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${esc(c.id)}','${esc(c.nickname || '')}','${esc(c.uid || '')}')" title="클릭하여 답글 달기">${esc(c.text)}</div>`;
+          <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${escJs(c.id)}','${escJs(c.nickname || '')}','${escJs(c.uid || '')}')" title="클릭하여 답글 달기">${esc(c.text)}</div>`;
 
       const repliesHtml = replies.length ? `
         <div class="comm-reply-list">
@@ -2013,12 +2136,12 @@ function renderPostDetailView(area) {
                   <span class="comm-cmt-time">${esc(fmtDateFull(r.clientTs))}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                  <button type="button" class="comm-reply-btn" onclick="openCommentReplyForm('${esc(c.id)}','${esc(r.nickname || '')}','${esc(r.uid || '')}')">답글</button>
+                  <button type="button" class="comm-reply-btn" onclick="openCommentReplyForm('${escJs(c.id)}','${escJs(r.nickname || '')}','${escJs(r.uid || '')}')">답글</button>
                   ${window.shkRenderModActionBtns(r.uid, r.nickname, r.role)}
-                  ${canDeleteTarget(r.uid, r.role) ? `<button type="button" class="fb-chat-del" onclick="deleteCommunityComment('${board}','${esc(post.id)}','${esc(r.id)}')">삭제</button>` : ""}
+                  ${canDeleteTarget(r.uid, r.role) ? `<button type="button" class="fb-chat-del" onclick="deleteCommunityComment('${board}','${escJs(post.id)}','${escJs(r.id)}')">삭제</button>` : ""}
                 </div>
               </div>
-              <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${esc(c.id)}','${esc(r.nickname || '')}','${esc(r.uid || '')}')">${r.replyToNick ? `<span class="comm-reply-to-tag">@${esc(r.replyToNick)}</span> ` : ""}${esc(r.text)}</div>
+              <div class="comm-cmt-text is-clickable" onclick="openCommentReplyForm('${escJs(c.id)}','${escJs(r.nickname || '')}','${escJs(r.uid || '')}')">${r.replyToNick ? `<span class="comm-reply-to-tag">@${esc(r.replyToNick)}</span> ` : ""}${esc(r.text)}</div>
             </div>`).join("")}
         </div>` : "";
 
@@ -2088,14 +2211,19 @@ window.openCommunityWriteModal = function(boardKey, forceNotice = false) {
   if (!state.nickSet) { openFbFirstNickModal(); return; }
   state.modalLocked = false;
   const ov = ensureFbModalShell();
-  const isGuide = boardKey === "guide", admin = isAdminNow(), maxBody = isGuide ? 5000 : 1500;
-  const baseTags = isGuide ? ["공략", "세팅", "팁", "실험/데이터"] : ["자유", "질문", "자랑", "건의"];
+  const isGuide = boardKey === "guide", isRecruit = boardKey === "recruit", admin = isAdminNow(), maxBody = isGuide ? 5000 : 1500;
+  const baseTags = isGuide
+    ? ["공략", "세팅", "팁", "실험/데이터"]
+    : (isRecruit ? ["길드원 모집", "길드 구함", "합병/문의"] : ["자유", "질문", "자랑", "건의"]);
   const tags = admin ? (forceNotice ? ["공지", ...baseTags] : [...baseTags, "공지"]) : baseTags;
+  const modalTitle = forceNotice && admin
+    ? "상단 공지글 작성"
+    : (isGuide ? "유저 공략 작성" : (isRecruit ? "길드 구인 · 구직 글쓰기" : "자유 · 질문 글쓰기"));
 
   ov.innerHTML = `
     <div class="fb-modal-card fb-admin-modal-card">
       <div class="fb-modal-head">
-        <span class="fb-modal-title">${forceNotice && admin ? "상단 공지글 작성" : (isGuide ? "유저 공략 작성" : "자유 · 질문 글쓰기")}</span>
+        <span class="fb-modal-title">${modalTitle}</span>
         <button type="button" class="fb-modal-close" onclick="closeFbModal()">✕</button>
       </div>
       <form onsubmit="event.preventDefault(); submitCommunityPost('${boardKey}');" class="fb-form-stack">
@@ -2177,7 +2305,7 @@ window.submitCommunityPost = async function(boardKey) {
   const btn = document.getElementById("comm_write_submit");
   if (btn) { btn.disabled = true; btn.innerText = "등록 중..."; }
   try {
-    const colName = isGuide ? "board_guide" : "board_free";
+    const colName = getBoardColName(boardKey);
     await addDoc(collection(db, colName), {
       uid: state.uid, nickname: state.nickname, guild: state.guild || "없음", role: state.role,
       tag, title, body, pinned, commentCount: 0, viewCount: 0, clientTs: now, createdAt: serverTimestamp()
@@ -2232,7 +2360,7 @@ window.submitCommunityComment = async function(boardKey, postId, parentId = null
 
   const btn = document.getElementById(isReply ? "comm_reply_btn" : "comm_cmt_btn");
   if (btn) btn.disabled = true;
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   const replyToNick = isReply ? String(state.replyTarget?.replyToNick || "").slice(0, 20) : "";
   const replyToUid = isReply ? String(state.replyTarget?.replyToUid || "") : "";
 
@@ -2316,7 +2444,7 @@ window.submitCommunityComment = async function(boardKey, postId, parentId = null
 
 window.deleteCommunityComment = async function(boardKey, postId, commentId) {
   if (!confirm("이 댓글을 삭제하시겠습니까?")) return;
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   try {
     await deleteDoc(doc(db, colName, postId, "comments", commentId));
     await updateDoc(doc(db, colName, postId), { commentCount: increment(-1) }).catch(() => {});
@@ -2331,7 +2459,7 @@ window.deleteCommunityComment = async function(boardKey, postId, commentId) {
 
 window.toggleCommunityPostPin = async function(boardKey, postId) {
   if (!isAdminNow() || !state.openPost) return;
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   const nextPin = !state.openPost.post.pinned;
   try {
     await updateDoc(doc(db, colName, postId), { pinned: nextPin });
@@ -2343,7 +2471,7 @@ window.toggleCommunityPostPin = async function(boardKey, postId) {
 
 window.deleteCommunityPost = async function(boardKey, postId) {
   if (!confirm("이 게시글을 삭제하시겠습니까?")) return;
-  const colName = boardKey === "guide" ? "board_guide" : "board_free";
+  const colName = getBoardColName(boardKey);
   try {
     await deleteDoc(doc(db, colName, postId));
     state.posts[boardKey] = (state.posts[boardKey] || []).filter(p => p.id !== postId);
@@ -2388,7 +2516,7 @@ window.openGuildBannerApplyModal = function() {
       <div class="fb-profile-summary" style="margin-bottom:11px;">
         <div style="font-size:11.5px; line-height:1.6;">
           • <strong>권장 배너 규격:</strong> 가로형 <code>900 × 300px</code> ~ <code>1200 × 400px</code> (3:1 비율 · PNG/JPG)<br>
-          • <strong>제작 팁:</strong> 상세 가입 조건은 왼쪽 텍스트로 별도 표시되므로, 이미지에는 <strong>길드명·로고 등 큰 요소 위주</strong>로 넣어주시면 가장 선명합니다.<br>
+          • <strong>제작 팁:</strong> 상세 가입 조건은 오른쪽 텍스트로 별도 표시되므로, 이미지에는 <strong>길드명·로고 등 큰 요소 위주</strong>로 넣어주시면 가장 선명합니다.<br>
           • <strong>인원 변경·모집 마감:</strong> 단톡에 <strong>@겨울눈사람</strong> 태그로 말씀해 주시면 즉시 수정·가리기 처리됩니다.
         </div>
       </div>
@@ -2417,22 +2545,36 @@ function buildGuildAskMiniBtnHtml() {
     </button>`;
 }
 
-async function loadGuildBanners(force = false) {
-  if (!force && state.commLoaded.guild) { renderGuildBannerArea(); return; }
-  const area = document.getElementById("comm_guild_banner_slot");
-  if (area) area.innerHTML = `<div class="comm-loading" style="padding:14px;">길드 모집 배너를 불러오는 중...</div>`;
-  try {
-    const q = isAdminNow() ? collection(db, "guild_banners") : query(collection(db, "guild_banners"), where("hidden", "==", false));
-    const snap = await getDocs(q);
-    const items = [];
-    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-    items.sort((a, b) => (Number(a.order ?? 999) - Number(b.order ?? 999)) || ((b.clientTs || 0) - (a.clientTs || 0)));
-    state.banners = items;
-    state.commLoaded.guild = true;
-    renderGuildBannerArea();
-  } catch (err) {
-    if (area) area.innerHTML = `<div class="guild-car-toolbar">${buildGuildAskMiniBtnHtml()}</div>`;
+async function loadGuildBanners(force = false, silent = false) {
+  if (!force && state.commLoaded.guild) {
+    if (!silent) renderGuildBannerArea();
+    return;
   }
+  if (!force && state.commInFlight.guild) {
+    return state.commInFlight.guild;
+  }
+  const area = !silent ? document.getElementById("comm_guild_banner_slot") : null;
+  if (area) area.innerHTML = `<div class="comm-loading" style="padding:14px;">길드 모집 배너를 불러오는 중...</div>`;
+
+  const job = (async () => {
+    try {
+      const q = isAdminNow() ? collection(db, "guild_banners") : query(collection(db, "guild_banners"), where("hidden", "==", false));
+      const snap = await getDocs(q);
+      const items = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (Number(a.order ?? 999) - Number(b.order ?? 999)) || ((b.clientTs || 0) - (a.clientTs || 0)));
+      state.banners = items;
+      state.commLoaded.guild = true;
+      if (!silent) renderGuildBannerArea();
+    } catch (err) {
+      if (!silent && area) area.innerHTML = `<div class="guild-car-toolbar">${buildGuildAskMiniBtnHtml()}</div>`;
+    } finally {
+      state.commInFlight.guild = null;
+    }
+  })();
+
+  state.commInFlight.guild = job;
+  return job;
 }
 
 function stopGuildBannerAutoSlide() {
@@ -2539,7 +2681,7 @@ function buildGuildBannerCardHtml(b, isSuper) {
       <div style="display:flex; align-items:center; gap:5px;">
         <button type="button" class="comm-mini-act" onclick="toggleGuildBannerHidden('${esc(b.id)}', ${!b.hidden})">${b.hidden ? '보이기' : '가리기'}</button>
         <button type="button" class="comm-mini-act" onclick="openGuildBannerEditor('${esc(b.id)}')">수정</button>
-        <button type="button" class="fb-danger-mini-btn" onclick="deleteGuildBanner('${esc(b.id)}','${esc(b.guildName)}')">삭제</button>
+        <button type="button" class="fb-danger-mini-btn" onclick="deleteGuildBanner('${escJs(b.id)}','${escJs(b.guildName)}')">삭제</button>
       </div>
     </div>` : "";
 
@@ -2550,10 +2692,10 @@ function buildGuildBannerCardHtml(b, isSuper) {
   const progressHtml = recTar > 0 ? `
     <div class="guild-promo-prog">
       <div class="guild-promo-prog-txt">
-        <span>모집 현황</span>
-        <strong class="${isFull ? 'is-full' : ''}">${recCur} / ${recTar}명</strong>
+        <span class="guild-promo-prog-lbl">모집 현황</span>
+        <strong class="guild-promo-prog-val ${isFull ? 'is-full' : ''}">${recCur} / ${recTar}명 <span class="guild-promo-prog-pct">(${pct}%)</span></strong>
       </div>
-      <div class="guild-promo-track"><div class="guild-promo-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
+      <div class="guild-promo-track ${pct === 0 ? 'is-zero' : ''}"><div class="guild-promo-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
     </div>` : "";
 
   const applyBtnHtml = linkOk
@@ -2951,7 +3093,7 @@ window.openShkNotifTarget = async function(notifId, boardKey, postId) {
     updateDoc(doc(db, "user_notifications", state.uid, "items", notifId), { read: true }).catch(() => {});
   }
   window.toggleShkNotifDock(false);
-  const targetTab = boardKey === "guide" ? "guide" : "free";
+  const targetTab = normalizeBoardTab(boardKey);
   state.commTab = targetTab;
   window._shkSkipNextHubOpen = true;
   if (typeof window.switchMainMode === "function") window.switchMainMode("community");
@@ -3003,7 +3145,9 @@ function startNotifListener(uid) {
 }
 
 // ==================== 9. 인증 상태 리스너 & 초기 보안 검사 ====================
-async function proceedAuthenticatedUser(user, justSignedUpOverride = false) {
+let _authEventCount = 0;
+
+async function proceedAuthenticatedUser(user, justSignedUpOverride = false, isInitialAuth = false) {
   if (document.getElementById("fb_email_input")) closeFbModal(true);
 
   state.user = user;
@@ -3024,6 +3168,7 @@ async function proceedAuthenticatedUser(user, justSignedUpOverride = false) {
     if (isIpB || isUidB) {
       state.uidBannedSession = isUidB;
       state.uidBanReason = uidReason;
+      if (_resolveAuthInit) _resolveAuthInit();
       await signOut(auth);
       showBannedKickModal(isIpB ? "IP 차단 안내" : "계정 이용 정지 안내", isIpB ? state.ipBanReason : uidReason);
       return;
@@ -3033,6 +3178,7 @@ async function proceedAuthenticatedUser(user, justSignedUpOverride = false) {
     window._shkJustSignedUp = false;
     const ipLimitOk = await verifyAndRegisterIpAccountLimit(user, justSignedUp);
     if (!ipLimitOk) {
+      if (_resolveAuthInit) _resolveAuthInit();
       if (justSignedUp) { await deleteUser(user).catch(() => signOut(auth)); }
       else { await signOut(auth); }
       alert("동일 IP에서는 최대 2개의 계정까지만 생성할 수 있습니다.\n기존 계정으로 로그인해 주세요.");
@@ -3043,20 +3189,30 @@ async function proceedAuthenticatedUser(user, justSignedUpOverride = false) {
   state.uidBannedSession = false;
   state.uidBanReason = "";
 
+  // 권한·밴 확인 직후 초기 게시판 부팅 신호 해제 (클라우드 동기화보다 먼저 1회 표시)
+  const alreadyRenderedBeforeAuth = state.commBooted;
+  if (_resolveAuthInit) _resolveAuthInit();
+
   await syncCloudSpecOnLogin(user.uid, !alreadyHasNick);
   if (!alreadyHasNick) openFbFirstNickModal();
   startAdminListeners();
   startNotifListener(user.uid);
 
-  if (document.getElementById("mode_community_container")?.style.display === "block") {
-    state.commLoaded.guild = false; renderCommunityShell();
-    loadGuildBanners(true);
+  // 도중에 새로 로그인한 경우(또는 2초 타임아웃 후 늦게 인증된 경우)에만 무음 갱신
+  if ((!isInitialAuth || alreadyRenderedBeforeAuth) && state.commBooted && document.getElementById("mode_community_container")?.style.display === "block") {
+    state.commLoaded.guild = false;
+    await loadGuildBanners(true, true);
+    renderCommunityShell();
   }
   window.dispatchEvent(new CustomEvent("shk-auth-changed"));
 }
 
 onAuthStateChanged(auth, async (user) => {
+  const isInitialAuth = (_authEventCount === 0);
+  _authEventCount += 1;
+
   if (!user) {
+    const wasLoggedIn = Boolean(state.uid);
     state.user = null; state.uid = ""; state.nickname = ""; state.guild = ""; state.nickSet = false; state.nickChangeCount = 0;
     state.role = "user"; state.syncStatus = "idle"; state.dirty = false; state.adminUnread = 0; state.pendingConflictData = null;
     state.unverifiedUser = null;
@@ -3064,9 +3220,13 @@ onAuthStateChanged(auth, async (user) => {
     stopAdminListeners();
     stopNotifListener();
     renderAuthCornerBar();
-    if (document.getElementById("mode_community_container")?.style.display === "block") {
-      state.commLoaded.guild = false; renderCommunityShell();
-      if (!window.shkIsCommunityBlocked()) loadGuildBanners(true);
+    if (_resolveAuthInit) _resolveAuthInit();
+
+    // 최초 비로그인 접속에서는 bootCommunityOnce()가 1회 렌더링하므로 중복 새로고침 생략
+    if (!isInitialAuth && wasLoggedIn && state.commBooted && document.getElementById("mode_community_container")?.style.display === "block") {
+      state.commLoaded.guild = false;
+      if (!window.shkIsCommunityBlocked()) await loadGuildBanners(true, true);
+      renderCommunityShell();
     }
     window.dispatchEvent(new CustomEvent("shk-auth-changed"));
     return;
@@ -3074,7 +3234,10 @@ onAuthStateChanged(auth, async (user) => {
 
   const isGoogle = (user.providerData || []).some(p => p.providerId === "google.com");
   if (!user.emailVerified && !isGoogle) {
-    try { await user.reload(); } catch (e) {}
+    try {
+      await user.reload();
+      if (user.emailVerified) await user.getIdToken(true);
+    } catch (e) {}
   }
 
   if (!user.emailVerified && !isGoogle) {
@@ -3088,6 +3251,7 @@ onAuthStateChanged(auth, async (user) => {
       const pendingAction = window._shkAuthActionPending || "";
       window._shkAuthActionPending = "";
       window._shkJustSignedUp = false;
+      if (_resolveAuthInit) _resolveAuthInit();
       if (pendingAction === "signup" || pendingAction === "login") {
         state.unverifiedUser = user;
         openFbPendingVerifyModal(user.email, pendingAction === "signup");
@@ -3099,7 +3263,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   window._shkAuthActionPending = "";
-  await proceedAuthenticatedUser(user, false);
+  await proceedAuthenticatedUser(user, false, isInitialAuth);
 });
 
 // 초기 로드 시 커스텀 금지어 확인 및 첫 화면이 게시판이면 즉시 로드
