@@ -1099,10 +1099,149 @@
     html.theme-light .ord-tool-group.is-danger { background: #fff1f2 !important; border-color: #fda4af !important; }
     html.theme-light .ord-tool-lbl { color: #475569 !important; border-right-color: #cbd5e1 !important; }
     html.theme-light .ord-tool-group.is-danger .ord-tool-lbl { color: #be123c !important; border-right-color: #fda4af !important; }
+    
+
+    /* ==================== 상단 분석 도구 1줄 퀵 스위처 & 모바일 최적화 ==================== */
+  .strategy-tools-dock {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.92); border: 1.5px solid #334155;
+    border-radius: 12px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .stool-btn {
+    background: #131d33; border: 1px solid #475569; color: #cbd5e1;
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .stool-btn:hover { border-color: #38bdf8; color: #ffffff; }
+  .stool-btn.active {
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+    border-color: #7dd3fc; color: #ffffff; box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+  }
+  .stool-btn.is-lock { border-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.14); }
+  .stool-panel { display: none !important; }
+  .stool-panel.is-open { display: block !important; }
+  .compare-control-bar.stool-panel.is-open { display: flex !important; }
+
+  /* PC 테이블 점령 보너스 / 각성석 줄바꿈 방지 */
+  .zone-buff-badge {
+    display: inline-block; white-space: nowrap;
+    padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 800;
+  }
+  .zone-stones-cell { white-space: nowrap; font-weight: 800; }
+
+  /* 구역별 리더보드: 데스크톱 표 / 모바일 노-스크롤 카드 분기 */
+  .zone-desktop-table { display: block; }
+  .m-zone-list { display: none; flex-direction: column; gap: 7px; }
+  .m-zone-card {
+    background: var(--bg-inner); border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .m-zone-card.is-top5 { border-color: rgba(56, 189, 248, 0.55); background: linear-gradient(160deg, rgba(56,189,248,0.08) 0%, #0f172a 100%); }
+  .m-zone-card.is-strong { border-left: 4px solid #f59e0b; }
+  .m-zone-card.is-our { border: 2px solid #34d399; background: linear-gradient(145deg, rgba(16,185,129,0.18) 0%, #0f172a 100%); }
+  .m-zone-card.is-dc { border: 2px solid #f97316; background: linear-gradient(145deg, rgba(249,115,22,0.18) 0%, #0f172a 100%); }
+  .m-zone-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .m-zone-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .m-zone-right { text-align: right; flex-shrink: 0; line-height: 1.25; }
+  .m-zone-score { font-size: 14px; font-weight: 900; color: #38bdf8; white-space: nowrap; }
+  .m-zone-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    font-size: 11px; color: #94a3b8; line-height: 1.3;
+  }
+  .m-zone-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .m-zone-tags .tac-tag { font-size: 10px; padding: 1.5px 5.5px; }
+
+  @media (max-width: 760px) {
+    body { padding: 10px 8px 60px; }
+    .header-bar { padding: 11px 12px; margin-bottom: 10px; }
+    .header-bar h1 { font-size: 16px !important; }
+    .sync-status-bar { padding: 8px 10px; gap: 6px; margin-bottom: 10px; }
+    .our-guild-banner { padding: 10px 12px; margin-bottom: 10px; }
+    .card { padding: 12px 10px; margin-bottom: 12px; }
+    .sub-theme-tab { padding: 4px 6px; font-size: 10px; opacity: 0.78; }
+
+    /* 구역 탭: 전체(1줄) + 6구역(3x2) */
+    .zone-tabs-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; }
+    #tab_all { grid-column: 1 / -1; }
+    .zone-tab-btn { padding: 8px 4px; font-size: 12px; }
+
+    /* 구역 리더보드: 모바일 카드 전환 (가로 스크롤 0%) */
+    .zone-desktop-table { display: none !important; }
+    .m-zone-list { display: flex !important; }
+    .zone-sort-toolbar { padding: 7px 9px; gap: 5px; }
+    .zsort-pill { font-size: 11px; padding: 4px 8px; }
+
+    /* 전체 종합 순위 (순위표 모드) 모바일 노-스크롤 2줄 압축 변환 */
+    .ov-table-wrap { overflow-x: visible; }
+    .ov-table thead { display: none; }
+    .ov-table, .ov-table tbody { display: block; width: 100%; }
+    .ov-row {
+      display: grid !important;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "rank name score"
+        "rank zones stones";
+      align-items: center;
+      gap: 4px 7px;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .ov-row td { padding: 0 !important; border: none !important; min-width: 0 !important; }
+    .ov-col-rank { grid-area: rank; }
+    .ov-col-name { grid-area: name; }
+    .ov-col-score { grid-area: score; }
+    .ov-col-zones { grid-area: zones; text-align: left !important; }
+    .ov-col-stones { grid-area: stones; }
+    .ov-score-bar-track { width: 88px; margin-left: auto; }
+    .ov-zones-cell { flex-direction: row; gap: 5px; }
+    .ov-zone-cnt-pill { display: none; }
+    .ov-zbadge { width: 19px; height: 19px; }
+    .ov-zbadge svg { width: 12px; height: 12px; }
+    .ov-detail-row, .ov-detail-row td { display: block; width: 100%; }
+    #guildCardContainer { grid-template-columns: 1fr !important; gap: 10px !important; }
+  }
+
+  /* 라이트 모드 대응 */
+  html.theme-light .strategy-tools-dock { background: #f4f7fb !important; border-color: #cbd5e1 !important; }
+  html.theme-light .stool-btn { background: #ffffff !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+  html.theme-light .stool-btn.active { background: #0284c7 !important; border-color: #0369a1 !important; color: #ffffff !important; }
+  html.theme-light .stool-btn.is-lock { background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important; }
+  html.theme-light .m-zone-card { background: #ffffff !important; border-color: #cbd5e1 !important; }
+  html.theme-light .m-zone-card.is-our { background: #ecfdf5 !important; border-color: #10b981 !important; }
+  html.theme-light .m-zone-card.is-dc { background: #fff7ed !important; border-color: #ea580c !important; }
   
+  /* ==================== 보안 게이트 깜빡임 · 스크롤 튐 · 내부 비침 원천 차단 ==================== */
+  body.gate-locked {
+    overflow: hidden !important;
+    height: 100dvh !important;
+    touch-action: none;
+  }
+  body.gate-unauthed > .container,
+  body.gate-unauthed > #sub_theme_drawer {
+    display: none !important;
+  }
+  #gate_lock_overlay {
+    background: #0b1120 !important;
+    overscroll-behavior: contain;
+  }
+
+  /* 전주 대비 점수 증감 SVG 뱃지 (초록 ▲ / 빨강 ▼) */
+  .delta-pill {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 10.5px; font-weight: 900; line-height: 1.1;
+    vertical-align: middle; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .delta-pill.is-up { color: #34d399; }
+  .delta-pill.is-down { color: #fb7185; }
+  .delta-tri-svg { width: 8px; height: 8px; flex-shrink: 0; display: inline-block; }
+  html.theme-light .delta-pill.is-up { color: #059669 !important; }
+  html.theme-light .delta-pill.is-down { color: #e11d48 !important; }
+  html.theme-light .container svg.delta-tri-svg { filter: none !important; }
   </style>
 </head>
-<body>
+<body class="gate-locked gate-unauthed">
 
   <div class="sub-theme-drawer folded" id="sub_theme_drawer">
     <div class="sub-theme-pills">
@@ -1224,8 +1363,12 @@
     <!-- 우리 길드 실시간 브리핑 배너 -->
     <div id="our_guild_briefing_container"></div>
 
+    <!-- ★ 1줄 분석 도구 퀵 스위처 (클릭한 패널만 깔끔하게 열림) -->
+    <div id="strategy_tools_dock" class="strategy-tools-dock"></div>
+
+    <div id="strategy_tools_panels">
     <!-- 분석 옵션 바 -->
-    <div class="compare-control-bar" style="padding:10px 16px;">
+    <div class="compare-control-bar stool-panel" data-stool="options" style="padding:10px 16px;">
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
         <label class="compare-toggle-label" style="padding:6px 12px; font-size:13px;">
           <input type="checkbox" id="chk_compare_prev" checked onchange="onGuildCompareConfigChange()">
@@ -1259,23 +1402,24 @@
       </div>
     </div>
 
-    <!-- 0.5 기준 길드 결원 보정 & 시트 실측 투력 연동 패널 (접기/펴기) -->
-    <div id="ref_guild_calib_container"></div>
+    <!-- 0.5 기준 길드 결원 보정 & 시트 실측 투력 연동 패널 -->
+    <div id="ref_guild_calib_container" class="stool-panel" data-stool="calib"></div>
 
-    <!-- 1. 목표 등수 배분 & 각성석 최적화 플래너 (member.html 연동 · 잠금 해제 시 유입 예상도 함께 오픈!) -->
-    <div class="planner-card" id="guild_target_planner_box"></div>
+    <!-- 1. 목표 등수 배분 & 각성석 최적화 플래너 -->
+    <div class="planner-card stool-panel" id="guild_target_planner_box" data-stool="planner"></div>
 
     <!-- 2. 전 구역 커트라인 비교 -->
-    <div id="zone_cutline_summary_container"></div>
+    <div id="zone_cutline_summary_container" class="stool-panel" data-stool="cutline"></div>
 
     <!-- 3. 미출현(0점) 존버 감시 배너 -->
-    <div id="missing_lurkers_container"></div>
+    <div id="missing_lurkers_container" class="stool-panel" data-stool="lurkers"></div>
 
-    <!-- 3.2 전 구역 현재 등수(커트라인) 한눈에 보기 (길드원 분석 비밀번호 없이 공개) -->
-    <div id="zone_current_rank_summary_container"></div>
+    <!-- 3.2 전 구역 현재 등수(커트라인) 한눈에 보기 -->
+    <div id="zone_current_rank_summary_container" class="stool-panel" data-stool="currank"></div>
 
-    <!-- 3.5 전 구역 강자 유입 예상 길드 목록 (플래너 비밀번호 연동 후 표시) -->
-    <div id="predicted_inflow_overview_container"></div>
+    <!-- 3.5 전 구역 강자 유입 예상 길드 목록 -->
+    <div id="predicted_inflow_overview_container" class="stool-panel" data-stool="inflow"></div>
+    </div><!-- /#strategy_tools_panels -->
 
     <!-- 구역 선택 탭 -->
     <div class="zone-tabs-bar">
@@ -1356,7 +1500,7 @@
   </div>
 
 <script>
-  let activeGuildPw = sessionStorage.getItem("guild_auth_pw") || "";
+  let activeGuildPw = "";
   const GOOGLE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby2Ls6PceY6m5lr6KWIOcEdAAReEzIEYgB0OENymhauAZwRwyqOf3rdxVlrH5KcLoqx/exec";
   const SAVED_GUILDS_KEY = "shk_saved_guilds_v1";
   const LAST_ACTIVE_GUILD_KEY = "shk_last_active_guild_v1";
@@ -1658,7 +1802,7 @@
   function quickSwitchSavedGuild(gKey) {
     const entry = loadSavedGuildsMap()[gKey];
     if (!entry || !entry.pw) return;
-    if (gKey === OUR_GUILD_KEY && activeGuildPw === entry.pw) {
+    if (gKey === OUR_GUILD_KEY && activeGuildPw === entry.pw && !document.body.classList.contains("gate-unauthed")) {
       cancelGuildGateSwitch();
       return;
     }
@@ -1773,16 +1917,23 @@
     renderSavedGuildSwitchers();
     const cancelBtn = document.getElementById("gate_cancel_back_btn");
     if (cancelBtn) cancelBtn.style.display = activeGuildPw ? "block" : "none";
+    document.body.classList.add("gate-locked");
     const overlay = document.getElementById("gate_lock_overlay");
     if (overlay) overlay.style.display = "flex";
     const pwInput = document.getElementById("gate_password_input");
-    if (pwInput) { pwInput.value = ""; setTimeout(() => pwInput.focus(), 80); }
+    if (pwInput) {
+      pwInput.value = "";
+      if (window.innerWidth > 760 && Object.keys(loadSavedGuildsMap()).length === 0) {
+        setTimeout(() => pwInput.focus(), 80);
+      }
+    }
   }
 
   function cancelGuildGateSwitch() {
     if (!activeGuildPw) return;
     const overlay = document.getElementById("gate_lock_overlay");
     if (overlay) overlay.style.display = "none";
+    document.body.classList.remove("gate-locked", "gate-unauthed");
   }
 
   function applyLoadedPairAndRender(curParsed, prevParsed, isFromCache = false, prev2Parsed = null, prev3Parsed = null) {
@@ -1847,6 +1998,7 @@
     renderMissingLurkersBanner();
     renderZoneCurrentRankSummary();
     renderPredictedInflowOverview();
+    renderStrategyToolsDock();
     renderPredAccuracyMiniBox();
     renderTagFilterChips();
     renderCurrentView();
@@ -1901,28 +2053,16 @@
     const overlay = document.getElementById("gate_lock_overlay");
     const cancelBtn = document.getElementById("gate_cancel_back_btn");
     if (cancelBtn) cancelBtn.style.display = "none";
-
-    // 1) 현재 탭 세션이 있으면 서버 재검증 통과 후 입장
-    if (activeGuildPw) {
-      if (overlay) overlay.style.display = "flex";
-      verifyGatePassword(activeGuildPw, true);
-      return;
-    }
-
-    // 2) 브라우저를 껐다 켠 경우: 저장된 길드 비밀번호로 서버 인증 통과 후 자동 입장
-    const savedMap = loadSavedGuildsMap();
-    const lastKey = localStorage.getItem(LAST_ACTIVE_GUILD_KEY) || "";
-    const autoEntry = (lastKey && savedMap[lastKey]) ? savedMap[lastKey] : Object.values(savedMap)[0];
-    if (autoEntry && autoEntry.pw) {
-      if (overlay) overlay.style.display = "flex";
-      verifyGatePassword(autoEntry.pw, true);
-      return;
-    }
-
-    // 3) 저장된 길드 캐시가 전혀 없을 때만 비밀번호 입력창 표시
+    document.body.classList.add("gate-locked", "gate-unauthed");
     if (overlay) overlay.style.display = "flex";
+    window.scrollTo(0, 0);
+
+    // 저장된 길드가 없을 때만 PC에서 입력창 포커스 (모바일 자동 포커스 스크롤 튐 방지)
+    const hasSaved = Object.keys(loadSavedGuildsMap()).length > 0;
     const pwInput = document.getElementById("gate_password_input");
-    if (pwInput) setTimeout(() => pwInput.focus(), 100);
+    if (pwInput && !hasSaved && window.innerWidth > 760) {
+      setTimeout(() => pwInput.focus(), 100);
+    }
   }
 
   async function verifyGatePassword(overridePw = null, isSilent = false) {
@@ -1989,6 +2129,8 @@
             SheetLoader.done(`[${currentSelectedSheet}] 시트 연동 완료!`);
           }
           document.getElementById("gate_lock_overlay").style.display = "none";
+          document.body.classList.remove("gate-locked", "gate-unauthed");
+          window.scrollTo(0, 0);
 
           if (memberSheetPw && MEMBER_WEBHOOK_URL) {
             syncMemberPowerSheet(memberSheetPw, "global");
@@ -2009,6 +2151,8 @@
             await SheetLoader.doneAndPause("인증 완료! 주차 탐색 시작...", 350);
           }
           document.getElementById("gate_lock_overlay").style.display = "none";
+          document.body.classList.remove("gate-locked", "gate-unauthed");
+          window.scrollTo(0, 0);
           if (memberSheetPw && MEMBER_WEBHOOK_URL) {
             syncMemberPowerSheet(memberSheetPw, "global");
           }
@@ -2828,6 +2972,58 @@
         </div>
       </div>`;
   }
+
+  let activeStrategyTool = null; // null = 모두 접힘 (화면 깔끔하게 유지)
+
+  function toggleStrategyToolPanel(key) {
+    activeStrategyTool = (activeStrategyTool === key) ? null : key;
+    if (activeStrategyTool) {
+      // 선택한 패널 내부의 기존 아코디언도 자동 펼침 (2번 클릭 방지)
+      const accMap = {
+        calib: 'ref_guild_calib_box',
+        planner: 'guild_target_planner_box',
+        cutline: 'zone_cutline_card_box',
+        lurkers: 'missing_lurkers_card_box',
+        currank: 'zone_current_rank_card_box',
+        inflow: 'predicted_inflow_card_box'
+      };
+      const innerId = accMap[activeStrategyTool];
+      if (innerId) {
+        guildAccCollapsed[innerId] = false;
+        document.getElementById(innerId)?.classList.remove('acc-collapsed');
+      }
+    }
+    renderStrategyToolsDock();
+  }
+
+  function renderStrategyToolsDock() {
+    const dock = document.getElementById('strategy_tools_dock');
+    if (!dock) return;
+    const linked = Boolean(memberPowerStats.linked);
+    const lurkCnt = (missingLurkersList || []).length;
+
+    const btns = [
+      { key: 'planner', label: linked ? '🎯 목표 플래너' : '🔒 플래너 · 예상컷', lock: !linked },
+      ...(linked ? [{ key: 'cutline', label: '📊 예상컷' }] : []),
+      { key: 'currank', label: '📈 현재등수' },
+      ...(linked && !isPredictionFrozenWeek(currentSelectedSheet) ? [{ key: 'inflow', label: '🔥 유입요약' }] : []),
+      ...(lurkCnt > 0 ? [{ key: 'lurkers', label: `🥷 존버(${lurkCnt})` }] : []),
+      { key: 'options', label: '⚙️ 분석옵션' },
+      { key: 'calib', label: '🔧 결원보정' }
+    ];
+
+    if (activeStrategyTool && !btns.some(b => b.key === activeStrategyTool)) {
+      activeStrategyTool = null;
+    }
+
+    dock.innerHTML = btns.map(b => `
+      <button type="button" class="stool-btn ${activeStrategyTool === b.key ? 'active' : ''} ${b.lock ? 'is-lock' : ''}" onclick="toggleStrategyToolPanel('${b.key}')">${b.label}</button>
+    `).join('');
+
+    document.querySelectorAll('#strategy_tools_panels .stool-panel').forEach(el => {
+      el.classList.toggle('is-open', el.dataset.stool === activeStrategyTool);
+    });
+  }
   
   function renderTagFilterChips() {
     const bar = document.getElementById("tag_filter_chips_bar");
@@ -3643,7 +3839,16 @@
       totalCnt++;
       const hit = parseInt(String(r[1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
       const updatedAt = String(r[4] || "");
-      const entry = { rowNum, nick, hitScore: hit, est3x: hit * 3, updatedAt };
+      const prevHitFromSheet = parseInt(String(r[5] || "0").replace(/[^0-9]/g, ""), 10) || 0;
+      const localPrevHit = getGuildMemLocalPrevHit(nick);
+      const prevHitScore = prevHitFromSheet > 0 ? prevHitFromSheet : localPrevHit;
+      const entry = { rowNum, nick, hitScore: hit, est3x: hit * 3, prevHitScore, updatedAt };
+      if (hit > 0 && !prevHitFromSheet) {
+        const dt = parseMemDate(updatedAt);
+        if (dt && dt.getTime() < getLatestMonMid().getTime()) {
+          saveGuildMemLocalPrevHit(nick, hit);
+        }
+      }
       sheetSlots.push(entry);
       allRoster.push(entry);
       if (hit > 0) { enteredCnt++; sum3x += hit * 3; roster.push(entry); }
@@ -3728,6 +3933,7 @@
       renderGuildTargetPlanner();
       renderZoneCutlineSummary();
       renderPredictedInflowOverview();
+      renderStrategyToolsDock();
       renderCurrentView();
       if (syncOk) {
         if (!isUnlockFlow && chosenScope === "global") {
@@ -5243,23 +5449,71 @@
           <div style="font-size:10.5px; color:#fde047; font-weight:700; margin-top:2px;">예상 ${estZoneFinal.toLocaleString()}점</div>
         </td>
         <td>${prevColHtml}</td>
-        <td style="color:${isTop5 ? '#34d399' : '#94a3b8'};">${item.stones.toLocaleString()}개</td>
-        <td style="font-size:12px;">${isTop5 ? `<span style="color:${isPremiumBuffZone(tabKey) ? '#fde047' : '#7dd3fc'}; border:1px solid ${isPremiumBuffZone(tabKey) ? '#eab308' : '#0284c7'}; padding:2px 6px; border-radius:4px; font-weight:800;">+${getZoneBuffByRank(tabKey, item.rank)}% 버프</span>` : '-'}</td>
-      </tr>`;
+       <td class="zone-stones-cell" style="color:${isTop5 ? '#34d399' : '#94a3b8'};">${item.stones.toLocaleString()}개</td>
+      <td>${isTop5 ? `<span class="zone-buff-badge" style="color:${isPremiumBuffZone(tabKey) ? '#fde047' : '#7dd3fc'}; border:1px solid ${isPremiumBuffZone(tabKey) ? '#eab308' : '#0284c7'};">+${getZoneBuffByRank(tabKey, item.rank)}% 버프</span>` : '-'}</td>
+    </tr>`;
+  }).join('');
+
+  const mobileCardsHtml = sortedRows.map(item => {
+    const isOurs = isOurGuild(item.guildName);
+    const { gObj, prevG, prevZoneRec, prevTotal, otherZonesSum, otherZonesCnt, estZoneFinal, expectedRank, isSneakingStrong } = item;
+    const isTop5 = item.rank <= 5;
+    const isDC = Boolean(gObj && gObj.isDoubleCrown);
+    const rankBadgeCls = item.rank === 1 ? "rank-1" : (item.rank === 2 ? "rank-2" : (item.rank === 3 ? "rank-3" : (isTop5 ? "rank-top5" : "")));
+    const buffPct = getZoneBuffByRank(tabKey, item.rank);
+    const cardCls = ['m-zone-card', isDC ? 'is-dc' : (isOurs ? 'is-our' : (isTop5 ? 'is-top5' : '')), isSneakingStrong ? 'is-strong' : ''].filter(Boolean).join(' ');
+
+    const rankJump = item.rank - expectedRank;
+    let estPillCls = expectedRank <= 3 ? "top3" : "";
+    if (rankJump >= 3 && expectedRank <= 10) estPillCls = "jump-up";
+
+    let mTags = '';
+    if (isSneakingStrong) mTags += `<span class="tac-tag tag-prep">전주 강자 (${(prevTotal/10000).toFixed(0)}만)</span>`;
+    if (gObj) mTags += gObj.tags.filter(t => t.key !== 'our').slice(0, 2).map(t => `<span class="tac-tag ${t.cls}">${t.label}</span>`).join('');
+    if (otherZonesSum >= 100000) mTags += `<span class="tac-tag tag-spread">타구역 ${otherZonesCnt}곳 (-${(otherZonesSum/10000).toFixed(0)}만)</span>`;
+
+    const prevTxt = prevZoneRec
+      ? `전주 ${prevZoneRec.rank}위(${(prevZoneRec.score/10000).toFixed(1)}만)`
+      : (prevG && prevG.maxZoneKey ? `전주 ${ZONE_CONFIG[prevG.maxZoneKey].name} ${prevG.maxZoneRank}위` : '신규');
+
+    return `<div class="${cardCls}">
+      <div class="m-zone-top">
+        <div class="m-zone-left">
+          <span class="rank-badge ${rankBadgeCls}" style="width:auto; padding:0 7px;">${item.rank}위</span>
+          <strong class="${isDC ? 'dc-guild-name' : ''}" style="font-size:14px; color:${isOurs ? '#fde047' : '#ffffff'};">${escHtml(item.guildName)}</strong>
+          <span class="est-rank-pill ${estPillCls}" style="font-size:10px; padding:1px 5px;">예상 ${expectedRank}위</span>
+        </div>
+        <div class="m-zone-right">
+          <div class="m-zone-score">${item.score.toLocaleString()}점</div>
+          <div style="margin-top:2px; display:flex; align-items:center; justify-content:flex-end; gap:4px;">
+            <span style="font-size:10.5px; color:#34d399; font-weight:800;">${(item.stones/10000).toFixed(0)}만</span>
+            ${buffPct > 0 ? `<span class="zone-buff-badge" style="font-size:10px; padding:1px 5px; color:${isPremiumBuffZone(tabKey) ? '#fde047' : '#7dd3fc'}; border:1px solid ${isPremiumBuffZone(tabKey) ? '#eab308' : '#0284c7'};">+${buffPct}%</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="m-zone-meta">
+        <span>⚡예상 <strong style="color:#fde047;">${(estZoneFinal/10000).toFixed(1)}만</strong></span>
+        <span>· ${prevTxt}</span>
+        ${prevTotal > 0 ? `<span>· 총 ${(prevTotal/10000).toFixed(0)}만</span>` : ''}
+      </div>
+      ${mTags ? `<div class="m-zone-tags">${mTags}</div>` : ''}
+      ${buildGuildProgressAndPredHtml(item.score, prevTotal, otherZonesSum, otherZonesCnt, item.guildName)}
+    </div>`;
     }).join('');
 
     container.innerHTML = trackerHtml + cut50BannerHtml + sortToolbarHtml + `
-      <div class="table-container"><table class="custom-table">
+      <div class="table-container zone-desktop-table"><table class="custom-table">
         <thead><tr>
           <th style="width:92px;">현재 / 예상</th>
           <th style="text-align:left;">길드명 · 타구역 분산 차감 진행률(%) · <span style="color:#fde047;">⚡분산제외 예상치</span></th>
           <th>현재 / 예상 최종점수</th>
           <th>전주 성적 (총점 체급)</th>
           <th>예상 각성석</th>
-          <th style="width:105px;">점령 보너스</th>
+          <th style="width:112px;">점령 보너스</th>
         </tr></thead>
         <tbody>${rowsHtml}</tbody>
-      </table></div>`;
+      </table></div>
+      <div class="m-zone-list">${mobileCardsHtml}</div>`;
   }
 
   function toggleAutoRefresh(isOn) {
@@ -6106,6 +6360,11 @@
 
     const now = new Date();
     const nowStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const prevDt = parseMemDate(matched.updatedAt);
+    const wasPrevWeek = Boolean(matched.hitScore > 0 && (!prevDt || prevDt.getTime() < getLatestMonMid().getTime()));
+    const nextPrevHit = wasPrevWeek ? matched.hitScore : (matched.prevHitScore || getGuildMemLocalPrevHit(matched.nick) || 0);
+    if (wasPrevWeek && matched.hitScore > 0) saveGuildMemLocalPrevHit(matched.nick, matched.hitScore);
+    matched.prevHitScore = nextPrevHit;
     matched.hitScore = hitScore; matched.est3x = hitScore * 3; matched.updatedAt = nowStr;
 
     // 메모리 즉시 재계산
@@ -6262,6 +6521,42 @@
     return isFriUrgent() ? "need_fri" : "mid_fresh";
   }
 
+  function getGuildMemPrevStorageKey() {
+    const mon = getLatestMonMid();
+    const monKey = `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
+    return `shk_member_prev_hit_${OUR_GUILD_KEY || 'gbg'}_${monKey}`;
+  }
+  function getGuildMemLocalPrevHit(nick) {
+    try {
+      const map = JSON.parse(localStorage.getItem(getGuildMemPrevStorageKey()) || "{}") || {};
+      return Number(map[nick]) || 0;
+    } catch (e) { return 0; }
+  }
+  function saveGuildMemLocalPrevHit(nick, hit) {
+    if (!nick || !hit || hit <= 0) return;
+    try {
+      const k = getGuildMemPrevStorageKey();
+      const map = JSON.parse(localStorage.getItem(k) || "{}") || {};
+      if (!map[nick]) {
+        map[nick] = Number(hit);
+        localStorage.setItem(k, JSON.stringify(map));
+      }
+    } catch (e) {}
+  }
+  function getGuildMemWeeklyDelta(m, mult = 1) {
+    if (!m || m.hitScore <= 0 || !m.prevHitScore || m.prevHitScore <= 0) return 0;
+    if (getMemFreshCode(m) === "stale_prev") return 0;
+    return (m.hitScore - m.prevHitScore) * mult;
+  }
+  function renderGuildDeltaHtml(diff) {
+    if (!diff) return "";
+    const isUp = diff > 0;
+    const svg = isUp
+      ? `<svg class="delta-tri-svg" viewBox="0 0 10 10"><polygon points="5,1.2 9.2,8.8 0.8,8.8" fill="currentColor"/></svg>`
+      : `<svg class="delta-tri-svg" viewBox="0 0 10 10"><polygon points="5,8.8 9.2,1.2 0.8,1.2" fill="currentColor"/></svg>`;
+    return `<span class="delta-pill ${isUp ? 'is-up' : 'is-down'}">${svg}${isUp ? '+' : '-'}${Math.abs(diff).toLocaleString()}</span>`;
+  }
+
   function copyMemTabOutdated(withAt = false) {
     const missing = [], stalePrev = [], needFri = [];
     const fmt = (n) => withAt ? `@${n}` : n;
@@ -6362,11 +6657,14 @@
 
     const makeRowHtml = (m, idx) => {
       const done = m.hitScore > 0;
-      return `<tr>
+      const diff1 = getGuildMemWeeklyDelta(m, 1);
+      const diff3 = getGuildMemWeeklyDelta(m, 3);
+      const dtTip = done ? formatMemDate(m.updatedAt) : "미기입";
+      return `<tr title="업데이트: ${escHtml(dtTip)}${m.prevHitScore > 0 ? ` | 전주 1타: ${m.prevHitScore.toLocaleString()}점` : ''}">
         <td style="font-weight:800; color:${idx < 3 && done ? '#fde047' : '#94a3b8'};">${done ? (idx + 1) : '-'}</td>
         <td style="text-align:left; font-weight:800; color:${done ? '#fff' : '#94a3b8'}; cursor:pointer; white-space:nowrap;" onclick="pickMemTabNick('${escHtml(m.nick)}')">${escHtml(m.nick)}</td>
-        <td style="color:#38bdf8; font-weight:700; white-space:nowrap;">${done ? m.hitScore.toLocaleString() : '-'}</td>
-        <td style="color:#fde047; font-weight:900; white-space:nowrap;">${done ? m.est3x.toLocaleString() : '-'}</td>
+        <td style="color:#38bdf8; font-weight:700; white-space:nowrap;">${done ? m.hitScore.toLocaleString() : '-'}${diff1 ? `<div>${renderGuildDeltaHtml(diff1)}</div>` : ''}</td>
+        <td style="color:#fde047; font-weight:900; white-space:nowrap;">${done ? m.est3x.toLocaleString() : '-'}${diff3 ? `<div>${renderGuildDeltaHtml(diff3)}</div>` : ''}</td>
         <td style="white-space:nowrap;">${getMemFreshBadge(m)}</td>
       </tr>`;
     };
