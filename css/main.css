@@ -9997,150 +9997,185 @@ html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span
   max-width: 100%;
   margin: 0 auto;
 }
+.comm-mini-act.is-admin-on {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.22);
+  color: #bae6fd;
+}
 .guild-banner-admin-bar {
   position: relative;
   z-index: 6;
 }
+.guild-admin-rec-txt {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-right: 2px;
+}
 
-/* PC 기본: 왼쪽(길드명·소개) — 가운데(배너 이미지) — 오른쪽(카톡·모집현황) 3단 슬림 배치 */
-.guild-carousel-shell.is-slim .guild-banner-stage {
+/* ==================== PC 기본: 좌측 3:1 이미지 + 우측 정보 2단 프로모션 카드 ==================== */
+.guild-carousel-shell.is-slim .guild-promo-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(310px, 43%, 430px) minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px;
+  grid-template-columns: clamp(330px, 46%, 450px) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 146px;
 }
-.guild-carousel-shell.is-slim .guild-banner-stage.no-img {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-}
-.guild-carousel-shell.is-slim .guild-banner-stage.has-img.no-right {
-  grid-template-columns: minmax(0, 1fr) clamp(340px, 52%, 490px);
-}
-/* 슬라이드 캐러셀 내부는 좌우 그라데이션 화살표(40px)가 텍스트·버튼을 가리지 않도록 좌우 여백 확보 */
-.guild-car-viewport .guild-banner-stage {
-  padding: 10px 44px;
+.guild-carousel-shell.is-slim .guild-promo-row.no-img {
+  grid-template-columns: 1fr;
+  min-height: 0;
 }
 
-.guild-banner-col-left {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-}
-.guild-banner-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.guild-carousel-shell.is-slim .guild-banner-img-wrap {
-  background: transparent;
+/* 좌측 배너 이미지 (3:1 비율이 빈틈없이 꽉 차도록 밀착) */
+.guild-carousel-shell.is-slim .guild-promo-media {
+  background: #090e1a;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
   overflow: hidden;
 }
-.guild-carousel-shell.is-slim .guild-banner-img-wrap img {
+.guild-carousel-shell.is-slim .guild-promo-media img {
   width: 100%;
-  height: auto;
-  max-height: 145px;
+  height: 100%;
+  max-height: 158px;
   object-fit: contain;
   display: block;
-  border-radius: 9px;
 }
-.guild-banner-col-right {
+
+/* 우측 정보 패널 (중첩 박스 없이 깔끔한 타이포 위계) */
+.guild-carousel-shell.is-slim .guild-promo-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 20px;
+  border-left: 1px solid #26344d;
 }
-.guild-carousel-shell.is-slim .guild-banner-col-right a.guild-apply-link {
-  width: 100%;
+.guild-carousel-shell.is-slim .guild-promo-row.no-img .guild-promo-info {
+  border-left: none;
+}
+.guild-carousel-shell.is-slim .guild-promo-info.is-centered {
   justify-content: center;
-  padding: 7px 10px !important;
+}
+/* 캐러셀 내부는 우측 그라데이션 화살표(36px)가 글자·버튼을 절대 가리지 않도록 전용 여백 확보 */
+.guild-carousel-shell.is-slim .guild-car-viewport .guild-promo-info {
+  padding: 14px 40px 14px 20px;
 }
 
-/* 슬림 배너 카드 내부 글자·간격 */
+.guild-promo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.guild-promo-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
 .guild-banner-name {
-  font-size: 16px !important;
+  font-size: 17px !important;
   font-weight: 900;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.35px;
 }
 .guild-banner-card .comm-cat-pill {
   font-size: 11px;
   padding: 1.5px 7px;
 }
+.guild-promo-status {
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.guild-promo-status.is-full {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
 .guild-banner-desc {
-  font-size: 12.5px !important;
-  line-height: 1.48 !important;
+  font-size: 13px !important;
+  line-height: 1.52 !important;
   margin-top: 0 !important;
+  color: #cbd5e1;
   word-break: keep-all;
 }
-.guild-apply-link {
-  font-size: 12px !important;
-  font-weight: 900 !important;
-  padding: 6px 11px !important;
+
+/* 하단 푸터: 슬림 모집 진행 바 + 우측 카톡 가입 문의 버튼 */
+.guild-promo-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 6px;
 }
-.guild-recruit-bar {
-  margin-top: 0 !important;
-  padding: 7px 10px !important;
+.guild-promo-prog {
+  flex: 1;
+  min-width: 115px;
+  max-width: 220px;
 }
-.guild-carousel-shell.is-slim .guild-banner-col-right .guild-recruit-top {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  margin-bottom: 5px !important;
+.guild-promo-prog-txt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 5px;
 }
-.guild-carousel-shell.is-slim .guild-banner-col-right .guild-recruit-info {
-  gap: 5px;
+.guild-promo-prog-txt strong {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fde047;
 }
-.guild-carousel-shell.is-slim .guild-banner-col-right .guild-rec-ctrls {
-  justify-content: flex-end;
+.guild-promo-prog-txt strong.is-full {
+  color: #6ee7b7;
 }
-.guild-recruit-label {
-  font-size: 11px !important;
+.guild-promo-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #1e293b;
+  overflow: hidden;
 }
-.guild-recruit-ratio {
-  font-size: 13.5px !important;
+.guild-promo-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  transition: width 0.25s ease;
 }
-.guild-recruit-status {
-  font-size: 10px !important;
-  padding: 1.5px 6px !important;
+.guild-promo-fill.is-full {
+  background: linear-gradient(90deg, #059669, #34d399);
 }
-.guild-recruit-track {
-  height: 6px !important;
+.comm-guild-top-slot .guild-banner-card .guild-promo-foot a.guild-apply-link {
+  flex-shrink: 0;
+  padding: 7px 14px !important;
+  font-size: 12.5px !important;
 }
 
+/* 툴바 & 캐러셀 프레임 */
 .guild-car-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
-.guild-car-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #7dd3fc;
-  font-size: 12px;
-  font-weight: 900;
-}
-.guild-car-hint,
 .guild-car-meta {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #94a3b8;
   font-weight: 700;
 }
-
-/* 모든 슬라이드 카드가 뷰포트 높이를 100% 채워 버튼이 아래로 삐져나오지 않도록 고정 */
 .guild-car-viewport {
   position: relative;
   width: 100%;
@@ -10171,21 +10206,21 @@ html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span
   flex-direction: column;
   box-shadow: none;
 }
-.guild-car-slide .guild-banner-stage {
+.guild-car-slide .guild-promo-row {
   flex: 1;
 }
 
-/* 마우스를 안 올리면 스르륵 사라지고, 배너 호버 시 카드 높이에 딱 맞는 좌우 그라데이션 등장 */
+/* 마우스를 안 올리면 스르륵 사라지고, 배너 호버 시 카드 높이에 딱 맞게 등장 */
 .guild-car-nav {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 40px;
+  width: 36px;
   height: 100%;
   border-radius: 0;
   border: none;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1;
   display: flex;
@@ -10199,12 +10234,12 @@ html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span
 }
 .guild-car-nav.is-prev {
   left: 0;
-  padding-right: 6px;
+  padding-right: 4px;
   background: linear-gradient(90deg, rgba(9, 14, 26, 0.62) 0%, rgba(9, 14, 26, 0.18) 65%, transparent 100%);
 }
 .guild-car-nav.is-next {
   right: 0;
-  padding-left: 6px;
+  padding-left: 4px;
   background: linear-gradient(270deg, rgba(9, 14, 26, 0.62) 0%, rgba(9, 14, 26, 0.18) 65%, transparent 100%);
 }
 .guild-car-viewport:hover .guild-car-nav,
@@ -10213,26 +10248,24 @@ html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span
   pointer-events: auto;
 }
 .guild-car-nav.is-prev:hover {
-  background: linear-gradient(90deg, rgba(2, 132, 199, 0.48) 0%, rgba(9, 14, 26, 0.16) 70%, transparent 100%);
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.5) 0%, rgba(9, 14, 26, 0.14) 72%, transparent 100%);
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(125, 211, 252, 0.9);
 }
 .guild-car-nav.is-next:hover {
-  background: linear-gradient(270deg, rgba(2, 132, 199, 0.48) 0%, rgba(9, 14, 26, 0.16) 70%, transparent 100%);
+  background: linear-gradient(270deg, rgba(2, 132, 199, 0.5) 0%, rgba(9, 14, 26, 0.14) 72%, transparent 100%);
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(125, 211, 252, 0.9);
 }
 
 .guild-car-dots {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 7px;
 }
 .guild-car-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   padding: 0;
   border-radius: 999px;
   border: none;
@@ -10241,109 +10274,97 @@ html.theme-light .comm-guild-top-slot .guild-banner-card a.guild-apply-link span
   transition: width 0.2s ease, background 0.2s ease;
 }
 .guild-car-dot.active {
-  width: 22px;
+  width: 20px;
   background: #38bdf8;
 }
 
-/* 전체 보기(2열 그리드) & 모바일(820px 이하): 기존 세로 스택 자동 유지 */
+/* 전체 보기(2열 그리드) & 모바일(820px 이하): 상단 이미지 + 하단 정보 세로 스택 */
 .guild-banner-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
-.guild-banner-grid .guild-banner-stage {
+.guild-banner-grid .guild-promo-row {
   display: flex !important;
   flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  padding: 0 !important;
+  min-height: 0 !important;
 }
-.guild-banner-grid .guild-banner-img-wrap {
-  order: 1;
-  border-radius: 0 !important;
-  background: #090e1a;
+.guild-banner-grid .guild-promo-media img {
+  max-height: 165px !important;
 }
-.guild-banner-grid .guild-banner-img-wrap img {
-  max-height: 170px !important;
-  border-radius: 0 !important;
-}
-.guild-banner-grid .guild-banner-col-left {
-  order: 2;
-  padding: 10px 13px 0;
-}
-.guild-banner-grid .guild-banner-col-right {
-  order: 3;
-  padding: 8px 13px 11px;
-}
-.guild-banner-grid .guild-banner-col-right .guild-recruit-top {
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
+.guild-banner-grid .guild-promo-info {
+  border-left: none !important;
+  border-top: 1px solid #26344d;
+  padding: 11px 13px !important;
 }
 
 @media (max-width: 820px) {
-  .guild-carousel-shell.is-slim .guild-banner-stage,
-  .guild-car-viewport .guild-banner-stage {
+  .guild-carousel-shell.is-slim .guild-promo-row {
     display: flex !important;
     flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    padding: 0 !important;
+    min-height: 0 !important;
   }
-  .guild-carousel-shell.is-slim .guild-banner-img-wrap {
-    order: 1;
-    border-radius: 0 !important;
-    background: #090e1a;
-  }
-  .guild-carousel-shell.is-slim .guild-banner-img-wrap img {
+  .guild-carousel-shell.is-slim .guild-promo-media img {
     max-height: 140px !important;
-    border-radius: 0 !important;
   }
-  .guild-carousel-shell.is-slim .guild-banner-col-left {
-    order: 2;
-    padding: 10px 13px 0;
+  .guild-carousel-shell.is-slim .guild-promo-info,
+  .guild-carousel-shell.is-slim .guild-car-viewport .guild-promo-info {
+    border-left: none !important;
+    border-top: 1px solid #26344d;
+    padding: 11px 13px !important;
+    gap: 6px;
   }
-  .guild-carousel-shell.is-slim .guild-banner-col-right {
-    order: 3;
-    padding: 8px 13px 11px;
+  .guild-promo-foot {
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .guild-carousel-shell.is-slim .guild-banner-col-right .guild-recruit-top {
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-  }
-  .guild-banner-name { font-size: 15px !important; }
+  .guild-banner-name { font-size: 15.5px !important; }
   .guild-banner-desc { font-size: 12.5px !important; }
-  .guild-recruit-ratio { font-size: 13.5px !important; }
   .guild-banner-grid { grid-template-columns: 1fr; }
-  .guild-car-nav { width: 34px; height: 100%; font-size: 22px; }
+  .guild-car-nav { width: 30px; font-size: 20px; }
 }
 
-/* 라이트 모드 */
-html.theme-light .guild-carousel-shell.is-slim .guild-banner-img-wrap { background: transparent; }
-html.theme-light .guild-banner-grid .guild-banner-img-wrap { background: #f1f5f9; }
+/* 라이트 모드 고대비 보정 */
+html.theme-light .comm-mini-act.is-admin-on { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+html.theme-light .guild-admin-rec-txt { color: #475569; }
+html.theme-light .guild-carousel-shell.is-slim .guild-promo-media { background: #0f172a; }
+html.theme-light .guild-carousel-shell.is-slim .guild-promo-info { border-left-color: #e2e8f0; }
+html.theme-light .guild-banner-grid .guild-promo-info { border-top-color: #e2e8f0; }
 @media (max-width: 820px) {
-  html.theme-light .guild-carousel-shell.is-slim .guild-banner-img-wrap { background: #f1f5f9; }
+  html.theme-light .guild-carousel-shell.is-slim .guild-promo-info,
+  html.theme-light .guild-carousel-shell.is-slim .guild-car-viewport .guild-promo-info { border-top-color: #e2e8f0; }
 }
+html.theme-light .comm-guild-top-slot .guild-promo-status {
+  background: #e0f2fe !important;
+  border-color: #38bdf8 !important;
+  color: #0369a1 !important;
+}
+html.theme-light .comm-guild-top-slot .guild-promo-status.is-full {
+  background: #dcfce7 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+html.theme-light .comm-guild-top-slot .guild-promo-prog-txt span { color: #64748b !important; }
+html.theme-light .comm-guild-top-slot .guild-promo-prog-txt strong { color: #b45309 !important; }
+html.theme-light .comm-guild-top-slot .guild-promo-prog-txt strong.is-full { color: #047857 !important; }
+html.theme-light .guild-promo-track { background: #e2e8f0; }
+
 html.theme-light .guild-car-nav { color: #334155; }
 html.theme-light .guild-car-nav.is-prev {
-  background: linear-gradient(90deg, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.05) 68%, transparent 100%);
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.12) 68%, transparent 100%);
+  color: #ffffff;
 }
 html.theme-light .guild-car-nav.is-next {
-  background: linear-gradient(270deg, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.05) 68%, transparent 100%);
+  background: linear-gradient(270deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.04) 68%, transparent 100%);
 }
 html.theme-light .guild-car-nav.is-prev:hover {
-  background: linear-gradient(90deg, rgba(2, 132, 199, 0.24) 0%, rgba(2, 132, 199, 0.06) 72%, transparent 100%);
-  color: #0369a1;
-  text-shadow: none;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.65) 0%, rgba(15, 23, 42, 0.16) 72%, transparent 100%);
+  color: #ffffff;
 }
 html.theme-light .guild-car-nav.is-next:hover {
-  background: linear-gradient(270deg, rgba(2, 132, 199, 0.24) 0%, rgba(2, 132, 199, 0.06) 72%, transparent 100%);
+  background: linear-gradient(270deg, rgba(2, 132, 199, 0.22) 0%, rgba(2, 132, 199, 0.05) 72%, transparent 100%);
   color: #0369a1;
-  text-shadow: none;
 }
-html.theme-light .guild-car-badge { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
-html.theme-light .guild-car-hint,
 html.theme-light .guild-car-meta { color: #475569; }
 html.theme-light .guild-car-dot { background: #cbd5e1; }
 html.theme-light .guild-car-dot.active { background: #0284c7; }
