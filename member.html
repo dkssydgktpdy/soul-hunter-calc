@@ -238,24 +238,6 @@
     border-color: #059669 !important; color: #ffffff !important;
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.5) !important;
   }
-  @keyframes grow2PulseGlow {
-    0%, 100% {
-      border-color: #f472b6;
-      box-shadow: 0 0 8px rgba(236, 72, 153, 0.68), 0 0 16px rgba(168, 85, 247, 0.42), inset 0 0 6px rgba(251, 207, 232, 0.34);
-    }
-    50% {
-      border-color: #fbcfe8;
-      box-shadow: 0 0 14px rgba(244, 114, 182, 0.96), 0 0 24px rgba(192, 132, 252, 0.72), inset 0 0 10px rgba(255, 255, 255, 0.45);
-    }
-  }
-  .mem-honor-badge.is-grow2 {
-    background: linear-gradient(110deg, #831843 0%, #db2777 32%, #f472b6 54%, #9333ea 78%, #6b21a8 100%);
-    background-size: 240% 240%;
-    animation: memBadgeSheen 2.4s ease infinite, grow2PulseGlow 2s ease-in-out infinite;
-    border: 1px solid #f9a8d4;
-    color: #ffffff !important;
-    text-shadow: 0 0 6px rgba(131, 24, 67, 0.92), 0 1px 2px rgba(0, 0, 0, 0.65);
-  }
   .mem-honor-badge.is-grow2::after { animation-delay: 1.7s; }
   .mem-honor-badge.is-grow2 svg { filter: drop-shadow(0 0 4px rgba(251, 207, 232, 0.95)); }
 
@@ -380,9 +362,41 @@
     .m-alloc-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #94a3b8; }
 
     .alloc-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800; margin: 2px; border: 1px solid rgba(255,255,255,0.15); }
-    .zone-board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
-    .zone-board-card { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 13px; }
-    .zone-member-chip { display: inline-flex; align-items: center; gap: 5px; background: #1e293b; border: 1px solid #475569; color: #f8fafc; padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; margin: 4px 4px 0 0; }
+    .zone-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    .zone-board-card { background: var(--bg-inner); border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 10px; }
+    .zone-board-card.is-wide { grid-column: 1 / -1; }
+    .zone-chips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .zone-board-card.is-wide .zone-chips-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 960px) {
+      .zone-board-card.is-wide .zone-chips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .zone-board-grid { grid-template-columns: 1fr; }
+      .zone-board-card.is-wide { grid-column: auto; }
+      .zone-chips-grid,
+      .zone-board-card.is-wide .zone-chips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    }
+    .zone-member-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      background: #1e293b; border: 1px solid #475569; color: #f8fafc;
+      padding: 3.5px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; min-width: 0; width: 100%;
+    }
+    .zchip-main { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
+    .zchip-nick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+    .zchip-sc { flex-shrink: 0; color: #94a3b8; font-size: 10px; font-weight: 700; }
+    .zchip-acts { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    @media (max-width: 520px) {
+      .zchip-sc { display: none; }
+      .zone-member-chip { padding: 3px 4.5px; font-size: 10.5px; }
+    }
+    .zone-copy-btn {
+      background: #131d33; border: 1px solid #475569; color: #cbd5e1;
+      padding: 1.5px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
+      cursor: pointer; line-height: 1.35; white-space: nowrap;
+    }
+    .zone-copy-btn.is-at { border-color: #0284c7; color: #7dd3fc; }
+    html.theme-light .zone-copy-btn { background: #ffffff !important; border-color: #94a3b8 !important; color: #334155 !important; }
+    html.theme-light .zone-copy-btn.is-at { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important; }
     tr.row-depleted { opacity: 0.48; }
     .nick-click-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: 6px; transition: background 0.15s; }
     .nick-click-btn:hover { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
@@ -2204,14 +2218,25 @@ function renderScoreDeltaHtml(diff) {
     document.getElementById("zone_board_grid").innerHTML = ZONES.map(z => {
       const st = zoneStats[z.key]; grandTotalScore += st.score; grandTotalHits += st.hits; grandDoneScore += st.doneScore; grandPlanScore += st.planScore;
       st.members.sort((a, b) => (b.done ? 1 : 0) - (a.done ? 1 : 0) || (b.score - a.score));
-      const chips = st.members.length > 0 ? st.members.map(m => `
-        <span class="zone-member-chip ${m.done ? 'is-done' : ''}">
-          ${m.done ? '🔒' : '🎯'} ${escHtml(m.nick)} <span style="color:${m.done ? '#6ee7b7' : z.color}; font-weight:900;">${m.hits}타</span> <span style="color:#94a3b8; font-size:11px;">(${m.score.toLocaleString()})</span>
-          <button type="button" class="chip-switch-btn ${m.done ? 'to-plan' : 'to-done'}" onclick="event.stopPropagation(); toggleZoneMemberDone('${z.key}', '${escHtml(m.nick)}')" title="${m.done ? '배정 예정으로 변경' : '이미 침으로 변경'}">${m.done ? '→예정' : '→침'}</button>
-          <span class="chip-del-x" onclick="event.stopPropagation(); removeZoneMember('${z.key}', '${escHtml(m.nick)}')" title="배정 삭제">✕</span>
-        </span>`).join("") : `<span style="color:#64748b; font-size:12px;">배정된 길드원 없음</span>`;
+      const isWide = st.members.length >= 9;
+      const chips = st.members.length > 0 ? `<div class="zone-chips-grid">${st.members.map(m => `
+        <span class="zone-member-chip ${m.done ? 'is-done' : ''}" title="${escHtml(m.nick)} ${m.hits}타 (${m.score.toLocaleString()}점)">
+          <span class="zchip-main">
+            <span>${m.done ? '🔒' : '🎯'}</span>
+            <span class="zchip-nick">${escHtml(m.nick)}</span>
+            <span style="color:${m.done ? '#6ee7b7' : z.color}; font-weight:900; flex-shrink:0;">${m.hits}타</span>
+            <span class="zchip-sc">${(m.score / 10000).toFixed(1)}만</span>
+          </span>
+          <span class="zchip-acts">
+            <button type="button" class="chip-switch-btn ${m.done ? 'to-plan' : 'to-done'}" onclick="event.stopPropagation(); toggleZoneMemberDone('${z.key}', '${escHtml(m.nick)}')" title="${m.done ? '배정 예정으로 변경' : '이미 침으로 변경'}">${m.done ? '→예정' : '→침'}</button>
+            <span class="chip-del-x" onclick="event.stopPropagation(); removeZoneMember('${z.key}', '${escHtml(m.nick)}')" title="배정 삭제">✕</span>
+          </span>
+        </span>`).join("")}</div>` : `<span style="color:#64748b; font-size:12px;">배정된 길드원 없음</span>`;
+      const copyBtns = st.members.length > 0
+        ? `<button type="button" class="zone-copy-btn" onclick="event.stopPropagation(); copySingleZonePlanText('${z.key}', false)">복사</button><button type="button" class="zone-copy-btn is-at" onclick="event.stopPropagation(); copySingleZonePlanText('${z.key}', true)">@복사</button>`
+        : "";
       const splitInfo = st.doneHits > 0 ? `<div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">🔒완료 ${(st.doneScore/10000).toFixed(1)}만 (${st.doneHits}타) · 🎯예정 ${(st.planScore/10000).toFixed(1)}만 (${st.planHits}타)</div>` : "";
-      return `<div class="zone-board-card" style="border-top:3px solid ${z.color};"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span style="font-size:14.5px; font-weight:900; color:${z.color};">${z.key} 영역</span><span style="font-size:13.5px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11.5px; color:#94a3b8;">(${st.hits}타)</span></span></div>${splitInfo}<div>${chips}</div></div>`;
+      return `<div class="zone-board-card ${isWide ? 'is-wide' : ''}" style="border-top:3px solid ${z.color};"><div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;"><div style="display:inline-flex; align-items:center; gap:4px;"><span style="font-size:14px; font-weight:900; color:${z.color};">${z.key} 영역</span>${copyBtns}</div><span style="font-size:13px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11px; color:#94a3b8;">(${st.hits}타)</span></span></div>${splitInfo}${chips}</div>`;
     }).join("");
     document.getElementById("total_allocated_summary").innerText = grandDoneScore > 0
       ? `🔒완료 ${grandDoneScore.toLocaleString()}점 + 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)`
@@ -2242,6 +2267,29 @@ function renderScoreDeltaHtml(diff) {
     if (copyExcludeDone && includedCount === 0) { showToast("복사할 미완료 예정 배정이 없습니다."); return; }
     const tagLbl = withAt ? "@태그 " : "";
     navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(copyExcludeDone ? `📋 ${tagLbl}오더 복사 완료 (이미 친 인원 제외)` : `📋 ${tagLbl}전체 영역 오더가 복사되었습니다!`));
+  }
+
+  function copySingleZonePlanText(zoneKey, withAt = false) {
+    const list = [];
+    let sum = 0, hits = 0;
+    dynamicRoster.forEach(nick => {
+      const h = Number(getMemberAllocMap(nick)[zoneKey]) || 0;
+      if (h <= 0) return;
+      const done = isZoneMemberDone(zoneKey, nick);
+      if (copyExcludeDone && done) return;
+      const sc = (memberData[nick]?.hitScore || 0) * h;
+      sum += sc; hits += h;
+      list.push({ nick, h, sc, done });
+    });
+    if (list.length === 0) {
+      showToast(`[${zoneKey}] 복사할 배정 인원이 없습니다.`);
+      return;
+    }
+    list.sort((a, b) => (b.sc - a.sc) || a.nick.localeCompare(b.nick, "ko"));
+    const modeTag = copyExcludeDone ? "미완료" : "전체";
+    const body = list.map(x => `${(!copyExcludeDone && x.done) ? "🔒" : ""}${withAt ? "@" : ""}${x.nick}(${x.h}타)`).join(", ");
+    const text = `[${CURRENT_GUILD_SHORT} ${zoneKey}구역 오더 - ${modeTag} ${list.length}명 · ${hits}타 · ${(sum / 10000).toFixed(1)}만]\n${body}`;
+    navigator.clipboard.writeText(text).then(() => showToast(`📋 [${zoneKey}] ${withAt ? "@태그 " : ""}${list.length}명 복사 완료!`));
   }
 
   function copyMissingList(withAt = false) {

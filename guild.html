@@ -359,14 +359,48 @@
     .roster-switch-wrap input:checked + .roster-switch-track::after { transform: translateX(16px); background: #ffffff; }
     .opt-roster-section { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #334155; }
     .opt-roster-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .opt-roster-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 900px) { .opt-roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .opt-roster-grid { grid-template-columns: 1fr; } }
+    .opt-roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
     .opt-roster-card { background: #0f172a; border: 1.5px solid #334155; border-radius: 11px; padding: 8px 10px; }
+    .opt-roster-card.is-wide { grid-column: 1 / -1; }
+    .opt-chips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .opt-roster-card.is-wide .opt-chips-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 1040px) {
+      .opt-roster-card.is-wide .opt-chips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .opt-roster-grid { grid-template-columns: 1fr; }
+      .opt-roster-card.is-wide { grid-column: auto; }
+      .opt-chips-grid,
+      .opt-roster-card.is-wide .opt-chips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    }
     .opt-roster-chip {
       display: inline-flex; align-items: center; gap: 4px; background: #1e293b; border: 1px solid #475569;
       color: #f8fafc; padding: 2.5px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; margin: 2.5px 3px 0 0;
     }
+    .opt-chips-grid .opt-roster-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      margin: 0; padding: 3px 6px; min-width: 0; width: 100%;
+    }
+    .opt-chip-main { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
+    .opt-chip-ico { flex-shrink: 0; font-size: 10.5px; }
+    .opt-chip-nick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+    .opt-chip-hits { flex-shrink: 0; font-weight: 900; }
+    .opt-chip-sc { flex-shrink: 0; color: #94a3b8; font-size: 10px; font-weight: 700; }
+    .opt-chip-acts { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    @media (max-width: 520px) {
+      .opt-chip-sc { display: none; }
+      .opt-chips-grid .opt-roster-chip { padding: 3px 4.5px; font-size: 10.5px; }
+    }
+    .zone-copy-btn {
+      background: #131d33; border: 1px solid #475569; color: #cbd5e1;
+      padding: 1.5px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
+      cursor: pointer; line-height: 1.35; white-space: nowrap; transition: all 0.15s;
+    }
+    .zone-copy-btn:hover { border-color: #38bdf8; color: #ffffff; background: #0284c7; }
+    .zone-copy-btn.is-at { border-color: #0284c7; color: #7dd3fc; }
+    html.theme-light .zone-copy-btn { background: #ffffff !important; border-color: #94a3b8 !important; color: #334155 !important; }
+    html.theme-light .zone-copy-btn.is-at { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important; }
+    html.theme-light .opt-roster-chip.is-manual { background: #dcfce7 !important; border-color: #10b981 !important; color: #065f46 !important; }
     .opt-roster-leftover { margin-top: 10px; background: #0b1120; border: 1px dashed #475569; border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #cbd5e1; }
     .manual-hits-box { margin-top: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.10) 0%, #0b1120 100%); border: 1.5px solid #10b981; border-radius: 12px; padding: 12px 14px; }
     .manual-hits-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -5059,11 +5093,15 @@
       totalHits += zp.hits; totalScore += zp.score;
       const diff = zp.score - zp.need;
       const statusHtml = zp.code === 'none' ? `<span style="color:#6ee7b7; font-size:11px; font-weight:800;">기투입만</span>` : (zp.code === 'fee' ? `<span style="color:#d8b4fe; font-size:11px; font-weight:800;">참가비 1타</span>` : (diff >= 0 ? `<span style="color:#34d399; font-size:11px; font-weight:800;">달성 (+${(diff/10000).toFixed(1)}만)</span>` : `<span style="color:#fda4af; font-size:11px; font-weight:800;">부족 (${(diff/10000).toFixed(1)}만)</span>`));
-      const chipsHtml = zp.members.length > 0 ? zp.members.map(m => m.isManual
-        ? `<span class="opt-roster-chip is-manual">🔒 ${escHtml(m.nick)} <strong style="color:#6ee7b7;">${m.hits}타</strong> <span style="color:#a7f3d0; font-size:10.5px;">(${m.score > 0 ? m.score.toLocaleString() : '미기입'})</span> <button type="button" class="chip-switch-btn to-plan" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}', '${escHtml(m.nick)}', true, ${m.hits})" title="예정으로 변경">→예정</button> <span class="chip-del-x" onclick="event.stopPropagation(); removeManualCommittedHit('${zk}', '${escHtml(m.nick)}')">✕</span></span>`
-        : `<span class="opt-roster-chip">🎯 ${escHtml(m.nick)} <strong style="color:${cfg.color};">${m.hits}타</strong> <span style="color:#94a3b8; font-size:10.5px;">(${m.score.toLocaleString()})</span> <button type="button" class="chip-switch-btn to-done" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}', '${escHtml(m.nick)}', false, ${m.hits})" title="이미 침으로 변경">→침</button></span>`
-      ).join('') : `<span style="color:#64748b; font-size:12px;">배정 인원 없음</span>`;
-      return `<div class="opt-roster-card" style="border-top:3px solid ${cfg.color};"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;"><strong style="font-size:14px; color:#fff;">${cfg.icon} ${cfg.name}구역 <span style="font-size:11.5px; color:#93c5fd;">(${zp.opt.label.split(' ')[0]})</span></strong>${statusHtml}</div><div style="font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">편성 ${zp.score.toLocaleString()}점 <span style="color:#94a3b8; font-weight:700;">(${zp.members.length}명 · ${zp.hits}타)</span>${zp.manualHits > 0 ? `<span style="color:#6ee7b7; font-size:11px; font-weight:700; margin-left:6px;">(기투입 ${zp.manualHits}타 포함)</span>` : ''}</div><div>${chipsHtml}</div></div>`;
+      const isWide = zp.members.length >= 9;
+      const chipsHtml = zp.members.length > 0 ? `<div class="opt-chips-grid">${zp.members.map(m => m.isManual
+        ? `<span class="opt-roster-chip is-manual" title="${escHtml(m.nick)} ${m.hits}타 (${m.score > 0 ? m.score.toLocaleString() : '미기입'})"><span class="opt-chip-main"><span class="opt-chip-ico">🔒</span><span class="opt-chip-nick">${escHtml(m.nick)}</span><strong class="opt-chip-hits" style="color:#6ee7b7;">${m.hits}타</strong><small class="opt-chip-sc">${m.score > 0 ? (m.score / 10000).toFixed(1) + '만' : '미기입'}</small></span><span class="opt-chip-acts"><button type="button" class="chip-switch-btn to-plan" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}', '${escHtml(m.nick)}', true, ${m.hits})" title="예정으로 변경">→예정</button><span class="chip-del-x" onclick="event.stopPropagation(); removeManualCommittedHit('${zk}', '${escHtml(m.nick)}')">✕</span></span></span>`
+        : `<span class="opt-roster-chip" title="${escHtml(m.nick)} ${m.hits}타 (${m.score.toLocaleString()}점)"><span class="opt-chip-main"><span class="opt-chip-ico">🎯</span><span class="opt-chip-nick">${escHtml(m.nick)}</span><strong class="opt-chip-hits" style="color:${cfg.color};">${m.hits}타</strong><small class="opt-chip-sc">${(m.score / 10000).toFixed(1)}만</small></span><span class="opt-chip-acts"><button type="button" class="chip-switch-btn to-done" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}', '${escHtml(m.nick)}', false, ${m.hits})" title="이미 침으로 변경">→침</button></span></span>`
+      ).join('')}</div>` : `<span style="color:#64748b; font-size:12px;">배정 인원 없음</span>`;
+      const copyBtnsHtml = zp.members.length > 0
+        ? `<button type="button" class="zone-copy-btn" onclick="event.stopPropagation(); copySingleZoneOrderText('${zk}', false, false)">복사</button><button type="button" class="zone-copy-btn is-at" onclick="event.stopPropagation(); copySingleZoneOrderText('${zk}', true, false)">@복사</button>`
+        : '';
+      return `<div class="opt-roster-card ${isWide ? 'is-wide' : ''}" style="border-top:3px solid ${cfg.color};"><div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;"><div style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;"><strong style="font-size:13.5px; color:#fff;">${cfg.icon} ${cfg.name}구역 <span style="font-size:11.5px; color:#93c5fd;">(${zp.opt.label.split(' ')[0]})</span></strong>${copyBtnsHtml}</div>${statusHtml}</div><div style="font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">편성 ${zp.score.toLocaleString()}점 <span style="color:#94a3b8; font-weight:700;">(${zp.members.length}명 · ${zp.hits}타)</span>${zp.manualHits > 0 ? `<span style="color:#6ee7b7; font-size:11px; font-weight:700; margin-left:6px;">(기투입 ${zp.manualHits}타 포함)</span>` : ''}</div>${chipsHtml}</div>`;
     }).join('');
 
     const leftHits = leftovers.reduce((a, b) => a + b.hits, 0), leftScore = leftovers.reduce((a, b) => a + b.score, 0);
@@ -6170,6 +6208,51 @@
     });
   }
 
+  function copySingleZoneOrderText(zk, withAt = false, fromOrderTab = true) {
+    const cfg = ZONE_CONFIG[zk];
+    if (!cfg) return;
+    let members = [];
+    if (fromOrderTab) {
+      const dMap = manualCommittedHits[zk] || {}, pMap = orderPlannedHits[zk] || {};
+      Object.keys(dMap).forEach(nick => {
+        const h = Number(dMap[nick]) || 0;
+        if (h > 0) members.push({ nick, hits: h, score: getRosterHitScore(nick) * h, isManual: true });
+      });
+      Object.keys(pMap).forEach(nick => {
+        const h = Number(pMap[nick]) || 0;
+        if (h > 0) members.push({ nick, hits: h, score: getRosterHitScore(nick) * h, isManual: false });
+      });
+    } else {
+      const { zonePlanMap } = buildOptimalRosterPlan();
+      members = (zonePlanMap[zk]?.members || []).slice();
+    }
+
+    const filtered = copyExcludeCommitted ? members.filter(m => !m.isManual) : members;
+    if (filtered.length === 0) {
+      showGuildToast(`[${cfg.name}] 복사할 배정 인원이 없습니다.${copyExcludeCommitted ? ' (친 인원 제외 ON)' : ''}`);
+      return;
+    }
+
+    const mergedMap = new Map();
+    filtered.forEach(m => {
+      if (!mergedMap.has(m.nick)) mergedMap.set(m.nick, { nick: m.nick, hits: 0, score: 0, allDone: m.isManual });
+      const ent = mergedMap.get(m.nick);
+      ent.hits += m.hits;
+      ent.score += m.score;
+      if (!m.isManual) ent.allDone = false;
+    });
+    const list = Array.from(mergedMap.values()).sort((a, b) => (b.score - a.score) || a.nick.localeCompare(b.nick, 'ko'));
+    const totalHits = list.reduce((s, x) => s + x.hits, 0);
+    const totalScore = list.reduce((s, x) => s + x.score, 0);
+    const modeTag = copyExcludeCommitted ? '미완료' : '전체';
+    const body = list.map(x => `${(!copyExcludeCommitted && x.allDone) ? '🔒' : ''}${withAt ? '@' : ''}${x.nick}(${x.hits}타)`).join(', ');
+    const text = `[${OUR_GUILD_SHORT} ${cfg.name}구역 오더 - ${modeTag} ${list.length}명 · ${totalHits}타 · ${(totalScore/10000).toFixed(1)}만]\n${body}`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      showGuildToast(`📋 [${cfg.name}] ${withAt ? '@태그 ' : ''}${list.length}명 복사 완료!`);
+    });
+  }
+
   function renderOrderTabView(keepSearchFocus = false) {
     const box = document.getElementById('view_hub_order');
     if (!box) return;
@@ -6296,22 +6379,37 @@
     const grandDonePct = grandTotalScore > 0 ? ((grandDoneScore / grandTotalScore) * 100).toFixed(1) : '0.0';
     const curDonePct = curSt.totalScore > 0 ? ((curSt.doneScore / curSt.totalScore) * 100).toFixed(1) : '0.0';
 
-    // 3. 하단 구역별 투입 현황판 (완료 🔒 + 예정 🎯)
+    // 3. 하단 구역별 투입 현황판 (완료 🔒 + 예정 🎯 · 2열 + 주력구역 자동 4열 확장 + 구역별 복사)
     const boardCardsHtml = ZONE_KEYS.map(zk => {
       const cfg = ZONE_CONFIG[zk], st = zoneStats[zk];
       const allMem = [...st.doneList, ...st.planList];
+      const isWide = allMem.length >= 9;
       const donePctNum = st.totalScore > 0 ? Math.min(100, (st.doneScore / st.totalScore) * 100) : 0;
       const donePctStr = donePctNum.toFixed(1);
       const chips = allMem.length > 0
-        ? allMem.map(m => `<span class="opt-roster-chip ${m.isManual ? 'is-manual' : ''}">
-            ${m.isManual ? '🔒' : '🎯'} ${escHtml(m.nick)} <strong style="color:${m.isManual ? '#6ee7b7' : cfg.color};">${m.hits}타</strong> <small style="color:#94a3b8;">(${m.score.toLocaleString()})</small>
-            <button type="button" class="chip-switch-btn ${m.isManual ? 'to-plan' : 'to-done'}" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}','${escHtml(m.nick)}',${m.isManual},${m.hits})" title="${m.isManual ? '예정으로 변경' : '이미 침으로 변경'}">${m.isManual ? '→예정' : '→침'}</button>
-            <span class="chip-del-x" onclick="event.stopPropagation(); removeOrderChip('${zk}','${escHtml(m.nick)}',${m.isManual})" title="삭제">✕</span>
-          </span>`).join('')
+        ? `<div class="opt-chips-grid">${allMem.map(m => `<span class="opt-roster-chip ${m.isManual ? 'is-manual' : ''}" title="${escHtml(m.nick)} ${m.hits}타 (${m.score.toLocaleString()}점)">
+            <span class="opt-chip-main">
+              <span class="opt-chip-ico">${m.isManual ? '🔒' : '🎯'}</span>
+              <span class="opt-chip-nick">${escHtml(m.nick)}</span>
+              <strong class="opt-chip-hits" style="color:${m.isManual ? '#6ee7b7' : cfg.color};">${m.hits}타</strong>
+              <small class="opt-chip-sc">${(m.score / 10000).toFixed(1)}만</small>
+            </span>
+            <span class="opt-chip-acts">
+              <button type="button" class="chip-switch-btn ${m.isManual ? 'to-plan' : 'to-done'}" onclick="event.stopPropagation(); switchOrderChipStatus('${zk}','${escHtml(m.nick)}',${m.isManual},${m.hits})" title="${m.isManual ? '예정으로 변경' : '이미 침으로 변경'}">${m.isManual ? '→예정' : '→침'}</button>
+              <span class="chip-del-x" onclick="event.stopPropagation(); removeOrderChip('${zk}','${escHtml(m.nick)}',${m.isManual})" title="삭제">✕</span>
+            </span>
+          </span>`).join('')}</div>`
         : `<span style="color:#64748b; font-size:12px;">배정 인원 없음</span>`;
-      return `<div class="opt-roster-card" style="border-top:3px solid ${cfg.color};">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
-          <strong style="font-size:14px; color:#fff;">${cfg.icon} ${cfg.name}구역 <small style="color:#93c5fd;">(${st.code === 'none' ? '미목표' : st.opt.label.split(' ')[0]})</small></strong>
+      const copyBtnsHtml = allMem.length > 0
+        ? `<button type="button" class="zone-copy-btn" onclick="event.stopPropagation(); copySingleZoneOrderText('${zk}', false, true)" title="${cfg.name}구역 오더 복사">복사</button>
+           <button type="button" class="zone-copy-btn is-at" onclick="event.stopPropagation(); copySingleZoneOrderText('${zk}', true, true)" title="${cfg.name}구역 @태그 오더 복사">@복사</button>`
+        : '';
+      return `<div class="opt-roster-card ${isWide ? 'is-wide' : ''}" style="border-top:3px solid ${cfg.color};">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+          <div style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
+            <strong style="font-size:13.5px; color:#fff;">${cfg.icon} ${cfg.name}구역 <small style="color:#93c5fd;">(${st.code === 'none' ? '미목표' : st.opt.label.split(' ')[0]})</small></strong>
+            ${copyBtnsHtml}
+          </div>
           <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
             <span style="font-size:12px; font-weight:900; color:#fde047;">${st.totalScore.toLocaleString()}점 <small style="color:#94a3b8;">(${st.totalHits}타)</small></span>
             ${st.totalScore > 0 ? `<span class="ord-done-prog-pill">${st.doneScore.toLocaleString()} / ${st.totalScore.toLocaleString()} (${donePctStr}%) 완료</span>` : ''}
@@ -6321,7 +6419,7 @@
           목표컷: <strong style="color:#cbd5e1;">${st.need > 0 ? st.need.toLocaleString() + '점' : '-'}</strong> · 🔒완료 ${st.doneScore.toLocaleString()}점(${st.doneHits}타) + 🎯예정 ${st.planScore.toLocaleString()}점(${st.planHits}타)
         </div>
         ${st.totalScore > 0 ? `<div class="ord-card-prog-track"><div class="ord-card-prog-fill" style="width:${donePctStr}%;"></div></div>` : ''}
-        <div>${chips}</div>
+        ${chips}
       </div>`;
     }).join('');
 
