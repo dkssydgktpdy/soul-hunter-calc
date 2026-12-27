@@ -3656,7 +3656,7 @@
           <div class="ency-callout tip" style="margin-top:12px;">
             <strong>최종 시너지 추천:</strong><br>
             • <strong>소울커넥트 [하이퍼 크리티컬 확률] 코어 장착 시:</strong> <strong style="color:#fde047;">공포 9셋 + 진화 9셋 + 치명 9셋</strong><br>
-            • <strong>하이퍼 크리티컬 확률 코어 미장착 시:</strong> <strong style="color:#7dd3fc;">공포 9셋 + 진화 9셋 + 치명 6셋 + 지휘 or 노련 3셋</strong><br>
+            • <strong>하이퍼 크리티컬 확률 코어 미장착 시:</strong> <strong style="color:#7dd3fc;">노련 9셋 + 공포 9셋 + 진화 9셋 (1,232배 · 치명6+노련3 792배보다 1.56배 우위!)</strong><br>
             • <strong>시너지 변경 팁:</strong> 한 카드에 원하는 시너지가 하나라도 해금되어 있으면 중복으로 자유롭게 변경 가능합니다!
           </div>
         </div>

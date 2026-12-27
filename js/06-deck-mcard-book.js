@@ -544,6 +544,15 @@
     const bdEl = document.getElementById('mcard_mult_breakdown');
     if (bdEl) bdEl.innerHTML = `카드 3장 장착 배율 <strong style="color:#7dd3fc;">${bestEquip.equipMult.toLocaleString(undefined,{maximumFractionDigits:2})}배</strong> × 활성화 시너지 배율 <strong style="color:#fde047;">${bestSyn.synMult.toLocaleString(undefined,{maximumFractionDigits:2})}배</strong>`;
 
+    if (!window._syncingScMcard && typeof calculateBestConnectLoadout === 'function' && typeof ownedCoresMap !== 'undefined' && ownedCoresMap.size > 0) {
+      window._syncingScMcard = true;
+      try {
+        window._scMcardSynCache = {};
+        calculateBestConnectLoadout();
+      } finally {
+        window._syncingScMcard = false;
+      }
+    }
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
   }
 

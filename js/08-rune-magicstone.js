@@ -531,7 +531,12 @@ function findBestEmblemAndAbyssWithMS(ownedEmblems, ownedAbyss, activeWeaponSlot
         else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
       }
 
-      const sc = (eMult * (eMs ? eMs.info.mult : 1)) * (aMult * (aMs ? aMs.info.mult : 1));
+      const applySlotMs = (baseM, pick) => {
+        if (!pick) return baseM;
+        if (pick.info.isCommon) return baseM * pick.info.mult;
+        return baseM > 1 ? (1 + (baseM - 1) * pick.info.mult) : 1;
+      };
+      const sc = applySlotMs(eMult, eMs) * applySlotMs(aMult, aMs);
       if (sc > bestScore) {
         bestScore = sc;
         bestEmblem = e ? { ...e } : null;
@@ -2323,7 +2328,12 @@ function evaluateFixedRunesAndMs(runesMap, runeMsMap) {
     else if (a.id === 'imm_ab_simyeondolpa') aMult = ancCnt > 0 ? (1 + ancCnt * 300000) : 1;
     else aMult = Math.max(1, getEffectiveRuneValue(a, new Set()));
   }
-  const embAbMult = Math.max(1, Math.round((eMult * (eMs ? eMs.info.mult : 1)) * (aMult * (aMs ? aMs.info.mult : 1))));
+  const applyEmbAbMs = (baseM, pick) => {
+    if (!pick) return baseM;
+    if (pick.info.isCommon) return baseM * pick.info.mult;
+    return baseM > 1 ? (1 + (baseM - 1) * pick.info.mult) : 1;
+  };
+  const embAbMult = Math.max(1, Math.round(applyEmbAbMs(eMult, eMs) * applyEmbAbMs(aMult, aMs)));
 
   // 4) 무기 3칸 (+ 마법석 중복 방지)
   const usedWpMs = new Set();
