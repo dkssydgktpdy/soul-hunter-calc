@@ -598,12 +598,30 @@
       background: #0284c7; color: #ffffff !important; letter-spacing: -0.2px; vertical-align: middle;
     }
     .ord-done-prog-pill {
-      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900;
-      padding: 2px 7px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 0; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; line-height: 1.3;
       background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #6ee7b7;
       font-variant-numeric: tabular-nums;
     }
+    .ord-done-prog-pill strong { font-weight: 900; color: inherit !important; }
+    .ord-prog-sep { margin: 0 2px; opacity: 0.55; font-weight: 700; }
+    .ord-prog-pct { margin: 0 3px 0 4px; opacity: 0.85; font-weight: 800; }
     html.theme-light .ord-done-prog-pill { background: #dcfce7 !important; border-color: #059669 !important; color: #065f46 !important; }
+
+    .quick-unlock-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8); border: 1.5px solid #7dd3fc;
+      color: #ffffff !important; box-shadow: 0 3px 12px rgba(56, 189, 248, 0.35);
+      white-space: nowrap; transition: opacity 0.15s;
+    }
+    .quick-unlock-chip:hover { opacity: 0.92; }
+    .quick-unlock-chip > span { color: #ffffff !important; }
+    .quick-unlock-del {
+      color: #fecdd3 !important; font-size: 11.5px; font-weight: 900;
+      padding: 0 2px 0 4px; line-height: 1;
+    }
+    .quick-unlock-del:hover { color: #ffffff !important; }
     .ord-card-prog-track {
       width: 100%; height: 5px; border-radius: 999px; background: rgba(51, 65, 85, 0.55);
       overflow: hidden; margin-bottom: 6px;
@@ -989,7 +1007,7 @@
       background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important;
     }
     html.theme-light .container :is(div, span, strong, small, p, h1, h2, td):not(button, button *, a, .tac-tag, .rank-badge, .active, .active *):is([style*="#fff" i], [style*="#e2e8f0" i], [style*="#cbd5e1" i], [style*="#f8fafc" i]) { color: #1e293b !important; }
-    html.theme-light .container :is(div, span, strong, small, td, th):not(button, button *, .tac-tag, .active, .active *):is([style*="#fde047" i], [style*="#fef08a" i], [style*="#fde68a" i], [style*="#fbbf24" i], [style*="#facc15" i]) { color: #9a3412 !important; }
+    html.theme-light .container :is(div, span, strong, small, h3, td, th):not(button, button *, .tac-tag, .active, .active *):is([style*="#fde047" i], [style*="#fef08a" i], [style*="#fde68a" i], [style*="#fbbf24" i], [style*="#facc15" i]) { color: #9a3412 !important; }
     html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .tac-tag, .active, .active *):is([style*="#38bdf8" i], [style*="#7dd3fc" i], [style*="#93c5fd" i]) { color: #0369a1 !important; }
     html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .tac-tag, .active, .active *):is([style*="#6ee7b7" i], [style*="#34d399" i], [style*="#4ade80" i]) { color: #047857 !important; }
     html.theme-light .container :is(div, span, strong, small, td):not(button, button *, .tac-tag, .active, .active *):is([style*="#fda4af" i], [style*="#fecdd3" i], [style*="#fca5a5" i], [style*="#f87171" i]) { color: #be123c !important; }
@@ -5140,10 +5158,9 @@
       const curPct = Math.round(SheetLoader.pct || 18);
       const savedMemPw = getSavedMemberPw(OUR_GUILD_KEY);
       const quickChipHtml = (savedMemPw && !isL)
-        ? `<span onclick="quickUnlockMemberPower('planner')"
-            style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:8px; font-size:12.5px; font-weight:900; cursor:pointer; background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#ffffff; box-shadow:0 3px 12px rgba(56,189,248,0.35);">
+        ? `<span class="quick-unlock-chip" style="padding:7px 12px; font-size:12.5px;" onclick="quickUnlockMemberPower('planner')">
             <span>⚡ ${escHtml(OUR_GUILD_SHORT)} 바로 연동</span>
-            <span onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" style="color:#fda4af; font-size:11px; padding-left:3px;" title="저장 삭제">✕</span>
+            <span class="quick-unlock-del" onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" title="저장 삭제">✕</span>
           </span>`
         : '';
       box.classList.remove('acc-collapsed');
@@ -5881,10 +5898,9 @@
       ? `<div style="max-width:340px; margin:0 auto 14px; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 12px; text-align:left;">
           <div style="font-size:11.5px; font-weight:800; color:#7dd3fc; margin-bottom:7px;">⚡ 저장된 길드원 시트 바로 연동 (클릭 시 즉시 로딩)</div>
           <div style="display:flex; justify-content:center;">
-            <span onclick="quickUnlockMemberPower('tab_${tabKey}')"
-              style="display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:900; cursor:pointer; background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#ffffff; box-shadow:0 3px 12px rgba(56,189,248,0.35);">
+            <span class="quick-unlock-chip" onclick="quickUnlockMemberPower('tab_${tabKey}')">
               <span>🔓 ${escHtml(OUR_GUILD_SHORT)} 바로 열기</span>
-              <span onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" style="color:#fda4af; font-size:11.5px; padding-left:3px;" title="저장 삭제">✕</span>
+              <span class="quick-unlock-del" onclick="removeSavedMemberPw(event,'${escHtml(OUR_GUILD_KEY)}')" title="저장 삭제">✕</span>
             </span>
           </div>
         </div>`
@@ -6412,7 +6428,7 @@
           </div>
           <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
             <span style="font-size:12px; font-weight:900; color:#fde047;">${st.totalScore.toLocaleString()}점 <small style="color:#94a3b8;">(${st.totalHits}타)</small></span>
-            ${st.totalScore > 0 ? `<span class="ord-done-prog-pill">${st.doneScore.toLocaleString()} / ${st.totalScore.toLocaleString()} (${donePctStr}%) 완료</span>` : ''}
+            ${st.totalScore > 0 ? `<span class="ord-done-prog-pill"><strong>${st.doneScore.toLocaleString()}</strong><span class="ord-prog-sep">/</span><span>${st.totalScore.toLocaleString()}</span><span class="ord-prog-pct">(${donePctStr}%)</span><span>완료</span></span>` : ''}
           </div>
         </div>
         <div style="font-size:11px; color:#94a3b8; margin-bottom:5px;">
@@ -6463,7 +6479,7 @@
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="font-size:14px; color:#fff;">${curCfg.icon} ${curCfg.name}구역</strong>
               <span style="font-size:12px; color:#fde047; font-weight:800;">합계 ${curSt.totalScore.toLocaleString()}점 (${curSt.totalHits}타)</span>
-              ${curSt.totalScore > 0 ? `<span class="ord-done-prog-pill">${curSt.doneScore.toLocaleString()} / ${curSt.totalScore.toLocaleString()} (${curDonePct}%) 완료</span>` : ''}
+              ${curSt.totalScore > 0 ? `<span class="ord-done-prog-pill"><strong>${curSt.doneScore.toLocaleString()}</strong><span class="ord-prog-sep">/</span><span>${curSt.totalScore.toLocaleString()}</span><span class="ord-prog-pct">(${curDonePct}%)</span><span>완료</span></span>` : ''}
               ${curSt.need > 0 ? `<span style="font-size:11.5px; font-weight:800; color:${curDiff>=0?'#34d399':'#fda4af'};">목표 대비 ${curDiff>=0?'+':''}${curDiff.toLocaleString()}점</span>` : ''}
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -6481,7 +6497,7 @@
         <div style="background:#0b1120; border:1.5px solid #334155; border-radius:11px; padding:10px 12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
             <strong style="font-size:13.5px; color:#fff;">🗺️ 전 구역 투입 현황판 (예상 각성석 ${totalStones.toLocaleString()}개${maxBuff > 0 ? ` + 버프 +${maxBuff}%` : ''})</strong>
-            <span style="font-size:12px; color:#6ee7b7; font-weight:800;">🔒 ${grandDoneScore.toLocaleString()} / ${grandTotalScore.toLocaleString()}점 (${grandDonePct}%) 완료 · 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)</span>
+            <span style="font-size:12px; color:#6ee7b7; font-weight:800;">🔒 ${grandDoneScore.toLocaleString()}/${grandTotalScore.toLocaleString()}점 (${grandDonePct}%) 완료 · 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)</span>
           </div>
           <div class="opt-roster-grid">${boardCardsHtml}</div>
         </div>
