@@ -782,6 +782,7 @@
       cursor: pointer; transition: all 0.16s; white-space: nowrap;
     }
     .upd-tier-btn:hover { color: #ffffff; }
+    .upd-tier-btn.act-auto   { background: linear-gradient(135deg,#059669,#047857); border-color:#6ee7b7; color:#ffffff; box-shadow:0 0 10px rgba(16,185,129,0.42); }
     .upd-tier-btn.act-normal { background: #334155; border-color: #64748b; color: #f8fafc; }
     .upd-tier-btn.act-minor  { background: linear-gradient(135deg,#0284c7,#1d4ed8); border-color:#7dd3fc; color:#ffffff; box-shadow:0 0 10px rgba(56,189,248,0.4); }
     .upd-tier-btn.act-major  { background: linear-gradient(135deg,#dc2626,#991b1b); border-color:#fde047; color:#fef08a; box-shadow:0 0 12px rgba(239,68,68,0.5); }
@@ -827,6 +828,7 @@
     /* 라이트모드 호환 */
     html.theme-light .upd-tier-seg { background: #e2e8f0 !important; border-color: #94a3b8 !important; }
     html.theme-light .upd-tier-btn { color: #334155 !important; }
+    html.theme-light .upd-tier-btn.act-auto   { background: #059669 !important; color: #ffffff !important; border-color: #047857 !important; }
     html.theme-light .upd-tier-btn.act-normal { background: #475569 !important; color: #ffffff !important; border-color: #334155 !important; }
     html.theme-light .upd-tier-btn.act-minor  { background: #0284c7 !important; color: #ffffff !important; border-color: #0369a1 !important; }
     html.theme-light .upd-tier-btn.act-major  { background: #dc2626 !important; color: #ffffff !important; border-color: #b91c1c !important; }
@@ -841,15 +843,7 @@
     html.theme-light .org-reason-pill.is-man { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
     html.theme-light .sheet-actual-pill { background: #dcfce7 !important; color: #065f46 !important; border-color: #10b981 !important; }
     
-    /* ==================== 20/50위컷 2단 배너 · 확신도 칩 · 타임라인 배지 ==================== */
-    .inflow-chip-high {
-      display:inline-flex; align-items:center; gap:4px; border:1.5px solid #f43f5e;
-      background:rgba(244,63,94,0.22); color:#ffe4e6; border-radius:7px; padding:2.5px 7px; font-size:11px; font-weight:800;
-    }
-    .inflow-chip-mid {
-      display:inline-flex; align-items:center; gap:4px; border:1px solid #f59e0b;
-      background:rgba(245,158,11,0.14); color:#fde68a; border-radius:7px; padding:2.5px 7px; font-size:11px; font-weight:700;
-    }
+    /* ==================== 깔끔한 유입 요약 미니 리스트 & 구역 상단 컷 배너 ==================== */
     .phase-prog-pill {
       display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:900;
       padding:2px 8px; border-radius:6px; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid #38bdf8;
@@ -858,19 +852,154 @@
       display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800;
       padding:1.5px 6px; border-radius:5px; background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid #10b981; white-space:nowrap;
     }
-    .cut-dual-row {
-      display:flex; flex-direction:column; gap:5px; width:100%;
+
+    /* 6구역 유입 요약 패널 & 카드 */
+    .inf-overview-panel {
+      background: #131d33; border: 1.5px solid #334155; border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 14px;
     }
-    .cut-line-item {
-      display:flex; align-items:center; flex-wrap:wrap; gap:7px; font-size:12px;
-      background:rgba(11,17,32,0.55); border:1px solid rgba(51,65,85,0.75); border-radius:8px; padding:6px 10px;
+    .inf-panel-title { font-size: 13.5px; font-weight: 900; color: #f8fafc; }
+    .inf-legend-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: #94a3b8; font-weight: 700; }
+    .inf-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .inf-filter-seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: #0b1120; border: 1px solid #334155; border-radius: 7px; padding: 2px;
     }
-    html.theme-light .inflow-chip-high { background:#ffe4e6 !important; color:#9f1239 !important; border-color:#f43f5e !important; }
-    html.theme-light .inflow-chip-mid  { background:#fef3c7 !important; color:#92400e !important; border-color:#f59e0b !important; }
-    html.theme-light .phase-prog-pill  { background:#dbeafe !important; color:#0369a1 !important; border-color:#38bdf8 !important; }
-    html.theme-light .tl-vel-pill      { background:#dcfce7 !important; color:#065f46 !important; border-color:#10b981 !important; }
-    html.theme-light .cut-line-item    { background:#f4f7fb !important; border-color:#cbd5e1 !important; color:#0f172a !important; }
-    
+    .inf-filter-btn {
+      background: transparent; border: none; color: #94a3b8;
+      padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .inf-filter-btn.active { background: #0284c7; color: #ffffff; }
+
+    .inf-card {
+      background: #0f172a; border: 1px solid #334155; border-top: 3px solid #475569;
+      border-radius: 10px; padding: 8px 9px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; min-width: 0; transition: border-color 0.15s;
+    }
+    .inf-card:hover { border-color: #38bdf8; }
+    .inf-card.is-high { border-top-color: #f43f5e; }
+    .inf-card.is-mid  { border-top-color: #f59e0b; }
+    .inf-card.is-low  { border-top-color: #10b981; }
+    .inf-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      padding-bottom: 4px; border-bottom: 1px solid #1e293b;
+    }
+    .inf-card-zname { font-size: 12.5px; font-weight: 900; color: #f8fafc; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .inf-cnt-pill {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+      background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid #475569;
+    }
+    .inf-cnt-pill.is-high { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.55); }
+    .inf-cnt-pill.is-mid  { background: rgba(245, 158, 11, 0.14); color: #fde68a; border-color: rgba(245, 158, 11, 0.5); }
+    .inf-cnt-pill.is-low  { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+
+    .inf-cut-sub {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      font-size: 10.5px; color: #94a3b8; background: #131d33; border-radius: 6px;
+      padding: 3px 6px; font-variant-numeric: tabular-nums;
+    }
+    .inf-cut-sub strong { color: #38bdf8; font-weight: 900; }
+
+    .inf-row-list { display: flex; flex-direction: column; gap: 2px; }
+    .inf-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 3px 5px; border-radius: 5px; background: rgba(30, 41, 59, 0.55);
+      font-size: 11px; line-height: 1.3; min-width: 0;
+    }
+    .inf-row-left { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+    .inf-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .inf-dot.is-high { background: #f43f5e; box-shadow: 0 0 5px rgba(244, 63, 94, 0.7); }
+    .inf-dot.is-mid  { background: #f59e0b; }
+    .inf-gname { font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inf-tier {
+      font-size: 9.5px; font-weight: 800; padding: 0.5px 4px; border-radius: 4px; flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+    }
+    .inf-tier.is-t20 { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .inf-drop { font-weight: 900; font-size: 11px; flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .inf-drop.is-high { color: #fda4af; }
+    .inf-drop.is-mid  { color: #fde047; }
+    .inf-empty { font-size: 11px; color: #64748b; text-align: center; padding: 8px 0; font-weight: 700; }
+    .inf-more-btn {
+      width: 100%; border: 1px dashed #475569; background: transparent; color: #94a3b8;
+      border-radius: 6px; padding: 2.5px 0; font-size: 10.5px; font-weight: 800; cursor: pointer; margin-top: 2px;
+    }
+    .inf-more-btn:hover { border-color: #38bdf8; color: #ffffff; }
+
+    /* 구역 리더보드 상단 배너 (차분한 고대비 톤) */
+    .zcut-banner {
+      background: #131d33; border: 1.5px solid #334155; border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .zcut-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .zcut-title { font-size: 12.5px; font-weight: 900; color: #f8fafc; }
+    .zcut-chips-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .zcut-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      padding: 2.5px 7px; font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums;
+    }
+    .zcut-chip strong { color: #f8fafc; font-weight: 800; }
+    .zcut-chip .zcut-pred { color: #fde047; font-weight: 900; }
+    .zcut-chip.is-c10 { border-color: #0284c7; }
+    .zcut-chip.is-c10 .zcut-pred { color: #7dd3fc; }
+    .zcut-chip.is-c20 { border-color: #d97706; }
+    .zcut-chip.is-c50 { border-color: #e11d48; }
+    .zcut-chip.is-c50 .zcut-pred { color: #fda4af; }
+
+    .zcut-inf-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding-top: 6px; border-top: 1px dashed #334155; font-size: 11px;
+    }
+    .zcut-inf-lbl { font-weight: 900; color: #cbd5e1; white-space: nowrap; }
+    .inf-inline-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      padding: 2px 7px; font-size: 11px; font-weight: 800; color: #f1f5f9;
+    }
+    .inf-inline-pill .inf-drop { font-size: 10.5px; }
+
+    /* 라이트 모드 완벽 고대비 대응 (흐릿한 회색 글씨 원천 차단) */
+    html.theme-light .phase-prog-pill { background: #dbeafe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+    html.theme-light .tl-vel-pill     { background: #dcfce7 !important; color: #065f46 !important; border-color: #10b981 !important; }
+    html.theme-light .inf-overview-panel { background: #f4f7fb !important; border-color: #cbd5e1 !important; }
+    html.theme-light .inf-panel-title { color: #0f172a !important; }
+    html.theme-light .inf-legend-inline { color: #475569 !important; }
+    html.theme-light .inf-filter-seg { background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .inf-filter-btn { color: #475569 !important; }
+    html.theme-light .inf-filter-btn.active { background: #0284c7 !important; color: #ffffff !important; }
+    html.theme-light .inf-card { background: #ffffff !important; border-color: #cbd5e1 !important; }
+    html.theme-light .inf-card.is-high { border-top-color: #e11d48 !important; }
+    html.theme-light .inf-card.is-mid  { border-top-color: #d97706 !important; }
+    html.theme-light .inf-card.is-low  { border-top-color: #059669 !important; }
+    html.theme-light .inf-card-head { border-bottom-color: #e2e8f0 !important; }
+    html.theme-light .inf-card-zname { color: #0f172a !important; }
+    html.theme-light .inf-cnt-pill { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .inf-cnt-pill.is-high { background: #fff1f2 !important; color: #be123c !important; border-color: #fda4af !important; }
+    html.theme-light .inf-cnt-pill.is-mid  { background: #fffbeb !important; color: #b45309 !important; border-color: #fcd34d !important; }
+    html.theme-light .inf-cnt-pill.is-low  { background: #ecfdf5 !important; color: #047857 !important; border-color: #6ee7b7 !important; }
+    html.theme-light .inf-cut-sub { background: #f1f5f9 !important; color: #475569 !important; }
+    html.theme-light .inf-cut-sub strong { color: #0369a1 !important; }
+    html.theme-light .inf-row { background: #f8fafc !important; border: 1px solid #e2e8f0; }
+    html.theme-light .inf-gname { color: #0f172a !important; }
+    html.theme-light .inf-tier { background: #e2e8f0 !important; color: #334155 !important; }
+    html.theme-light .inf-tier.is-t20 { background: #dbeafe !important; color: #0369a1 !important; }
+    html.theme-light .inf-drop.is-high { color: #be123c !important; }
+    html.theme-light .inf-drop.is-mid  { color: #b45309 !important; }
+    html.theme-light .inf-empty { color: #64748b !important; }
+    html.theme-light .inf-more-btn { border-color: #cbd5e1 !important; color: #475569 !important; }
+    html.theme-light .inf-more-btn:hover { border-color: #0284c7 !important; color: #0369a1 !important; }
+    html.theme-light .zcut-banner { background: #f4f7fb !important; border-color: #cbd5e1 !important; border-left-color: #0284c7 !important; }
+    html.theme-light .zcut-title { color: #0f172a !important; }
+    html.theme-light .zcut-chip { background: #ffffff !important; border-color: #cbd5e1 !important; color: #475569 !important; }
+    html.theme-light .zcut-chip strong { color: #0f172a !important; }
+    html.theme-light .zcut-chip .zcut-pred { color: #b45309 !important; }
+    html.theme-light .zcut-chip.is-c10 .zcut-pred { color: #0369a1 !important; }
+    html.theme-light .zcut-chip.is-c50 .zcut-pred { color: #be123c !important; }
+    html.theme-light .zcut-inf-bar { border-top-color: #cbd5e1 !important; }
+    html.theme-light .zcut-inf-lbl { color: #334155 !important; }
+    html.theme-light .inf-inline-pill { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
     #guild_toast_bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #064e3b; border: 1.5px solid #34d399; color: #ecfdf5;
@@ -1279,6 +1408,90 @@
     }
     @media (max-width: 960px) { .zone-6col-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .zone-6col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* 예상 커트라인 카드: 현재 / 예상 2단 미니 박스 & 독립 주차 스위처 */
+    .cut-zone-card {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 11px;
+      padding: 9px 9px; cursor: pointer; font-size: 11.5px; transition: all 0.2s;
+      display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .cut-zone-card.is-easy { border-color: #10b981; box-shadow: 0 0 14px rgba(16, 185, 129, 0.22); }
+    .cut-zone-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 5px; border-bottom: 1px solid #1e293b; gap: 4px;
+    }
+    .cut-mini-box {
+      border-radius: 7px; padding: 5px 7px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .cut-mini-box.is-cur { background: #131d33; border: 1px solid #334155; }
+    .cut-mini-box.is-pred { background: rgba(245, 158, 11, 0.13); border: 1px solid #d97706; }
+    .cut-zone-card.is-easy .cut-mini-box.is-pred { background: rgba(16, 185, 129, 0.14); border-color: #10b981; }
+    .cut-mini-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; }
+    .cut-mini-tag { font-weight: 900; padding: 1px 5px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+    .cut-mini-box.is-cur .cut-mini-tag { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .cut-mini-box.is-pred .cut-mini-tag { background: rgba(245, 158, 11, 0.24); color: #fde047; }
+    .cut-zone-card.is-easy .cut-mini-box.is-pred .cut-mini-tag { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .cut-mini-guild {
+      font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-align: right; min-width: 0; font-size: 10.5px;
+    }
+    .cut-mini-score {
+      font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25;
+    }
+    .cut-mini-box.is-cur .cut-mini-score { color: #38bdf8; }
+    .cut-mini-box.is-pred .cut-mini-score { color: #fde047; }
+    .cut-zone-card.is-easy .cut-mini-box.is-pred .cut-mini-score { color: #34d399; }
+    .cut-rank-list { display: flex; flex-direction: column; gap: 1.5px; margin-top: 1px; }
+    .cut-rank-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      padding: 2.5px 5px; border-radius: 4px; font-size: 11px; color: #cbd5e1;
+      font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .cut-rank-row:hover { background: rgba(56, 189, 248, 0.12); }
+    .cut-rank-row.is-div { margin-top: 3px; padding-top: 4px; border-top: 1px dashed #334155; border-radius: 0; }
+    .cut-rank-row.is-sel { background: rgba(56, 189, 248, 0.22); font-weight: 900; color: #fde047; }
+    .cut-rank-right { display: inline-flex; align-items: center; gap: 4px; min-width: 0; justify-content: flex-end; }
+    .cut-rank-guild {
+      max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 10px; color: #94a3b8; font-weight: 700;
+    }
+    .cut-rank-val { font-weight: 800; color: #38bdf8; white-space: nowrap; }
+    .cut-rank-row.is-sel .cut-rank-val { color: #fde047; }
+    .cut-week-seg {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #0b1120; border: 1.5px solid #334155; border-radius: 8px; padding: 2px;
+    }
+    .cut-week-btn {
+      background: transparent; border: 1px solid transparent; color: #94a3b8;
+      padding: 3.5px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .cut-week-btn:hover { color: #ffffff; }
+    .cut-week-btn.active { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+
+    html.theme-light .cut-zone-card { background: #ffffff !important; border-color: #cbd5e1 !important; }
+    html.theme-light .cut-zone-card.is-easy { border-color: #059669 !important; box-shadow: 0 0 12px rgba(5, 150, 105, 0.18) !important; }
+    html.theme-light .cut-zone-head { border-bottom-color: #e2e8f0 !important; }
+    html.theme-light .cut-mini-box.is-cur { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+    html.theme-light .cut-mini-box.is-pred { background: #fffbeb !important; border-color: #f59e0b !important; }
+    html.theme-light .cut-zone-card.is-easy .cut-mini-box.is-pred { background: #ecfdf5 !important; border-color: #10b981 !important; }
+    html.theme-light .cut-mini-box.is-cur .cut-mini-tag { background: #dbeafe !important; color: #0369a1 !important; }
+    html.theme-light .cut-mini-box.is-pred .cut-mini-tag { background: #fef3c7 !important; color: #92400e !important; }
+    html.theme-light .cut-zone-card.is-easy .cut-mini-box.is-pred .cut-mini-tag { background: #d1fae5 !important; color: #065f46 !important; }
+    html.theme-light .cut-mini-guild { color: #334155 !important; }
+    html.theme-light .cut-mini-box.is-cur .cut-mini-score { color: #0369a1 !important; }
+    html.theme-light .cut-mini-box.is-pred .cut-mini-score { color: #b45309 !important; }
+    html.theme-light .cut-zone-card.is-easy .cut-mini-box.is-pred .cut-mini-score { color: #047857 !important; }
+    html.theme-light .cut-rank-row { color: #1e293b !important; }
+    html.theme-light .cut-rank-row.is-div { border-top-color: #cbd5e1 !important; }
+    html.theme-light .cut-rank-row.is-sel { background: #dbeafe !important; color: #0c4a6e !important; }
+    html.theme-light .cut-rank-guild { color: #475569 !important; }
+    html.theme-light .cut-rank-val { color: #0369a1 !important; }
+    html.theme-light .cut-rank-row.is-sel .cut-rank-val { color: #9a3412 !important; }
+    html.theme-light .cut-week-seg { background: #e2e8f0 !important; border-color: #94a3b8 !important; }
+    html.theme-light .cut-week-btn { color: #475569 !important; }
+    html.theme-light .cut-week-btn.active { background: #0284c7 !important; color: #ffffff !important; border-color: #0369a1 !important; }
     
     /* 타수 배분 오더 상단 3그룹 깔끔한 툴바 */
     .ord-toolbar-wrap {
@@ -1446,6 +1659,73 @@
   html.theme-light .delta-pill.is-up { color: #059669 !important; }
   html.theme-light .delta-pill.is-down { color: #e11d48 !important; }
   html.theme-light .container svg.delta-tri-svg { filter: none !important; }
+
+  /* ==================== 📱 모바일 화면 최종 보정 & 분석가 분배 공유 모달 ==================== */
+  select { max-width: 100%; }
+  #guild_toast_bar {
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .share-modal-box {
+    background: #1e293b; border: 2px solid #8b5cf6; border-radius: 16px;
+    max-width: 480px; width: 100%; padding: 20px 18px; text-align: left;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85); color: #f8fafc;
+    max-height: 90dvh; overflow-y: auto;
+  }
+  .share-modal-ta {
+    width: 100%; min-height: 108px; resize: vertical;
+    background: #0f172a; border: 1.5px solid #475569; border-radius: 10px;
+    color: #e2e8f0; padding: 10px 12px; font-size: 12px; line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; outline: none;
+  }
+  .share-modal-ta:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25); }
+  .share-preview-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: #0b1120; border: 1.5px solid #334155; font-size: 12px; color: #cbd5e1; line-height: 1.55;
+  }
+  .share-preview-box.is-ok   { border-color: #10b981; }
+  .share-preview-box.is-warn { border-color: #f59e0b; }
+  .share-preview-box.is-err  { border-color: #f43f5e; color: #fda4af; }
+
+  html.theme-light .share-modal-box { background: #ffffff !important; border-color: #7c3aed !important; color: #0f172a !important; }
+  html.theme-light #order_share_modal_title { color: #6d28d9 !important; }
+  html.theme-light #order_share_modal_desc { color: #475569 !important; }
+  html.theme-light .share-modal-ta { background: #f8fafc !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+  html.theme-light .share-preview-box { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+  html.theme-light .share-preview-box.is-ok { background: #ecfdf5 !important; border-color: #10b981 !important; }
+  html.theme-light .share-preview-box.is-warn { background: #fffbeb !important; border-color: #f59e0b !important; }
+  html.theme-light .share-preview-box.is-err { background: #fff1f2 !important; border-color: #f43f5e !important; color: #be123c !important; }
+
+  @media (max-width: 760px) {
+    .header-bar .btn-home { padding: 6px 9px; font-size: 11.5px; }
+    .ord-dock { position: static !important; margin: 0 0 10px !important; padding: 4px 0 !important; border-bottom: none; }
+    .ord-toolbar-wrap { gap: 5px; }
+    .ord-tool-group { width: 100%; justify-content: flex-start; padding: 6px 8px; }
+    .ord-mode-bar { padding: 8px 10px; gap: 6px; }
+    .ord-mode-btn { padding: 5px 9px; font-size: 11.5px; }
+    .cut-week-seg { flex-wrap: wrap; max-width: 100%; }
+    .cut-week-btn { padding: 3px 6px; font-size: 10.5px; }
+    #zone_search_box { width: 100%; }
+    #guildSearchInput, #guildSortSelect { flex: 1 1 130px; min-width: 0; max-width: 100%; }
+    .compare-control-bar { padding: 10px 11px !important; gap: 8px; }
+    .upd-tier-seg { flex-wrap: wrap; max-width: 100%; }
+    .upd-tier-btn { padding: 4.5px 8px; font-size: 11.5px; }
+    .inf-overview-panel { padding: 9px 10px; }
+    .zcut-banner { padding: 8px 9px; }
+    .ord-compact-table .ord-hit-btn { padding: 4px 6px !important; font-size: 11px !important; min-width: 28px; }
+    .ord-compact-table td:has(.ord-hit-btn) { white-space: nowrap; }
+  }
+  @media (max-width: 560px) {
+    .ord-zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; }
+    .ord-zone-pill { padding: 7px 6px; }
+    .cut-mini-score { font-size: 11.5px; }
+    .cut-rank-guild { max-width: 48px; }
+    .inf-gname { font-size: 10.5px; }
+    .m-stat-box { padding: 9px 10px; }
+  }
   </style>
 </head>
 <body class="gate-locked gate-unauthed">
@@ -1602,6 +1882,7 @@
           </select>
         </div>
         <div class="upd-tier-seg" id="update_tier_seg_bar" role="group" aria-label="업데이트 강도 선택">
+          <button type="button" class="upd-tier-btn" id="upd_btn_auto" onclick="setUpdateBoostTier('auto')" title="개인 실측 성장률 및 완주 표본 오차가 가장 적은 기준을 자동 선택">🤖 자동</button>
           <button type="button" class="upd-tier-btn" id="upd_btn_normal" onclick="setUpdateBoostTier('normal')">평시</button>
           <button type="button" class="upd-tier-btn" id="upd_btn_minor" onclick="setUpdateBoostTier('minor')">기본 업뎃</button>
           <button type="button" class="upd-tier-btn" id="upd_btn_major" onclick="setUpdateBoostTier('major')">🔥 대형 업뎃</button>
@@ -1703,6 +1984,22 @@
           <button type="submit" id="g_admin_submit_btn" style="background:linear-gradient(135deg,#f59e0b,#d97706); border:1px solid #fde047; padding:11px; border-radius:10px; color:#1c1917; font-size:14px; font-weight:900; cursor:pointer;">확인</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 📤📥 분석가 간 분배 공유 / 불러오기 모달 -->
+  <div id="order_share_modal_overlay" onclick="if(event.target===this) closeOrderShareModal();" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(11,17,32,0.88); backdrop-filter:blur(6px); z-index:999997; display:none; align-items:center; justify-content:center; padding:14px;">
+    <div class="share-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <strong id="order_share_modal_title" style="font-size:16px; color:#c4b5fd;">📥 분배 공유 코드 불러오기</strong>
+        <button type="button" onclick="closeOrderShareModal()" class="action-btn" style="background:#334155; padding:4px 9px; font-size:11.5px;">닫기</button>
+      </div>
+      <div id="order_share_modal_desc" style="font-size:12px; color:#94a3b8; margin-bottom:9px; line-height:1.5;">
+        다른 분석가가 보낸 카톡 메시지 전체 또는 <code>#SHKPLAN1:...#</code> 코드를 그대로 붙여넣어 주세요.
+      </div>
+      <textarea id="order_share_textarea" class="share-modal-ta" placeholder="여기에 분배 공유 메시지를 붙여넣으세요..." oninput="previewOrderShareInput()"></textarea>
+      <div id="order_share_preview_box" class="share-preview-box" style="display:none;"></div>
+      <div id="order_share_modal_actions" style="display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; justify-content:flex-end;"></div>
     </div>
   </div>
 
@@ -2116,6 +2413,9 @@
     } catch (e) {}
 
     ourMemberDelta = parseInt(localStorage.getItem(`shk_guild_member_delta_${OUR_GUILD_KEY}`) || '0', 10) || 0;
+    orderCutlineSheet = '';
+    if (typeof loadRefGuildCalibState === 'function') loadRefGuildCalibState();
+    if (typeof loadOrderPlannedHits === 'function') loadOrderPlannedHits();
     updateMajorBoostBtnUI();
     renderSavedGuildSwitchers();
   }
@@ -2196,8 +2496,9 @@
     }
     if (timeText) timeText.innerText = isFromCache ? "(백그라운드 동기화 중)" : `(최근 동기화: ${timeStr})`;
 
+    _cachedAutoTierSig = "";
     updateSeasonEndBadgeUI();
-    updateOurMemberDeltaDropdownUI();
+    updateMajorBoostBtnUI();
     renderOurGuildBriefing();
     renderRefGuildCalibPanel();
     renderGuildTargetPlanner();
@@ -2250,6 +2551,10 @@
       }
       const curParsed = parseSheetRows(c.curRows);
       const prevParsed = Array.isArray(c.prevRows) ? parseSheetRows(c.prevRows) : null;
+      parsedSheetMemoryCache.set(currentSelectedSheet, { parsed: curParsed, rawRows: c.curRows, ts: Date.now() });
+      if (prevCompareSheet && prevParsed) {
+        parsedSheetMemoryCache.set(prevCompareSheet, { parsed: prevParsed, rawRows: c.prevRows, ts: Date.now() });
+      }
       applyLoadedPairAndRender(curParsed, prevParsed, true);
       return true;
     } catch (e) { return false; }
@@ -2515,7 +2820,7 @@
     const ended = (getSeasonPhase(sheetName) === 'final');
     if (!forceFresh && parsedSheetMemoryCache.has(sheetName)) {
       const cached = parsedSheetMemoryCache.get(sheetName);
-      if (ended || (Date.now() - cached.ts) < 15000) return cached.parsed;
+      if (ended || (Date.now() - cached.ts) < 60000) return cached.parsed;
     }
     const res = await fetch(`${GOOGLE_WEBHOOK_URL}?sheetName=${encodeURIComponent(sheetName)}&pw=${encodeURIComponent(activeGuildPw)}&_t=${Date.now()}`);
     if (!res.ok) throw new Error("인증된 시트 로드 오류");
@@ -2643,7 +2948,7 @@
     currentSelectedSheet = sheetName;
     const curIdx = availableSeasons.findIndex(s => s.sheetName === currentSelectedSheet);
     prevCompareSheet = (curIdx >= 0 && curIdx + 1 < availableSeasons.length) ? availableSeasons[curIdx + 1].sheetName : "";
-    fetchSheetData(true);
+    fetchSheetData(false);
   }
 
   function analyzeGuildStrategies() {
@@ -2896,90 +3201,216 @@
   }
 
   let selectedTargetCutRank = 1;
-  function onCutlineRankChange(rankVal) { selectedTargetCutRank = parseInt(rankVal, 10) || 1; renderZoneCutlineSummary(); }
+  let showOrderCutlineBoard = localStorage.getItem('shk_guild_order_show_cutline_v1') === 'true';
+  let orderCutlineSheet = '';
+  let orderCutlineLoading = false;
 
-  function renderZoneCutlineSummary() {
-    const box = document.getElementById("zone_cutline_summary_container");
-    if (!box) return;
-    // ★ 길드원 투력 시트 비밀번호(분배 담당자) 인증 후에만 전 구역 예상 커트라인 표시!
-    if (!memberPowerStats.linked) {
-      box.innerHTML = '';
+  function onCutlineRankChange(rankVal) {
+    selectedTargetCutRank = parseInt(rankVal, 10) || 1;
+    renderZoneCutlineSummary();
+    if (currentGuildHubTab === 'order' && showOrderCutlineBoard) renderOrderTabView();
+  }
+
+  function toggleOrderCutlineBoard(checked) {
+    showOrderCutlineBoard = Boolean(checked);
+    try { localStorage.setItem('shk_guild_order_show_cutline_v1', String(showOrderCutlineBoard)); } catch (e) {}
+    if (showOrderCutlineBoard && !orderCutlineSheet) orderCutlineSheet = currentSelectedSheet || (availableSeasons[0]?.sheetName || '');
+    renderOrderTabView();
+  }
+
+  async function setOrderCutlineSheet(sheetName) {
+    if (!sheetName) return;
+    orderCutlineSheet = sheetName;
+    // 이미 이번주·저번주 등 메모리 캐시에 있으면 로딩 없이 즉시 전환!
+    const inCache = (sheetName === currentSelectedSheet)
+      || (sheetName === prevCompareSheet && prevGuildDatabase.length > 0)
+      || (sheetName === prev2CompareSheet && prev2GuildDatabase.length > 0)
+      || (sheetName === prev3CompareSheet && prev3GuildDatabase.length > 0)
+      || parsedSheetMemoryCache.has(sheetName);
+    if (inCache) {
+      orderCutlineLoading = false;
+      renderOrderTabView();
       return;
     }
+    orderCutlineLoading = true;
+    renderOrderTabView();
+    try {
+      await loadSingleSheetParsed(sheetName, false);
+    } catch (e) {
+      orderCutlineSheet = currentSelectedSheet;
+      showGuildToast(`⚠️ [${sheetName}] 시트 데이터를 불러오지 못했습니다.`);
+    } finally {
+      orderCutlineLoading = false;
+      renderOrderTabView();
+    }
+  }
 
+  function getCutlineModelsForSheet(sheetName) {
     const cutRanks = [1, 2, 3, 4, 5, 10, 20, 50];
+    const targetSheet = sheetName || currentSelectedSheet;
+
+    if (!targetSheet || targetSheet === currentSelectedSheet) {
+      const models = {};
+      ZONE_KEYS.forEach(zk => { models[zk] = computeZonePredictionModel(zk); });
+      const isFinal = isPredictionFrozenWeek(currentSelectedSheet) || getSeasonPhase(currentSelectedSheet) === 'final';
+      return { loading: false, sheetName: targetSheet, isFinal, models };
+    }
+
+    let zRank = parsedSheetMemoryCache.get(targetSheet)?.parsed?.zoneRankings || null;
+    if (!zRank && targetSheet === prevCompareSheet && prevGuildDatabase.length > 0) zRank = prevZoneRankings;
+    if (!zRank && targetSheet === prev2CompareSheet && prev2GuildDatabase.length > 0) zRank = prev2ZoneRankings;
+    if (!zRank && targetSheet === prev3CompareSheet && prev3GuildDatabase.length > 0) zRank = prev3ZoneRankings;
+    if (!zRank) return { loading: true, sheetName: targetSheet, isFinal: true, models: {} };
+
+    const isFinal = (getSeasonPhase(targetSheet) === 'final') || (targetSheet !== latestActiveSheetName);
     const models = {};
+    ZONE_KEYS.forEach(zk => {
+      const list = zRank[zk] || [];
+      const curCuts = {}, predCuts = {}, curHolders = {}, predHolders = {};
+      cutRanks.forEach(rNum => {
+        const sc = list[rNum - 1]?.score || 0;
+        const nm = list[rNum - 1]?.guildName || '';
+        curCuts[rNum] = sc;
+        predCuts[rNum] = sc;
+        curHolders[rNum] = nm;
+        predHolders[rNum] = nm;
+      });
+      models[zk] = { curCuts, predCuts, curHolders, predHolders };
+    });
+    return { loading: false, sheetName: targetSheet, isFinal, models };
+  }
+
+  function buildZoneCutlineBoardHtml(context = 'strategy') {
+    if (!memberPowerStats.linked) return '';
+    const isOrderCtx = (context === 'order');
+    const cutRanks = [1, 2, 3, 4, 5, 10, 20, 50];
+
+    let targetSheet = currentSelectedSheet;
+    if (isOrderCtx) {
+      if (!orderCutlineSheet || !availableSeasons.some(s => s.sheetName === orderCutlineSheet)) {
+        orderCutlineSheet = currentSelectedSheet || (availableSeasons[0]?.sheetName || '');
+      }
+      targetSheet = orderCutlineSheet;
+    }
+
+    const snap = getCutlineModelsForSheet(targetSheet);
+    const models = snap.models || {};
     let easiestZone = null, lowestTargetScore = Infinity;
 
-    ZONE_KEYS.forEach(zk => {
-      const m = computeZonePredictionModel(zk);
-      models[zk] = m;
-      const predSc = m.predCuts[selectedTargetCutRank] || 0;
-      if (predSc > 0 && predSc < lowestTargetScore) {
-        lowestTargetScore = predSc;
-        easiestZone = zk;
-      }
-    });
+    if (!snap.loading) {
+      ZONE_KEYS.forEach(zk => {
+        const predSc = models[zk]?.predCuts?.[selectedTargetCutRank] || 0;
+        if (predSc > 0 && predSc < lowestTargetScore) {
+          lowestTargetScore = predSc;
+          easiestZone = zk;
+        }
+      });
+    }
 
     const fmtMan = (sc) => (!sc || sc <= 0) ? '-' : (sc >= 10000 ? `${(sc / 10000).toFixed(1)}만` : `${sc.toLocaleString()}`);
 
-    const cardsHtml = ZONE_KEYS.map(zk => {
-      const cfg = ZONE_CONFIG[zk];
-      const list = zoneRankings[zk] || [];
-      const m = models[zk];
-      const isEasy = (zk === easiestZone);
-      const curSel = m.curCuts[selectedTargetCutRank] || 0;
-      const predSel = m.predCuts[selectedTargetCutRank] || 0;
-      const curHolder = list[selectedTargetCutRank - 1]?.guildName || '';
+    const cardsHtml = snap.loading
+      ? `<div style="grid-column:1/-1; text-align:center; padding:22px; color:#7dd3fc; font-size:12.5px; font-weight:800;">⏳ [${escHtml(targetSheet)}] 시트 불러오는 중...</div>`
+      : ZONE_KEYS.map(zk => {
+          const cfg = ZONE_CONFIG[zk];
+          const m = models[zk] || { curCuts: {}, predCuts: {}, curHolders: {}, predHolders: {} };
+          const isEasy = (zk === easiestZone);
+          const curSel = m.curCuts[selectedTargetCutRank] || 0;
+          const predSel = m.predCuts[selectedTargetCutRank] || 0;
+          const curHolder = m.curHolders?.[selectedTargetCutRank] || '';
+          const predHolder = m.predHolders?.[selectedTargetCutRank] || curHolder || '';
+          const cardClick = isOrderCtx
+            ? `orderSelectedZone='${zk}'; renderOrderTabView();`
+            : `switchZoneView('${zk}')`;
 
-      const miniRowsHtml = cutRanks.map(rNum => {
-        const curV = m.curCuts[rNum] || 0;
-        const predV = m.predCuts[rNum] || 0;
-        const isSelRank = (rNum === selectedTargetCutRank);
-        const isTierDivider = (rNum === 10);
-        const rowStyle = [
-          'display:flex; justify-content:space-between; align-items:center; padding:2px 5px; font-size:11px; gap:4px;',
-          isTierDivider ? 'margin-top:3px; padding-top:4px; border-top:1px dashed #334155;' : '',
-          isSelRank ? 'background:rgba(56,189,248,0.2); border-radius:4px; font-weight:900; color:#fde047;' : 'color:#cbd5e1;'
-        ].join(' ');
-        const scoreCell = (curV > 0 || predV > 0)
-          ? `<span style="color:#94a3b8; font-size:10px;">${fmtMan(curV)}</span><span style="color:#64748b; font-size:9.5px; margin:0 2px;">➔</span><strong style="color:${isSelRank ? '#fde047' : '#38bdf8'};">${fmtMan(predV)}</strong>`
-          : '<span style="color:#64748b;">-</span>';
-        return `<div style="${rowStyle}"><span style="font-weight:800; white-space:nowrap;">${rNum}위</span><span style="text-align:right; white-space:nowrap;">${scoreCell}</span></div>`;
-      }).join('');
+          const miniRowsHtml = cutRanks.map(rNum => {
+            const curV = m.curCuts[rNum] || 0;
+            const predV = m.predCuts[rNum] || 0;
+            const cName = m.curHolders?.[rNum] || '';
+            const pName = m.predHolders?.[rNum] || cName || '';
+            const isSelRank = (rNum === selectedTargetCutRank);
+            const isTierDivider = (rNum === 10);
+            const tip = `${rNum}위 | 현재: ${cName || '-'} (${curV > 0 ? curV.toLocaleString() + '점' : '-'}) / 예상: ${pName || '-'} (${predV > 0 ? predV.toLocaleString() + '점' : '-'})`;
+            const valCell = predV > 0
+              ? `<span class="cut-rank-right">${pName ? `<span class="cut-rank-guild">${escHtml(pName)}</span>` : ''}<span class="cut-rank-val">${fmtMan(predV)}</span></span>`
+              : `<span style="color:#64748b;">-</span>`;
+            return `<div class="cut-rank-row ${isTierDivider ? 'is-div' : ''} ${isSelRank ? 'is-sel' : ''}" title="${escHtml(tip)}" onclick="event.stopPropagation(); onCutlineRankChange(${rNum})">
+              <span style="font-weight:800; white-space:nowrap;">${rNum}위</span>${valCell}
+            </div>`;
+          }).join('');
 
-      return `<div onclick="switchZoneView('${zk}')" style="background:#0f172a; border:1.5px solid ${isEasy ? '#10b981' : '#334155'}; border-radius:11px; padding:10px 10px; cursor:pointer; font-size:11.5px; box-shadow:${isEasy ? '0 0 14px rgba(16,185,129,0.25)' : 'none'}; transition:all 0.2s;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:5px; border-bottom:1px solid #1e293b; gap:4px;">
-          <strong style="color:#ffffff; font-size:13px; display:inline-flex; align-items:center; gap:4px;">${cfg.icon} ${cfg.name}</strong>
-          ${isEasy ? `<span class="tac-tag tag-our" style="font-size:10px; padding:1px 5px;">🎯 최저</span>` : ''}
-        </div>
-        <div style="background:#131d33; border:1px solid ${isEasy ? '#059669' : '#1e3a8a'}; border-radius:7px; padding:5px 7px; margin-bottom:6px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:#93c5fd; font-weight:700;">
-            <span>⚡ ${selectedTargetCutRank}위 예상컷</span>
-            <span style="color:#94a3b8; font-size:10px;">현재 ${fmtMan(curSel)}</span>
-          </div>
-          <div style="font-size:12.5px; color:#fde047; font-weight:900; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            ${predSel > 0 ? `${predSel.toLocaleString()}점` : '데이터 없음'}${curHolder ? ` <small style="color:#94a3b8; font-weight:700;">(${escHtml(curHolder)})</small>` : ''}
-          </div>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:1px;">${miniRowsHtml}</div>
-      </div>`;
-    }).join('');
+          return `<div class="cut-zone-card ${isEasy ? 'is-easy' : ''}" onclick="${cardClick}">
+            <div class="cut-zone-head">
+              <strong style="color:#ffffff; font-size:13px; display:inline-flex; align-items:center; gap:4px;">${cfg.icon} ${cfg.name}</strong>
+              ${isEasy ? `<span class="tac-tag tag-our" style="font-size:10px; padding:1px 5px;">🎯 최저</span>` : ''}
+            </div>
+            <div class="cut-mini-box is-cur" title="현재 ${selectedTargetCutRank}위: ${escHtml(curHolder || '-')} (${curSel.toLocaleString()}점)">
+              <div class="cut-mini-top">
+                <span class="cut-mini-tag">${snap.isFinal ? '최종' : '현재'} ${selectedTargetCutRank}위</span>
+                <span class="cut-mini-guild">${escHtml(curHolder || '-')}</span>
+              </div>
+              <div class="cut-mini-score">${curSel > 0 ? `${curSel.toLocaleString()}점` : '데이터 없음'}</div>
+            </div>
+            <div class="cut-mini-box is-pred" title="예상 ${selectedTargetCutRank}위: ${escHtml(predHolder || '-')} (${predSel.toLocaleString()}점)">
+              <div class="cut-mini-top">
+                <span class="cut-mini-tag">⚡ ${snap.isFinal ? '확정' : '예상'} ${selectedTargetCutRank}위</span>
+                <span class="cut-mini-guild">${escHtml(predHolder || '-')}</span>
+              </div>
+              <div class="cut-mini-score">${predSel > 0 ? `${predSel.toLocaleString()}점` : '데이터 없음'}</div>
+            </div>
+            <div class="cut-rank-list">${miniRowsHtml}</div>
+          </div>`;
+        }).join('');
 
     const optionsHtml = cutRanks.map(rNum => {
       const rewardStone = getStoneRewardByRank(rNum).toLocaleString();
       const bonusMap = { 1: '천상·절대 +50% / 외 +30%', 2: '천상·절대 +40% / 외 +25%', 3: '천상·절대 +30% / 외 +20%', 4: '천상·절대 +25% / 외 +15%', 5: '천상·절대 +20% / 외 +10%' };
-      return `<option value="${rNum}" ${selectedTargetCutRank === rNum ? 'selected' : ''}>🎯 ${rNum}위 예상컷 비교 (보상 ${rewardStone}개${bonusMap[rNum] ? ' · ' + bonusMap[rNum] : ''})</option>`;
+      return `<option value="${rNum}" ${selectedTargetCutRank === rNum ? 'selected' : ''}>🎯 ${rNum}위 비교 (${rewardStone}개${bonusMap[rNum] ? ' · ' + bonusMap[rNum] : ''})</option>`;
     }).join('');
 
+    // Tab 2(배분쪽) 전용 독립 주차 스위처 (이번주 · 저번주 즉시 캐시 전환 + 이전 주차 선택)
+    let weekSwitchHtml = '';
+    if (isOrderCtx && availableSeasons.length > 0) {
+      const w0 = availableSeasons[0]?.sheetName || '';
+      const w1 = availableSeasons[1]?.sheetName || '';
+      const shortLbl = (s) => String(s || '').replace(/^\d{2,4}년\s*/, '');
+      const moreOpts = availableSeasons.length > 2
+        ? `<select onchange="setOrderCutlineSheet(this.value)" style="background:#0f172a; border:1px solid #475569; color:#cbd5e1; font-weight:800; font-size:11px; padding:3.5px 6px; border-radius:6px; cursor:pointer;" title="다른 이전 주차 보기">
+            ${availableSeasons.map(s => `<option value="${escHtml(s.sheetName)}" ${s.sheetName === targetSheet ? 'selected' : ''}>${escHtml(shortLbl(s.sheetName))}</option>`).join('')}
+          </select>`
+        : '';
+      weekSwitchHtml = `<div class="cut-week-seg" title="배분표 주차만 즉시 전환 (이번주·저번주 캐시 즉시 반영)">
+        ${w0 ? `<button type="button" class="cut-week-btn ${targetSheet === w0 ? 'active' : ''}" onclick="setOrderCutlineSheet('${escHtml(w0)}')">이번주 (${escHtml(shortLbl(w0))})</button>` : ''}
+        ${w1 ? `<button type="button" class="cut-week-btn ${targetSheet === w1 ? 'active' : ''}" onclick="setOrderCutlineSheet('${escHtml(w1)}')">저번주 (${escHtml(shortLbl(w1))})</button>` : ''}
+        ${moreOpts}
+      </div>`;
+    }
+
+    if (isOrderCtx) {
+      return `
+        <div style="background:#131d33; border:1.5px solid #38bdf8; border-radius:12px; padding:10px 13px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <strong style="font-size:13.5px; color:#ffffff;">📊 전 구역 예상 컷 리더보드 <small style="color:#7dd3fc;">[${escHtml(targetSheet)}]</small></strong>
+              ${weekSwitchHtml}
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <select onchange="onCutlineRankChange(this.value)" style="background:#0f172a; border:1.5px solid #38bdf8; color:#fde047; font-weight:800; font-size:11.5px; padding:4.5px 8px; border-radius:7px; cursor:pointer;">${optionsHtml}</select>
+              <button type="button" onclick="toggleOrderCutlineBoard(false)" class="action-btn" style="background:#334155; padding:4.5px 9px; font-size:11px;">숨기기</button>
+            </div>
+          </div>
+          <div class="zone-6col-grid">${cardsHtml}</div>
+        </div>`;
+    }
+
     const isCutCollapsed = !!guildAccCollapsed['zone_cutline_card_box'];
-    box.innerHTML = `
+    return `
       <div id="zone_cutline_card_box" class="${isCutCollapsed ? 'acc-collapsed' : ''}" style="background:#131d33; border:1.5px solid #38bdf8; border-radius:12px; padding:12px 15px; margin-bottom:14px;">
         <div class="acc-header-bar" onclick="toggleGuildSectionAccordion('zone_cutline_card_box', 'cutline_acc_btn')">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
             <strong style="font-size:14.5px; color:#ffffff;">🎯 전 구역 예상 커트라인 한눈에 보기 (1·2·3·4·5·10·20·50위)</strong>
             <span class="phase-prog-pill" style="font-size:10.5px;">🔐 분배 전용</span>
-            <span style="font-size:11px; color:#94a3b8;">현재 ➔ ⚡예상 · 초록 테두리 = 최저컷</span>
+            <span style="font-size:11px; color:#94a3b8;">초록 테두리 = 최저컷 · 등수 클릭 시 즉시 비교</span>
           </div>
           <div style="display:flex; align-items:center; gap:7px;" onclick="event.stopPropagation();">
             <select onchange="onCutlineRankChange(this.value)" style="background:#0f172a; border:1.5px solid #38bdf8; color:#fde047; font-weight:800; font-size:12px; padding:5px 9px; border-radius:7px; cursor:pointer;">${optionsHtml}</select>
@@ -2988,6 +3419,12 @@
         </div>
         <div class="acc-body-wrap zone-6col-grid">${cardsHtml}</div>
       </div>`;
+  }
+
+  function renderZoneCutlineSummary() {
+    const box = document.getElementById("zone_cutline_summary_container");
+    if (!box) return;
+    box.innerHTML = buildZoneCutlineBoardHtml('strategy');
   }
 
   function renderMissingLurkersBanner() {
@@ -3122,6 +3559,21 @@
       </div>`;
   }
 
+  let inflowOnlyHighFilter = false;
+  let inflowExpandedZones = new Set();
+
+  function setInflowOnlyHighFilter(onlyHigh) {
+    inflowOnlyHighFilter = Boolean(onlyHigh);
+    renderPredictedInflowOverview();
+  }
+
+  function toggleInflowZoneExpand(e, zk) {
+    if (e) e.stopPropagation();
+    if (inflowExpandedZones.has(zk)) inflowExpandedZones.delete(zk);
+    else inflowExpandedZones.add(zk);
+    renderPredictedInflowOverview();
+  }
+
   function renderPredictedInflowOverview() {
     const box = document.getElementById("predicted_inflow_overview_container");
     if (!box) return;
@@ -3131,50 +3583,95 @@
     }
 
     const prog = computeLiveSeasonProgress();
+    const isCol = !!guildAccCollapsed['predicted_inflow_card_box'];
+
+    if (prog.frozen) {
+      box.innerHTML = `
+        <div id="predicted_inflow_card_box" class="inf-overview-panel ${isCol ? 'acc-collapsed' : ''}">
+          <div class="acc-header-bar" onclick="toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="inf-panel-title">🔥 구역별 예상 유입 요약</strong>
+              <span class="inf-cnt-pill is-low">마감 완료</span>
+            </div>
+            <span class="acc-arrow-pill" id="inflow_acc_btn" onclick="event.stopPropagation(); toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">${isCol ? '펴기 ▼' : '접기 ▲'}</span>
+          </div>
+          <div class="acc-body-wrap" style="margin-top:8px; padding-top:8px;">
+            <div class="inf-empty" style="padding:10px 0;">이번 주차는 마감되어 추가 유입 예측이 종료되었습니다. 다음 주차 스캔 시작 시 자동으로 표시됩니다.</div>
+          </div>
+        </div>`;
+      return;
+    }
+
     const liveRefPct = Math.round((1 - prog.prevAnchorWeight) * 100);
     let totalInflows = 0, totalHigh = 0;
-    const highRiskNames = [];
 
     const cardsHtml = ZONE_KEYS.map(zk => {
       const cfg = ZONE_CONFIG[zk];
       const m = computeZonePredictionModel(zk);
       totalInflows += m.simInflows.length;
       totalHigh += m.highConfCount;
-      if (m.riskLevel === 'high') highRiskNames.push(cfg.name);
 
-      const listHtml = m.simInflows.length > 0
-        ? m.simInflows.map(inf => {
+      const filtered = inflowOnlyHighFilter ? m.simInflows.filter(x => x.confidence === 'high') : m.simInflows;
+      const isExp = inflowExpandedZones.has(zk);
+      const visible = isExp ? filtered : filtered.slice(0, 5);
+      const hiddenCnt = Math.max(0, filtered.length - visible.length);
+
+      const rowsHtml = visible.length > 0
+        ? `<div class="inf-row-list">${visible.map(inf => {
             const isH = inf.confidence === 'high';
-            const cls = isH ? 'inflow-chip-high' : 'inflow-chip-mid';
-            const dot = isH ? '🔴' : '🟡';
-            const tip = `${inf.targetTier} · ${inf.reason} (+${(inf.drop/10000).toFixed(1)}만)`;
-            return `<span class="${cls}" title="${escHtml(tip)}" style="padding:1.5px 6px; font-size:10.5px; border-radius:5px;">${dot}${escHtml(inf.name)} <small style="opacity:0.85;">+${(inf.drop/10000).toFixed(0)}만</small></span>`;
-          }).join('')
-        : `<span style="font-size:10.5px; color:#64748b;">유입 없음</span>`;
+            const tierTxt = inf.targetTier === '20위권' ? '20위' : '50위';
+            const tip = `${inf.name} · ${inf.targetTier} · ${inf.reason} (+${(inf.drop / 10000).toFixed(1)}만)`;
+            return `<div class="inf-row" title="${escHtml(tip)}">
+              <span class="inf-row-left">
+                <span class="inf-dot ${isH ? 'is-high' : 'is-mid'}"></span>
+                <span class="inf-gname">${escHtml(inf.name)}</span>
+                <span class="inf-tier ${tierTxt === '20위' ? 'is-t20' : ''}">${tierTxt}</span>
+              </span>
+              <span class="inf-drop ${isH ? 'is-high' : 'is-mid'}">+${(inf.drop / 10000).toFixed(0)}만</span>
+            </div>`;
+          }).join('')}</div>${hiddenCnt > 0 || (isExp && filtered.length > 5)
+            ? `<button type="button" class="inf-more-btn" onclick="toggleInflowZoneExpand(event,'${zk}')">${isExp ? '접기 ▲' : `+${hiddenCnt}개 더보기 ▼`}</button>`
+            : ''}`
+        : `<div class="inf-empty">${inflowOnlyHighFilter ? '확실 유입 없음' : '유입 없음'}</div>`;
 
-      const riskBorder = m.riskLevel === 'high' ? '#f43f5e' : (m.riskLevel === 'mid' ? '#f59e0b' : '#334155');
-      const cntBadge = m.simInflows.length > 0 ? `${m.simInflows.length}건(🔴${m.highConfCount})` : '0건';
-      return `<div onclick="switchZoneView('${zk}')" style="background:#0f172a; border:1px solid ${riskBorder}; border-radius:8px; padding:6px 8px; cursor:pointer; display:flex; flex-direction:column; gap:4px; min-width:0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:3px;">
-          <strong style="font-size:12px; color:#fff; white-space:nowrap;">${cfg.icon} ${cfg.name}</strong>
-          <span class="inflow-warn-badge ${m.riskLevel==='high'?'':(m.riskLevel==='mid'?'mid':'low')}" style="font-size:9.5px; padding:1px 4px;">${cntBadge}</span>
+      const riskCls = m.riskLevel === 'high' ? 'is-high' : (m.riskLevel === 'mid' ? 'is-mid' : 'is-low');
+      const cntTxt = m.simInflows.length > 0
+        ? (m.highConfCount > 0 ? `확실 ${m.highConfCount} · 총 ${m.simInflows.length}` : `${m.simInflows.length}건`)
+        : '안정';
+
+      return `<div class="inf-card ${riskCls}" onclick="switchZoneView('${zk}')">
+        <div class="inf-card-head">
+          <strong class="inf-card-zname">${cfg.icon} ${cfg.name}</strong>
+          <span class="inf-cnt-pill ${riskCls}">${cntTxt}</span>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:3px; align-items:center;">${listHtml}</div>
+        <div class="inf-cut-sub">
+          <span>50위컷</span>
+          <span>${(m.cur50 / 10000).toFixed(1)}만 ➔ <strong>${(m.pred50Cut / 10000).toFixed(1)}만</strong></span>
+        </div>
+        ${rowsHtml}
       </div>`;
     }).join('');
 
-    const isCol = !!guildAccCollapsed['predicted_inflow_card_box'];
-    const riskSummary = highRiskNames.length > 0 ? ` · 주의: ${highRiskNames.join(',')}` : '';
     box.innerHTML = `
-      <div id="predicted_inflow_card_box" class="${isCol ? 'acc-collapsed' : ''}" style="background:rgba(15, 23, 42, 0.85); border:1px solid #475569; border-radius:11px; padding:9px 13px; margin-bottom:14px;">
+      <div id="predicted_inflow_card_box" class="inf-overview-panel ${isCol ? 'acc-collapsed' : ''}">
         <div class="acc-header-bar" onclick="toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong style="font-size:13px; color:#fda4af;">🔥 구역별 예상 유입 요약 (총 ${totalInflows}건 · 🔴확실 ${totalHigh}${riskSummary})</strong>
-            <span class="phase-prog-pill" style="font-size:10px; padding:1px 6px;">진행 ${Math.round(prog.liveProgress*100)}% · 실시간 ${liveRefPct}%</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong class="inf-panel-title">🔥 구역별 예상 유입 요약 (총 ${totalInflows}건 · 확실 ${totalHigh}건)</strong>
+            <span class="inf-legend-inline">
+              <span class="inf-legend-item"><span class="inf-dot is-high"></span>확실</span>
+              <span class="inf-legend-item"><span class="inf-dot is-mid"></span>가능</span>
+            </span>
+            <span class="phase-prog-pill" style="font-size:10px; padding:1px 6px;">진행 ${Math.round(prog.liveProgress * 100)}% · 실시간 ${liveRefPct}%</span>
           </div>
-          <span class="acc-arrow-pill" id="inflow_acc_btn" style="font-size:10.5px; padding:2px 8px;" onclick="event.stopPropagation(); toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">${isCol ? '펴기 ▼' : '접기 ▲'}</span>
+          <div style="display:flex; align-items:center; gap:6px;" onclick="event.stopPropagation();">
+            <div class="inf-filter-seg">
+              <button type="button" class="inf-filter-btn ${!inflowOnlyHighFilter ? 'active' : ''}" onclick="setInflowOnlyHighFilter(false)">전체</button>
+              <button type="button" class="inf-filter-btn ${inflowOnlyHighFilter ? 'active' : ''}" onclick="setInflowOnlyHighFilter(true)">확실만</button>
+            </div>
+            <span class="acc-arrow-pill" id="inflow_acc_btn" style="font-size:10.5px; padding:2px 8px;" onclick="toggleGuildSectionAccordion('predicted_inflow_card_box', 'inflow_acc_btn')">${isCol ? '펴기 ▼' : '접기 ▲'}</span>
+          </div>
         </div>
-        <div class="acc-body-wrap" style="margin-top:8px; padding-top:8px;">
+        <div class="acc-body-wrap" style="margin-top:9px; padding-top:9px;">
           <div class="zone-6col-grid">${cardsHtml}</div>
         </div>
       </div>`;
@@ -3288,14 +3785,12 @@
   let updateBoostTier = (() => {
     try {
       const v2 = localStorage.getItem(UPDATE_TIER_KEY);
-      if (v2 === 'normal' || v2 === 'minor' || v2 === 'major') return v2;
-      if (localStorage.getItem('shk_guild_major_update_boost') === 'true') {
-        localStorage.setItem(UPDATE_TIER_KEY, 'major');
-        return 'major';
-      }
+      if (v2 === 'auto' || v2 === 'normal' || v2 === 'minor' || v2 === 'major') return v2;
     } catch (e) {}
-    return 'normal';
+    return 'auto';
   })();
+  let _cachedAutoTierSig = "";
+  let _cachedAutoTierRes = { tier: 'normal', label: '평시', reason: '기본값', memberMedianPct: null };
 
   let ourMemberDelta = 0;
 
@@ -3443,40 +3938,141 @@
     return _cachedServerGrowthRatio;
   }
 
-  function getBaseUpdateMultiplier(baselineTotal, isSeasonDone = false) {
+  function getPureMemberSpecUpMedianPct() {
+    if (!memberPowerStats.linked || !Array.isArray(memberPowerStats.allRoster)) return null;
+    const diffs = [];
+    memberPowerStats.allRoster.forEach(m => {
+      if (!m || m.hitScore <= 0 || !m.prevHitScore || m.prevHitScore <= 0) return;
+      const dt = (typeof parseMemDate === 'function') ? parseMemDate(m.updatedAt) : null;
+      const monMid = (typeof getLatestMonMid === 'function') ? getLatestMonMid() : null;
+      if (dt && monMid && dt.getTime() < monMid.getTime()) return;
+      const pct = ((m.hitScore / m.prevHitScore) - 1) * 100;
+      if (pct >= -10 && pct <= 25) diffs.push(pct);
+    });
+    if (diffs.length < 6) return null;
+    diffs.sort((a, b) => a - b);
+    const mid = Math.floor(diffs.length / 2);
+    const med = diffs.length % 2 === 0 ? (diffs[mid - 1] + diffs[mid]) / 2 : diffs[mid];
+    return { medianPct: med, count: diffs.length };
+  }
+
+  function resolveEffectiveUpdateTier() {
+    const labelMap = { normal: '평시', minor: '기본', major: '대형' };
+    if (updateBoostTier !== 'auto') {
+      return { tier: updateBoostTier, label: labelMap[updateBoostTier] || '평시', reason: '수동 선택', isAuto: false, memberMedianPct: null };
+    }
+    const curGrand = guildDatabase.reduce((s, g) => s + (g.totalScore || 0), 0);
+    const memInfo = getPureMemberSpecUpMedianPct();
+    const sig = `${currentSelectedSheet}__${prevCompareSheet}__${guildDatabase.length}__${curGrand}__${memInfo ? memInfo.medianPct.toFixed(2) : 'x'}`;
+    if (_cachedAutoTierSig === sig) return _cachedAutoTierRes;
+
+    const phase = getSeasonPhase(currentSelectedSheet);
+    const isEnded = (phase !== 'live');
+    const prog = computeLiveSeasonProgress();
+
+    // 1순위: 마감 후 또는 진행 후반(72%+) 완주 근접 길드 10팀 이상 -> 3가지 기준 중 실제 오차 최소 자동 선택
+    const evalPool = [];
+    if (guildDatabase.length > 0 && prevGuildDatabase.length > 0) {
+      guildDatabase.forEach(g => {
+        const prev = prevGuildMap.get(g.name);
+        if (!prev || prev.totalScore < 1000000) return;
+        const vsPrev = g.totalScore / prev.totalScore;
+        if (isEnded ? (vsPrev < 0.55 || vsPrev > 1.45) : (vsPrev < 0.88 || vsPrev > 1.45)) return;
+        evalPool.push({ g, prev });
+      });
+    }
+
+    if (evalPool.length >= (isEnded ? 8 : 10) && (isEnded || prog.liveProgress >= 0.72)) {
+      let bestTier = 'normal', bestScore = Infinity, bestSigned = 0;
+      ['normal', 'minor', 'major'].forEach(candTier => {
+        const absErrs = [], signedErrs = [];
+        evalPool.forEach(({ g }) => {
+          const org = computeOrganicGuildPrediction(g.name, false, candTier);
+          const pred = org.statPredictedTotal || org.predictedTotal || 0;
+          if (pred <= 0) return;
+          const e = ((g.totalScore - pred) / pred) * 100;
+          signedErrs.push(e);
+          absErrs.push(Math.abs(e));
+        });
+        if (!absErrs.length) return;
+        absErrs.sort((a, b) => a - b);
+        signedErrs.sort((a, b) => a - b);
+        const mid = Math.floor(absErrs.length / 2);
+        const medAbs = absErrs.length % 2 === 0 ? (absErrs[mid - 1] + absErrs[mid]) / 2 : absErrs[mid];
+        const medSig = signedErrs.length % 2 === 0 ? (signedErrs[mid - 1] + signedErrs[mid]) / 2 : signedErrs[mid];
+        const score = medAbs + Math.abs(medSig) * 0.35;
+        if (score < bestScore) { bestScore = score; bestTier = candTier; bestSigned = medSig; }
+      });
+      _cachedAutoTierRes = {
+        tier: bestTier, label: labelMap[bestTier], isAuto: true,
+        reason: `${isEnded ? '마감' : '완주근접'} ${evalPool.length}팀 최소오차(중앙 ${bestSigned >= 0 ? '+' : ''}${bestSigned.toFixed(1)}%)`,
+        memberMedianPct: memInfo ? memInfo.medianPct : null
+      };
+      _cachedAutoTierSig = sig;
+      return _cachedAutoTierRes;
+    }
+
+    // 2순위: 진행 초·중반 -> 연동 시트 개인 1타 실측 성장률(결원·존버 노이즈 0%)로 자동 판별
+    if (memInfo) {
+      const mTier = memInfo.medianPct >= 4.7 ? 'major' : (memInfo.medianPct >= 2.5 ? 'minor' : 'normal');
+      _cachedAutoTierRes = {
+        tier: mTier, label: labelMap[mTier], isAuto: true,
+        reason: `길드원 개인실측 +${memInfo.medianPct.toFixed(1)}% (${memInfo.count}명)`,
+        memberMedianPct: memInfo.medianPct
+      };
+      _cachedAutoTierSig = sig;
+      return _cachedAutoTierRes;
+    }
+
+    // 3순위: 초반 데이터 부족 시 보수적 평시 기준
+    _cachedAutoTierRes = { tier: 'normal', label: '평시', isAuto: true, reason: '초반 기본(평시)', memberMedianPct: null };
+    _cachedAutoTierSig = sig;
+    return _cachedAutoTierRes;
+  }
+
+  function getBaseUpdateMultiplier(baselineTotal, isSeasonDone = false, tierOverride = null) {
     if (isSeasonDone) return 1.0;
     const t = baselineTotal || 0;
-    // 12월 3주차(1주년 2차) 실측 반영: 업뎃 스펙업과 인원 이탈 상쇄를 고려한 현실 계수
-    if (updateBoostTier === 'major') {
-      if (t >= 5000000) return 1.060;
-      if (t >= 3500000) return 1.075;
-      if (t >= 2000000) return 1.095;
-      return 1.115;
+    const effTier = tierOverride || resolveEffectiveUpdateTier().tier;
+    // 12월 3~4주차 실측 반영 (고스펙 구간 수확체감 반영)
+    if (effTier === 'major') {
+      if (t >= 5000000) return 1.058;
+      if (t >= 3500000) return 1.072;
+      if (t >= 2000000) return 1.090;
+      return 1.110;
     }
-    if (updateBoostTier === 'minor') {
-      if (t >= 5000000) return 1.035;
-      if (t >= 3500000) return 1.045;
-      if (t >= 2000000) return 1.060;
-      return 1.075;
+    if (effTier === 'minor') {
+      if (t >= 5000000) return 1.032;
+      if (t >= 3500000) return 1.042;
+      if (t >= 2000000) return 1.055;
+      return 1.070;
     }
     if (t >= 5000000) return 1.015;
-    if (t >= 3500000) return 1.025;
-    if (t >= 2000000) return 1.035;
-    return 1.048;
+    if (t >= 3500000) return 1.022;
+    if (t >= 2000000) return 1.032;
+    return 1.045;
   }
 
   function updateMajorBoostBtnUI() {
-    ['normal', 'minor', 'major'].forEach(k => {
+    const autoInfo = resolveEffectiveUpdateTier();
+    ['auto', 'normal', 'minor', 'major'].forEach(k => {
       const btn = document.getElementById(`upd_btn_${k}`);
       if (!btn) return;
       btn.className = 'upd-tier-btn' + (updateBoostTier === k ? ` act-${k}` : '');
+      if (k === 'auto') {
+        btn.innerText = updateBoostTier === 'auto' ? `🤖 자동(${autoInfo.label})` : '🤖 자동';
+        btn.title = updateBoostTier === 'auto'
+          ? `자동 최적 적용 중: ${autoInfo.label} (${autoInfo.reason})`
+          : '클릭 시 개인 실측 성장률·완주 표본 기준 가장 정확한 업뎃 단계로 자동 전환';
+      }
     });
     updateOurMemberDeltaDropdownUI();
   }
 
   function setUpdateBoostTier(tier) {
-    if (!['normal', 'minor', 'major'].includes(tier)) return;
+    if (!['auto', 'normal', 'minor', 'major'].includes(tier)) return;
     updateBoostTier = tier;
+    _cachedAutoTierSig = "";
     try { localStorage.setItem(UPDATE_TIER_KEY, tier); } catch (e) {}
     updateMajorBoostBtnUI();
     recalcAllAfterPredictionChange();
@@ -3512,8 +4108,8 @@
     return { count, avgGrowthPct: count > 0 ? (sumGrowth / count) * 100 : 0, avgDeltaVsBase: count > 0 ? (sumDelta / count) : 0 };
   }
 
-  // ★ 핵심: 길드별 유기적(Organic) 맞춤 예측 모델 (3주 히스토리 + 결원 반등 + 연속약화 + 성장가속 + 기준길드 보정)
-  function computeOrganicGuildPrediction(guildName, isFrozen = false) {
+  // ★ 핵심: 길드별 유기적(Organic) 맞춤 예측 모델 (3주 히스토리 + 1~3명 결원 복귀 반등 + 가짜 모멘텀 차단 + 기준길드 보정)
+  function computeOrganicGuildPrediction(guildName, isFrozen = false, tierOverride = null) {
     const w1 = prevGuildMap.get(guildName)?.totalScore || 0;
     const w2 = prev2GuildMap.get(guildName)?.totalScore || 0;
     const w3 = prev3GuildMap.get(guildName)?.totalScore || 0;
@@ -3543,41 +4139,42 @@
       const tagDetail = (Number(cal.prevMissedScore) > 0) ? `+${(missedSc/10000).toFixed(1)}만` : `+${cal.prevMissedCnt}명`;
       reasonBadges.push({ text: `⚙️ 수동결원보정 (${tagDetail})`, cls: 'is-man' });
     } else {
-      // b) 3주 추세 기반 이탈(접음/탈퇴) · 소폭 결원 반등 · 강세 성장 분리 판정
+      // b) 3주 추세 기반 이탈(접음/탈퇴) · 단기 결원 복귀 반등 · 진짜 강세 성장 분리 판정
       const pastVals = [w2, w3].filter(v => v > 0);
       const pastRef = pastVals.length === 2 ? Math.round(w2 * 0.62 + w3 * 0.38) : (pastVals[0] || 0);
+      const pastMax = pastVals.length > 0 ? Math.max(...pastVals) : 0;
       var updDampFactor = 1.0;
 
       if (pastRef > 0) {
         const rawRatio = w1 / pastRef;
-        const relRatio = rawRatio / Math.max(0.95, Math.min(1.22, serverAvgGrowth));
+        const relRatio = rawRatio / Math.max(0.96, Math.min(1.18, serverAvgGrowth));
         const isTwoWeekDrop = (w3 > 0 && w2 > 0 && w3 > w2 * 1.025 && w2 > w1 * 1.025);
         const wasPriorDropping = (w3 > 0 && w2 > 0 && w2 < w3 * 0.96);
 
         if (isTwoWeekDrop) {
           // 2주 연속 하락 = 영구 인원 이탈/약화 추세 -> 반등 금지 & 업뎃 보너스 45%만 반영
           effectiveBase = w1;
-          decayPenalty = 0.040;
+          decayPenalty = 0.035;
           updDampFactor = 0.45;
-          reasonBadges.push({ text: '📉 연속이탈 (-4%)', cls: 'is-down' });
+          reasonBadges.push({ text: '📉 연속이탈 (-3.5%)', cls: 'is-down' });
         } else if (relRatio < 0.85) {
           // 15% 이상 급락 = 다수 탈퇴/접음 징후 -> 결원반등 금지 & 보수적 감쇠
           effectiveBase = w1;
-          decayPenalty = 0.030;
+          decayPenalty = 0.028;
           updDampFactor = 0.55;
-          reasonBadges.push({ text: '📉 인원이탈 의심 (-3%)', cls: 'is-down' });
-        } else if (relRatio >= 0.85 && relRatio <= 0.94 && !wasPriorDropping && w1 >= 2500000) {
-          // 직전까지 안정적이던 250만+ 길드의 1주 소폭 결원만 보수적(25%) 반등
+          reasonBadges.push({ text: '📉 인원이탈 의심 (-2.8%)', cls: 'is-down' });
+        } else if (relRatio >= 0.85 && relRatio <= 0.965 && !wasPriorDropping && w1 >= 1800000) {
+          // 직전까지 안정적이던 길드의 1주 단기 결원(1~3명) -> 45% 복귀 반등 반영 (최대 +3명분)
           const expectedNoDrop = Math.round(pastRef * serverAvgGrowth);
-          const estDropMembers = Math.max(1, Math.min(3, Math.round((expectedNoDrop - w1) / Math.max(150000, expectedNoDrop / 30))));
-          effectiveBase = Math.round(expectedNoDrop * 0.25 + w1 * 0.75);
-          updDampFactor = 0.75;
-          reasonBadges.push({ text: `🔄 소폭결원반등 (+약 ${estDropMembers}명)`, cls: '' });
-        } else if (relRatio < 0.97) {
-          // 소폭 정체: 업뎃 보너스 65%만 반영 (이탈 상쇄)
-          updDampFactor = 0.65;
-        } else if (relRatio >= 1.05 && relRatio <= 1.35) {
-          momentumBonus = Math.min(0.040, Math.max(0.010, (relRatio - 1.03) * 0.35));
+          const gap = Math.max(0, expectedNoDrop - w1);
+          const estDropMembers = Math.max(1, Math.min(3, Math.round(gap / Math.max(140000, expectedNoDrop / 30))));
+          const reboundAdd = Math.min(Math.round(gap * 0.45), estDropMembers * est1MemberAvg);
+          effectiveBase = w1 + reboundAdd;
+          updDampFactor = 0.85;
+          reasonBadges.push({ text: `🔄 결원복귀반등 (+약 ${estDropMembers}명)`, cls: '' });
+        } else if (relRatio >= 1.05 && relRatio <= 1.32 && (!pastMax || w1 > pastMax * 1.035)) {
+          // w2·w3 최고점까지 확실히 돌파한 진짜 성장세만 보너스 (단순 결원 복귀를 강세로 오인 방지, 상한 2.5%)
+          momentumBonus = Math.min(0.025, Math.max(0.008, (relRatio - 1.03) * 0.25));
           reasonBadges.push({ text: `📈 강세성장 (+${(momentumBonus * 100).toFixed(1)}%)`, cls: 'is-up' });
         }
       }
@@ -3594,10 +4191,10 @@
       }
     }
 
-    const rawBaseMult = getBaseUpdateMultiplier(effectiveBase, isFrozen);
+    const rawBaseMult = getBaseUpdateMultiplier(effectiveBase, isFrozen, tierOverride);
     const dampedBaseMult = isFrozen ? 1.0 : (1 + (rawBaseMult - 1) * (typeof updDampFactor === 'number' ? updDampFactor : 1.0));
     const baseMult = dampedBaseMult;
-    const globalOff = isFrozen ? 0 : getGlobalRefCalibrationOffsetPct();
+    const globalOff = (isFrozen || tierOverride) ? 0 : getGlobalRefCalibrationOffsetPct();
     const finalMult = isFrozen ? 1.0 : Math.max(0.90, dampedBaseMult + momentumBonus - decayPenalty + globalOff);
     const statPredictedTotal = Math.max(0, Math.round(effectiveBase * finalMult) + thisWeekDeltaScore);
     let predictedTotal = statPredictedTotal;
@@ -3610,7 +4207,7 @@
       : null;
 
     // ★ 연동된 시트 실측 투력이 충분하면(20명 이상 기입) 실측 30명 환산치를 직접 반영 + 통계 예상치 대비 오차(%) 표기
-    if (!isFrozen && linkedActualPower && linkedActualPower.enteredCnt >= 20 && actualProjTotal > 0) {
+    if (!isFrozen && !tierOverride && linkedActualPower && linkedActualPower.enteredCnt >= 20 && actualProjTotal > 0) {
       predictedTotal = actualProjTotal;
       const diffTxt = actualVsStatDiffPct !== null ? ` · 예상대비 ${actualVsStatDiffPct >= 0 ? '+' : ''}${actualVsStatDiffPct.toFixed(1)}%` : '';
       reasonBadges.unshift({ text: `🔗 실측연동 (${linkedActualPower.enteredCnt}/${linkedActualPower.totalCnt}명${diffTxt})`, cls: 'is-man' });
@@ -3634,10 +4231,10 @@
     guildDatabase.forEach(g => {
       const prev = prevGuildMap.get(g.name);
       if (!prev || prev.totalScore < 1000000) return;
-      // 진행 중일 때는 전주 대비 68% 이상 화력을 뽑은 길드만 표본으로 잡아 존버/미참여 왜곡 방지
       const vsPrev = g.totalScore / prev.totalScore;
-      if (!isEnded && vsPrev < 0.68) return;
-      if (isEnded && vsPrev < 0.45) return; // 해체/거의 미참여 극단치 제외
+      // 진행 중(23:55 전): 68% 대신 88%+ 완주 근접 길드만 표본 채택 (미완료 길드의 음수 편향 방지!)
+      if (!isEnded && vsPrev < 0.88) return;
+      if (isEnded && vsPrev < 0.45) return;
 
       const org = computeOrganicGuildPrediction(g.name, false);
       const pred = org.statPredictedTotal || org.predictedTotal || 0;
@@ -3647,7 +4244,8 @@
       samples.push({ name: g.name, cur: g.totalScore, pred, errPct, absErr: Math.abs(errPct) });
     });
 
-    if (samples.length === 0) return { count: 0, isEnded, prog };
+    const memSpecInfo = getPureMemberSpecUpMedianPct();
+    if (samples.length === 0) return { count: 0, isEnded, prog, memSpecInfo };
 
     const signedSorted = samples.map(s => s.errPct).sort((a, b) => a - b);
     const absSorted = samples.map(s => s.absErr).sort((a, b) => a - b);
@@ -3662,7 +4260,7 @@
 
     const status = medianSigned >= 2.5 ? 'strong' : (medianSigned <= -2.5 ? 'weak' : 'good');
     return {
-      count: samples.length, isEnded, prog,
+      count: samples.length, isEnded, prog, memSpecInfo,
       accuracyPct, medianSigned, medianAbs,
       overCnt: overList.length, hitCnt: hitList.length, underCnt: underList.length,
       hitRatePct: (hitList.length / samples.length) * 100,
@@ -3678,7 +4276,15 @@
     refGuildCalibState.globalOffsetPct = clamped;
     saveRefGuildCalibState();
     recalcAllAfterPredictionChange();
-    showGuildToast(`🎯 전체 예측 오프셋을 ${clamped >= 0 ? '+' : ''}${clamped.toFixed(1)}%로 자동 보정했습니다!`);
+    showGuildToast(`🎯 전체 예측 오프셋을 ${clamped >= 0 ? '+' : ''}${clamped.toFixed(1)}%로 적용했습니다!`);
+  }
+
+  function resetPredAccuracyOffset() {
+    refGuildCalibState.useGlobalOffset = false;
+    refGuildCalibState.globalOffsetPct = 0;
+    saveRefGuildCalibState();
+    recalcAllAfterPredictionChange();
+    showGuildToast('↩️ 전체 예측 오프셋을 0%(원래대로)로 초기화했습니다.');
   }
 
   function togglePredAccuracyDetail(e) {
@@ -3693,21 +4299,40 @@
     if (!btn || !detail) return;
 
     const acc = computeWeeklyPredictionAccuracy();
+    const autoInfo = resolveEffectiveUpdateTier();
+    const hasActiveOffset = Boolean(refGuildCalibState.useGlobalOffset || Math.abs(Number(refGuildCalibState.globalOffsetPct) || 0) > 0.001);
+    const activeOffPct = (getGlobalRefCalibrationOffsetPct() * 100);
+
     if (!acc || acc.count < 3) {
       btn.className = 'pred-acc-mini-box';
-      btn.innerHTML = `🎯 정확도 대기 <small style="opacity:0.75;">(${acc ? acc.count : 0}개)</small>`;
-      detail.classList.remove('show');
+      const memTxt = acc?.memSpecInfo ? ` · 실측 +${acc.memSpecInfo.medianPct.toFixed(1)}%` : '';
+      btn.innerHTML = `🎯 ${autoInfo.isAuto ? `자동(${autoInfo.label})` : autoInfo.label}${memTxt}`;
+      if (!predAccDetailOpen) { detail.classList.remove('show'); return; }
+      detail.classList.add('show');
+      detail.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="color:#fde047; font-size:13px;">📊 예측 기준 상태 (${autoInfo.isAuto ? `🤖 자동 → ${autoInfo.label}` : `수동: ${autoInfo.label}`})</strong>
+            <div style="margin-top:2px; font-size:11.5px; color:#cbd5e1;">
+              진행 초반(완주 근접 88%+ 길드 ${acc ? acc.count : 0}팀)에는 표본이 부족해 정확도 대신 <strong>${escHtml(autoInfo.reason)}</strong> 기준으로 예측합니다.
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${hasActiveOffset ? `<button type="button" onclick="resetPredAccuracyOffset()" class="action-btn" style="background:#b45309; padding:5px 10px; font-size:11.5px;">↩️ 오프셋 초기화 (0%)</button>` : ''}
+            <button type="button" onclick="togglePredAccuracyDetail(event)" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11px;">닫기</button>
+          </div>
+        </div>`;
       return;
     }
 
     const dirTxt = acc.status === 'strong'
       ? `↑강세 ${acc.medianSigned >= 0 ? '+' : ''}${acc.medianSigned.toFixed(1)}%`
       : (acc.status === 'weak'
-        ? `↓이탈/약세 ${acc.medianSigned.toFixed(1)}%`
+        ? `↓약세 ${acc.medianSigned.toFixed(1)}%`
         : `균형 ${acc.medianSigned >= 0 ? '+' : ''}${acc.medianSigned.toFixed(1)}%`);
 
     btn.className = `pred-acc-mini-box is-${acc.status}`;
-    btn.innerHTML = `🎯 정확도 <strong>${acc.accuracyPct.toFixed(1)}%</strong> <span style="opacity:0.9;">(${dirTxt})</span>`;
+    btn.innerHTML = `🎯 ${acc.isEnded ? '정확도' : '진행참고'} <strong>${acc.accuracyPct.toFixed(1)}%</strong> <span style="opacity:0.9;">(${dirTxt}${hasActiveOffset ? ` · 보정${activeOffPct>=0?'+':''}${activeOffPct.toFixed(1)}%` : ''})</span>`;
 
     if (!predAccDetailOpen) {
       detail.classList.remove('show');
@@ -3715,10 +4340,14 @@
     }
 
     const verdictTxt = acc.status === 'strong'
-      ? `이번 주는 업뎃/스펙업 효과로 <strong>예상보다 강한 길드(↑${acc.overCnt}개)</strong>가 많습니다.`
+      ? `완주 근접 길드 기준 <strong>예상보다 강한 흐름(↑${acc.overCnt}개)</strong>입니다.`
       : (acc.status === 'weak'
-        ? `이번 주는 인원 이탈·결원 등의 영향으로 <strong>예상치에 못 미치는 길드(↓${acc.underCnt}개)</strong>가 많습니다.`
-        : `이번 주 서버 전체 화력이 <strong>예측치와 거의 일치(±5% 적중 ${acc.hitRatePct.toFixed(0)}%)</strong>하고 있습니다.`);
+        ? `완주 근접 길드 기준 <strong>예상보다 다소 낮은 흐름(↓${acc.underCnt}개)</strong>입니다.`
+        : `현재 <strong>예측치와 거의 일치(±5% 적중 ${acc.hitRatePct.toFixed(0)}%)</strong>하고 있습니다.`);
+
+    const liveNote = !acc.isEnded
+      ? `<div style="margin-top:4px; font-size:11px; color:#7dd3fc;">💡 23:55 마감 전에는 미완료 길드의 음수 왜곡을 막기 위해 <strong>전주 대비 88% 이상 조기 완주 근접 길드</strong>만 집계합니다.${acc.memSpecInfo ? ` (연동 시트 개인 실측 중앙값: <strong>+${acc.memSpecInfo.medianPct.toFixed(1)}%</strong>)` : ''}</div>`
+      : '';
 
     const overHtml = acc.topOver.length
       ? acc.topOver.map(x => `<span style="color:#fda4af;">${escHtml(x.name)}(+${x.errPct.toFixed(1)}%)</span>`).join(', ')
@@ -3726,17 +4355,22 @@
     const underHtml = acc.topUnder.length
       ? acc.topUnder.map(x => `<span style="color:#fde68a;">${escHtml(x.name)}(${x.errPct.toFixed(1)}%)</span>`).join(', ')
       : '없음';
-    const sugOff = Math.max(-5, Math.min(10, Math.round(acc.medianSigned * 0.75 * 2) / 2));
+
+    // 진행 중(23:55 전)에는 미완료 길드 때문에 음수 오프셋을 추천하지 않고, 확실한 강세(+2%↑)일 때만 제안
+    const rawSugOff = Math.max(-5, Math.min(10, Math.round(acc.medianSigned * 0.7 * 2) / 2));
+    const allowSuggest = acc.isEnded ? (Math.abs(rawSugOff) >= 0.5) : (rawSugOff >= 1.5 && acc.count >= 8);
 
     detail.classList.add('show');
     detail.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
         <div>
-          <strong style="color:#fde047; font-size:13px;">📊 이번 주 예측 정확도 실시간 진단 (${acc.isEnded ? '마감 확정' : '진행중 68%+'} · 표본 ${acc.count}개 길드)</strong>
+          <strong style="color:#fde047; font-size:13px;">📊 예측 정확도 진단 (${acc.isEnded ? '마감 확정' : '진행중 참고 · 완주근접 88%+'} · 표본 ${acc.count}팀 · ${autoInfo.isAuto ? `🤖자동:${autoInfo.label}` : `수동:${autoInfo.label}`})</strong>
           <div style="margin-top:2px;">${verdictTxt}</div>
+          ${liveNote}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${Math.abs(sugOff) >= 0.5 ? `<button type="button" onclick="applyPredAccuracyOffset(${sugOff})" class="action-btn" style="background:#7e22ce; padding:5px 10px; font-size:11.5px;">⚡ 오프셋 ${sugOff >= 0 ? '+' : ''}${sugOff.toFixed(1)}% 즉시 보정</button>` : ''}
+          ${allowSuggest ? `<button type="button" onclick="applyPredAccuracyOffset(${rawSugOff})" class="action-btn" style="background:#7e22ce; padding:5px 10px; font-size:11.5px;">⚡ 오프셋 ${rawSugOff >= 0 ? '+' : ''}${rawSugOff.toFixed(1)}% 보정</button>` : ''}
+          ${hasActiveOffset ? `<button type="button" onclick="resetPredAccuracyOffset()" class="action-btn" style="background:#b45309; padding:5px 10px; font-size:11.5px;">↩️ 오프셋 초기화 (0%)</button>` : ''}
           <button type="button" onclick="togglePredAccuracyDetail(event)" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11px;">닫기</button>
         </div>
       </div>
@@ -3752,7 +4386,8 @@
   }
 
   function recalcAllAfterPredictionChange() {
-    updateOurMemberDeltaDropdownUI();
+    _cachedAutoTierSig = "";
+    updateMajorBoostBtnUI();
     runGlobalSpilloverSimulation();
     renderRefGuildCalibPanel();
     renderGuildTargetPlanner();
@@ -3944,6 +4579,7 @@
               </label>
               <span style="color:#94a3b8;">수동 오프셋(%):</span>
               <input type="number" step="0.5" min="-5" max="10" value="${refGuildCalibState.globalOffsetPct || 0}" onchange="onGlobalOffsetPctChange(this.value)" style="width:68px; padding:3px 6px; font-size:12px; text-align:center;" title="0이면 기준길드 실측 평균 차이 자동 반영">
+              ${(refGuildCalibState.useGlobalOffset || Math.abs(Number(refGuildCalibState.globalOffsetPct) || 0) > 0.001) ? `<button type="button" onclick="resetPredAccuracyOffset()" class="action-btn" style="background:#b45309; padding:3.5px 8px; font-size:11px;">↩️ 0% 초기화</button>` : ''}
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <input type="text" id="ref_calib_add_input" list="ref_calib_guild_datalist" placeholder="기준 길드 추가 (예: 천사, 둡둡)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addRefCalibGuildFromInput(); }" style="padding:5px 9px; font-size:12px; width:185px;">
@@ -4133,14 +4769,16 @@
         await SheetLoader.doneAndPause(doneMsg, chosenScope === 'member_input' ? 650 : 380);
       }
       memberPowerStats.loading = false;
+      _cachedAutoTierSig = "";
+      updateMajorBoostBtnUI();
       runGlobalSpilloverSimulation();
-      updateOurMemberDeltaDropdownUI();
       renderOurGuildBriefing();
       renderRefGuildCalibPanel();
       renderGuildTargetPlanner();
       renderZoneCutlineSummary();
       renderPredictedInflowOverview();
       renderStrategyToolsDock();
+      renderPredAccuracyMiniBox();
       renderCurrentView();
       if (syncOk) {
         if (!isUnlockFlow && chosenScope === "global") {
@@ -4619,19 +5257,23 @@
       const prevV = combinedBoardMap.get(inf.name) || 0;
       if (inf.targetScore > prevV) combinedBoardMap.set(inf.name, inf.targetScore);
     });
-    const combinedPredScores = Array.from(combinedBoardMap.values()).sort((a, b) => b - a);
+    const combinedPredEntries = Array.from(combinedBoardMap.entries())
+      .map(([guildName, score]) => ({ guildName, score }))
+      .sort((a, b) => b.score - a.score);
+    const combinedPredScores = combinedPredEntries.map(x => x.score);
 
     const tl = computeTimelineVelocity(tabKey, cur20, cur50, prev20, prev50, prog);
+
+    const effTier = resolveEffectiveUpdateTier().tier;
 
     // 50위컷 블렌딩 (실시간 진행도 감쇠 + 타임라인 속도 & 전주 동시간대)
     let pred50Cut = cur50;
     if (!ended) {
-      const updMult50 = updateBoostTier === 'major' ? 1.07 : (updateBoostTier === 'minor' ? 1.04 : 1.015);
+      const updMult50 = effTier === 'major' ? 1.065 : (effTier === 'minor' ? 1.035 : 1.015);
       const prev50Target = prev50 > 0 ? Math.round(prev50 * updMult50) : sim50Cut;
       const blended50 = Math.round(sim50Cut * (1 - prog.prevAnchorWeight) + prev50Target * prog.prevAnchorWeight);
       pred50Cut = prog.liveProgress >= 0.85 ? Math.max(cur50, blended50) : Math.max(cur50, sim50Cut, blended50);
 
-      // 타임라인 블렌딩 (데이터 있을 때만)
       if (tl.hasSameTime && tl.sameTimePred50 > 0) {
         const wST = 0.28;
         pred50Cut = Math.round(pred50Cut * (1 - wST) + tl.sameTimePred50 * wST);
@@ -4646,7 +5288,7 @@
     // 20위컷 블렌딩 (sim20Cut 완벽 반영!)
     let pred20Cut = cur20;
     if (!ended) {
-      const updMult20 = updateBoostTier === 'major' ? 1.08 : (updateBoostTier === 'minor' ? 1.045 : 1.02);
+      const updMult20 = effTier === 'major' ? 1.072 : (effTier === 'minor' ? 1.040 : 1.018);
       const prev20Target = prev20 > 0 ? Math.round(prev20 * updMult20) : sim20Cut;
       const rival20 = rivalEstScores[19] || cur20;
       const liveSim20 = Math.max(cur20, sim20Cut, rival20);
@@ -4664,12 +5306,18 @@
       pred20Cut = Math.max(cur20, pred20Cut);
     }
 
-    // 1·2·3·4·5·10·20·50위 전체 예상 커트라인 산출
+    // 1·2·3·4·5·10·20·50위 전체 예상 커트라인 & 길드명 산출
     const curCuts = {};
     const predCuts = {};
+    const curHolders = {};
+    const predHolders = {};
     const allCutRanks = [1, 2, 3, 4, 5, 10, 20, 50];
     allCutRanks.forEach(rNum => {
       curCuts[rNum] = curList[rNum - 1] ? curList[rNum - 1].score : 0;
+      curHolders[rNum] = curList[rNum - 1] ? curList[rNum - 1].guildName : '';
+      predHolders[rNum] = ended
+        ? curHolders[rNum]
+        : (combinedPredEntries[rNum - 1]?.guildName || curHolders[rNum] || '');
     });
     predCuts[50] = pred50Cut;
     predCuts[20] = Math.max(pred20Cut, pred50Cut);
@@ -4682,7 +5330,7 @@
       }
       const pR = prevList[rNum - 1] ? prevList[rNum - 1].score : 0;
       const liveSimR = Math.max(cR, combinedPredScores[rNum - 1] || 0);
-      const updMultR = updateBoostTier === 'major' ? 1.085 : (updateBoostTier === 'minor' ? 1.045 : 1.02);
+      const updMultR = effTier === 'major' ? 1.078 : (effTier === 'minor' ? 1.042 : 1.018);
       const prevRTarget = pR > 0 ? Math.round(pR * updMultR) : liveSimR;
       const anchorW = rNum <= 5 ? Math.min(0.45, prog.prevAnchorWeight) : prog.prevAnchorWeight;
       const blendedR = Math.round(liveSimR * (1 - anchorW) + prevRTarget * anchorW);
@@ -4704,9 +5352,14 @@
     const diffFromLastSync20 = prevSnap ? (pred20Cut - prevSnap.pred20) : 0;
     const diffFromLastSync50 = prevSnap ? (pred50Cut - prevSnap.pred50) : 0;
 
+    const minRosterHit = (memberPowerStats.linked && memberPowerStats.roster && memberPowerStats.roster.length > 0)
+      ? memberPowerStats.roster.reduce((mn, m) => (m.hitScore > 0 && m.hitScore < mn ? m.hitScore : mn), Infinity)
+      : 55000;
+    const feeEstScore = (minRosterHit < Infinity) ? Math.max(55000, minRosterHit) : 55000;
+
     function getNeededScoreForRank(rankCode) {
       if (rankCode === 'none') return 0;
-      if (rankCode === 'fee') return 55000;
+      if (rankCode === 'fee') return feeEstScore;
       if (rankCode === '50') return Math.max(pred50Cut + 20000, cur50 + 25000, 200000);
       const rNum = parseInt(rankCode, 10);
       if (rNum === 20) return Math.max(pred20Cut + 30000, cur20 + 35000);
@@ -4720,7 +5373,7 @@
       enriched, byEst, cur10, prev10, pred10Cut, delta10: pred10Cut - cur10,
       cur20, prev20, pred20Cut, sim20Cut, delta20: pred20Cut - cur20,
       cur50, prev50, pred50Cut, sim50Cut, delta50: pred50Cut - cur50,
-      curCuts, predCuts,
+      curCuts, predCuts, curHolders, predHolders,
       simInflows, inflows20: simData.inflows20 || [], inflows50: simData.inflows50 || [],
       highConfCount: simData.highConfCount || 0, riskLevel: simData.riskLevel || "low",
       liveProgressInfo: prog, timelineInfo: tl,
@@ -4970,8 +5623,10 @@
       ZONE_KEYS.forEach((zk, i) => { zoneTargetPlans[zk] = bestPlan[i]; });
       try { localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans)); } catch (e) {}
       renderGuildTargetPlanner();
+      return true;
     } else {
       alert(ZONE_KEYS.some(zk => zonePlanPinned[zk]) ? "고정(📌)한 구역의 필요 점수가 현재 가용 투력을 초과합니다." : "가용 투력이 부족하여 추천 조합을 찾지 못했습니다.");
+      return false;
     }
   }
 
@@ -4998,9 +5653,9 @@
     if (totalAvail <= target) { const all = {}; cands.forEach(n => { if (remMap[n] > 0) all[n] = remMap[n]; }); return all; }
     const picks = {}, rem = { ...remMap }; let cur = 0;
     const ordered = cands.slice().sort((a, b) => (scoreMap[b] - scoreMap[a]) || (rem[b] - rem[a]));
-    for (const n of ordered) { const block = scoreMap[n] * rem[n]; if (target - cur - block >= 450000) { picks[n] = rem[n]; cur += block; rem[n] = 0; } }
+    for (const n of ordered) { const block = scoreMap[n] * rem[n]; if (target - cur - block >= 650000) { picks[n] = rem[n]; cur += block; rem[n] = 0; } }
     const need = target - cur; if (need <= 0) return picks;
-    const dpCands = ordered.filter(n => rem[n] > 0), BUCKET = 50;
+    const dpCands = ordered.filter(n => rem[n] > 0), BUCKET = need >= 450000 ? 100 : 50;
     let states = new Map(); states.set(0, { val: 0, part: 0, hits: 0, list: [] }); let bestSol = null;
     for (const n of dpCands) {
       const s = scoreMap[n], maxH = rem[n], nextStates = new Map(states);
@@ -5077,7 +5732,10 @@
         }
       });
 
-      targetZones.sort((a, b) => b.remainNeed - a.remainNeed);
+      const totalAvailLeft = Object.keys(rem).reduce((s, n) => s + scoreMap[n] * rem[n], 0);
+      const totalNeedLeft = targetZones.reduce((s, tz) => s + tz.remainNeed, 0);
+      if (totalAvailLeft >= totalNeedLeft) targetZones.sort((a, b) => a.remainNeed - b.remainNeed);
+      else targetZones.sort((a, b) => b.remainNeed - a.remainNeed);
       targetZones.forEach(tz => {
         const cands = Object.keys(rem).filter(n => rem[n] > 0);
         if (cands.length === 0) return;
@@ -5554,34 +6212,40 @@
     const compactInfHtml = model.simInflows.length > 0
       ? model.simInflows.map(x => {
           const isH = x.confidence === 'high';
-          const cls = isH ? 'inflow-chip-high' : 'inflow-chip-mid';
-          const tip = `${x.targetTier} · ${x.reason} (+${(x.drop/10000).toFixed(1)}만)`;
-          return `<span class="${cls}" title="${escHtml(tip)}" style="padding:1px 6px; font-size:10.5px; border-radius:5px;">${isH ? '🔴' : '🟡'}${escHtml(x.name)} <small>+${(x.drop/10000).toFixed(0)}만</small></span>`;
-        }).join(' ')
-      : `<span style="color:#6ee7b7; font-size:11px;">추가 유입 예상 없음</span>`;
+          const tierTxt = x.targetTier === '20위권' ? '20위' : '50위';
+          const tip = `${x.targetTier} · ${x.reason} (+${(x.drop / 10000).toFixed(1)}만)`;
+          return `<span class="inf-inline-pill" title="${escHtml(tip)}">
+            <span class="inf-dot ${isH ? 'is-high' : 'is-mid'}"></span>
+            <span>${escHtml(x.name)}</span>
+            <span class="inf-tier ${tierTxt === '20위' ? 'is-t20' : ''}">${tierTxt}</span>
+            <span class="inf-drop ${isH ? 'is-high' : 'is-mid'}">+${(x.drop / 10000).toFixed(0)}만</span>
+          </span>`;
+        }).join('')
+      : `<span class="inf-cnt-pill is-low">추가 유입 예상 없음</span>`;
     const tl = model.timelineInfo;
     const tlBadge50 = tl.hasVel ? `<span class="tl-vel-pill">📈 +${(tl.vel50PerHr/10000).toFixed(1)}만/h</span>` : '';
     const stBadge50 = tl.hasSameTime ? `<span class="tl-vel-pill">⏱️ 동시간대 ${((tl.sameTimeRatio50-1)*100)>=0?'+':''}${((tl.sameTimeRatio50-1)*100).toFixed(1)}%</span>` : '';
-    const top5PredStrip = [1, 2, 3, 4, 5].map(r => `<span style="background:#0f172a; border:1px solid #334155; border-radius:5px; padding:1.5px 6px; font-size:11px;"><strong>${r}위</strong> <span style="color:#fde047; font-weight:800;">⚡${((model.predCuts[r]||0)/10000).toFixed(1)}만</span></span>`).join(' ');
+    const top5PredStrip = [1, 2, 3, 4, 5].map(r => `<span class="zcut-chip"><strong>${r}위</strong><span class="zcut-pred">⚡${((model.predCuts[r]||0)/10000).toFixed(1)}만</span></span>`).join('');
 
     const cut50BannerHtml = !memberPowerStats.linked ? '' : `
-      <div class="cut50-pred-banner" style="padding:8px 12px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:6px;">
-          <strong style="color:#fda4af; font-size:12.5px;">🛡️ [${zName}구역] 예상 커트라인 (1~50위) &amp; 유입 요약</strong>
+      <div class="zcut-banner">
+        <div class="zcut-head">
+          <strong class="zcut-title">🛡️ [${zName}구역] 예상 커트라인 (1~50위) &amp; 유입 요약</strong>
           <div style="display:flex; gap:4px; flex-wrap:wrap;">
             <span class="phase-prog-pill" style="font-size:10.5px;">📡 ${model.liveProgressInfo.phaseLabel} (${Math.round(model.liveProgressInfo.liveProgress*100)}%)</span>
             ${stBadge50}
             ${tlBadge50}
           </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; width:100%; align-items:center;">
+        <div class="zcut-chips-row">
           ${top5PredStrip}
-          <span style="background:#131d33; border:1px solid #0284c7; border-radius:5px; padding:1.5px 7px; font-size:11px;"><strong>10위</strong> ${(model.cur10/10000).toFixed(1)}만 ➔ <strong style="color:#7dd3fc;">⚡${(model.pred10Cut/10000).toFixed(1)}만</strong></span>
-          <span style="background:#131d33; border:1px solid #eab308; border-radius:5px; padding:1.5px 7px; font-size:11px;"><strong>20위</strong> ${(model.cur20/10000).toFixed(1)}만 ➔ <strong style="color:#fde047;">⚡${(model.pred20Cut/10000).toFixed(1)}만</strong></span>
-          <span style="background:#131d33; border:1px solid #f43f5e; border-radius:5px; padding:1.5px 7px; font-size:11px;"><strong>50위</strong> ${(model.cur50/10000).toFixed(1)}만 ➔ <strong style="color:#fda4af;">⚡${(model.pred50Cut/10000).toFixed(1)}만</strong></span>
+          <span class="zcut-chip is-c10"><strong>10위</strong> ${(model.cur10/10000).toFixed(1)}만 ➔ <span class="zcut-pred">⚡${(model.pred10Cut/10000).toFixed(1)}만</span></span>
+          <span class="zcut-chip is-c20"><strong>20위</strong> ${(model.cur20/10000).toFixed(1)}만 ➔ <span class="zcut-pred">⚡${(model.pred20Cut/10000).toFixed(1)}만</span></span>
+          <span class="zcut-chip is-c50"><strong>50위</strong> ${(model.cur50/10000).toFixed(1)}만 ➔ <span class="zcut-pred">⚡${(model.pred50Cut/10000).toFixed(1)}만</span></span>
         </div>
-        <div style="font-size:11px; color:#cbd5e1; width:100%; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
-          <strong style="color:#fda4af;">예상 유입 (${model.simInflows.length}건):</strong> ${compactInfHtml}
+        <div class="zcut-inf-bar">
+          <span class="zcut-inf-lbl">예상 유입 (${model.simInflows.length}건):</span>
+          ${compactInfHtml}
         </div>
       </div>`;
 
@@ -5830,6 +6494,343 @@
     showGuildToast(orderAllInZone ? `🔥 [${ZONE_CONFIG[zk].name}] 구역에 잔여 타수 몰빵 지정!` : '몰빵 지정을 해제했습니다.');
   }
 
+  /* ==================== 📤📥 분석가 간 분배 공유 코드 (복사 / 불러오기) ==================== */
+  let _lastOrderSnapshotBeforeImport = null;
+  let _parsedImportShareObj = null;
+
+  function _encodeShareB64Url(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function _decodeShareB64Url(token) {
+    let b64 = String(token || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function buildOrderShareText() {
+    const tp = {}, pn = [], ct = {}, pl = {}, dn = {};
+    let totalDoneHits = 0, totalPlanHits = 0;
+    const zoneSummaries = [];
+
+    ZONE_KEYS.forEach(zk => {
+      const code = zoneTargetPlans[zk] || 'none';
+      if (code !== 'none') tp[zk] = code;
+      if (zonePlanPinned[zk]) pn.push(zk);
+      const cust = Number(orderCustomTargets[zk]) || 0;
+      if (cust > 0) ct[zk] = cust;
+
+      let zHits = 0, zScore = 0;
+      const pMap = orderPlannedHits[zk] || {};
+      Object.keys(pMap).forEach(nk => {
+        const h = Number(pMap[nk]) || 0;
+        if (h > 0) {
+          if (!pl[zk]) pl[zk] = {};
+          pl[zk][nk] = h;
+          totalPlanHits += h;
+          zHits += h;
+          zScore += getRosterHitScore(nk) * h;
+        }
+      });
+
+      const dMap = manualCommittedHits[zk] || {};
+      Object.keys(dMap).forEach(nk => {
+        const h = Number(dMap[nk]) || 0;
+        if (h > 0) {
+          if (!dn[zk]) dn[zk] = {};
+          dn[zk][nk] = h;
+          totalDoneHits += h;
+          zHits += h;
+          zScore += getRosterHitScore(nk) * h;
+        }
+      });
+
+      if (code !== 'none' || cust > 0 || orderAllInZone === zk || zHits > 0) {
+        const lbl = orderAllInZone === zk ? '몰빵' : (code !== 'none' ? getPlanOptionForZone(zk, code).label.split(' ')[0] : '직접');
+        zoneSummaries.push(`${ZONE_CONFIG[zk].name}(${lbl}) ${zScore > 0 ? (zScore / 10000).toFixed(1) + '만' : `${zHits}타`}`);
+      }
+    });
+
+    const payload = {
+      v: 1,
+      g: OUR_GUILD_KEY,
+      gn: OUR_GUILD_SHORT,
+      s: currentSelectedSheet || '',
+      t: Date.now(),
+      tp, pn, ct,
+      ai: orderAllInZone || '',
+      pl, dn
+    };
+    const token = _encodeShareB64Url(payload);
+    const header = `[${OUR_GUILD_SHORT} 분배공유 | ${currentSelectedSheet || '쟁탈전'} · 완료 ${totalDoneHits}타 · 예정 ${totalPlanHits}타]`;
+    const body = zoneSummaries.length > 0 ? zoneSummaries.join(' · ') : '설정된 목표 없음';
+    return `${header}\n${body}\n#SHKPLAN1:${token}#`;
+  }
+
+  function exportOrderShareCode() {
+    const shareText = buildOrderShareText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(() => {
+        showGuildToast('📤 분배 공유 코드 복사 완료! 카톡에 그대로 붙여넣어 공유하세요.');
+      }).catch(() => openOrderExportFallbackModal(shareText));
+    } else {
+      openOrderExportFallbackModal(shareText);
+    }
+  }
+
+  function openOrderExportFallbackModal(shareText) {
+    const ov = document.getElementById('order_share_modal_overlay');
+    const title = document.getElementById('order_share_modal_title');
+    const desc = document.getElementById('order_share_modal_desc');
+    const ta = document.getElementById('order_share_textarea');
+    const pv = document.getElementById('order_share_preview_box');
+    const acts = document.getElementById('order_share_modal_actions');
+    if (!ov || !ta) return;
+
+    title.innerText = '📤 분배 공유 코드 복사';
+    desc.innerHTML = '아래 텍스트 전체를 복사해 다른 분석가에게 전달하세요. (카톡에 붙여넣으면 요약과 코드가 함께 공유됩니다)';
+    ta.readOnly = true;
+    ta.value = shareText;
+    pv.style.display = 'none';
+    acts.innerHTML = `
+      <button type="button" onclick="copyShareTextareaManual()" class="action-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6); padding:8px 14px;">📋 전체 선택 및 복사</button>
+      <button type="button" onclick="closeOrderShareModal()" class="action-btn" style="background:#334155; padding:8px 12px;">닫기</button>`;
+    ov.style.display = 'flex';
+    setTimeout(() => { ta.focus(); ta.select(); }, 60);
+  }
+
+  function copyShareTextareaManual() {
+    const ta = document.getElementById('order_share_textarea');
+    if (!ta) return;
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).catch(() => {});
+    showGuildToast('📤 분배 공유 코드를 복사했습니다!');
+  }
+
+  function openOrderImportModal() {
+    const ov = document.getElementById('order_share_modal_overlay');
+    const title = document.getElementById('order_share_modal_title');
+    const desc = document.getElementById('order_share_modal_desc');
+    const ta = document.getElementById('order_share_textarea');
+    const pv = document.getElementById('order_share_preview_box');
+    const acts = document.getElementById('order_share_modal_actions');
+    if (!ov || !ta) return;
+
+    _parsedImportShareObj = null;
+    title.innerText = '📥 분배 공유 코드 불러오기';
+    desc.innerHTML = '다른 분석가가 보낸 카톡 메시지 전체 또는 <code>#SHKPLAN1:...#</code> 코드를 붙여넣으세요.';
+    ta.readOnly = false;
+    ta.value = '';
+    pv.style.display = 'none';
+    renderOrderImportActions();
+    ov.style.display = 'flex';
+    setTimeout(() => ta.focus(), 60);
+  }
+
+  function closeOrderShareModal() {
+    const ov = document.getElementById('order_share_modal_overlay');
+    if (ov) ov.style.display = 'none';
+  }
+
+  async function pasteClipboardToShareInput() {
+    const ta = document.getElementById('order_share_textarea');
+    if (!ta) return;
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (!txt) { showGuildToast('⚠️ 클립보드가 비어 있습니다.'); return; }
+      ta.value = txt;
+      previewOrderShareInput();
+    } catch (e) {
+      ta.focus();
+      showGuildToast('입력창을 길게 눌러 직접 붙여넣기 해주세요.');
+    }
+  }
+
+  function parseOrderShareText(rawText) {
+    const m = String(rawText || '').match(/#SHKPLAN1:([A-Za-z0-9\-_\s]+)#/);
+    if (!m) return { ok: false, error: '유효한 #SHKPLAN1:...# 공유 코드를 찾지 못했습니다.' };
+    try {
+      const obj = _decodeShareB64Url(m[1]);
+      if (!obj || typeof obj !== 'object' || obj.v !== 1) {
+        return { ok: false, error: '지원하지 않는 공유 코드 버전입니다.' };
+      }
+      return { ok: true, data: obj };
+    } catch (e) {
+      return { ok: false, error: '공유 코드가 손상되었거나 일부가 잘렸습니다. 메시지 끝의 # 까지 복사했는지 확인해 주세요.' };
+    }
+  }
+
+  function previewOrderShareInput() {
+    const ta = document.getElementById('order_share_textarea');
+    const pv = document.getElementById('order_share_preview_box');
+    if (!ta || !pv) return;
+    const raw = ta.value.trim();
+    if (!raw) {
+      _parsedImportShareObj = null;
+      pv.style.display = 'none';
+      renderOrderImportActions();
+      return;
+    }
+
+    const res = parseOrderShareText(raw);
+    pv.style.display = 'block';
+    if (!res.ok) {
+      _parsedImportShareObj = null;
+      pv.className = 'share-preview-box is-err';
+      pv.innerHTML = `⚠️ ${escHtml(res.error)}`;
+      renderOrderImportActions();
+      return;
+    }
+
+    const d = res.data;
+    _parsedImportShareObj = d;
+    const isDiffGuild = Boolean(d.g && d.g !== OUR_GUILD_KEY);
+    let doneHits = 0, planHits = 0, unknownCnt = 0;
+    const zParts = [];
+
+    ZONE_KEYS.forEach(zk => {
+      let zDone = 0, zPlan = 0;
+      Object.entries(d.dn?.[zk] || {}).forEach(([nk, h]) => {
+        const hv = Number(h) || 0;
+        if (hv > 0) { zDone += hv; doneHits += hv; if (!findMemberNickExact(nk)) unknownCnt++; }
+      });
+      Object.entries(d.pl?.[zk] || {}).forEach(([nk, h]) => {
+        const hv = Number(h) || 0;
+        if (hv > 0) { zPlan += hv; planHits += hv; if (!findMemberNickExact(nk)) unknownCnt++; }
+      });
+      const code = d.tp?.[zk] || 'none';
+      const cust = Number(d.ct?.[zk]) || 0;
+      const isAi = (d.ai === zk);
+      if (code !== 'none' || cust > 0 || isAi || zDone > 0 || zPlan > 0) {
+        const tag = isAi ? '몰빵' : (cust > 0 ? `${(cust / 10000).toFixed(1)}만` : (code !== 'none' ? getPlanOptionForZone(zk, code).label.split(' ')[0] : '지정'));
+        zParts.push(`<strong>${ZONE_CONFIG[zk].name}</strong>(${tag}: 🔒${zDone} · 🎯${zPlan})`);
+      }
+    });
+
+    const dtStr = d.t ? new Date(d.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    pv.className = `share-preview-box ${isDiffGuild ? 'is-warn' : 'is-ok'}`;
+    pv.innerHTML = `
+      <div style="font-weight:900; margin-bottom:4px;">
+        ${isDiffGuild ? `⚠️ 다른 길드 [${escHtml(d.gn || d.g)}]의 분배 코드입니다` : `✅ [${escHtml(d.gn || OUR_GUILD_SHORT)}] 분배 코드 인식 완료`}
+        ${d.s ? `<small style="opacity:0.8; font-weight:700;"> · ${escHtml(d.s)}${dtStr ? ` (${dtStr})` : ''}</small>` : ''}
+      </div>
+      <div>총 타수: <strong>🔒 완료 ${doneHits}타</strong> · <strong>🎯 예정 ${planHits}타</strong> (합계 ${doneHits + planHits}타)</div>
+      <div style="margin-top:4px; font-size:11.5px;">${zParts.length > 0 ? zParts.join(' &nbsp;|&nbsp; ') : '배정 내역 없음'}</div>
+      ${unknownCnt > 0 ? `<div style="margin-top:4px; font-size:11px; color:#f59e0b; font-weight:800;">※ 현재 시트 명단에 없는 닉네임 항목 ${unknownCnt}건 포함 (점수는 0점으로 표시될 수 있음)</div>` : ''}`;
+
+    renderOrderImportActions();
+  }
+
+  function renderOrderImportActions() {
+    const acts = document.getElementById('order_share_modal_actions');
+    if (!acts) return;
+    const ready = Boolean(_parsedImportShareObj);
+    const hasUndo = Boolean(_lastOrderSnapshotBeforeImport);
+    acts.innerHTML = `
+      <button type="button" onclick="pasteClipboardToShareInput()" class="action-btn" style="background:#0284c7; padding:7px 11px; font-size:12px;">📋 클립보드 붙여넣기</button>
+      ${hasUndo ? `<button type="button" onclick="undoLastOrderImport()" class="action-btn" style="background:#b45309; padding:7px 11px; font-size:12px;">↩️ 직전 되돌리기</button>` : ''}
+      <button type="button" ${ready ? '' : 'disabled'} onclick="applyImportedOrderShare('planOnly')" class="action-btn" style="background:#059669; padding:7px 11px; font-size:12px; opacity:${ready ? 1 : 0.4};" title="내 🔒 완료 기록은 유지하고 상대방의 목표와 🎯 예정 배정만 반영">🎯 목표·예정만 적용</button>
+      <button type="button" ${ready ? '' : 'disabled'} onclick="applyImportedOrderShare('all')" class="action-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6); padding:7px 12px; font-size:12px; opacity:${ready ? 1 : 0.4};" title="목표·직접점수·완료·예정 전체 덮어쓰기">✅ 전체 덮어쓰기</button>`;
+  }
+
+  function applyImportedOrderShare(mode = 'all') {
+    if (!_parsedImportShareObj) return;
+    const d = _parsedImportShareObj;
+    if (d.g && d.g !== OUR_GUILD_KEY) {
+      if (!confirm(`다른 길드 [${d.gn || d.g}]의 분배 코드입니다.\n현재 [${OUR_GUILD_SHORT}] 화면에 그대로 적용할까요?`)) return;
+    }
+
+    // 직전 상태 백업 (되돌리기용)
+    _lastOrderSnapshotBeforeImport = {
+      zoneTargetPlans: JSON.parse(JSON.stringify(zoneTargetPlans)),
+      zonePlanPinned: JSON.parse(JSON.stringify(zonePlanPinned)),
+      orderCustomTargets: JSON.parse(JSON.stringify(orderCustomTargets)),
+      orderAllInZone: orderAllInZone,
+      orderPlannedHits: JSON.parse(JSON.stringify(orderPlannedHits)),
+      manualCommittedHits: JSON.parse(JSON.stringify(manualCommittedHits))
+    };
+
+    ZONE_KEYS.forEach(zk => {
+      zoneTargetPlans[zk] = (d.tp && d.tp[zk]) ? String(d.tp[zk]) : 'none';
+      zonePlanPinned[zk] = Array.isArray(d.pn) && d.pn.includes(zk);
+      orderCustomTargets[zk] = Math.max(0, parseInt(d.ct?.[zk] || 0, 10) || 0);
+    });
+    orderAllInZone = (d.ai && ZONE_KEYS.includes(d.ai)) ? d.ai : null;
+
+    if (mode === 'all') {
+      manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
+      ZONE_KEYS.forEach(zk => {
+        Object.entries(d.dn?.[zk] || {}).forEach(([nk, h]) => {
+          const hv = Math.max(0, Math.min(3, parseInt(h, 10) || 0));
+          const exactNick = findMemberNickExact(nk) || nk;
+          if (hv > 0) manualCommittedHits[zk][exactNick] = hv;
+        });
+      });
+    }
+
+    orderPlannedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
+    ZONE_KEYS.forEach(zk => {
+      Object.entries(d.pl?.[zk] || {}).forEach(([nk, h]) => {
+        const reqH = Math.max(0, Math.min(3, parseInt(h, 10) || 0));
+        const exactNick = findMemberNickExact(nk) || nk;
+        if (reqH <= 0) return;
+        const alreadyDone = getManualUsedHits(exactNick);
+        const alreadyPlan = ZONE_KEYS.reduce((s, z) => s + (Number(orderPlannedHits[z][exactNick]) || 0), 0);
+        const usable = Math.min(reqH, Math.max(0, 3 - alreadyDone - alreadyPlan));
+        if (usable > 0) orderPlannedHits[zk][exactNick] = usable;
+      });
+    });
+
+    try {
+      localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans));
+      localStorage.setItem(`shk_guild_plan_pins_${OUR_GUILD_KEY}_v1`, JSON.stringify(zonePlanPinned));
+    } catch (e) {}
+    saveOrderCustomTargets();
+    saveManualCommittedHits();
+    saveOrderPlannedHits();
+
+    showOptimalRoster = true;
+    localStorage.setItem('shk_guild_show_opt_roster', 'true');
+    closeOrderShareModal();
+    renderGuildTargetPlanner();
+    renderOrderTabView();
+    showGuildToast(mode === 'planOnly'
+      ? '🎯 목표와 예정 배정을 불러왔습니다! (내 완료 기록 유지)'
+      : '✅ 공유받은 분배 계획 전체를 불러왔습니다!');
+  }
+
+  function undoLastOrderImport() {
+    if (!_lastOrderSnapshotBeforeImport) return;
+    const snap = _lastOrderSnapshotBeforeImport;
+    zoneTargetPlans = snap.zoneTargetPlans;
+    zonePlanPinned = snap.zonePlanPinned;
+    orderCustomTargets = snap.orderCustomTargets;
+    orderAllInZone = snap.orderAllInZone;
+    orderPlannedHits = snap.orderPlannedHits;
+    manualCommittedHits = snap.manualCommittedHits;
+    _lastOrderSnapshotBeforeImport = null;
+
+    try {
+      localStorage.setItem(`shk_guild_plans_${OUR_GUILD_KEY}_v1`, JSON.stringify(zoneTargetPlans));
+      localStorage.setItem(`shk_guild_plan_pins_${OUR_GUILD_KEY}_v1`, JSON.stringify(zonePlanPinned));
+    } catch (e) {}
+    saveOrderCustomTargets();
+    saveManualCommittedHits();
+    saveOrderPlannedHits();
+    closeOrderShareModal();
+    renderGuildTargetPlanner();
+    renderOrderTabView();
+    showGuildToast('↩️ 불러오기 직전의 내 분배 상태로 되돌렸습니다.');
+  }
+
   function clearOrderCustomTargets() {
     orderCustomTargets = { ice: 0, fire: 0, heaven: 0, abyss: 0, grass: 0, dark: 0 };
     orderAllInZone = null;
@@ -6071,8 +7072,14 @@
       }
     });
 
-    // 2) 목표 점수 구역 (직접 입력 OR 예상 컷): 큰 목표부터 최소 초과 DP 정밀 배분!
-    targetZones.sort((a, b) => b.remainNeed - a.remainNeed);
+    // 2) 목표 점수 구역: 예산이 충분하면 작은 컷부터 최소 초과 DP 정밀 배분 -> 주력 구역 마지막 확보!
+    const totalAvailLeft = Object.keys(rem).reduce((s, n) => s + scoreMap[n] * rem[n], 0);
+    const totalNeedLeft = targetZones.reduce((s, tz) => s + tz.remainNeed, 0);
+    if (totalAvailLeft >= totalNeedLeft) {
+      targetZones.sort((a, b) => a.remainNeed - b.remainNeed);
+    } else {
+      targetZones.sort((a, b) => b.remainNeed - a.remainNeed);
+    }
     targetZones.forEach(tz => {
       const cands = Object.keys(rem).filter(n => rem[n] > 0);
       if (cands.length === 0) return;
@@ -6129,27 +7136,43 @@
     showGuildToast(`🗑️ [${ZONE_CONFIG[zk].name}] ${isDoneMode ? '기투입' : '배정 예정'} 기록을 비웠습니다.`);
   }
 
+  function runOrderAutoPlanAndAllocate(mode) {
+    ZONE_KEYS.forEach(zk => {
+      if (!zonePlanPinned[zk]) {
+        orderCustomTargets[zk] = 0;
+        if (orderAllInZone === zk) orderAllInZone = null;
+      }
+    });
+    saveOrderCustomTargets();
+    const ok = runAutoOptimizePlan(mode);
+    if (!ok) return;
+    runOrderAutoAllocateToTargets();
+    showGuildToast(mode === 'topBuff'
+      ? '👑 최고 버프 우선 + 각성석 최적 조합으로 자동 배분 완료!'
+      : '⚡ 각성석 최대화 조합으로 자동 배분 완료!');
+  }
+
   function clearAllOrderPlanned() {
-    if (!confirm('배정 예정(🎯) 타수를 모두 비울까요? (🔒 이미 친 기투입 기록은 유지됩니다)')) return;
+    if (!confirm('🎯 [배정 예정] 인원만 모두 비울까요?\n\n• 삭제됨: 아직 안 친 배정 예정(🎯) 타수\n• 유지됨: 이미 친 완료(🔒) 기록 · 구역 목표 설정')) return;
     orderPlannedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
     saveOrderPlannedHits();
     renderOrderTabView();
-    showGuildToast('🗑️ 배정 예정 타수를 초기화했습니다.');
+    showGuildToast('🎯 배정 예정 인원만 비웠습니다. (완료 기록 유지)');
   }
 
   function clearAllOrderAllocations() {
-    if (!confirm('배정 예정(🎯)과 이미 침(🔒) 기록을 모두 초기화할까요?')) return;
+    if (!confirm('🗑️ [예정 + 완료] 인원 배정을 전부 비울까요?\n\n• 삭제됨: 배정 예정(🎯) + 이미 침(🔒) 기록 전체\n• 유지됨: 구역 목표 등수 · 직접 입력 목표점수')) return;
     orderPlannedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
     manualCommittedHits = { ice: {}, fire: {}, heaven: {}, abyss: {}, grass: {}, dark: {} };
     saveOrderPlannedHits();
     saveManualCommittedHits();
     renderGuildTargetPlanner();
     renderOrderTabView();
-    showGuildToast('🗑️ 예정 · 이미 침 배분을 전체 초기화했습니다.');
+    showGuildToast('🗑️ 예정 · 완료 인원 배정을 모두 비웠습니다.');
   }
 
   function resetAllOrderGoals() {
-    if (!confirm('6개 구역의 목표 등수 · 고정(📌) · 직접 목표점수 · 몰빵 설정을 모두 초기화할까요?')) return;
+    if (!confirm('🎯 6개 구역의 [목표 설정]만 초기화할까요?\n\n• 삭제됨: 목표 등수(1~50위) · 고정(📌) · 직접 목표점수 · 몰빵\n• 유지됨: 배정된 인원(예정·완료)')) return;
     ZONE_KEYS.forEach(zk => {
       zoneTargetPlans[zk] = 'none';
       zonePlanPinned[zk] = false;
@@ -6450,8 +7473,24 @@
         <div class="ord-toolbar-wrap">
           <div class="ord-tool-group">
             <span class="ord-tool-lbl">자동 배분</span>
-            <button type="button" onclick="runAutoOptimizePlan('topBuff'); runOrderAutoAllocateToTargets();" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:5px 10px; font-size:11.5px;">👑 버프최적+배분</button>
-            <button type="button" onclick="runOrderAutoAllocateToTargets()" class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); padding:5px 10px; font-size:11.5px;">🚀 목표컷 배분</button>
+            <button type="button" onclick="runOrderAutoPlanAndAllocate('topBuff')" class="action-btn" style="background:linear-gradient(135deg,#d97706,#b45309); padding:5px 10px; font-size:11.5px;" title="최고 점령 버프(+50% 우선) 확보 후 남은 화력으로 각성석 최대화 + 자동 배분">👑 버프최적+배분</button>
+            <button type="button" onclick="runOrderAutoPlanAndAllocate('maxStones')" class="action-btn" style="background:linear-gradient(135deg,#059669,#047857); padding:5px 10px; font-size:11.5px;" title="버프 상관없이 총 각성석 보상을 최대로 끌어올리는 조합 자동 선택 + 배분">⚡ 각성석최대+배분</button>
+            <button type="button" onclick="runOrderAutoAllocateToTargets()" class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); padding:5px 10px; font-size:11.5px;" title="아래에 설정해 둔 목표 등수·직접 입력 목표점수 그대로 인원만 정밀 배분">🚀 현재목표 배분</button>
+          </div>
+
+          <div class="ord-tool-group">
+            <span class="ord-tool-lbl">보기</span>
+            <label class="roster-switch-wrap" style="padding:3.5px 8px; font-size:11px; border-color:#38bdf8;" title="전 구역 1~50위 예상 컷 리더보드 펼치기 (이번주·저번주 독립 즉시 전환)">
+              <input type="checkbox" ${showOrderCutlineBoard ? 'checked' : ''} onchange="toggleOrderCutlineBoard(this.checked)">
+              <span class="roster-switch-track"></span>
+              <span>📊 예상 컷</span>
+            </label>
+          </div>
+
+          <div class="ord-tool-group">
+            <span class="ord-tool-lbl">분석가 공유</span>
+            <button type="button" onclick="exportOrderShareCode()" class="action-btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6); padding:5px 10px; font-size:11.5px;" title="현재 목표·완료·예정 분배 전체를 카톡 공유용 코드로 복사">📤 분배 공유</button>
+            <button type="button" onclick="openOrderImportModal()" class="action-btn" style="background:#334155; border:1px solid #8b5cf6; padding:5px 10px; font-size:11.5px;" title="다른 분석가가 보낸 분배 공유 코드를 붙여넣어 불러오기">📥 불러오기</button>
           </div>
 
           <div class="ord-tool-group">
@@ -6467,11 +7506,13 @@
 
           <div class="ord-tool-group is-danger">
             <span class="ord-tool-lbl">초기화</span>
-            <button type="button" onclick="resetAllOrderGoals()" class="action-btn" style="background:#475569; padding:5px 9px; font-size:11.5px;" title="목표 등수 · 고정 · 직접 목표점수 · 몰빵 전부 초기화">🎯 목표 전체</button>
-            <button type="button" onclick="clearAllOrderPlanned()" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11.5px;" title="배정 예정(🎯) 타수만 초기화 (이미 침 유지)">예정만</button>
-            <button type="button" onclick="clearAllOrderAllocations()" class="action-btn" style="background:linear-gradient(135deg,#e11d48,#be123c); padding:5px 10px; font-size:11.5px;" title="배정 예정(🎯) + 이미 침(🔒) 기록 모두 초기화">🗑️ 배분 전체(침 포함)</button>
+            <button type="button" onclick="resetAllOrderGoals()" class="action-btn" style="background:#475569; padding:5px 9px; font-size:11.5px;" title="구역별 목표 등수 · 직접 입력 목표점수 · 몰빵 설정만 비우기 (배정 인원 유지)">🎯 목표설정 리셋</button>
+            <button type="button" onclick="clearAllOrderPlanned()" class="action-btn" style="background:#334155; padding:5px 9px; font-size:11.5px;" title="아직 안 친 예정 배정(🎯)만 비우기 (🔒 완료 기록 유지)">예정 배정만 비우기</button>
+            <button type="button" onclick="clearAllOrderAllocations()" class="action-btn" style="background:linear-gradient(135deg,#e11d48,#be123c); padding:5px 10px; font-size:11.5px;" title="예정 배정(🎯) + 이미 침 완료(🔒) 인원 기록 전부 비우기">🗑️ 전체 배정 비우기 (완료 포함)</button>
           </div>
         </div>
+
+        ${showOrderCutlineBoard ? buildZoneCutlineBoardHtml('order') : ''}
 
         <div class="ord-dock">
           <div class="ord-zone-grid">${goalCardsHtml}</div>
