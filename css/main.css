@@ -10691,17 +10691,19 @@ html.v17-sidebar-collapsed .v17-main {
   font-weight: 700;
 }
 
-/* Special Thanks Avatar Stack Chip */
+/* Special Thanks 3인 로테이션 아바타 & 호버 말풍선 칩 */
 .v17-thanks-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px 6px 8px;
+  padding: 6px 13px 6px 8px;
   border-radius: 999px;
   background: var(--bg-subtle);
   border: 1px solid var(--line-1);
   cursor: pointer;
   color: var(--ink-1);
+  overflow: visible;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 .v17-thanks-chip:hover {
@@ -10711,32 +10713,95 @@ html.v17-sidebar-collapsed .v17-main {
 .v17-avatar-stack {
   display: flex;
   align-items: center;
+  gap: 5px;
+  overflow: visible;
+  transition: opacity 0.25s ease;
 }
-.v17-avatar-stack img {
-  width: 26px;
-  height: 26px;
+.v17-avatar-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.v17-avatar-item img,
+.v17-avatar-stack > img {
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--bg-surface);
   background: var(--bg-surface-2);
-  margin-left: -8px;
+  display: block;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
 }
-.v17-avatar-stack img:first-child {
-  margin-left: 0;
+.v17-avatar-item:hover {
+  z-index: 80;
 }
-.v17-avatar-more {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg-surface);
-  border: 2px solid var(--bg-surface);
-  color: var(--ink-2);
-  font-size: 10px;
+.v17-avatar-item:hover img {
+  transform: scale(1.24);
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+}
+/* 개별 아바타 호버 말풍선 (상단바 가림 방지를 위해 아래로 펼침) */
+.v17-avatar-item::after {
+  content: attr(data-bubble);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px) scale(0.94);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1.5px solid var(--accent);
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
   font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: -8px;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s ease;
+  z-index: 120;
+}
+.v17-avatar-item::before {
+  content: "";
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  border-width: 0 6px 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent var(--accent) transparent;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s ease;
+  z-index: 121;
+}
+.v17-avatar-item:hover::after,
+.v17-avatar-item:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.v17-avatar-item:hover::before,
+.v17-avatar-item:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+html.theme-light .v17-avatar-item::after {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
 }
 .v17-thanks-chip-txt {
   display: flex;
@@ -10811,20 +10876,20 @@ html.v17-sidebar-collapsed .v17-main {
   color: var(--ink-on-accent) !important;
 }
 
-/* ==================== 6. Guild Banner Complete Redesign (PC 풀폭 가로 2단 + 모바일 세로형) ==================== */
+/* ==================== 6. Guild Banner Complete Redesign (게시판 하단 슬림 가로 2단 + 모바일 세로형) ==================== */
 #mode_community_container[style*="block"] {
   display: flex !important;
   flex-direction: column;
   gap: 14px;
 }
-#mode_community_container[style*="block"] > #comm_guild_banner_slot {
+#mode_community_container[style*="block"] > #comm_board_main_card {
   order: 1;
-  position: static;
   margin-bottom: 0 !important;
   width: 100%;
 }
-#mode_community_container[style*="block"] > #comm_board_main_card {
+#mode_community_container[style*="block"] > #comm_guild_banner_slot {
   order: 2;
+  position: static;
   margin-bottom: 0 !important;
   width: 100%;
 }
@@ -10884,7 +10949,7 @@ html.v17-sidebar-collapsed .v17-main {
 #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-promo-media img {
   width: 100% !important;
   height: auto !important;
-  max-height: 220px !important;
+  max-height: 170px !important;
   object-fit: contain !important;
   display: block;
 }
@@ -10892,18 +10957,18 @@ html.v17-sidebar-collapsed .v17-main {
 #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-car-viewport .guild-promo-info {
   border-left: none !important;
   border-top: 1px solid var(--line-1) !important;
-  padding: 13px 14px 14px !important;
-  gap: 8px !important;
+  padding: 11px 13px 12px !important;
+  gap: 7px !important;
   background: var(--bg-surface) !important;
 }
 
-/* PC (>=960px): 좌측 대형 배너 이미지(58%, 최대 820px) + 우측 정보 2단 분할 */
+/* PC (>=960px): 게시판 하단 슬림 가로 2단 (좌측 배너 42%, 최대 500px + 우측 정보) */
 @media (min-width: 960px) {
   #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-promo-row {
     display: grid !important;
-    grid-template-columns: clamp(460px, 58%, 820px) minmax(0, 1fr) !important;
+    grid-template-columns: clamp(330px, 42%, 500px) minmax(0, 1fr) !important;
     align-items: stretch;
-    min-height: 210px !important;
+    min-height: 146px !important;
   }
   #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-promo-row.no-img {
     grid-template-columns: 1fr !important;
@@ -10912,20 +10977,20 @@ html.v17-sidebar-collapsed .v17-main {
   #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-promo-media img {
     width: 100% !important;
     height: 100% !important;
-    max-height: 270px !important;
+    max-height: 185px !important;
     object-fit: contain !important;
   }
   #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-promo-info,
   #comm_guild_banner_slot .guild-carousel-shell.is-slim .guild-car-viewport .guild-promo-info {
     border-top: none !important;
     border-left: 1px solid var(--line-1) !important;
-    padding: 16px 48px 16px 20px !important;
-    gap: 10px !important;
+    padding: 12px 44px 12px 16px !important;
+    gap: 8px !important;
   }
-  /* 전체 보기: PC 2열 대형 그리드 */
+  /* 전체 보기: PC 2열 컴팩트 그리드 */
   #comm_guild_banner_slot .guild-banner-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 14px !important;
+    gap: 12px !important;
   }
   #comm_guild_banner_slot .guild-banner-grid .guild-promo-row {
     display: flex !important;
@@ -10934,25 +10999,25 @@ html.v17-sidebar-collapsed .v17-main {
   }
   #comm_guild_banner_slot .guild-banner-grid .guild-promo-media img {
     height: auto !important;
-    max-height: 230px !important;
+    max-height: 175px !important;
   }
   #comm_guild_banner_slot .guild-banner-grid .guild-promo-info {
     border-left: none !important;
     border-top: 1px solid var(--line-1) !important;
-    padding: 13px 15px !important;
+    padding: 11px 13px !important;
   }
 }
 
 #comm_guild_banner_slot .guild-banner-name {
-  font-size: 16.5px !important;
+  font-size: 15.5px !important;
   font-weight: 800 !important;
   color: var(--ink-1) !important;
 }
 #comm_guild_banner_slot .guild-banner-desc {
-  font-size: 13px !important;
-  line-height: 1.55 !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
   color: var(--ink-2) !important;
-  max-height: 148px;
+  max-height: 102px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -11350,7 +11415,7 @@ html.v17-sidebar-collapsed .v17-main {
     grid-template-columns: 1fr;
   }
   #comm_guild_banner_slot .guild-car-nav {
-    top: 96px !important;
+    top: 82px !important;
     transform: translateY(-50%) !important;
     width: 28px !important;
     height: 28px !important;
@@ -11575,7 +11640,6 @@ html.theme-light .v17-ext-link.v17-ext-don {
     gap: 7px;
     justify-content: flex-start;
   }
-  .v17-avatar-stack img:nth-child(n+4) { display: none; }
   .v17-thanks-chip-txt strong { font-size: 11.5px; }
   .v17-thanks-chip-txt small { font-size: 10px; }
 

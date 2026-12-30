@@ -3103,18 +3103,18 @@
     function initV17ThanksAvatarRotation() {
       const chip = document.querySelector('#v17_home_banner .v17-thanks-chip');
       const stack = chip?.querySelector('.v17-avatar-stack');
-      const imgs = stack ? Array.from(stack.querySelectorAll('img')) : [];
-      if (!stack || !imgs.length) return;
+      const items = stack ? Array.from(stack.querySelectorAll('.v17-avatar-item')) : [];
+      if (!stack || !items.length) return;
 
       const THANKS_AVATARS = [
-        { name: '북선생', src: 'images/book.png', fb: 'images/book.jpg' },
-        { name: '붉양', src: 'images/yang.png', fb: 'images/yang.jpg' },
-        { name: '쿠모링', src: 'images/cumo.jpg', fb: 'images/cumo.png' },
-        { name: '대홍단감자', src: 'images/gamja.jpg', fb: 'images/gamja.png' },
-        { name: '냐한춘배(둡둡)', src: 'images/chunbae.jpg', fb: 'images/chunbae.png' },
-        { name: 'lMl얀', src: 'images/yan.jpg', fb: 'images/yan.png' },
-        { name: '영웅오키V', src: 'images/oki.png', fb: 'images/oki.jpg' },
-        { name: '탑팀x라온', src: 'images/raon_banner.jpeg', fb: 'images/raon_banner.jpg' }
+        { name: '북선생', quote: '룡은 하루에 하나만 준다', src: 'images/book.png', fb: 'images/book.jpg' },
+        { name: '붉양', quote: '곱연산 & 합연산 개념 필수', src: 'images/yang.png', fb: 'images/yang.jpg' },
+        { name: '쿠모링', quote: '급할수록 천천히', src: 'images/cumo.jpg', fb: 'images/cumo.png' },
+        { name: '대홍단감자', quote: '다시 한다면 둠사 번앜 불닭', src: 'images/gamja.jpg', fb: 'images/gamja.png' },
+        { name: '냐한춘배(둡둡)', quote: '닭은 귀족이다.', src: 'images/chunbae.jpg', fb: 'images/chunbae.png' },
+        { name: 'lMl얀', quote: '낭만 닼로', src: 'images/yan.jpg', fb: 'images/yan.png' },
+        { name: '영웅오키V', quote: '사신은 인내하라.', src: 'images/oki.png', fb: 'images/oki.jpg' },
+        { name: '탑팀x라온', quote: '감기조심', src: 'images/raon_banner.jpeg', fb: 'images/raon_banner.jpg' }
       ];
 
       let offset = 0;
@@ -3122,8 +3122,11 @@
       stack.style.transition = 'opacity 0.25s ease';
 
       const applyAvatars = () => {
-        imgs.forEach((img, idx) => {
+        items.forEach((item, idx) => {
           const p = THANKS_AVATARS[(offset + idx) % THANKS_AVATARS.length];
+          const img = item.querySelector('img');
+          item.setAttribute('data-bubble', `${p.name} · "${p.quote}"`);
+          if (!img) return;
           img.onerror = function () {
             if (this.dataset.fbDone) {
               this.style.display = 'none';
@@ -3148,11 +3151,11 @@
         if (paused || document.hidden || banner?.classList.contains('is-hidden-view')) return;
         stack.style.opacity = '0.2';
         setTimeout(() => {
-          offset = (offset + 1) % THANKS_AVATARS.length;
+          offset = (offset + items.length) % THANKS_AVATARS.length;
           applyAvatars();
           stack.style.opacity = '1';
         }, 240);
-      }, 3500);
+      }, 4000);
     }
 
     // 모든 도우미의 openScreenshotScanner() 호출도 팝업 대신 풀페이지 스캐너 탭으로 통합

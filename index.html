@@ -67,7 +67,6 @@
 
   <script>
   (function () {
-    var BUILD_VER = "17.0.0";
     function cmpVer(a, b) {
       var pa = String(a || "").replace(/^v\.?/i, "").split(".").map(Number);
       var pb = String(b || "").replace(/^v\.?/i, "").split(".").map(Number);
@@ -77,18 +76,20 @@
       }
       return 0;
     }
-    var v = "";
-    try { v = localStorage.getItem("shk_app_version") || ""; } catch (e) {}
-    if (!v) {
-      try { v = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+    var savedV = "";
+    var urlV = "";
+    try { savedV = (localStorage.getItem("shk_app_version") || "").replace(/^v\.?/i, ""); } catch (e) {}
+    try { urlV = (new URLSearchParams(location.search).get("v") || "").replace(/^v\.?/i, ""); } catch (e) {}
+
+    // 저장 버전과 URL ?v= 중 더 높은 버전 선택 (구버전 북마크 회귀 방지 + 강제 새로고침 즉시 반영)
+    var v = savedV;
+    if (urlV && (!v || cmpVer(urlV, v) > 0)) {
+      v = urlV;
     }
-    if (!v || cmpVer(v, BUILD_VER) < 0) {
-      v = BUILD_VER;
-      try { localStorage.setItem("shk_app_version", BUILD_VER); } catch (e) {}
-    }
-    v = String(v).replace(/[^0-9A-Za-z._-]/g, "");
-    window.__SHK_ASSET_VER = v;
-    document.write('<link rel="stylesheet" href="css/main.css?v=' + v + '">');
+    // 최초 방문자(저장 버전 없음)는 타임스탬프로 최신 CSS/JS 직수신 (localStorage엔 미리 쓰지 않음)
+    var assetVer = v ? v.replace(/[^0-9A-Za-z._-]/g, "") : String(Date.now());
+    window.__SHK_ASSET_VER = assetVer;
+    document.write('<link rel="stylesheet" href="css/main.css?v=' + assetVer + '">');
   })();
   </script>
 </head>
@@ -429,21 +430,24 @@
 
             <div class="v17-banner-actions">
 
-              <!-- Special Thanks 아바타 스택 칩 -->
-              <button type="button" class="v17-thanks-chip" onclick="openV17CreditsModal()">
+              <!-- Special Thanks 3인 로테이션 아바타 칩 (호버 시 개별 말풍선) -->
+              <div role="button" tabindex="0" class="v17-thanks-chip" onclick="openV17CreditsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openV17CreditsModal();}">
                 <div class="v17-avatar-stack">
-                  <img src="images/book.png" alt="북선생" onerror="this.style.display='none'">
-                  <img src="images/yang.png" alt="붉양" onerror="this.style.display='none'">
-                  <img src="images/cumo.jpg" alt="쿠모링" onerror="this.style.display='none'">
-                  <img src="images/gamja.jpg" alt="대홍단감자" onerror="this.style.display='none'">
-                  <img src="images/oki.png" alt="영웅오키V" onerror="this.style.display='none'">
-                  <span class="v17-avatar-more">+3</span>
+                  <span class="v17-avatar-item" data-bubble='북선생 · "룡은 하루에 하나만 준다"'>
+                    <img src="images/book.png" alt="북선생" onerror="this.style.display='none'">
+                  </span>
+                  <span class="v17-avatar-item" data-bubble='붉양 · "곱연산 &amp; 합연산 개념 필수"'>
+                    <img src="images/yang.png" alt="붉양" onerror="this.style.display='none'">
+                  </span>
+                  <span class="v17-avatar-item" data-bubble='쿠모링 · "급할수록 천천히"'>
+                    <img src="images/cumo.jpg" alt="쿠모링" onerror="this.style.display='none'">
+                  </span>
                 </div>
                 <div class="v17-thanks-chip-txt">
                   <strong>Special Thanks</strong>
                   <small>데이터 제공 8인 보기 ›</small>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
 
@@ -4568,7 +4572,7 @@
       <div class="help-modal-header">
         <div>
           <div class="help-modal-title">Special Thanks — 공략 · 데이터 제공</div>
-          <div style="font-size:12px; color:var(--ink-2); margin-top:2px;">소헌키 종합 툴을 함께 만들어 주신 분들입니다.</div>
+          <div style="font-size:12px; color:var(--ink-2); margin-top:2px;">공략 데이터와 실측 자료를 제공해 툴 제작에 큰 도움을 주신 분들입니다.</div>
         </div>
         <button type="button" class="help-modal-close" onclick="closeV17CreditsModal()">✕</button>
       </div>
