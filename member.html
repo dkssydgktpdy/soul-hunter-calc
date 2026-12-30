@@ -36,7 +36,7 @@
       line-height: 1.5;
       padding: 16px 12px 90px;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
 
     .header-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -237,14 +237,6 @@
     background: linear-gradient(110deg, #047857 0%, #10b981 48%, #0284c7 100%) !important;
     border-color: #059669 !important; color: #ffffff !important;
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.5) !important;
-  }
-  .mem-honor-badge.is-grow2::after { animation-delay: 1.7s; }
-  .mem-honor-badge.is-grow2 svg { filter: drop-shadow(0 0 4px rgba(251, 207, 232, 0.95)); }
-
-  html.theme-light .mem-honor-badge.is-grow2 {
-    background: linear-gradient(110deg, #be185d 0%, #ec4899 48%, #9333ea 100%) !important;
-    border-color: #db2777 !important; color: #ffffff !important;
-    box-shadow: 0 0 10px rgba(219, 39, 119, 0.52) !important;
   }
   @keyframes grow2PulseGlow {
     0%, 100% {
@@ -597,6 +589,317 @@
     background: #0b1120 !important;
     overscroll-behavior: contain;
   }
+
+    /* ==================== 2열 슬림 타수 배분표 & 상단 통합 배분 현황 ==================== */
+    .m-alloc-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    .m-alloc-2col.desktop-only { display: grid; }
+    @media (max-width: 1040px) {
+      .m-alloc-2col { grid-template-columns: 1fr; }
+    }
+    .m-alloc-compact-table th {
+      padding: 6px 5px !important;
+      font-size: 11.5px !important;
+    }
+    .m-alloc-compact-table td {
+      padding: 4.5px 5px !important;
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+    }
+    .m-alloc-compact-table .hit-btn-group {
+      gap: 3px;
+      flex-wrap: nowrap;
+    }
+    .m-alloc-compact-table .hit-btn {
+      padding: 3px 6.5px;
+      font-size: 11px;
+      border-radius: 6px;
+      min-width: 28px;
+    }
+    .m-alloc-compact-table .chip-switch-btn {
+      padding: 3px 5px !important;
+      font-size: 10px !important;
+    }
+    .m-alloc-compact-table .alloc-tag {
+      padding: 1.5px 5px;
+      font-size: 10px;
+      margin: 1px;
+    }
+    .m-alloc-compact-table .nick-click-btn {
+      padding: 2px 4px;
+      gap: 3px;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .m-alloc-rem-cell {
+      line-height: 1.22;
+      white-space: nowrap;
+    }
+    .m-alloc-rem-hits {
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .m-alloc-rem-score {
+      font-size: 11px;
+      font-weight: 900;
+      display: block;
+    }
+
+    /* 상단 통합 선택 영역 명단 스트립 & 접이식 6영역 전체 드로어 */
+    .active-zone-card {
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .active-zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .active-zone-members-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.28);
+      max-height: 106px;
+      overflow-y: auto;
+    }
+    .active-zone-members-strip .zone-member-chip {
+      width: auto;
+      max-width: 100%;
+      padding: 3px 7px;
+    }
+    .integrated-all-zones-drawer {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid var(--border);
+    }
+    .integrated-all-zones-drawer.open {
+      display: block;
+    }
+    .total-alloc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* 영역별 다크/라이트 공용 시맨틱 컬러 토큰 */
+    :root {
+      --zc-ice: #38bdf8;    --zb-ice: rgba(56, 189, 248, 0.16);
+      --zc-fire: #fb923c;   --zb-fire: rgba(251, 146, 60, 0.16);
+      --zc-heaven: #fbbf24; --zb-heaven: rgba(251, 191, 36, 0.16);
+      --zc-abyss: #f43f5e;  --zb-abyss: rgba(244, 63, 94, 0.16);
+      --zc-grass: #10b981;  --zb-grass: rgba(16, 185, 129, 0.16);
+      --zc-dark: #c084fc;   --zb-dark: rgba(168, 85, 247, 0.16);
+    }
+    html.theme-light {
+      --zc-ice: #0284c7;    --zb-ice: #e0f2fe;
+      --zc-fire: #c2410c;   --zb-fire: #ffedd5;
+      --zc-heaven: #b45309; --zb-heaven: #fef3c7;
+      --zc-abyss: #be123c;  --zb-abyss: #ffe4e6;
+      --zc-grass: #047857;  --zb-grass: #dcfce7;
+      --zc-dark: #7e22ce;   --zb-dark: #f3e8ff;
+    }
+
+    .z-col-ice    { color: var(--zc-ice) !important; }
+    .z-col-fire   { color: var(--zc-fire) !important; }
+    .z-col-heaven { color: var(--zc-heaven) !important; }
+    .z-col-abyss  { color: var(--zc-abyss) !important; }
+    .z-col-grass  { color: var(--zc-grass) !important; }
+    .z-col-dark   { color: var(--zc-dark) !important; }
+
+    .zone-pill.active.z-pill-ice    { border-color: var(--zc-ice) !important; background: var(--zb-ice) !important; }
+    .zone-pill.active.z-pill-fire   { border-color: var(--zc-fire) !important; background: var(--zb-fire) !important; }
+    .zone-pill.active.z-pill-heaven { border-color: var(--zc-heaven) !important; background: var(--zb-heaven) !important; }
+    .zone-pill.active.z-pill-abyss  { border-color: var(--zc-abyss) !important; background: var(--zb-abyss) !important; }
+    .zone-pill.active.z-pill-grass  { border-color: var(--zc-grass) !important; background: var(--zb-grass) !important; }
+    .zone-pill.active.z-pill-dark   { border-color: var(--zc-dark) !important; background: var(--zb-dark) !important; }
+
+    .active-zone-card.z-bd-ice    { border-color: var(--zc-ice) !important; }
+    .active-zone-card.z-bd-fire   { border-color: var(--zc-fire) !important; }
+    .active-zone-card.z-bd-heaven { border-color: var(--zc-heaven) !important; }
+    .active-zone-card.z-bd-abyss  { border-color: var(--zc-abyss) !important; }
+    .active-zone-card.z-bd-grass  { border-color: var(--zc-grass) !important; }
+    .active-zone-card.z-bd-dark   { border-color: var(--zc-dark) !important; }
+
+    .zone-board-card.z-top-ice    { border-top: 3px solid var(--zc-ice) !important; }
+    .zone-board-card.z-top-fire   { border-top: 3px solid var(--zc-fire) !important; }
+    .zone-board-card.z-top-heaven { border-top: 3px solid var(--zc-heaven) !important; }
+    .zone-board-card.z-top-abyss  { border-top: 3px solid var(--zc-abyss) !important; }
+    .zone-board-card.z-top-grass  { border-top: 3px solid var(--zc-grass) !important; }
+    .zone-board-card.z-top-dark   { border-top: 3px solid var(--zc-dark) !important; }
+
+    .alloc-tag.z-tag-ice    { color: var(--zc-ice);    background: var(--zb-ice);    border-color: var(--zc-ice); }
+    .alloc-tag.z-tag-fire   { color: var(--zc-fire);   background: var(--zb-fire);   border-color: var(--zc-fire); }
+    .alloc-tag.z-tag-heaven { color: var(--zc-heaven); background: var(--zb-heaven); border-color: var(--zc-heaven); }
+    .alloc-tag.z-tag-abyss  { color: var(--zc-abyss);  background: var(--zb-abyss);  border-color: var(--zc-abyss); }
+    .alloc-tag.z-tag-grass  { color: var(--zc-grass);  background: var(--zb-grass);  border-color: var(--zc-grass); }
+    .alloc-tag.z-tag-dark   { color: var(--zc-dark);   background: var(--zb-dark);   border-color: var(--zc-dark); }
+    .alloc-tag.is-done {
+      color: #6ee7b7 !important;
+      background: rgba(16, 185, 129, 0.18) !important;
+      border-color: #10b981 !important;
+    }
+
+    /* ==================== 라이트 모드 잔여 사각지대 100% 보정 ==================== */
+    html.theme-light .zone-pill {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .zone-pill.active {
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10) !important;
+    }
+    html.theme-light .zone-pill-score {
+      color: #0f172a !important;
+    }
+    html.theme-light .zone-pill-cnt {
+      color: #475569 !important;
+    }
+    html.theme-light .active-zone-card {
+      background: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .active-zone-members-strip {
+      border-top-color: #cbd5e1 !important;
+    }
+    html.theme-light .integrated-all-zones-drawer {
+      background: #e9eff7 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.theme-light .total-alloc-pill {
+      background: #dcfce7 !important;
+      border-color: #10b981 !important;
+      color: #047857 !important;
+    }
+    html.theme-light .btn-danger {
+      background: #ffe4e6 !important;
+      border-color: #e11d48 !important;
+      color: #be123c !important;
+    }
+    html.theme-light .btn-danger:hover {
+      background: #e11d48 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .btn-sub:hover,
+    html.theme-light .btn-admin:hover,
+    html.theme-light .hit-btn:hover:not(:disabled) {
+      background: #dbeafe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .btn-admin.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      border-color: #92400e !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .btn-sub[style*="border-color:#10b981"] {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #047857 !important;
+    }
+    html.theme-light .btn-sub[style*="border-color:#38bdf8"] {
+      background: #eff6ff !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    html.theme-light .btn-sub[style*="border-color:#f59e0b"] {
+      background: #fffbeb !important;
+      border-color: #d97706 !important;
+      color: #b45309 !important;
+    }
+    html.theme-light #btn_goto_guild_html {
+      background: linear-gradient(135deg, #4338ca, #312e81) !important;
+      border-color: #6366f1 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .m-hit-btn.btn-zero.selected {
+      background: #475569 !important;
+      border-color: #334155 !important;
+      color: #ffffff !important;
+    }
+    html.theme-light .goal-card.mode-fee    { background: #f3e8ff !important; border-color: #9333ea !important; }
+    html.theme-light .goal-card.mode-target { background: #e0f2fe !important; border-color: #0284c7 !important; }
+    html.theme-light .goal-card.mode-allin  { background: #fef3c7 !important; border-color: #d97706 !important; }
+    html.theme-light .goal-hint { color: #475569 !important; }
+    html.theme-light .goal-status-badge.gs-ok    { background: #dcfce7 !important; color: #065f46 !important; border-color: #10b981 !important; }
+    html.theme-light .goal-status-badge.gs-short { background: #ffe4e6 !important; color: #be123c !important; border-color: #f43f5e !important; }
+    html.theme-light .goal-status-badge.gs-fee   { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #a855f7 !important; }
+    html.theme-light .goal-status-badge.gs-allin { background: #fef3c7 !important; color: #92400e !important; border-color: #d97706 !important; }
+    html.theme-light .alloc-tag.is-done {
+      background: #dcfce7 !important;
+      border-color: #059669 !important;
+      color: #065f46 !important;
+    }
+    html.theme-light .chip-del-x { color: #e11d48 !important; }
+    html.theme-light .chip-del-x:hover { color: #9f1239 !important; }
+    html.theme-light .zchip-sc { color: #475569 !important; }
+    html.theme-light .stat-sub { color: #475569 !important; }
+    html.theme-light .msg-ok  { background: #dcfce7 !important; border-color: #10b981 !important; color: #065f46 !important; }
+    html.theme-light .msg-err { background: #ffe4e6 !important; border-color: #f43f5e !important; color: #be123c !important; }
+    html.theme-light .nick-click-btn:hover { background: #dbeafe !important; color: #0369a1 !important; }
+    html.theme-light tr:hover { background: rgba(2, 132, 199, 0.08) !important; }
+    html.theme-light .m-roster-card:active { background: #dbeafe !important; }
+    html.theme-light .m-sub-row, html.theme-light .m-score-sub, html.theme-light .m-alloc-bottom { color: #475569 !important; }
+    html.theme-light .admin-edit-btn { background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important; }
+    html.theme-light .admin-slot-item.empty-slot { background: #eff6ff !important; border-color: #0284c7 !important; }
+    html.theme-light .toggle-pill-track { background: #cbd5e1 !important; }
+    html.theme-light .toggle-pill-track::after { background: #ffffff !important; box-shadow: 0 1px 3px rgba(15,23,42,0.28); }
+    html.theme-light .toggle-pill-wrap input:checked + .toggle-pill-track { background: #10b981 !important; }
+    html.theme-light #gate_lock_overlay { background: rgba(226, 232, 240, 0.96) !important; }
+    html.theme-light #gate_lock_overlay > div,
+    html.theme-light #admin_modal_overlay > div {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18) !important;
+    }
+    html.theme-light #gate_lock_overlay h3 { color: #047857 !important; }
+    html.theme-light #admin_modal_overlay h3 { color: #b45309 !important; }
+    html.theme-light #gate_lock_overlay p,
+    html.theme-light #admin_modal_overlay p { color: #475569 !important; }
+    html.theme-light #m_gate_saved_wrap { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+    html.theme-light #m_gate_saved_wrap > div:first-child { color: #047857 !important; }
+    html.theme-light #gate_lock_overlay button[onclick*="index.html"] {
+      background: #eff6ff !important; border-color: #0284c7 !important; color: #0369a1 !important;
+    }
+    html.theme-light #m_gate_cancel_btn,
+    html.theme-light #admin_modal_overlay button[onclick*="closeAdminModal"] {
+      background: #e2e8f0 !important; border-color: #94a3b8 !important; color: #1e293b !important;
+    }
+    /* h2·h3·p 인라인 노랑/파랑/초록/빨강/보라/회색 라이트모드 보정 확장 */
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, h3, td):not(button, button *, .active, .active *):is([style*="#fde047" i], [style*="#fef08a" i], [style*="#fbbf24" i]) { color: #b45309 !important; }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, h3, td):not(button, button *, .active, .active *):is([style*="#38bdf8" i], [style*="#7dd3fc" i]) { color: #0369a1 !important; }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, h3, td):not(button, button *, .active, .active *):is([style*="#6ee7b7" i], [style*="#34d399" i]) { color: #047857 !important; }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, h3, td):not(button, button *, .active, .active *):is([style*="#fda4af" i], [style*="#fecdd3" i]) { color: #be123c !important; }
+    html.theme-light .container :is(div, span, strong, small, p, h1, h2, h3, td):not(button, button *, .active, .active *):is([style*="#d8b4fe" i], [style*="#c084fc" i]) { color: #6b21a8 !important; }
+    html.theme-light .container :is(div, span, p, small, td):not(button, button *, .active, .active *):is([style*="#94a3b8" i], [style*="#64748b" i]) { color: #475569 !important; }
+
   </style>
 </head>
 <body class="gate-locked gate-unauthed">
@@ -674,7 +977,7 @@
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <div id="m_header_saved_pills" style="display:none; align-items:center; gap:5px; flex-wrap:wrap;"></div>
-        <a href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; background:linear-gradient(135deg,#4338ca,#312e81); border-color:#818cf8; color:#ffffff;">⚔️ 쟁탈전 분석실</a>
+        <a id="btn_goto_guild_html" href="guild.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center; background:linear-gradient(135deg,#4338ca,#312e81); border-color:#818cf8; color:#ffffff;">⚔️ 쟁탈전 분석실</a>
         <a href="index.html" class="btn-sub" style="text-decoration:none; display:inline-flex; align-items:center;">🏠 공략툴</a>
         <button class="btn-sub" onclick="switchGuildAccount()">🔄 길드 추가/전환</button>
         <button id="btn_admin_toggle" class="btn-admin" onclick="onAdminBtnClick()">⚙️ 관리자</button>
@@ -851,8 +1154,9 @@
       <div class="card" style="border-left:4px solid #fbbf24;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
-            <h2 style="font-size:16px; color:#fde047;">🎯 영역별 1타 / 2타 / 3타 배분</h2>
-            <p style="font-size:12px; color:#94a3b8;">위에서 영역을 고르고 아래 길드원의 타수 버튼을 누르세요.</p>
+            <h2 style="font-size:16px; color:#fde047; display:inline-block;">🎯 영역별 1타 / 2타 / 3타 배분</h2>
+            <span id="total_allocated_summary" class="total-alloc-pill">전체 배정: 0점 (0타)</span>
+            <p style="font-size:12px; color:#94a3b8; margin-top:2px;">위에서 영역을 고르고 아래 길드원의 타수 버튼을 누르세요. (선택 영역 투입 명단이 상단에 바로 표시됩니다)</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <label class="toggle-pill-wrap" style="border-color:#10b981;" title="ON: 이미 침(🔒) 인원은 제외하고 남은 예정 오더만 복사">
@@ -868,13 +1172,27 @@
 
         <div class="sticky-zone-dock">
           <div class="zone-selector-grid" id="zone_selector_grid"></div>
-          <div id="active_zone_banner" style="background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div id="active_zone_info" style="font-size:13px; font-weight:800; color:#fff;"></div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-sub" style="padding:5px 10px; font-size:11.5px; border-color:#f59e0b; color:#fde047; background:rgba(245,158,11,0.14);" onclick="dumpRemainingToCurrentZone()">🔥 남은 점수 몰빵</button>
-              <button class="btn-sub" style="padding:5px 10px; font-size:11.5px;" onclick="resetCurrentZone()">이 영역 비우기</button>
+          <div id="active_zone_banner" class="active-zone-card z-bd-ice">
+            <div class="active-zone-head">
+              <div id="active_zone_info" style="font-size:13px; font-weight:800; color:#fff;"></div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11.5px; min-height:30px; border-color:#10b981; color:#6ee7b7;" onclick="copySingleZonePlanText(selectedZone, false)">📋 복사</button>
+                <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11.5px; min-height:30px; border-color:#38bdf8; color:#7dd3fc;" onclick="copySingleZonePlanText(selectedZone, true)">📋 @복사</button>
+                <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11.5px; min-height:30px; border-color:#f59e0b; color:#fde047; background:rgba(245,158,11,0.14);" onclick="dumpRemainingToCurrentZone()">🔥 남은 점수 몰빵</button>
+                <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11.5px; min-height:30px;" onclick="resetCurrentZone()">이 영역 비우기</button>
+                <button type="button" id="btn_toggle_all_zones_drawer" class="btn-sub" style="padding:4px 9px; font-size:11.5px; min-height:30px;" onclick="toggleAllZonesDrawer()">🗺️ 6영역 전체 ▾</button>
+              </div>
             </div>
+            <div id="active_zone_members_strip" class="active-zone-members-strip"></div>
           </div>
+        </div>
+
+        <div id="integrated_all_zones_drawer" class="integrated-all-zones-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-size:12.5px; font-weight:900; color:#38bdf8;">🗺️ 6개 영역 전체 투입 명단 한눈에 보기</span>
+            <button type="button" class="btn-sub" style="padding:3px 9px; font-size:11px; min-height:26px;" onclick="toggleAllZonesDrawer(false)">접기 ▲</button>
+          </div>
+          <div class="zone-board-grid" id="zone_board_grid"></div>
         </div>
 
         <div class="filter-toolbar">
@@ -887,21 +1205,21 @@
           <input type="text" id="analysis_search" class="mini-search" placeholder="🔍 길드원 검색..." oninput="renderAnalysisTab()">
         </div>
 
-        <div class="table-wrap desktop-only">
-          <table>
-            <thead><tr><th style="width:58px;">순위</th><th style="text-align:left;">길드원 (클릭 +1타)</th><th>1타 점수</th><th id="th_current_zone_invest">현재 영역 투자</th><th>배분 현황 (총 3타)</th><th>사용 / 잔여</th><th>남은 총점수</th></tr></thead>
-            <tbody id="analysis_tbody"></tbody>
-          </table>
+        <div class="m-alloc-2col desktop-only">
+          <div class="table-wrap">
+            <table class="m-alloc-compact-table">
+              <thead><tr><th style="width:32px;">#</th><th style="text-align:left;">길드원(+1)</th><th>1타</th><th class="th-cur-zone-invest">현재 영역</th><th>배분 현황</th><th>잔여 / 남은점수</th></tr></thead>
+              <tbody id="analysis_tbody_left"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="m-alloc-compact-table">
+              <thead><tr><th style="width:32px;">#</th><th style="text-align:left;">길드원(+1)</th><th>1타</th><th class="th-cur-zone-invest">현재 영역</th><th>배분 현황</th><th>잔여 / 남은점수</th></tr></thead>
+              <tbody id="analysis_tbody_right"></tbody>
+            </table>
+          </div>
         </div>
         <div id="analysis_mobile_list" class="m-alloc-list mobile-only"></div>
-      </div>
-
-      <div class="card" style="border-left:4px solid #38bdf8;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <h2 style="font-size:15.5px; color:#fff;">🗺️ 영역별 투자 합산 및 투입 명단</h2>
-          <span id="total_allocated_summary" style="font-size:12px; font-weight:800; color:#6ee7b7;"></span>
-        </div>
-        <div class="zone-board-grid" id="zone_board_grid"></div>
       </div>
     </div>
   </div>
@@ -970,13 +1288,21 @@
   let currentAcList = [];
 
   const ZONES = [
-    { key: "빙하", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)" },
-    { key: "불꽃", color: "#fb923c", bg: "rgba(251, 146, 60, 0.16)" },
-    { key: "천상", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)" },
-    { key: "절대", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
-    { key: "초원", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" },
-    { key: "암흑", color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" }
+    { key: "빙하", id: "ice",    color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)" },
+    { key: "불꽃", id: "fire",   color: "#fb923c", bg: "rgba(251, 146, 60, 0.16)" },
+    { key: "천상", id: "heaven", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)" },
+    { key: "절대", id: "abyss",  color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
+    { key: "초원", id: "grass",  color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" },
+    { key: "암흑", id: "dark",   color: "#a855f7", bg: "rgba(168, 85, 247, 0.16)" }
   ];
+  let allZonesDrawerOpen = false;
+  function toggleAllZonesDrawer(forceState = null) {
+    allZonesDrawerOpen = (forceState === null) ? !allZonesDrawerOpen : Boolean(forceState);
+    const dr = document.getElementById("integrated_all_zones_drawer");
+    const btn = document.getElementById("btn_toggle_all_zones_drawer");
+    if (dr) dr.classList.toggle("open", allZonesDrawerOpen);
+    if (btn) btn.innerText = allZonesDrawerOpen ? "🗺️ 6영역 전체 ▲" : "🗺️ 6영역 전체 ▾";
+  }
   let selectedZone = "빙하";
   let analysisFilter = "all";
   let autoPanelOpen = true;
@@ -1103,7 +1429,8 @@
       guildKey: profile.guildKey,
       guildName: profile.guildName,
       shortName: profile.shortName || profile.guildName,
-      memberWebhookUrl: profile.memberWebhookUrl || ""
+      memberWebhookUrl: profile.memberWebhookUrl || "",
+      memberOnly: Boolean(profile.memberOnly || profile.allowGuildHtml === false || profile.guildKey === "jopok")
     };
     try { localStorage.setItem(SAVED_MEMBERS_KEY, JSON.stringify(map)); } catch (e) {}
     renderSavedMemberSwitchers();
@@ -1169,6 +1496,11 @@
     document.title = `길드원 예상 투력 분석 (${CURRENT_GUILD_SHORT} 전용)`;
     const hBadge = document.getElementById("header_guild_badge");
     if (hBadge) hBadge.innerText = CURRENT_GUILD_SHORT;
+
+    // 조폭 길드 등 배분 전용(guild.html 권한 없음) 길드는 상단 '쟁탈전 분석실' 버튼 자동 숨김
+    const isMemberOnlyGuild = (CURRENT_GUILD_KEY === "jopok" || profile.memberOnly === true || profile.allowGuildHtml === false);
+    const guildHtmlBtn = document.getElementById("btn_goto_guild_html");
+    if (guildHtmlBtn) guildHtmlBtn.style.display = isMemberOnlyGuild ? "none" : "inline-flex";
 
     adminPw = sessionStorage.getItem(`member_admin_pw_${CURRENT_GUILD_KEY}`) || "";
     isAdminMode = Boolean(adminPw);
@@ -1324,7 +1656,7 @@
       const cls = isAllIn ? "mode-allin" : (isFee ? "mode-fee" : (isTgt ? "mode-target" : ""));
       return `<div id="goal_card_${z.key}" class="goal-card ${cls}">
         <div class="goal-card-top">
-          <span class="goal-zone-label" style="color:${z.color};">${z.key}</span>
+          <span class="goal-zone-label z-col-${z.id}">${z.key}</span>
           <div style="display:flex; gap:4px;">
             <button type="button" class="btn-fee-toggle ${isFee ? 'active' : ''}" onclick="toggleZoneFeeMode('${z.key}')">${isFee ? '✓ 참가만' : '참가만'}</button>
             <button type="button" class="btn-allin-toggle ${isAllIn ? 'active' : ''}" onclick="toggleZoneAllInMode('${z.key}')">${isAllIn ? '🔥 몰빵' : '몰빵'}</button>
@@ -2144,17 +2476,41 @@ function renderScoreDeltaHtml(diff) {
       if (g.mode === "allin") gBadge = `<div class="goal-status-badge gs-allin">🔥 몰빵</div>`;
       else if (g.mode === "fee") gBadge = `<div class="goal-status-badge gs-fee">참가만</div>`;
       else if (g.mode === "target" && g.target > 0) { const diff = st.score - g.target; gBadge = diff >= 0 ? `<div class="goal-status-badge gs-ok">달성 +${(diff/10000).toFixed(1)}만</div>` : `<div class="goal-status-badge gs-short">부족 ${(diff/10000).toFixed(1)}만</div>`; }
-      return `<div class="zone-pill ${isActive ? 'active' : ''}" style="border-color:${isActive ? z.color : '#334155'}; background:${isActive ? z.bg : '#0f172a'};" onclick="selectZone('${z.key}')">
-        <div class="zone-pill-name" style="color:${z.color};">${z.key}</div>
+      return `<div class="zone-pill ${isActive ? `active z-pill-${z.id}` : ''}" onclick="selectZone('${z.key}')">
+        <div class="zone-pill-name z-col-${z.id}">${z.key}</div>
         <div class="zone-pill-score">${st.score.toLocaleString()}</div>
         <div class="zone-pill-cnt">${st.members.length}명 · ${st.hits}타${st.doneHits > 0 ? ` (🔒${st.doneHits})` : ''}</div>${gBadge}
       </div>`;
     }).join("");
 
     const curZoneObj = ZONES.find(z => z.key === selectedZone) || ZONES[0], curSt = zoneStats[selectedZone];
-    document.getElementById("active_zone_banner").style.borderColor = curZoneObj.color;
-    document.getElementById("active_zone_info").innerHTML = `<span style="color:${curZoneObj.color}; font-size:14.5px;">[${curZoneObj.key}]</span> <span style="color:#6ee7b7; margin-left:6px;">${curSt.members.length}명(${curSt.hits}타)</span> <span style="color:#fde047; margin-left:6px;">${curSt.score.toLocaleString()}점</span>${curSt.doneHits > 0 ? ` <span style="font-size:11.5px; color:#94a3b8;">(🔒완료 ${(curSt.doneScore/10000).toFixed(1)}만 + 🎯예정 ${(curSt.planScore/10000).toFixed(1)}만)</span>` : ''}`;
-    document.getElementById("th_current_zone_invest").innerHTML = `<span style="color:${curZoneObj.color};">[${curZoneObj.key}] 투자 타수 · 상태</span>`;
+    const bannerEl = document.getElementById("active_zone_banner");
+    if (bannerEl) bannerEl.className = `active-zone-card z-bd-${curZoneObj.id}`;
+    document.getElementById("active_zone_info").innerHTML = `<span class="z-col-${curZoneObj.id}" style="font-size:14.5px; font-weight:900;">[${curZoneObj.key}]</span> <span style="color:#6ee7b7; margin-left:6px;">${curSt.members.length}명(${curSt.hits}타)</span> <span style="color:#fde047; margin-left:6px;">${curSt.score.toLocaleString()}점</span>${curSt.doneHits > 0 ? ` <span style="font-size:11.5px; color:#94a3b8;">(🔒완료 ${(curSt.doneScore/10000).toFixed(1)}만 + 🎯예정 ${(curSt.planScore/10000).toFixed(1)}만)</span>` : ''}`;
+    document.querySelectorAll(".th-cur-zone-invest").forEach(th => {
+      th.innerHTML = `<span class="z-col-${curZoneObj.id}">[${curZoneObj.key}] 타수</span>`;
+    });
+
+    // 상단 선택 영역 투입 명단 스트립 (스크롤 없이 바로 확인·전환·삭제)
+    const curSortedMembers = curSt.members.slice().sort((a, b) => (b.done ? 1 : 0) - (a.done ? 1 : 0) || (b.score - a.score));
+    const stripEl = document.getElementById("active_zone_members_strip");
+    if (stripEl) {
+      stripEl.innerHTML = curSortedMembers.length > 0
+        ? curSortedMembers.map(m => `
+            <span class="zone-member-chip ${m.done ? 'is-done' : ''}" title="${escHtml(m.nick)} ${m.hits}타 (${m.score.toLocaleString()}점)">
+              <span class="zchip-main">
+                <span>${m.done ? '🔒' : '🎯'}</span>
+                <span class="zchip-nick">${escHtml(m.nick)}</span>
+                <span class="${m.done ? '' : `z-col-${curZoneObj.id}`}" style="${m.done ? 'color:#6ee7b7;' : ''} font-weight:900; flex-shrink:0;">${m.hits}타</span>
+                <span class="zchip-sc">${(m.score / 10000).toFixed(1)}만</span>
+              </span>
+              <span class="zchip-acts">
+                <button type="button" class="chip-switch-btn ${m.done ? 'to-plan' : 'to-done'}" onclick="event.stopPropagation(); toggleZoneMemberDone('${curZoneObj.key}', '${escHtml(m.nick)}')" title="${m.done ? '배정 예정으로 변경' : '이미 침으로 변경'}">${m.done ? '→예정' : '→침'}</button>
+                <span class="chip-del-x" onclick="event.stopPropagation(); removeZoneMember('${curZoneObj.key}', '${escHtml(m.nick)}')" title="배정 삭제">✕</span>
+              </span>
+            </span>`).join("")
+        : `<span style="color:#94a3b8; font-size:11.5px;">[${curZoneObj.key}] 배정된 길드원이 없습니다. 아래 명단에서 타수를 선택해 주세요.</span>`;
+    }
 
     const searchQ = (document.getElementById("analysis_search")?.value || "").trim().toLowerCase();
     let rowsData = dynamicRoster.map(nick => {
@@ -2170,26 +2526,40 @@ function renderScoreDeltaHtml(diff) {
     else if (analysisFilter === "done") rowsData = rowsData.filter(r => r.hasAnyDone);
     if (searchQ) rowsData = rowsData.filter(r => r.nick.toLowerCase().includes(searchQ));
 
-    document.getElementById("analysis_tbody").innerHTML = rowsData.map((row, idx) => {
+    // PC 슬림 2열(좌/우) 타수 배분표 렌더링
+    const makeAllocRowHtml = (row, idx) => {
       const isEntered = row.hitScore > 0, isDepleted = isEntered && row.remHits === 0, maxForCurZone = 3 - (row.usedHits - row.curZoneHits);
-      const hitBtns = [1, 2, 3].map(h => `<button class="hit-btn ${row.curZoneHits === h ? 'selected' : ''}" ${(!isEntered || h > maxForCurZone) ? 'disabled' : ''} onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}타</button>`).join("");
+      const hitBtns = [1, 2, 3].map(h => `<button class="hit-btn ${row.curZoneHits === h ? 'selected' : ''}" ${(!isEntered || h > maxForCurZone) ? 'disabled' : ''} onclick="setZoneHits('${escHtml(row.nick)}', ${h})">${h}</button>`).join("");
       const curSwitchBtn = row.curZoneHits > 0
-        ? `<button type="button" class="chip-switch-btn ${row.curZoneDone ? 'to-plan' : 'to-done'}" style="padding:5px 7px;" onclick="toggleZoneMemberDone('${selectedZone}', '${escHtml(row.nick)}')" title="${row.curZoneDone ? '배정 예정으로 변경' : '이미 침으로 변경'}">${row.curZoneDone ? '→🎯예정' : '→🔒침'}</button>`
+        ? `<button type="button" class="chip-switch-btn ${row.curZoneDone ? 'to-plan' : 'to-done'}" onclick="toggleZoneMemberDone('${selectedZone}', '${escHtml(row.nick)}')" title="${row.curZoneDone ? '배정 예정으로 변경' : '이미 침으로 변경'}">${row.curZoneDone ? '예정' : '침'}</button>`
         : "";
       const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
         const done = isZoneMemberDone(z.key, row.nick);
-        return `<span class="alloc-tag ${done ? 'is-done' : 'is-plan'}" style="color:${done ? '#6ee7b7' : z.color}; background:${done ? 'rgba(16,185,129,0.18)' : z.bg}; border-color:${done ? '#10b981' : z.color};" title="클릭 시 ${done ? '배정 예정' : '이미 침'}으로 전환" onclick="toggleZoneMemberDone('${z.key}', '${escHtml(row.nick)}')">${done ? '🔒' : '🎯'}${z.key} ${Number(row.m[z.key])}타 ⇄</span>`;
+        return `<span class="alloc-tag ${done ? 'is-done' : `is-plan z-tag-${z.id}`}" title="클릭 시 ${done ? '배정 예정' : '이미 침'}으로 전환" onclick="toggleZoneMemberDone('${z.key}', '${escHtml(row.nick)}')">${done ? '🔒' : '🎯'}${z.key}${Number(row.m[z.key])}</span>`;
       }).join("");
       return `<tr class="${isDepleted ? 'row-depleted' : ''}">
-        <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) + "위" : "-"}</td>
-        <td style="text-align:left; font-weight:800;"><span class="nick-click-btn" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}">${escHtml(row.nick)}</span></td>
-        <td style="color:#38bdf8; font-weight:700;">${isEntered ? row.hitScore.toLocaleString() + "점" : "<span style='color:#64748b;'>미기입</span>"}</td>
-        <td><div class="hit-btn-group" style="align-items:center;">${hitBtns}${curSwitchBtn}</div></td>
-        <td>${tags || "<span style='color:#64748b; font-size:12px;'>미배정</span>"}</td>
-        <td style="font-weight:800; color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits}/3 <span style="font-size:11px; color:#94a3b8;">(잔여 ${row.remHits})</span></td>
-        <td style="font-weight:900; color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() + "점" : "-"}</td>
+        <td style="font-weight:800; color:${idx < 3 && row.remScore > 0 ? '#fde047' : '#94a3b8'};">${isEntered ? (idx + 1) : "-"}</td>
+        <td style="text-align:left; font-weight:800;"><span class="nick-click-btn" title="${escHtml(row.nick)} (클릭 +1타)" onclick="${isEntered ? `cycleZoneHits('${escHtml(row.nick)}')` : ''}">${escHtml(row.nick)}</span></td>
+        <td style="color:#38bdf8; font-weight:700; white-space:nowrap;">${isEntered ? row.hitScore.toLocaleString() : "<span style='color:#64748b;'>미기입</span>"}</td>
+        <td style="white-space:nowrap;"><div class="hit-btn-group" style="align-items:center;">${hitBtns}${curSwitchBtn}</div></td>
+        <td>${tags || "<span style='color:#64748b; font-size:11px;'>-</span>"}</td>
+        <td class="m-alloc-rem-cell">
+          <span class="m-alloc-rem-hits" style="color:${row.remHits === 0 ? '#fda4af' : '#cbd5e1'};">${row.usedHits}/3</span>
+          <span class="m-alloc-rem-score" style="color:${row.remScore > 0 ? '#fde047' : '#64748b'};">${isEntered ? row.remScore.toLocaleString() : "-"}</span>
+        </td>
       </tr>`;
-    }).join("");
+    };
+
+    const leftBody = document.getElementById("analysis_tbody_left");
+    const rightBody = document.getElementById("analysis_tbody_right");
+    if (rowsData.length === 0) {
+      if (leftBody) leftBody.innerHTML = `<tr><td colspan="6" style="padding:18px; color:#94a3b8;">해당 조건에 맞는 길드원이 없습니다.</td></tr>`;
+      if (rightBody) rightBody.innerHTML = "";
+    } else {
+      const halfIdx = Math.ceil(rowsData.length / 2);
+      if (leftBody) leftBody.innerHTML = rowsData.slice(0, halfIdx).map((r, i) => makeAllocRowHtml(r, i)).join("");
+      if (rightBody) rightBody.innerHTML = rowsData.slice(halfIdx).map((r, i) => makeAllocRowHtml(r, i + halfIdx)).join("");
+    }
 
     const mList = document.getElementById("analysis_mobile_list");
     mList.innerHTML = rowsData.length === 0
@@ -2202,7 +2572,7 @@ function renderScoreDeltaHtml(diff) {
             : "";
           const tags = ZONES.filter(z => (Number(row.m[z.key]) || 0) > 0).map(z => {
             const done = isZoneMemberDone(z.key, row.nick);
-            return `<span class="alloc-tag ${done ? 'is-done' : 'is-plan'}" style="color:${done ? '#6ee7b7' : z.color}; background:${done ? 'rgba(16,185,129,0.18)' : z.bg}; border-color:${done ? '#10b981' : z.color};" onclick="toggleZoneMemberDone('${z.key}', '${escHtml(row.nick)}')">${done ? '🔒' : '🎯'}${z.key} ${Number(row.m[z.key])}타 ⇄</span>`;
+            return `<span class="alloc-tag ${done ? 'is-done' : `is-plan z-tag-${z.id}`}" onclick="toggleZoneMemberDone('${z.key}', '${escHtml(row.nick)}')">${done ? '🔒' : '🎯'}${z.key} ${Number(row.m[z.key])}타 ⇄</span>`;
           }).join("");
           return `<div class="m-alloc-card ${isDepleted ? 'depleted' : ''}">
             <div class="m-alloc-top">
@@ -2214,8 +2584,10 @@ function renderScoreDeltaHtml(diff) {
           </div>`;
         }).join("");
 
+    // 상단 접이식 6영역 전체 보기 보드 + 전체 배정 요약 배지 갱신
     let grandTotalScore = 0, grandTotalHits = 0, grandDoneScore = 0, grandPlanScore = 0;
-    document.getElementById("zone_board_grid").innerHTML = ZONES.map(z => {
+    const boardEl = document.getElementById("zone_board_grid");
+    const boardHtml = ZONES.map(z => {
       const st = zoneStats[z.key]; grandTotalScore += st.score; grandTotalHits += st.hits; grandDoneScore += st.doneScore; grandPlanScore += st.planScore;
       st.members.sort((a, b) => (b.done ? 1 : 0) - (a.done ? 1 : 0) || (b.score - a.score));
       const isWide = st.members.length >= 9;
@@ -2224,7 +2596,7 @@ function renderScoreDeltaHtml(diff) {
           <span class="zchip-main">
             <span>${m.done ? '🔒' : '🎯'}</span>
             <span class="zchip-nick">${escHtml(m.nick)}</span>
-            <span style="color:${m.done ? '#6ee7b7' : z.color}; font-weight:900; flex-shrink:0;">${m.hits}타</span>
+            <span class="${m.done ? '' : `z-col-${z.id}`}" style="${m.done ? 'color:#6ee7b7;' : ''} font-weight:900; flex-shrink:0;">${m.hits}타</span>
             <span class="zchip-sc">${(m.score / 10000).toFixed(1)}만</span>
           </span>
           <span class="zchip-acts">
@@ -2236,11 +2608,16 @@ function renderScoreDeltaHtml(diff) {
         ? `<button type="button" class="zone-copy-btn" onclick="event.stopPropagation(); copySingleZonePlanText('${z.key}', false)">복사</button><button type="button" class="zone-copy-btn is-at" onclick="event.stopPropagation(); copySingleZonePlanText('${z.key}', true)">@복사</button>`
         : "";
       const splitInfo = st.doneHits > 0 ? `<div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">🔒완료 ${(st.doneScore/10000).toFixed(1)}만 (${st.doneHits}타) · 🎯예정 ${(st.planScore/10000).toFixed(1)}만 (${st.planHits}타)</div>` : "";
-      return `<div class="zone-board-card ${isWide ? 'is-wide' : ''}" style="border-top:3px solid ${z.color};"><div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;"><div style="display:inline-flex; align-items:center; gap:4px;"><span style="font-size:14px; font-weight:900; color:${z.color};">${z.key} 영역</span>${copyBtns}</div><span style="font-size:13px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11px; color:#94a3b8;">(${st.hits}타)</span></span></div>${splitInfo}${chips}</div>`;
+      return `<div class="zone-board-card z-top-${z.id} ${isWide ? 'is-wide' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;"><div style="display:inline-flex; align-items:center; gap:4px;"><span class="z-col-${z.id}" style="font-size:14px; font-weight:900;">${z.key} 영역</span>${copyBtns}</div><span style="font-size:13px; font-weight:900; color:#fde047;">${st.score.toLocaleString()}점 <span style="font-size:11px; color:#94a3b8;">(${st.hits}타)</span></span></div>${splitInfo}${chips}</div>`;
     }).join("");
-    document.getElementById("total_allocated_summary").innerText = grandDoneScore > 0
-      ? `🔒완료 ${grandDoneScore.toLocaleString()}점 + 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)`
-      : `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
+    if (boardEl) boardEl.innerHTML = boardHtml;
+
+    const sumEl = document.getElementById("total_allocated_summary");
+    if (sumEl) {
+      sumEl.innerText = grandDoneScore > 0
+        ? `🔒완료 ${grandDoneScore.toLocaleString()}점 + 🎯예정 ${grandPlanScore.toLocaleString()}점 (총 ${grandTotalHits}타)`
+        : `전체 배정: ${grandTotalScore.toLocaleString()}점 (${grandTotalHits}타)`;
+    }
   }
 
   function copyZonePlanText(withAt = false) {
