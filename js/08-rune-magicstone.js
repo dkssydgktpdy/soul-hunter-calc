@@ -876,16 +876,16 @@ window.calculateBestRuneLoadout = function () {
         ${diffEl ? diffEl.outerHTML : ''}`;
     }
   };
-  renderWithMs('slot_armor_top', '🧥 방어구 (상의)', finalArmor.slots[0], finalArmor.msSlots[0]);
-  renderWithMs('slot_armor_mid', '👖 방어구 (하의)', finalArmor.slots[1], finalArmor.msSlots[1]);
-  renderWithMs('slot_armor_bot', '🥾 방어구 (신발)', finalArmor.slots[2], finalArmor.msSlots[2]);
-  renderWithMs('slot_abyss',     '🔯 심연장식',       finalEmbAb.abyss,    finalEmbAb.abyssMs);
-  renderWithMs('slot_ring',      '💍 반지',           finalAcc.ring,       finalAcc.ringMs);
-  renderWithMs('slot_neck',      '📿 목걸이',         finalAcc.neck,       finalAcc.neckMs);
-  renderWithMs('slot_emblem',    '🛡️ 엠블렘',         finalEmbAb.emblem,   finalEmbAb.emblemMs);
-  renderWithMs('slot_weap_1',    '🪓 무기 1슬롯 (대낫)', finalWeap.slots[0], finalWeap.msSlots[0], !weapUnlockFlags[0], '영원 대낫 제작 시 해금');
-  renderWithMs('slot_weap_2',    '🪓 무기 2슬롯 (오브)', finalWeap.slots[1], finalWeap.msSlots[1], !weapUnlockFlags[1], '영원 오브 제작 시 해금');
-  renderWithMs('slot_weap_3',    '🪓 무기 3슬롯 (장식)', finalWeap.slots[2], finalWeap.msSlots[2], !weapUnlockFlags[2], '영원 장식 제작 시 해금');
+ renderWithMs('slot_armor_top', '방어구 (상의)', finalArmor.slots[0], finalArmor.msSlots[0]);
+ renderWithMs('slot_armor_mid', '방어구 (하의)', finalArmor.slots[1], finalArmor.msSlots[1]);
+ renderWithMs('slot_armor_bot', '방어구 (신발)', finalArmor.slots[2], finalArmor.msSlots[2]);
+ renderWithMs('slot_abyss', '심연장식', finalEmbAb.abyss, finalEmbAb.abyssMs);
+ renderWithMs('slot_ring', '반지', finalAcc.ring, finalAcc.ringMs);
+ renderWithMs('slot_neck', '목걸이', finalAcc.neck, finalAcc.neckMs);
+ renderWithMs('slot_emblem', '엠블렘', finalEmbAb.emblem, finalEmbAb.emblemMs);
+ renderWithMs('slot_weap_1', '무기 1슬롯 (대낫)', finalWeap.slots[0], finalWeap.msSlots[0], !weapUnlockFlags[0], '영원 대낫 제작 시 해금');
+ renderWithMs('slot_weap_2', '무기 2슬롯 (오브)', finalWeap.slots[1], finalWeap.msSlots[1], !weapUnlockFlags[1], '영원 오브 제작 시 해금');
+ renderWithMs('slot_weap_3', '무기 3슬롯 (장식)', finalWeap.slots[2], finalWeap.msSlots[2], !weapUnlockFlags[2], '영원 장식 제작 시 해금');
 
   // 배율 대시보드
   const grandEl = document.getElementById('rune_grand_total_mult');
@@ -897,10 +897,10 @@ window.calculateBestRuneLoadout = function () {
   if (breakEl) {
     const fmtM = m => m >= 1e16 ? formatLog10ShortMult(Math.log10(m)) : `${formatKoreanNumber(Math.round(m))}배`;
     breakEl.innerHTML = `
-      <div class="rune-mult-row"><span>🧥 방어구 3칸 종합 배율 (마법석 포함)</span><strong>${fmtM(finalArmor.mult)}</strong></div>
-      <div class="rune-mult-row"><span>💍 반지 + 📿 목걸이 종합 배율 (마법석 포함)</span><strong>${fmtM(finalAcc.mult)}</strong></div>
-      <div class="rune-mult-row"><span>🛡️ 엠블렘 + 🔯 심연장식 종합 배율 (마법석 포함)</span><strong>${fmtM(finalEmbAb.mult)}</strong></div>
-      <div class="rune-mult-row"><span>🪓 무기 3칸 종합 배율 (마법석 포함)</span><strong>${fmtM(finalWeap.mult)}</strong></div>`;
+ <div class="rune-mult-row"><span>방어구 3칸 종합 배율 (마법석 포함)</span><strong>${fmtM(finalArmor.mult)}</strong></div>
+ <div class="rune-mult-row"><span>반지 + 목걸이 종합 배율 (마법석 포함)</span><strong>${fmtM(finalAcc.mult)}</strong></div>
+ <div class="rune-mult-row"><span>엠블렘 + 심연장식 종합 배율 (마법석 포함)</span><strong>${fmtM(finalEmbAb.mult)}</strong></div>
+ <div class="rune-mult-row"><span>무기 3칸 종합 배율 (마법석 포함)</span><strong>${fmtM(finalWeap.mult)}</strong></div>`;
   }
 
   // 상세 리포트
@@ -1519,7 +1519,7 @@ function renderMsModalContent(preserveScroll = true) {
         <div class="step-section-divider">
           <span class="step-num-badge" style="border-color:#a855f7; color:#e9d5ff; background:#3b0764;">STEP 3.1</span>
           <span class="step-section-title">마법석 도감(사전) 스크린샷 자동 스캔</span>
-          <span class="ss-beta-pill">BETA</span>
+          <span class="ss-beta-pill">v.1.0.0</span>
         </div>
         <div class="ss-inline-box" id="ss_inline_box_ms"
           ondragover="event.preventDefault(); this.classList.add('is-dragover');"
@@ -2103,7 +2103,7 @@ async function scanMagicStoneImages(imgObjs) {
         if (!ref) continue;
         const isLocked = ssIsMsDictCellLocked(imgObj, o.cell, ref.tier);
         if (isLocked) {
-          dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
+          dbgBoxes.push({ ...o.cell, color: '#64748b', label: 'X' });
           continue;
         }
         const prev = foundMap.get(ref.ms.id);
@@ -2117,7 +2117,7 @@ async function scanMagicStoneImages(imgObjs) {
       // 부위 필터 탭 등 ALL 탭이 아닌 경우 개별 OCR 폴백
       for (const o of obs) {
         if (o.locked) {
-          dbgBoxes.push({ ...o.cell, color: '#64748b', label: '🔒' });
+          dbgBoxes.push({ ...o.cell, color: '#64748b', label: 'X' });
           continue;
         }
         let matched = null;

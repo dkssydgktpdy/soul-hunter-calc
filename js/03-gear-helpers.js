@@ -111,7 +111,7 @@
     { id:"ete_rg_tongchal", tier:"eternal", part:"ring", name:"통찰", jobType:"mage", mult:1501, desc:"3각성 이상 스킬이 입히는 피해 총 +150,000% (1,501배)", cond:"장착 스킬 3각성 이상" },
     { id:"ete_rg_tongsol", tier:"eternal", part:"ring", name:"통솔", jobType:"lord", mult:1501, desc:"3각성 이상 영웅이 입히는 피해 총 +150,000% (1,501배)", cond:"장착 영웅 3각성 이상" },
     { id:"ete_rg_jeolje", tier:"eternal", part:"ring", name:"절제", mult:5001, desc:"룬 공격력 증폭 +500,000% (5,001배)", cond:"공격속도 10% 고정 페널티" },
-    { id:"ete_rg_mageom", tier:"eternal", part:"ring", name:"마검의 칼날", mult:50001, pairReq:"ete_nk_mageom", desc:"모든 피해량 +5,000,000% (50,001배 곱연산)", cond:"⚠️ 목걸이 '마검의 손잡이' 미장착 시 공격력 100 고정!" },
+ { id:"ete_rg_mageom", tier:"eternal", part:"ring", name:"마검의 칼날", mult:50001, pairReq:"ete_nk_mageom", desc:"모든 피해량 +5,000,000% (50,001배 곱연산)", cond:"목걸이 '마검의 손잡이'미장착 시 공격력 100 고정!"},
     { id:"ete_rg_hongyeom", tier:"eternal", part:"ring", name:"홍염", elem:"fire", mult:2501, desc:"'열상' 적 공격 시 불 속성 피해 +250,000% (2,501배)", cond:"불벼락 9돌파(열상) 필수" },
     { id:"ete_rg_chojeondo", tier:"eternal", part:"ring", name:"초전도", elem:"light", mult:2501, desc:"'과부하' 적 공격 시 번개 속성 피해 +250,000% (2,501배)", cond:"뇌전검무 9돌파(과부하) 필수" },
     { id:"ete_rg_jeolmang", tier:"eternal", part:"ring", name:"절망", elem:"dark", mult:2501, desc:"'공포' 적 공격 시 어둠 속성 피해 +250,000% (2,501배)", cond:"암흑붕괴 9돌파(공포) 필수" },
@@ -123,7 +123,7 @@
     { id:"imm_rg_hongyeom", tier:"immortal", part:"ring", name:"홍염", elem:"fire", mult:24001, desc:"'열상' 적 불 속성 피해 +2,400,000% (24,001배)", cond:"불벼락 9돌파 필수" },
     { id:"imm_rg_chojeondo", tier:"immortal", part:"ring", name:"초전도", elem:"light", mult:24001, desc:"'과부하' 적 번개 속성 피해 +2,400,000% (24,001배)", cond:"뇌전검무 9돌파 필수" },
     { id:"imm_rg_jeolmang", tier:"immortal", part:"ring", name:"절망", elem:"dark", mult:24001, desc:"'공포' 적 어둠 속성 피해 +2,400,000% (24,001배)", cond:"암흑붕괴 9돌파 필수" },
-    { id:"imm_rg_witch", tier:"immortal", part:"ring", name:"마녀의 반지", mult:250001, pairReq:"imm_nk_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"⚠️ 목걸이 '마녀의 펜던트' 미장착 시 방무 100 고정!" },
+ { id:"imm_rg_witch", tier:"immortal", part:"ring", name:"마녀의 반지", mult:250001, pairReq:"imm_nk_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"목걸이 '마녀의 펜던트'미장착 시 방무 100 고정!"},
     { id:"imm_rg_daegi", tier:"immortal", part:"ring", name:"대기만성", mult:161161, desc:"룬공 증폭 16,000% × 모든 피해량 100,000% (전용 마법석 장착 시 2종 옵션 효율 제곱 증폭 ➔ 반지 종결!)", cond:"전투 10초 경과 (신화↑ 마법석 시 시작 풀스택)" },
     { id:"imm_rg_geukyeom", tier:"immortal", part:"ring", name:"극염", elem:"fire", mult:80001, desc:"3차 전직 버프 최대치일 때 불 속성 피해 +8,000,000% (80,001배)", cond:"화염 + 3차 버프 풀스택" },
     { id:"imm_rg_geuknoe", tier:"immortal", part:"ring", name:"극뇌", elem:"light", mult:80001, desc:"3차 전직 버프 최대치일 때 번개 속성 피해 +8,000,000% (80,001배)", cond:"번개 + 3차 버프 풀스택" },
@@ -157,7 +157,7 @@
     { id:"ete_nk_geoin", tier:"eternal", part:"neck", name:"거인", mult:751, desc:"룬 공격력 증폭 +75,000% (751배), 이속 -50%", cond:"이속 감소" },
     { id:"ete_nk_soin", tier:"eternal", part:"neck", name:"소인", mult:751, desc:"룬 공격력 증폭 +75,000% (751배), 이속 +50%", cond:"조건 없음" },
     { id:"ete_nk_pamyeol2", tier:"eternal", part:"neck", name:"파멸 II", mult:200, pairWithRing:"ete_rg_payeol2", pairMult:25001, desc:"파열 II 적 모든 피해 +2,500,000% (25,001배)", cond:"반지 '파열 II'와 세트 착용 필수" },
-    { id:"ete_nk_mageom", tier:"eternal", part:"neck", name:"마검의 손잡이", mult:5001, pairReq:"ete_rg_mageom", desc:"모든 피해량 +500,000% (5,001배 곱연산, 반지 '마검의 칼날' 페널티 해제)", cond:"⚠️ 반지 '마검의 칼날'과 세트 장착 필수!" },
+ { id:"ete_nk_mageom", tier:"eternal", part:"neck", name:"마검의 손잡이", mult:5001, pairReq:"ete_rg_mageom", desc:"모든 피해량 +500,000% (5,001배 곱연산, 반지 '마검의 칼날'페널티 해제)", cond:"반지 '마검의 칼날'과 세트 장착 필수!"},
     { id:"ete_nk_wolgwang", tier:"eternal", part:"neck", name:"월광", mult:2501, desc:"달의 가호 30단계 시 룬공 증폭 총 +250,000% (2,501배)", cond:"달의 가호 30단계 이상" },
     { id:"ete_nk_pokju", tier:"eternal", part:"neck", name:"폭주", mult:2001, desc:"매초 룬공 증폭 20,000% (최대 +200,000%, 2,001배)", cond:"10초 경과 풀스택" },
     { id:"ete_nk_jiwon", tier:"eternal", part:"neck", name:"지원", mult:1501, desc:"길드 일반 기부 시 룬공 증폭 +150,000% (1,501배)", cond:"매일 길드 일반 기부 필수" },
@@ -171,7 +171,7 @@
     { id:"imm_nk_wanryeok", tier:"immortal", part:"neck", name:"완력", mult:24001, desc:"룬 공격력 증폭 +2,400,000% (24,001배)", cond:"영웅 공속 70% 감소" },
     { id:"imm_nk_geosin", tier:"immortal", part:"neck", name:"거신병", jobType:"lord", mult:24001, desc:"첫 슬롯 영웅 3각 시 영웅 스킬 피해 +2,400,000% (24,001배)", cond:"첫 슬롯 영웅 3각성" },
     { id:"imm_nk_nanta", tier:"immortal", part:"neck", name:"난타", jobType:"reaper", mult:24001, desc:"강타 필요 타수 5배, 공속 +50%, 룬 강타 피해 +2,400,000% (24,001배)", cond:"강타 타수 5배 페널티 주의" },
-    { id:"imm_nk_witch", tier:"immortal", part:"neck", name:"마녀의 펜던트", mult:250001, pairReq:"imm_rg_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"⚠️ 반지 '마녀의 반지' 미장착 시 방무 피해 100 고정!" },
+ { id:"imm_nk_witch", tier:"immortal", part:"neck", name:"마녀의 펜던트", mult:250001, pairReq:"imm_rg_witch", desc:"모든 피해량 +25,000,000% (250,001배 곱연산, 세트 시 625억 배!)", cond:"반지 '마녀의 반지'미장착 시 방무 피해 100 고정!"},
     { id:"imm_nk_yonggisa", tier:"immortal", part:"neck", name:"용기사", mult:160001, desc:"드래곤 탑승 및 승급 3단계 시 모든 피해량 총 +16,000,000% (160,001배)", cond:"드래곤 승급 3단계 이상" },
     { id:"imm_nk_geomap", tier:"immortal", part:"neck", name:"검압", jobType:"reaper", mult:80001, desc:"강타 필요 타수 3 고정 + 룬 강타 피해 +8,000,000% (80,001배)", cond:"대사신(강타) 전용" },
     { id:"imm_nk_yeongchang", tier:"immortal", part:"neck", name:"영창", jobType:"mage", mult:80001, desc:"스킬 7개 이상 장착 시 룬 스킬 피해량 총 +8,000,000% (80,001배)", cond:"아크메이지(스킬 7개) 전용" },
@@ -399,7 +399,7 @@
     let headerTitle = '';
     if (searchQ) {
       displayList = RUNE_DB.filter(r => r.tier === currentRuneTierTab && `${r.name} ${r.desc} ${r.cond}`.toLowerCase().includes(searchQ));
-      headerTitle = `🔍 "${searchQ}" 검색 결과 (${tierKr} 등급 전체 ${displayList.length}건)`;
+      headerTitle = `"${searchQ}" 검색 결과 (${tierKr} 등급 전체 ${displayList.length}건)`;
     } else {
       const curPart = parts.find(p => p.key === currentRunePartTab) || parts[0];
       displayList = RUNE_DB.filter(r => r.tier === currentRuneTierTab && r.part === curPart.key);
@@ -880,7 +880,7 @@
     union:   { prev: { skill: null, hero: null }, diffs: { skill: {}, hero: {} } }
   };
 
-  // ==================== 🔒 유니온 · 룬 · 소울커넥트 배치 위치 영구 고정 캐시 ====================
+ // ==================== 유니온 · 룬 · 소울커넥트 배치 위치 영구 고정 캐시 ====================
   function getPinnedLayoutKey() {
     return `shk_pinned_layouts_v11_slot_${(window.shkSlotMeta && window.shkSlotMeta.activeSlot) || 1}`;
   }
@@ -1001,7 +1001,7 @@
       renderStageDiagAll();
     }
     triggerAutoSave();
-    if (!silent) showGlobalCopyToast(`✅ [${bm.label}] 인게임 적용 완료 · 진단실 동기화!`, '하이라이트 및 진단실 변경 알림이 초기화되었으며, 이후 수정 시 방금 저장한 세팅과 비교됩니다.');
+ if (!silent) showGlobalCopyToast(`[${bm.label}] 인게임 적용 완료 · 진단실 동기화!`, '하이라이트 및 진단실 변경 알림이 초기화되었으며, 이후 수정 시 방금 저장한 세팅과 비교됩니다.');
   }
 
   function getConfirmCheckSvg() {
@@ -1103,7 +1103,7 @@
       el.className = 'rune-slot-block';
       el.style.opacity = '0.52';
       el.style.borderStyle = 'dashed';
-      el.innerHTML = `<div class="rune-slot-part-tag"><span>${partLabel}</span><span style="color:#f87171;">🔒 잠김</span></div><div class="rune-slot-name" style="color:#94a3b8; font-size:12.5px;">슬롯 미개방</div><div class="rune-slot-stat" style="color:#fca5a5;">${lockReason}</div>`;
+      el.innerHTML = `<div class="rune-slot-part-tag"><span>${partLabel}</span><span style="color:#f87171;">${shkIco('lock','is-muted')}잠김</span></div><div class="rune-slot-name" style="color:#94a3b8; font-size:12.5px;">슬롯 미개방</div><div class="rune-slot-stat" style="color:#fca5a5;">${lockReason}</div>`;
       return;
     }
     el.style.opacity = '';
@@ -1242,16 +1242,16 @@
     renderHelperBenchmarkBar('rune', 'rune_diff_summary_bar', combinedLog10, nextRunePrev);
     renderHelperDiffBanner('rune_diff_summary_bar', 'rune', HELPER_DIFF_STATE.rune.diffs);
 
-    renderSlotBlock('slot_armor_top', '🧥 방어구 (상의)', finalArmor.slots[0]);
-    renderSlotBlock('slot_armor_mid', '👖 방어구 (하의)', finalArmor.slots[1]);
-    renderSlotBlock('slot_armor_bot', '🥾 방어구 (신발)', finalArmor.slots[2]);
-    renderSlotBlock('slot_abyss', '🔯 심연장식', finalEmbAb.abyss);
-    renderSlotBlock('slot_ring', '💍 반지', finalAcc.ring);
-    renderSlotBlock('slot_neck', '📿 목걸이', finalAcc.neck);
-    renderSlotBlock('slot_emblem', '🛡️ 엠블렘', finalEmbAb.emblem);
-    renderSlotBlock('slot_weap_1', '🪓 무기 1슬롯 (대낫)', finalWeap.slots[0], !weapUnlockFlags[0], '영원 대낫 제작 시 해금');
-    renderSlotBlock('slot_weap_2', '🪓 무기 2슬롯 (오브)', finalWeap.slots[1], !weapUnlockFlags[1], '영원 오브 제작 시 해금');
-    renderSlotBlock('slot_weap_3', '🪓 무기 3슬롯 (장식)', finalWeap.slots[2], !weapUnlockFlags[2], '영원 장식 제작 시 해금');
+ renderSlotBlock('slot_armor_top', '방어구 (상의)', finalArmor.slots[0]);
+ renderSlotBlock('slot_armor_mid', '방어구 (하의)', finalArmor.slots[1]);
+ renderSlotBlock('slot_armor_bot', '방어구 (신발)', finalArmor.slots[2]);
+ renderSlotBlock('slot_abyss', '심연장식', finalEmbAb.abyss);
+ renderSlotBlock('slot_ring', '반지', finalAcc.ring);
+ renderSlotBlock('slot_neck', '목걸이', finalAcc.neck);
+ renderSlotBlock('slot_emblem', '엠블렘', finalEmbAb.emblem);
+ renderSlotBlock('slot_weap_1', '무기 1슬롯 (대낫)', finalWeap.slots[0], !weapUnlockFlags[0], '영원 대낫 제작 시 해금');
+ renderSlotBlock('slot_weap_2', '무기 2슬롯 (오브)', finalWeap.slots[1], !weapUnlockFlags[1], '영원 오브 제작 시 해금');
+ renderSlotBlock('slot_weap_3', '무기 3슬롯 (장식)', finalWeap.slots[2], !weapUnlockFlags[2], '영원 장식 제작 시 해금');
 
     const grandEl = document.getElementById('rune_grand_total_mult');
     if (grandEl) {
@@ -1261,10 +1261,10 @@
     const breakEl = document.getElementById('rune_mult_breakdown');
     if (breakEl) {
       breakEl.innerHTML = `
-        <div class="rune-mult-row"><span>🧥 방어구 3칸 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalArmor.mult))}배</strong></div>
-        <div class="rune-mult-row"><span>💍 반지 + 📿 목걸이 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalAcc.mult))}배</strong></div>
-        <div class="rune-mult-row"><span>🛡️ 엠블렘 + 🔯 심연장식 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalEmbAb.mult))}배</strong></div>
-        <div class="rune-mult-row"><span>🪓 무기 3칸 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalWeap.mult))}배</strong></div>`;
+ <div class="rune-mult-row"><span>방어구 3칸 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalArmor.mult))}배</strong></div>
+ <div class="rune-mult-row"><span>반지 + 목걸이 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalAcc.mult))}배</strong></div>
+ <div class="rune-mult-row"><span>엠블렘 + 심연장식 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalEmbAb.mult))}배</strong></div>
+ <div class="rune-mult-row"><span>무기 3칸 종합 배율</span><strong>${formatKoreanNumber(Math.round(finalWeap.mult))}배</strong></div>`;
     }
 
     const reportEl = document.getElementById('rune_detail_report_list');
@@ -1347,10 +1347,10 @@
     { id:"c4_level", num:4, name:"전직 : 레벨", p12:300, p16:1800, p20:21000, unit:"모든 피해량(곱연산)", cond:"3차 전직 달성 시 전 직업 유효 (코어4 1티어 종결!)" },
     { id:"c5_promo", num:5, name:"콘텐츠 : 승급전", p12:300, p16:1800, p20:21000, unit:"모든 피해량(곱연산)", cond:"고대급 소울헌터 1단계 클리어 (총 231배)" },
     { id:"c5_boss", num:5, name:"콘텐츠 : 보스전", p12:500, p16:3000, p20:35000, unit:"모든 피해량(곱연산)", cond:"하데스 10단계 클리어 (단독 385배 고효율!)" },
-    { id:"c5_hcrit_rate", num:5, name:"하이퍼 크리티컬 확률", isHyperRate:true, p12:15, p16:35, p20:50, unit:"하이퍼 크리티컬 확률(%)", cond:"⚠️ 코어6 '하이퍼 크리티컬 피해'와 세트 장착 시 최종 종결!" },
+ { id:"c5_hcrit_rate", num:5, name:"하이퍼 크리티컬 확률", isHyperRate:true, p12:15, p16:35, p20:50, unit:"하이퍼 크리티컬 확률(%)", cond:"코어6 '하이퍼 크리티컬 피해'와 세트 장착 시 최종 종결!"},
     { id:"c6_stage", num:6, name:"콘텐츠 : 스테이지", p12:200, p16:1200, p20:14000, unit:"모든 피해량(곱연산)", cond:"스테이지 350챕터 도달 (총 154배)" },
     { id:"c6_dungeon", num:6, name:"룬 던전", p12:300, p16:1800, p20:21000, unit:"모든 피해량(곱연산)", cond:"룬 던전 154단계 클리어 (단독 231배)" },
-    { id:"c6_hcrit_dmg", num:6, name:"하이퍼 크리티컬 피해", isHyperDmg:true, p12:2500, p16:90000, p20:12250000, unit:"하이퍼 크리티컬 피해(%)", cond:"⚠️ 코어5 '하이퍼 크리티컬 확률' 미장착 시 하크확 0%로 무효!" }
+ { id:"c6_hcrit_dmg", num:6, name:"하이퍼 크리티컬 피해", isHyperDmg:true, p12:2500, p16:90000, p20:12250000, unit:"하이퍼 크리티컬 피해(%)", cond:"코어5 '하이퍼 크리티컬 확률'미장착 시 하크확 0%로 무효!"}
   ];
 
   const CORE_TIER_META = {
@@ -1742,14 +1742,14 @@
       const isMob = typeof isMobileDonationEnv === 'function' && isMobileDonationEnv();
       if (allowAmp) {
         hintEl.innerHTML = isMob
-          ? '📱 <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 키보드 <strong style="color:#fde047;">[다음 / 완료]</strong> 버튼으로 이동·추가해 주세요!'
-          : '⌨️ <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 <strong style="color:#fde047;">Enter 또는 Space</strong>로 다음 칸 이동·추가해 주세요!';
+ ? '<strong>입력 팁:</strong>사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 키보드 <strong style="color:#fde047;">[다음 / 완료]</strong>버튼으로 이동·추가해 주세요!'
+ : '<strong>입력 팁:</strong>사슬➔포인트 자동 이동 후, <strong>보석공%·공증%</strong>은 자릿수가 달라 <strong style="color:#fde047;">Enter 또는 Space</strong>로 다음 칸 이동·추가해 주세요!';
       } else if (allowAtk) {
         hintEl.innerHTML = isMob
-          ? '📱 <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 키보드 <strong style="color:#fde047;">[완료]</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>'
-          : '⌨️ <strong>입력 팁:</strong> 사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 <strong style="color:#fde047;">Enter 또는 Space</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>';
+ ? '<strong>입력 팁:</strong>사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 키보드 <strong style="color:#fde047;">[완료]</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>'
+ : '<strong>입력 팁:</strong>사슬➔포인트 자동 이동 후, <strong>보석공%</strong>(자릿수 가변·생략가능) 입력 뒤 <strong style="color:#fde047;">Enter 또는 Space</strong>로 바로 추가! <span style="color:#94a3b8;">(전설·특급은 공증 없음)</span>';
       } else {
-        hintEl.innerHTML = '⚡ <strong>입력 팁:</strong> 상급 보석은 공/공증이 없어 <strong>사슬 ➔ 포인트</strong> 입력 즉시 자동 추가됩니다!';
+ hintEl.innerHTML = '<strong>입력 팁:</strong>상급 보석은 공/공증이 없어 <strong>사슬 ➔ 포인트</strong>입력 즉시 자동 추가됩니다!';
       }
     }
   }
@@ -1964,13 +1964,13 @@
   function deleteFodderSoulGems() {
     const fodderSet = getFodderSoulGemIds();
     if (fodderSet.size === 0) { alert('삭제할 합성용(미장착 하위) 보석이 없습니다!'); return; }
-    if (!confirm(`🗑️ 현재 장착 및 올고대 6코어(32P×6) 종결 배치에 모두 쓰이지 않는 [합성용 보석 ${fodderSet.size}개]를 인벤토리에서 일괄 삭제하시겠습니까?\n(장착 보석 및 전설 8P 등 올고대용 보석은 안전하게 보호됩니다)`)) return;
+ if (!confirm(`현재 장착 및 올고대 6코어(32P×6) 종결 배치에 모두 쓰이지 않는 [합성용 보석 ${fodderSet.size}개]를 인벤토리에서 일괄 삭제하시겠습니까?\n(장착 보석 및 전설 8P 등 올고대용 보석은 안전하게 보호됩니다)`)) return;
     ownedSoulGems = ownedSoulGems.filter(g => !fodderSet.has(g.id));
     saveSoulGemsToLocal();
     calculateBestConnectLoadout();
     renderSoulGemInventoryList();
     triggerAutoSave();
-    showGlobalCopyToast(`🗑️ 합성용 보석 ${fodderSet.size}개 정리 완료!`, '장착 보석과 올고대 종결용 보석은 안전하게 유지되었습니다.');
+ showGlobalCopyToast(`합성용 보석 ${fodderSet.size}개 정리 완료!`, '장착 보석과 올고대 종결용 보석은 안전하게 유지되었습니다.');
   }
 
   function renderSoulGemInventoryList() {
@@ -2016,10 +2016,10 @@
       const cnts = { all: ownedSoulGems.length, ancient:0, mythic:0, legend:0, unique:0, advanced:0, fodder: fodderIds.size };
       ownedSoulGems.forEach(g => { if (cnts[g.tier] !== undefined) cnts[g.tier]++; });
       const tabs = [
-        ['all','전체'], ['ancient','고대'], ['mythic','신화'], ['legend','전설'], ['unique','특급'], ['advanced','상급'], ['fodder','🗑️합성용']
+        ['all','전체'], ['ancient','고대'], ['mythic','신화'], ['legend','전설'], ['unique','특급'], ['advanced','상급'], ['fodder','합성용']
       ].map(([k, l]) => `<button type="button" class="seg-pill-btn ${currentScGemFilterTier===k?'active':''}" onclick="selectScGemFilterTier('${k}')" style="padding:4px 8px; font-size:11px; ${k==='fodder'&&cnts.fodder>0?'border-color:#ef4444; color:#fca5a5;':''}">${l}(${cnts[k]})</button>`).join('');
       const delFodderBtn = fodderIds.size > 0
-        ? `<button type="button" onclick="deleteFodderSoulGems()" style="background:linear-gradient(135deg,#dc2626,#991b1b); border:1px solid #fca5a5; color:#fff; font-size:11px; font-weight:900; padding:5px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;">🗑️ 합성용 ${fodderIds.size}개 일괄 삭제</button>`
+        ? `<button type="button" onclick="deleteFodderSoulGems()" style="background:linear-gradient(135deg,#dc2626,#991b1b); border:1px solid #fca5a5; color:#fff; font-size:11px; font-weight:900; padding:5px 10px; border-radius:7px; cursor:pointer; white-space:nowrap;">${shkIco('trash','is-danger')}합성용 ${fodderIds.size}개 일괄 삭제</button>`
         : '';
       filterBar.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:4px;">${tabs}</div>${delFodderBtn}`;
     }
@@ -2032,7 +2032,7 @@
     const tierKr = { ancient:'고대', mythic:'신화', legend:'전설', unique:'특급', advanced:'상급' };
     const tierRk = { ancient:5, mythic:4, legend:3, unique:2, advanced:1 };
 
-    // 정렬: ① 장착 중 맨 위 ➔ ② 올고대 종결용(🔮) ➔ ③ 일반 보존 ➔ ④ 합성용(🗑️) 맨 아래
+ // 정렬: ① 장착 중 맨 위 ➔ ② 올고대 종결용() ➔ ③ 일반 보존 ➔ ④ 합성용() 맨 아래
     const visible = ownedSoulGems.filter(g => {
       if (currentScGemFilterTier === 'all') return true;
       if (currentScGemFilterTier === 'fodder') return fodderIds.has(g.id);
@@ -2063,12 +2063,12 @@
       const statTxt = statParts.length ? ` · <span style="color:#cbd5e1; font-size:11px;">${statParts.join('/')}</span>` : '';
       const tagHtml = isEq
         ? `<span class="mini-tag" style="background:#059669; color:#fff; font-size:9.5px; padding:1px 5px;">장착중</span>`
-        : (isFut ? `<span class="mini-tag" style="background:#7c3aed; color:#f3e8ff; font-size:9.5px; padding:1px 5px;">🔮올고대용</span>`
+        : (isFut ? `<span class="mini-tag" style="background:#7c3aed; color:#f3e8ff; font-size:9.5px; padding:1px 5px;">올고대용</span>`
         : (isFod ? `<span class="mini-tag" style="background:#dc2626; color:#fff; font-size:9.5px; padding:1px 5px;">합성용</span>` : ''));
       return `<div class="sc-gem-chip gt-${g.tier} ${isEq?'is-equipped':''} ${isFod?'is-fodder':''}">
         <span class="sc-gem-dot g-${g.tier}"></span>
         ${tagHtml}
-        <span>${tierKr[g.tier] || '보석'} <strong style="color:#6ee7b7;">🔗${g.chain}</strong> · <strong style="color:#fde047;">🅿️${g.pt}</strong>${statTxt}</span>
+        <span>${tierKr[g.tier] || '보석'} <strong style="color:#6ee7b7;">${shkIco('link','is-ok is-tight')}${g.chain}</strong> · <strong style="color:#fde047;"><span class="shk-p-badge">P</span>${g.pt}</strong>${statTxt}</span>
         <button type="button" onclick="removeSoulConnectGem('${g.id}')" title="삭제">✕</button>
       </div>`;
     }).join('');
@@ -2568,7 +2568,7 @@
         </div>`;
       }).join('');
       rowsEl.innerHTML = renderRows(SC_COND_DEFS)
-        + `<div style="margin:10px 0 6px 0; padding-top:8px; border-top:1px dashed #334155; font-size:11.5px; font-weight:800; color:#fda4af;">🛡️ 표식 코어 실전 비교용 수호신 스펙 (변신 수호신 vs 적운영)</div>`
+ + `<div style="margin:10px 0 6px 0; padding-top:8px; border-top:1px dashed #334155; font-size:11.5px; font-weight:800; color:#fda4af;">표식 코어 실전 비교용 수호신 스펙 (변신 수호신 vs 적운영)</div>`
         + renderRows(SC_GUARDIAN_COND_DEFS);
     }
 
@@ -2987,7 +2987,7 @@
       if (oldWarn) oldWarn.remove();
       if (showMarkTip) {
         chipsEl.insertAdjacentHTML('beforeend',
-          `<span id="sc_cond_mark_warn_chip" class="cond-chip is-warn" style="border-color:#fb7185; background:rgba(244,63,94,0.22); color:#fecdd3; font-weight:900;">⚠️ 적운영+표식 장착이 더 쎔! (${markGainTxt})</span>`);
+ `<span id="sc_cond_mark_warn_chip"class="cond-chip is-warn"style="border-color:#fb7185; background:rgba(244,63,94,0.22); color:#fecdd3; font-weight:900;">적운영+표식 장착이 더 쎔! (${markGainTxt})</span>`);
       }
     }
 
@@ -3007,7 +3007,7 @@
         markBannerEl.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:linear-gradient(135deg, rgba(244,63,94,0.2) 0%, #161026 100%); border:1.5px solid #fb7185; border-left:4px solid #fde047; border-radius:11px; padding:10px 14px; margin-bottom:12px;';
         markBannerEl.innerHTML = `
           <div style="flex:1; min-width:220px; font-size:12px; color:#ffe4e6; line-height:1.55;">
-            <strong style="color:#fde047; font-size:13px;">💡 적운영 수호신 + ${markCoreLabel} 코어 사용이 더 강합니다! (코어 배율 ${markGainTxt} 상승)</strong><br>
+            <strong style="color:#fde047; font-size:13px;">${shkIco('info','is-warn')}적운영 수호신 + ${markCoreLabel} 코어 사용이 더 강합니다! (코어 배율 ${markGainTxt} 상승)</strong><br>
             현재 <strong>[표식(적운영) 미사용]</strong>으로 제외되어 있습니다. 적운영을 끼고 표식 코어를 장착하는 쪽이 코어 배율이 더 높으니 확인해 보세요!
             <span style="color:#cbd5e1; font-size:11px;">(※ 단, 카르미나·루시엘 10돌 등 상위 변신 수호신 보유 시 본체 배율 차이(최대 약 45배)를 고려해 비석에서 비교 권장)</span>
           </div>
@@ -3112,7 +3112,7 @@
 
       if (s > currentConnectStageSlots) {
         slotEl.className = 'connect-slot-card sc-orbit-mode locked-slot';
-        slotEl.innerHTML = `<div class="sc-orbit-head" style="font-size:11px; color:#64748b; font-weight:800;"><span>${s}번 슬롯</span><span>🔒 잠김</span></div><div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;"><div style="font-size:13px; font-weight:800; color:#94a3b8;">스테이지 ${unlockReqText[s]} 필요</div><div style="font-size:11px; color:#64748b;">미개방 슬롯</div></div>`;
+        slotEl.innerHTML = `<div class="sc-orbit-head" style="font-size:11px; color:#64748b; font-weight:800;"><span>${s}번 슬롯</span><span>${shkIco('lock','is-muted')}잠김</span></div><div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;"><div style="font-size:13px; font-weight:800; color:#94a3b8;">스테이지 ${unlockReqText[s]} 필요</div><div style="font-size:11px; color:#64748b;">미개방 슬롯</div></div>`;
         continue;
       }
       const inst = bestCombo[s - 1] || null;
@@ -3148,7 +3148,7 @@
               ${getSoulGemCrystalSvg(g.tier, 24)}
               ${isGemChanged ? '<span class="sc-gem-orb-new-dot">N</span>' : ''}
             </div>
-            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">🔗${g.chain}</span> <span class="c-pt" style="color:#fde047;">P${g.pt}</span></div>
+            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">${shkIco('link','is-ok is-tight')}${g.chain}</span> <span class="c-pt" style="color:#fde047;">P${g.pt}</span></div>
             ${statParts.length ? `<div class="sc-gem-orb-stat">${statParts.join('·')}</div>` : ''}
           </div>`;
         }
@@ -3156,7 +3156,7 @@
           const avgC = Math.floor(tMeta.maxCap / 4), avgP = Math.ceil(tMeta.maxP / 4);
           return `<div class="sc-gem-orb-node" style="left:${lx}%; top:${ty}%; opacity:0.86;">
             <div class="sc-gem-orb-ring gt-${inst.tier}">${getSoulGemCrystalSvg(inst.tier, 24)}</div>
-            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">🔗${avgC}</span> <span class="c-pt" style="color:#fde047;">P${avgP}</span></div>
+            <div class="sc-gem-orb-lbl"><span class="c-ch" style="color:#86efac;">${shkIco('link','is-ok is-tight')}${avgC}</span> <span class="c-pt" style="color:#fde047;">P${avgP}</span></div>
           </div>`;
         }
         return `<div class="sc-gem-orb-node" style="left:${lx}%; top:${ty}%;">
@@ -3200,9 +3200,9 @@
           ${orbitGemsHtml}
         </div>
         <div class="sc-orbit-footer-pill">
-          <span class="c-ch" style="color:#86efac;">🔗 ${curChainSum}/${tMeta.maxCap}</span>
+          <span class="c-ch" style="color:#86efac;">${shkIco('link','is-ok is-tight')}${curChainSum}/${tMeta.maxCap}</span>
           <span style="margin:0 5px; opacity:0.5;">·</span>
-          <span class="${ptOk ? 'c-pt' : 'c-pt-low'}" style="color:${ptOk ? '#fde047' : '#f87171'};">🅿️ ${curPtSum}/${tMeta.maxP}</span>
+          <span class="${ptOk ? 'c-pt' : 'c-pt-low'}" style="color:${ptOk ? '#fde047' : '#f87171'};"><span class="shk-p-badge">P</span>${curPtSum}/${tMeta.maxP}</span>
         </div>
         <div class="sc-orbit-theme-sub">${getCoreThemeSummary(c, inst.tier)}</div>
         ${cDiffPill}`;
@@ -3240,7 +3240,7 @@
       }
       if (gemAssignments && totalEquippedGems > 0) {
         const gemMult = Math.round((1 + totalGemAtk / 100) * (1 + totalGemAmp / 100));
-        rowsHtml += `<div class="rune-mult-row"><span>💎 <strong>장착 보석 ${totalEquippedGems}개 합연산</strong> (공 +${formatKoreanNumber(totalGemAtk)}% / 증폭 +${formatKoreanNumber(totalGemAmp)}%)</span><strong style="color:#fde047;">${gemMult > 1 ? formatKoreanNumber(gemMult) + '배' : '포인트 전용'}</strong></div>`;
+        rowsHtml += `<div class="rune-mult-row"><span>${shkIco('gem','is-accent')}<strong>장착 보석 ${totalEquippedGems}개 합연산</strong> (공 +${formatKoreanNumber(totalGemAtk)}% / 증폭 +${formatKoreanNumber(totalGemAmp)}%)</span><strong style="color:#fde047;">${gemMult > 1 ? formatKoreanNumber(gemMult) + '배' : '포인트 전용'}</strong></div>`;
       }
       breakEl.innerHTML = rowsHtml;
     }
@@ -3258,7 +3258,7 @@
                 const st = [];
                 if (g.atk > 0) st.push(`<span style="color:#7dd3fc;">공+${formatKoreanNumber(g.atk)}%</span>`);
                 if (g.amp > 0) st.push(`<span style="color:#f0abfc;">공증+${formatKoreanNumber(g.amp)}%</span>`);
-                return `[${tierKrMap[g.tier]} 🔗${g.chain}·🅿️${g.pt}${st.length ? ` (${st.join(' / ')})` : ''}]`;
+                return `[${tierKrMap[g.tier]} 사슬 ${g.chain}·P ${g.pt}${st.length ? ` (${st.join(' / ')})` : ''}]`;
               }).join(' + ')}</span>`
             : '';
           return `<div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px 16px; line-height:1.55;">
@@ -3316,7 +3316,7 @@
                 <div class="sc-inspect-gem-stat">${g.atk > 0 ? `보석공 +${g.atk.toLocaleString()}%` : '보석공 0%'}${g.amp > 0 ? ` · 공증 +${g.amp.toLocaleString()}%` : ''}</div>
               </div>
             </div>
-            <strong class="sc-inspect-gem-pt">🔗${g.chain} · P${g.pt}</strong>
+            <strong class="sc-inspect-gem-pt">${shkIco('link','is-ok is-tight')}${g.chain} · P${g.pt}</strong>
           </div>`).join('')
       : `<div style="grid-column:1/-1; font-size:12px; color:#94a3b8; text-align:center; padding:8px;">등록된 보석이 없어 코어 최대 포인트(${info.tMeta.maxP}P) 기준 자동 가정 중입니다.</div>`;
 
@@ -3325,7 +3325,7 @@
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <span class="grade-badge ${info.tMeta.badge}">${info.tMeta.kr} ${info.tMeta.maxP}P</span>
           <strong style="font-size:14px; color:#ffffff;">${slotNum}번 슬롯 · 코어${info.c.num} ${info.c.name}</strong>
-          <span style="font-size:12px; color:#fde047; font-weight:800;">(🔗 ${info.curChainSum}/${info.tMeta.maxCap} · 🅿️ ${info.curPtSum}/${info.tMeta.maxP})</span>
+          <span style="font-size:12px; color:#fde047; font-weight:800;">(${shkIco('link','is-ok is-tight')}${info.curChainSum}/${info.tMeta.maxCap} · <span class="shk-p-badge">P</span>${info.curPtSum}/${info.tMeta.maxP})</span>
         </div>
         <button type="button" onclick="window._activeScInspectSlot=null; document.getElementById('sc_orbit_inspect_panel').style.display='none';" style="background:#334155; border:none; color:#fff; padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">닫기 ✕</button>
       </div>
@@ -3635,7 +3635,7 @@
   function renderUnionRosterAccordions() {
     const container = document.getElementById('union_roster_accordions');
     if (!container) return;
-    document.getElementById('union_roster_title').innerText = currentUnionType === 'skill' ? '📋 보유 스킬 스펙 설정 (신화 · 전설 · 특급)' : '📋 보유 영웅 스펙 설정 (신화 · 전설 · 특급)';
+ document.getElementById('union_roster_title').innerText = currentUnionType === 'skill'? '보유 스킬 스펙 설정 (신화 · 전설 · 특급)': '보유 영웅 스펙 설정 (신화 · 전설 · 특급)';
     const uInTitle = document.getElementById('ss_union_inline_title');
     const uInSub   = document.getElementById('ss_union_inline_sub');
     const uInBtn   = document.getElementById('ss_union_inline_btn');
@@ -3673,7 +3673,7 @@
           <div style="display:flex; align-items:center; gap:7px; margin-bottom:7px;">
             ${thumbHtml}
             <div class="deck-qcard-tip" onclick="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmouseenter="showDeckTooltip(event,'${currentUnionType}','${safeClean}',${tipB},${tipA})" onmousemove="moveDeckTooltip(event)" onmouseleave="hideDeckTooltip()" style="min-width:0; flex:1; cursor:pointer;">
-              <div style="font-size:12.5px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${cleanName} ${u.attr}</div>
+              <div style="font-size:12.5px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${cleanName} ${shkAttrIcon(u.attr)}</div>
               <div id="u_score_badge_${u.uid}" style="font-size:11px; font-weight:900; margin-top:1px;">${isOwned ? `<span style="color:#fde047;">[${curBrk}돌${awkTag}]</span> <span style="color:#38bdf8;">${sc}/${u.maxScore}점</span>` : `<span style="color:#64748b;">미보유 (0/${u.maxScore})</span>`}</div>
             </div>
           </div>
@@ -4095,7 +4095,7 @@
         <div class="union-row-box">
           <div class="union-row-num">${row.rowNum}</div>
           <div class="union-slots-group">${row.normalSlots.map((u, ci) => renderUnionSlotCell(u, false, curUDiffs[`r${row.rowNum}_n${ci}`])).join('')}<div class="union-divider"></div>${renderUnionSlotCell(row.specialSlot, true, curUDiffs[`r${row.rowNum}_sp`])}</div>
-          ${!row.unlocked ? `<div class="union-row-lock-overlay"><div style="font-size:20px;">🔒</div><div>스테이지 ${unlockStages[idx]} 달성 시 해금</div></div>` : ''}
+ ${!row.unlocked ? `<div class="union-row-lock-overlay"><div style="font-size:20px;"></div><div>스테이지 ${unlockStages[idx]} 달성 시 해금</div></div>`: ''}
         </div>`).join('');
     }
 
@@ -4105,11 +4105,11 @@
     if (rightPanel) {
       rightPanel.innerHTML = `
         <div>
-          <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:5px; text-align:center; background:#172554; padding:4px; border-radius:6px;">⬜ 일반 유니온 시너지 (총 ${fmtMult(activeRes.normalMultTotal || 1)})</div>
+ <div style="font-size:11.5px; font-weight:900; color:#93c5fd; margin-bottom:5px; text-align:center; background:#172554; padding:4px; border-radius:6px;">일반 유니온 시너지 (총 ${fmtMult(activeRes.normalMultTotal || 1)})</div>
           <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#93c5fd; font-weight:800;">${r.rowNum}번 일반 공격력</div><div style="font-size:15px; font-weight:900; color:#38bdf8; margin:2px 0;">${r.normalPct.toLocaleString()}% <span style="font-size:10.5px; color:#bae6fd;">(×${(1 + r.normalPct / 100).toFixed(r.normalPct % 10 === 0 ? 2 : 3)})</span></div><div style="font-size:10px; color:#94a3b8;">(합산 <strong style="color:#cbd5e1;">${r.normalSum}점</strong>)</div></div>`).join('')}</div>
         </div>
         <div style="margin-top:6px;">
-          <div style="font-size:11.5px; font-weight:900; color:#f0abfc; margin-bottom:5px; text-align:center; background:#3b0764; padding:4px; border-radius:6px;">🟪 특수 유니온 시너지 (총 ${fmtMult(activeRes.specialMultTotal || 1)})</div>
+ <div style="font-size:11.5px; font-weight:900; color:#f0abfc; margin-bottom:5px; text-align:center; background:#3b0764; padding:4px; border-radius:6px;">특수 유니온 시너지 (총 ${fmtMult(activeRes.specialMultTotal || 1)})</div>
           <div class="union-syn-grid-2">${activeRes.rowsData.map(r => `<div class="union-syn-box special-syn" style="opacity:${r.unlocked?1:0.4};"><div style="font-size:10px; color:#f0abfc; font-weight:800;">${r.rowNum}번 특수 공격력</div><div style="font-size:15px; font-weight:900; color:#fde047; margin:2px 0;">${r.specialPct.toLocaleString()}% <span style="font-size:10.5px; color:#fef08a;">(×${(1 + r.specialPct / 100).toFixed(2)})</span></div><div style="font-size:10px; color:#cbd5e1;">(단독 <strong style="color:#f8fafc;">${r.specialScore}점</strong>)</div></div>`).join('')}</div>
         </div>`;
     }
@@ -4121,7 +4121,7 @@
   }
 
   function openUnionGuideModal() {
-    document.getElementById('help_modal_title').innerText = '🏛️ 유니온 점수표 & 시너지 구간 기준표';
+ document.getElementById('help_modal_title').innerText = '유니온 점수표 & 시너지 구간 기준표';
     document.getElementById('help_modal_body').innerHTML = `<div style="font-size:13px; line-height:1.6; color:#e2e8f0;">
       <p style="margin-bottom:8px;">• <strong>단일 최대 점수:</strong> <span style="color:#fda4af; font-weight:800;">신화 500점</span> (Lv.180 150 + 10돌 150 + 3각 200) / <span style="color:#fde047; font-weight:800;">전설 250점</span> (75+75+100) / <span style="color:#c084fc; font-weight:800;">특급 200점</span> (60+60+80)</p>
       <p style="margin-bottom:8px;">• <strong>일반 슬롯 (회색 4칸 합산, 1~5줄 동일):</strong><br><code>100점(20%)</code> · <code>250점(40%)</code> · <code>400점(60%)</code> · <code>550점(84%)</code> · <code>700점(117.6%)</code> · <code>900점(164.6%)</code> · <code>1,200점(230.4%)</code> · <code>1,500점(299.5%)</code> · <code>1,750점(389.4%)</code> · <code>2,000점(500%)</code></p>

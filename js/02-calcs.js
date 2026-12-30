@@ -878,7 +878,7 @@
       ? `<img src="images/eternity_stone.png" alt="영원의돌" style="width:16px; height:16px; vertical-align:middle; margin-right:4px; object-fit:contain;" onerror="this.onerror=null; this.src='images/eternity_stone.PNG'; this.onerror=function(){this.style.display='none';};">`
       : calcResIcon('res_blue_dia.png', 16);
 
-    document.getElementById("ref_table_header_title").innerText = `📊 [${eqKr}] 연마 단계별 공식 확률 & 소모 재화표`;
+ document.getElementById("ref_table_header_title").innerText = `[${eqKr}] 연마 단계별 공식 확률 & 소모 재화표`;
     document.getElementById("ref_table_badge").innerText = `${resKr} 기준 ${safeMode ? '(하락방지 ×2배 반영)' : '(일반 1배)'}`;
     document.getElementById("ref_table_col_cost").innerHTML = `1회 소모 ${resKr}`;
 
@@ -889,7 +889,7 @@
       const baseCost = costMap[r.lv];
       const costHtml = baseCost !== undefined
         ? `${stoneIconHtml}<strong style="color:${currentRefineRes==='dia'?'#38bdf8':'#fde047'};">${formatKoreanNumber(baseCost * mult)}개</strong> <small style="color:#94a3b8;">(${(baseCost * mult).toLocaleString()})</small>`
-        : `<span style="color:#64748b; font-size:12px;">데이터 수집 중 🔒</span>`;
+        : `<span style="color:#64748b; font-size:12px;">데이터 수집 중</span>`;
       return `<tr>
         <td style="font-weight:700;">Lv.${r.lv} ➔ Lv.${r.lv + 1}</td>
         <td style="color:#34d399; font-weight:700;">${(r.s * 100).toFixed(1)}%</td>
@@ -947,7 +947,7 @@
 
     costBox.innerHTML = missingSteps.length > 0
       ? `<div style="background:rgba(15,23,42,0.75); border:1px dashed #64748b; border-radius:10px; padding:10px 14px; display:inline-block;">
-          <div style="font-size:15px; color:#f87171; font-weight:800;">🔒 데이터 수집 중으로 재화 계산 불가</div>
+          <div style="font-size:15px; color:#f87171; font-weight:800;">${shkIco('lock','is-muted')}데이터 수집 중으로 재화 계산 불가</div>
           <div style="font-size:12px; color:#cbd5e1; font-weight:normal; margin-top:3px;">선택한 구간 내 미확인 단계(<strong>${missingSteps.join(', ')}강</strong>)가 포함되어 있습니다.</div>
         </div>`
       : `<div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
@@ -982,7 +982,7 @@
 
     const isAcc = (part === 'accessory');
     document.getElementById('equip_accessory_notice').style.display = isAcc ? 'block' : 'none';
-    document.getElementById('equip_active_badge').innerText = isAcc ? "장식 🔒 미구현" : `${EQUIP_DATA[part].name} 선택됨`;
+ document.getElementById('equip_active_badge').innerText = isAcc ? "장식 미구현": `${EQUIP_DATA[part].name} 선택됨`;
     document.getElementById('table_current_part_name').innerText = isAcc ? "영원 장식 (미구현)" : EQUIP_DATA[part].name;
 
     if (isAcc) {
@@ -1069,10 +1069,10 @@
   let currentGahoType = 'star';
 
   const GAHO_CONFIG = {
-    star:          { name: "⭐ 별의 가호", baseCost: 100000,  stepCost: 100000,  prob: 0.00064, slots: 7 },
-    moon:          { name: "🌙 달의 가호", baseCost: 500000,  stepCost: 500000,  prob: 0.00064, slots: 7 },
-    sun:           { name: "☀️ 해의 가호", baseCost: 700000,  stepCost: 700000,  prob: 0.00064, slots: 7 },
-    shooting_star: { name: "☄️ 유성의 가호", baseCost: 1000000, stepCost: 1000000, prob: 0.00064, slots: 7 }
+ star: { name: "별의 가호", baseCost: 100000, stepCost: 100000, prob: 0.00064, slots: 7 },
+ moon: { name: "달의 가호", baseCost: 500000, stepCost: 500000, prob: 0.00064, slots: 7 },
+ sun: { name: "해의 가호", baseCost: 700000, stepCost: 700000, prob: 0.00064, slots: 7 },
+ shooting_star: { name: "유성의 가호", baseCost: 1000000, stepCost: 1000000, prob: 0.00064, slots: 7 }
   };
 
   function selectGahoType(type) {
@@ -1380,7 +1380,7 @@
 
       const estWarnHtml = (prefix === 'jc2' && tarLv > JOB2_CONFIRMED_MAX_LV)
       ? `<div style="background:rgba(245,158,11,0.16); border:1.5px solid #f59e0b; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:12px; color:#fef08a; line-height:1.55; text-align:left;">
-          ⚠️ <strong>[Lv.${JOB2_CONFIRMED_MAX_LV} 초과 예상치 주의]</strong> Lv.123(78만)까지만 인게임 실측 확인되었으며, Lv.124~170은 패턴 분석 추정치(100만까지 +1만, Lv.145+ 100만 돌파 후 +2만 · 실제 패치에 따라 +1만 유지 또는 +5만 변동 가능)입니다.
+          ${shkIco('warn','is-warn')}<strong>[Lv.${JOB2_CONFIRMED_MAX_LV} 초과 예상치 주의]</strong> Lv.123(78만)까지만 인게임 실측 확인되었으며, Lv.124~170은 패턴 분석 추정치(100만까지 +1만, Lv.145+ 100만 돌파 후 +2만 · 실제 패치에 따라 +1만 유지 또는 +5만 변동 가능)입니다.
         </div>`
       : '';
 
@@ -1451,7 +1451,7 @@
     });
     const dLabel = document.getElementById('grd_dungeon_input_label');
     const tLabel = document.getElementById('grd_treas2_input_label');
-    if (dLabel) dLabel.innerHTML = mode === 'scroll' ? '🏛️ 수호신의 던전 1회(소탕권 1개)당 획득 강화서' : '🏛️ 수호신의 던전 1회(소탕권 1개)당 획득 수호신의 증표';
+ if (dLabel) dLabel.innerHTML = mode === 'scroll'? '수호신의 던전 1회(소탕권 1개)당 획득 강화서': '수호신의 던전 1회(소탕권 1개)당 획득 수호신의 증표';
     if (tLabel) tLabel.innerHTML = mode === 'scroll'
       ? `${calcResIcon('res_key_treasure2.png', 17)}보물던전 2 1회(열쇠 1개)당 획득 강화서`
       : `${calcResIcon('res_key_treasure2.png', 17)}보물던전 2 1회(열쇠 1개)당 획득 수호신의 증표`;
@@ -1553,17 +1553,17 @@
     if (!container) return;
 
     if (currentGuardianMode === 'break') {
-      if (titleEl) titleEl.innerText = '📊 [수호신 돌파] 0돌 ➔ 10돌 단계별 필요 수호신 개수 & 수호신의 증표 기준표';
+ if (titleEl) titleEl.innerText = '[수호신 돌파] 0돌 ➔ 10돌 단계별 필요 수호신 개수 & 수호신의 증표 기준표';
       container.innerHTML = `<table class="custom-table" style="font-size:13px;"><thead><tr><th>돌파 구간</th><th>필요 수호신 개수</th><th>수호신 1개당 가격</th><th>구간 필요 증표</th><th>누적 증표</th></tr></thead><tbody>${
         GUARDIAN_BREAK_TABLE.map(r => `<tr><td style="font-weight:800; color:#ffffff;">${r.from}돌 ➔ ${r.to}돌 <small style="color:#94a3b8;">(Max Lv.${20 + r.to * 10})</small></td><td style="color:#38bdf8; font-weight:800;">${r.needUnits}마리</td><td style="color:#fde047;">${r.unitTokenCost.toLocaleString()} 증표</td><td style="color:#34d399; font-weight:900;">${r.totalToken.toLocaleString()} 증표</td><td style="color:#cbd5e1;">${r.cumToken.toLocaleString()} 증표</td></tr>`).join('')
       }</tbody></table>`;
     } else if (currentGuardianMode === 'potential') {
-      if (titleEl) titleEl.innerText = '📊 [수호신 잠재능력] Lv.0 ➔ Lv.100 (등불 9개 기준) 잠재 강화석 & 증표 환산표';
+ if (titleEl) titleEl.innerText = '[수호신 잠재능력] Lv.0 ➔ Lv.100 (등불 9개 기준) 잠재 강화석 & 증표 환산표';
       container.innerHTML = `<table class="custom-table" style="font-size:13px;"><thead><tr><th>잠재 레벨 구간</th><th>구간 잠재강화석 (누적)</th><th>환산 수호신의 증표 (누적)</th><th>달성 시 누적 효과 (배율)</th></tr></thead><tbody>${
         GUARDIAN_POTENTIAL_TABLE.map(r => `<tr><td style="font-weight:800; color:#ffffff;">Lv.${r.startLv} ➔ Lv.${r.endLv}</td><td style="color:#38bdf8; font-weight:800;">${r.stepStones.toLocaleString()}개 <small style="color:#94a3b8;">(${r.cumStones.toLocaleString()})</small></td><td style="color:#fde047; font-weight:800;">${r.stepTokens.toLocaleString()}개 <small style="color:#94a3b8;">(${r.cumTokens.toLocaleString()})</small></td><td style="color:#34d399;">공 +${r.atkPct}% / 증폭 +${r.ampPct.toLocaleString()}% (<strong>${r.mult}배</strong>)</td></tr>`).join('')
       }</tbody></table>`;
     } else {
-      if (titleEl) titleEl.innerText = '📊 [수호신 강화서] 돌파 단계별 최대 레벨(Lv.20~120) 및 구간별 강화서 기준표';
+ if (titleEl) titleEl.innerText = '[수호신 강화서] 돌파 단계별 최대 레벨(Lv.20~120) 및 구간별 강화서 기준표';
       let rows = '', cum = 0;
       for (let b = 0; b <= 10; b++) {
         const sLv = b === 0 ? 1 : (10 + b * 10), eLv = 20 + b * 10;
@@ -1852,10 +1852,10 @@
     const warnTitle = document.getElementById("summon_warn_banner_title");
     const warnDesc = document.getElementById("summon_warn_banner_desc");
     if (cat === 'spirit') {
-      warnTitle.innerHTML = `⚠️ <strong>정령 상시(통상) 소환 비효율 경고 &amp; 정령석 투자 팁</strong>`;
+      warnTitle.innerHTML = `${shkIco('warn','is-warn')}<strong>정령 상시(통상) 소환 비효율 경고 &amp; 정령석 투자 팁</strong>`;
       warnDesc.innerHTML = `<strong>정령석</strong>을 상시(통상) 소환에 소모하는 것은 저격 확률이 극히 낮아 매우 비효율적입니다. 정령석은 반드시 원하는 정령의 <strong>픽업 소환 기간(0.1% 고정)</strong>에 집중 투자하시고, 정령 던전 열쇠 파밍과 이벤트 상점 교환권을 적극 활용하세요.`;
     } else {
-      warnTitle.innerHTML = `⚠️ <strong>블루 다이아 직접 소환 비효율 경고 &amp; 파밍 권장 팁</strong>`;
+      warnTitle.innerHTML = `${shkIco('warn','is-warn')}<strong>블루 다이아 직접 소환 비효율 경고 &amp; 파밍 권장 팁</strong>`;
       warnDesc.innerHTML = `블루 다이아를 사용한 무한 직접 소환은 소모 재화 대비 효율이 극히 떨어집니다. 본 계산기의 수치는 <strong>목표치 가늠 및 페이스 조절용</strong>으로 참고하시고, <strong>이벤트 상점 교환, 쟁탈전 보상, 마일리지 교환권</strong>을 적극 활용하시는 것을 강력 권장합니다.`;
     }
 
@@ -1955,19 +1955,19 @@
 
     container.innerHTML = `
       <div class="grid-3" style="margin-bottom:16px;">
-        <div class="ancient-select-card ${selectedEquipType === 'scythe' ? 'selected' : ''}" onclick="selectSummonEquipType('scythe')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper" style="border-color:#f43f5e;"><span class="icon-avatar-fallback">대낫</span><img src="images/scythe.png" alt="대낫" class="icon-avatar-img" onerror="this.style.display='none';"></div><div><span class="ancient-name">🗡️ 영원 대낫</span><span class="ancient-sub" style="color:#38bdf8;">1회 100 다이아</span></div></div></div></div>
-        <div class="ancient-select-card ${selectedEquipType === 'orb' ? 'selected' : ''}" onclick="selectSummonEquipType('orb')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper" style="border-color:#38bdf8;"><span class="icon-avatar-fallback">오브</span><img src="images/orb.png" alt="오브" class="icon-avatar-img" onerror="this.style.display='none';"></div><div><span class="ancient-name">🔮 영원 오브</span><span class="ancient-sub" style="color:#38bdf8;">1회 100 다이아</span></div></div></div></div>
-        <div class="ancient-select-card ${selectedEquipType === 'accessory' ? 'selected' : ''}" onclick="selectSummonEquipType('accessory')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper" style="border-color:#fbbf24;"><span class="icon-avatar-fallback">장식</span><img src="images/accessory.png" alt="장식" class="icon-avatar-img" onerror="this.style.display='none';"></div><div><span class="ancient-name">💍 영원 장식</span><span class="ancient-sub" style="color:#fbbf24;">1회 200 다이아</span></div></div></div></div>
+ <div class="ancient-select-card ${selectedEquipType === 'scythe'? 'selected': ''}"onclick="selectSummonEquipType('scythe')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper"style="border-color:#f43f5e;"><span class="icon-avatar-fallback">대낫</span><img src="images/scythe.png"alt="대낫"class="icon-avatar-img"onerror="this.style.display='none';"></div><div><span class="ancient-name">영원 대낫</span><span class="ancient-sub"style="color:#38bdf8;">1회 100 다이아</span></div></div></div></div>
+ <div class="ancient-select-card ${selectedEquipType === 'orb'? 'selected': ''}"onclick="selectSummonEquipType('orb')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper"style="border-color:#38bdf8;"><span class="icon-avatar-fallback">오브</span><img src="images/orb.png"alt="오브"class="icon-avatar-img"onerror="this.style.display='none';"></div><div><span class="ancient-name">영원 오브</span><span class="ancient-sub"style="color:#38bdf8;">1회 100 다이아</span></div></div></div></div>
+ <div class="ancient-select-card ${selectedEquipType === 'accessory'? 'selected': ''}"onclick="selectSummonEquipType('accessory')"><div class="ancient-header"><div class="ancient-title-box"><div class="icon-avatar-wrapper"style="border-color:#fbbf24;"><span class="icon-avatar-fallback">장식</span><img src="images/accessory.png"alt="장식"class="icon-avatar-img"onerror="this.style.display='none';"></div><div><span class="ancient-name">영원 장식</span><span class="ancient-sub"style="color:#fbbf24;">1회 200 다이아</span></div></div></div></div>
       </div>
       <div style="background:#0f172a; padding:12px 16px; border-radius:10px; border:1px solid #334155; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <label style="margin:0; color:#38bdf8; font-size:14px;">🎯 목표 고대 등급 선택:</label>
+ <label style="margin:0; color:#38bdf8; font-size:14px;">목표 고대 등급 선택:</label>
           <select id="sum_equip_target" onchange="updateSummonCalculation()" style="width:auto; min-width:220px; font-weight:800;">
             <option value="anc1_1" selected>고대 1등급 1개 (영원 승급 목표)</option><option value="anc1_2">고대 1등급 2개 (영원 합산)</option>
             <option value="anc2_1">고대 2등급 1개</option><option value="anc3_1">고대 3등급 1개</option><option value="anc4_1">고대 4등급 1개</option>
           </select>
         </div>
-        <button type="button" onclick="resetCurrentEquipInventory()" style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">🔄 현재 장비 수량 초기화</button>
+ <button type="button"onclick="resetCurrentEquipInventory()"style="background:#450a0a; border:1px solid #ef4444; color:#fca5a5; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">현재 장비 수량 초기화</button>
       </div>
       <div>${invHtml}</div>
     `;
@@ -2010,9 +2010,9 @@
       const cardsHtml = items.map((it, idx) => {
         const isSel = selectedTargetItem && selectedTargetItem.grade === g && selectedTargetItem.idx === idx;
         const badges = [
-          it.attr || '', it.role || '',
+          shkAttrIcon(it.attr), shkAttrIcon(it.role),
           it.prob_proc ? '<span class="mini-tag" style="background:#0284c7;color:#fff;">확률</span>' : '',
-          it.star ? '⭐' : '',
+          it.star ? shkIco('star','is-gold is-solo') : '',
           it.isNew ? '<span class="mini-tag" style="background:#e11d48;color:#fff;">NEW</span>' : ''
         ].join('');
         const thumbHtml = it.img
@@ -2034,11 +2034,11 @@
     }).join('');
 
     container.innerHTML = `
-      <div class="legend-guide-bar"><span class="legend-item"><strong>🔥/⚡/🌑/⚪</strong> 속성</span><span class="legend-item"><strong>⭐</strong> 핵심/메타</span><span class="legend-item"><strong>👑/🛡️</strong> 리더/서포터</span><span class="legend-item" style="color:#fde047;">💡 동일 등급 내 등장 확률은 모두 같습니다</span></div>
-      <div class="search-input-wrapper"><span class="search-icon-prefix">🔍</span><input type="text" placeholder="목표 이름 검색 (클릭 시 선택)" oninput="filterSummonItems(this.value)"></div>
+      <div class="legend-guide-bar"><span class="legend-item"><strong>${shkIco('flame','is-fire is-solo')}${shkIco('bolt','is-light is-solo')}${shkIco('moon','is-dark is-solo')}${shkIco('circle','is-muted is-solo')}</strong> 속성</span><span class="legend-item"><strong>${shkIco('star','is-gold is-solo')}</strong> 핵심/메타</span><span class="legend-item"><strong>${shkIco('crown','is-gold is-solo')}/${shkIco('shield','is-accent is-solo')}</strong> 리더/서포터</span><span class="legend-item" style="color:var(--warn-ink, #fde047);">${shkIco('info','is-warn')}동일 등급 내 등장 확률은 모두 같습니다</span></div>
+      <div class="search-input-wrapper"><span class="search-icon-prefix">${shkIco('search','is-solo is-muted')}</span><input type="text" placeholder="목표 이름 검색 (클릭 시 선택)" oninput="filterSummonItems(this.value)"></div>
       <div class="grid-2" style="margin-bottom:14px;">
-        <div><label>📦 현재 보유 장수 (명함 이후 누적 보유량)</label><input type="number" id="sum_item_holding" value="0" min="0" max="500" oninput="updateSummonCalculation()"></div>
-        <div><label>🎯 목표 필요 장수 (10돌파 풀돌 = 70장)</label><select id="sum_item_target" onchange="updateSummonCalculation()"><option value="1">명함 획득 (1장)</option><option value="15">5돌파 (15장)</option><option value="45">9돌파 (45장)</option><option value="70" selected>10돌파 풀돌 (70장)</option></select></div>
+ <div><label>현재 보유 장수 (명함 이후 누적 보유량)</label><input type="number"id="sum_item_holding"value="0"min="0"max="500"oninput="updateSummonCalculation()"></div>
+ <div><label>목표 필요 장수 (10돌파 풀돌 = 70장)</label><select id="sum_item_target"onchange="updateSummonCalculation()"><option value="1">명함 획득 (1장)</option><option value="15">5돌파 (15장)</option><option value="45">9돌파 (45장)</option><option value="70"selected>10돌파 풀돌 (70장)</option></select></div>
       </div>
       <div class="accordion-group">${accordionsHtml}</div>
     `;
@@ -2105,8 +2105,8 @@
       resBox.innerHTML = `<div class="result-dashboard">
         <div class="res-label">[${selectedTargetItem.name}] 부족 수량 ${needCnt}장 획득 기댓값 (픽업 vs 통상 비교)</div>
         <div class="grid-2" style="margin-top:12px; text-align:center;">
-          <div style="background:rgba(16,185,129,0.15); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#6ee7b7; font-weight:800;">🌟 픽업 소환 시 ${currentNewbieCat !== 'spirit' ? '(0.1% + 1만뽑당 15장)' : '(0.1% 고정)'}</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${pickupPulls.toLocaleString()}회</div><div style="font-size:14.5px; color:#fde047; font-weight:800;">필요 ${resIconHtml}${resName}: 약 ${formatKoreanNumber(pickupPulls * costUnit)}개</div></div>
-          <div style="background:rgba(244,63,94,0.12); border:1.5px solid #f43f5e; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fda4af; font-weight:800;">🎲 상시(통상) 소환 시 (${poolSize}종 균등)</div><div style="font-size:26px; font-weight:900; color:#fb7185; margin:6px 0;">${normalPulls > 0 ? normalPulls.toLocaleString() + '회' : '소환 불가(0%)'}</div><div style="font-size:14.5px; color:#cbd5e1; font-weight:800;">필요 ${resIconHtml}${resName}: ${normalPulls > 0 ? '약 ' + formatKoreanNumber(normalPulls * costUnit) + '개' : '-'}</div></div>
+ <div style="background:rgba(16,185,129,0.15); border:1.5px solid #10b981; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#6ee7b7; font-weight:800;">픽업 소환 시 ${currentNewbieCat !== 'spirit'? '(0.1% + 1만뽑당 15장)': '(0.1% 고정)'}</div><div style="font-size:26px; font-weight:900; color:#34d399; margin:6px 0;">${pickupPulls.toLocaleString()}회</div><div style="font-size:14.5px; color:#fde047; font-weight:800;">필요 ${resIconHtml}${resName}: 약 ${formatKoreanNumber(pickupPulls * costUnit)}개</div></div>
+ <div style="background:rgba(244,63,94,0.12); border:1.5px solid #f43f5e; border-radius:12px; padding:14px;"><div style="font-size:13px; color:#fda4af; font-weight:800;">상시(통상) 소환 시 (${poolSize}종 균등)</div><div style="font-size:26px; font-weight:900; color:#fb7185; margin:6px 0;">${normalPulls >0 ? normalPulls.toLocaleString() + '회': '소환 불가(0%)'}</div><div style="font-size:14.5px; color:#cbd5e1; font-weight:800;">필요 ${resIconHtml}${resName}: ${normalPulls >0 ? '약 '+ formatKoreanNumber(normalPulls * costUnit) + '개': '-'}</div></div>
         </div>
       </div>`;
     } else {
@@ -2124,7 +2124,7 @@
     if (!tbody) return;
     const lv = parseInt(document.getElementById('sum_common_level')?.value || '10', 10);
     document.getElementById('summon_rates_table_badge').innerText = `Lv.${lv} 기준`;
-    document.getElementById('summon_rates_table_title').innerText = `📊 공식 ${document.getElementById('summon_active_badge')?.innerText || '소환'} 확률표`;
+ document.getElementById('summon_rates_table_title').innerText = `공식 ${document.getElementById('summon_active_badge')?.innerText || '소환'} 확률표`;
     const rates = (SUMMON_RATES[currentNewbieCat] || {})[lv] || {};
     const isEquip = (currentNewbieCat === 'equip');
     tbody.innerHTML = [

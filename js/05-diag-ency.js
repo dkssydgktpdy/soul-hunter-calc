@@ -2,12 +2,13 @@
   // [SECTION 17] 구글 스타일 통합 검색 & 단일 클린 초기화
   // =========================================================================
   const GLOBAL_SEARCH_INDEX = [
-    { title:"인게임 스크린샷 자동 스캐너 (BETA · 스킬·영웅·룬·마법석·코어·보석)", cat:"스샷 자동입력", badge:"grade-ancient", keywords:"스크린샷 스샷 스캔 자동입력 OCR 사진 업로드 스킬 영웅 룬 마법석 코어 보석 인벤토리", action:()=>{ openScreenshotScanner('skill'); } },
-    { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)",  cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
-    { title:"🔷 기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
-    { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 달성도 & 목표 재화)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
-    { title:"🃏 몬스터 카드 세팅 도우미 v.1.0.0 (24종 & 시너지 최적화)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"몬스터카드 몬카 드라카르고 티그론 루파르그 카엘루스 아르고스 바르칸 프리기온 라스카 나크티스 절망의기사 시너지 공포 치명 진화 노련 지휘", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-mcard'); } },
-    { title:"🎮 영원 장비 연마 실전 미니게임 시뮬레이터 (0~20강)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"연마 미니게임 영원 대낫 오브 장식 강화 시뮬레이터 하락방지", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
+    { title:"인게임 스크린샷 자동 스캐너 (v.1.0.0 · 스킬·영웅·룬·마법석·코어·보석)", cat:"스샷 자동입력", badge:"grade-ancient", keywords:"스크린샷 스샷 스캔 자동입력 OCR 사진 업로드 스킬 영웅 룬 마법석 코어 보석 인벤토리", action:()=>{ openScreenshotScanner('skill'); } },
+ { title:"스킬 & 영웅 자동 추천 도우미 v.2.0.0 (유니온·상태이상·종결비교)", cat:"세팅 도우미", badge:"grade-eternal", keywords:"스킬 영웅 추천 덱 편성 자동추천 상태이상 화상 감전 혼돈 루비 세리아 케인 엘리시아 솔라리스 과성장", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-deck'); } },
+ { title:"기본 특성(CP) 세팅 도우미 v.1.0.0 (기본 · 스킬 · 영웅 자동 배분)", cat:"세팅 도우미", badge:"grade-ancient", keywords:"기본특성 CP 특성 포인트 25 40 60 80 모든피해량 성장특성 사신 아크메이지 다크로드", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-btrait'); } },
+ { title:"패시브 5슬롯 세팅 도우미 v.1.0.0 (0~5고패 · 300-1/310-1 알림)", cat:"세팅 도우미", badge:"grade-ancient", keywords:"패시브 5슬롯 도우미 고패 고대패시브 300-1 310-1 고대룡의둥지 강타의대가 마력광란 전투통솔 근원관통 원소창조 고대의기억", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-passive-helper'); } },
+ { title:"수호신 도감 계산 도우미 v.1.0.0 (14종 달성도 & 목표 재화)", cat:"세팅 도우미", badge:"grade-eternal", keywords:"수호신 도감 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 아자엘 아우렐 녹티엘 세라핀 카밀라 연나래 달성도 증표 잠재 강화서", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-guardian-book'); } },
+ { title:"몬스터 카드 세팅 도우미 v.1.0.0 (24종 & 시너지 최적화)", cat:"세팅 도우미", badge:"grade-legend", keywords:"몬스터카드 몬카 드라카르고 티그론 루파르그 카엘루스 아르고스 바르칸 프리기온 라스카 나크티스 절망의기사 시너지 공포 치명 진화 노련 지휘", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-mcard'); } },
+ { title:"영원 장비 연마 실전 미니게임 시뮬레이터 (0~20강)", cat:"확률 계산기", badge:"grade-ancient", keywords:"연마 미니게임 영원 대낫 오브 장식 강화 시뮬레이터 하락방지", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
     { title:"[종합 공략] 보물던전 1·2·3차 재화 사용처 총정리", cat:"종합 공략", badge:"grade-eternal", keywords:"보물던전 보던 1차 2차 사용처 속성강화 수호신 정령 드래곤문양 블루다이아", action:()=>{ openEncyclopediaArticle('ency_treasure_usage'); } },
     { title:"[종합 공략] 상점 & 이벤트 교환소 구매 우선순위 (HOT 필수)", cat:"종합 공략", badge:"grade-legend", keywords:"상점 이벤트 교환소 각성석 HOT 무기교환권 종언의탑 마일리지 고대주화 심연교환소", action:()=>{ openEncyclopediaArticle('ency_shop_priority'); } },
     { title:"[종합 공략] 수호신 돌파 · 도감작(3/6/9/10) · 잠재 10단위 공략", cat:"종합 공략", badge:"grade-eternal", keywords:"수호신 도감작 잠재능력 백화린 적운영 녹티스 녹티아 카이온 오멘 카르미나 루시엘 미라", action:()=>{ openEncyclopediaArticle('ency_guardian'); } },
@@ -18,35 +19,35 @@
     { title:"[종합 공략] 던전 소탕 & 열쇠 존버 타이밍 (1차·2차·수호신)", cat:"종합 공략", badge:"grade-legend", keywords:"뉴비 던전 소탕 열쇠 존버 시련의탑 극한의탑 보물던전 수호신던전", action:()=>{ openEncyclopediaArticle('ency_dungeon_sweep'); } },
     { title:"[종합 공략] 캐릭터 성장 기초 (훈련 · 특성 CP · 속성 · 가호)", cat:"종합 공략", badge:"grade-eternal", keywords:"성장 공략 훈련 특성 CP 속성강화 가호 어빌리티 VIP 멤버십", action:()=>{ openEncyclopediaArticle('ency_growth_basic'); } },
     { title:"[종합 공략] 뉴비 초반 직업 · 블루다이아 · 픽업 기초", cat:"종합 공략", badge:"grade-ancient", keywords:"뉴비 초반 사신 직변 블루다이아 픽업 공용 직업 속성", action:()=>{ openEncyclopediaArticle('ency_newbie_start'); } },
-    { title:"내 세팅 진단 & 스테이지 돌파 예측기 (1-1~1510-50)", cat:"진단 시뮬레이터", badge:"grade-eternal", keywords:"스테이지 보스 체력 방어력 돌파 몇배 세팅 비교 내세팅 고칠게 룬 소울 특성 예측", action:()=>{ openStageDiagView(); } },
-    { title:"룬 & 마법석 도우미 v.2.0.0 (10칸 + 마법석 64종 통합)", cat:"🛠️ 세팅 도우미", badge:"grade-immortal", keywords:"룬 마법석 통합 도우미 64종 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
-    { title:"🪐 소울커넥트 코어 선택 도우미 v.1.4.0", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"소울커넥트 코어 보석 하크확 하크피 도감 승급전 보스전 32P 28P", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-connect'); } },
-    { title:"🏛️ 유니온 세팅 도우미 v.1.1.0 (스킬·영웅)", cat:"🛠️ 세팅 도우미", badge:"grade-unique", keywords:"유니온 스킬유니온 영웅유니온 특수슬롯 일반슬롯 보라칸 500점 2000점 시너지", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-union'); } },
-    { title:"🌟 1차 전직 특성 자동 추천 도우미 (Lv.1~150)", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"1차 전직 특성 도우미 강화강타 각성기봉인 강타타수감소 버프효과", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(1); } },
-    { title:"⚡ 2차 전직 특성 표식 & 크리티컬 트리 도우미 (Lv.1~180)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"2차 전직 특성 도우미 표식 크리티컬 2차저주 포인트 TP", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(2); } },
-    { title:"🔥 3차 전직 특화 트리 도우미 (Lv.0~40)", cat:"🛠️ 세팅 도우미", badge:"grade-mythic", keywords:"3차 전직 특화 도우미 속성버프 중첩 전환", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(3); } },
-    { title:"4차 전직 소울 링크 도우미 (슈프림 · 그림리퍼 · 소울이터)", cat:"🛠️ 세팅 도우미", badge:"grade-legend", keywords:"4차 전직 소울링크 슈프림 그림리퍼 소울이터 아크메이지 사신 다크로드 오버로드 백운귀 운명전환 초가속 영원한일격 사신의수확 연쇄강타 주기전환 한계초월 각성증폭", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(4); } },
-    { title:"🐣 5,000렙 뉴비 극초반 스킬 & 영웅 추천 빌드", cat:"⚔️ 세팅 가이드", badge:"grade-legend", keywords:"뉴비 극초반 5000렙 입문 전투태세 집중모드 오로라 나찰 바토리", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('early'); } },
-    { title:"💎 각성 우선순위 & 0~5고패 패시브 도우미 v.1.2.0", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"각성 우선순위 고대패시브 고패 슬롯 교체표 3각 순위 5고패 원소창조 고대의기억", action:()=>{ openAwakeningHelperFromHub(); } },
-    { title:"🔄 사신 ➔ 아크메이지(미스틱) 전환 가이드", cat:"⚔️ 세팅 가이드", badge:"grade-ancient", keywords:"사신 아크메이지 미스틱 제네시스 직변 전환 타이밍", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('transition'); } },
-    { title:"⚖️ 내가 사신에서 아크메이지로 갈아탈 수 있을까? (v.1.0.0)", cat:"🛠️ 세팅 도우미", badge:"grade-eternal", keywords:"사신 아크메이지 갈아탈 전환 진단 판정기 유니온 소울커넥트", action:()=>{ openTransitionCheckerFromHub(); } },
-    { title:"⚔️ 직업·속성별 스킬 & 영웅 종합 공략 (1차~4차)", cat:"⚔️ 세팅 가이드", badge:"grade-legend", keywords:"스킬 영웅 종합 공략 세팅 사신 아크메이지 오버로드 다크로드 오버드라이브 플레어필라 볼트스파이럴 블랙베일 블레이즈이럽션 플라즈마이럽션 어비스이럽션 화련 청운 자월 셀렌 나리타 엘리시아 솔라리스 카엔 카엘 백운귀", action:()=>{ switchMainMode('guides'); openCategoryGuideDirect('job_build'); } },
-    { title:"🧚 속성별 정령 5단계 세팅 가이드", cat:"⚔️ 세팅 가이드", badge:"grade-eternal", keywords:"정령 세팅 피라 루미아 녹시아 홍련 라이자 릴리스 아인 헤라 베스타 라바나", action:()=>{ switchMainMode('guides'); openCategoryGuideDirect('spirit'); } },
-    { title:"1·2·3·4차 전직 재화(정수·열쇠) 계산기 (종언의 탑 포함)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"1차 2차 3차 4차 전직 재화 시련의정수 극한의정수 절망의정수 종언의정수 종언의탑 보물던전 열쇠", action:()=>{ openGrowthResourceCalculator('job4'); } },
-    { title:"🐉 드래곤 육성 & 승급 재화(열쇠) 계산기", cat:"🎲 확률 계산기", badge:"grade-legend", keywords:"드래곤 영혼 승급 20레벨 40레벨 60레벨 80레벨 드래곤던전 열쇠", action:()=>{ openGrowthResourceCalculator('dragon'); } },
-    { title:"🛡️ 수호신 돌파 · 잠재능력 · 강화서 재화 계산기", cat:"🎲 확률 계산기", badge:"grade-eternal", keywords:"수호신 돌파 증표 잠재강화석 등불 강화서 레벨업 수호신의던전 소탕권 보물던전2", action:()=>{ openGrowthResourceCalculator('guardian'); } },
-    { title:"🔨 영원 장비 연마 기댓값 & 재화 계산기", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"영원 장비 연마 대낫 오브 장식 영원의돌 하락방지 마르코프", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
-    { title:"🌌 영원 장비 옵션 변환 (심연정수) 계산기", cat:"🎲 확률 계산기", badge:"grade-mythic", keywords:"영원 장비 옵션 변환 심연정수 SSS SS 대낫 오브", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-orb'); } },
-    { title:"💎 고대 패시브 돌파 · 각성 재화 & 배율 계산기 (0돌~3각 · 고대의 돌)", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"고대 패시브 돌파 각성 고대의돌 8만 15만 30만 고대룡의둥지 보물던전3 945000 5고패", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-break'); } },
-    { title:"고대 패시브 돌파 · 각성 총배율표 (0돌 20렙 ~ 3각 180렙)", cat:"🎲 확률 계산기", badge:"grade-legend", keywords:"고대 패시브 배율표 마력광란 전투통솔 강타의대가 불길의지배 근원관통 원소창조 고대의기억", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-mult'); } },
-    { title:"고대 패시브 구간별 상승배율 & 가성비 비교표 (1각·2각·3각 점프)", cat:"🎲 확률 계산기", badge:"grade-mythic", keywords:"고패 각성 배율 1각 2각 3각 몇배 가성비 상승배율 비교표", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-step'); } },
-    { title:"🔮 고대 패시브 제작 & 각성석 파밍 계산기", cat:"🎲 확률 계산기", badge:"grade-unique", keywords:"고대 패시브 계산기 강타의대가 마력광란 전투통솔 근원관통 불길의지배", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive'); } },
-    { title:"✨ 각성 시너지 점수 & 공격력(%) 계산기", cat:"🎲 확률 계산기", badge:"grade-legend", keywords:"각성 시너지 점수 계산기 1각 600점 공격력", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-synergy'); } },
-    { title:"🌙 가호(별·달·해·유성) & 원혼 어빌리티 주사위 계산기", cat:"🎲 확률 계산기", badge:"grade-eternal", keywords:"가호 별의가호 달의가호 해의가호 유성의가호 원혼 어빌리티 옵션주사위 옵공증", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-ability'); } },
-    { title:"🗡️ 장비 소환 & 27슬롯 인벤토리 자동 합성 계산기", cat:"🎲 확률 계산기", badge:"grade-ancient", keywords:"장비 소환 뽑기 대낫 오브 장식 고대 1등급 합성", action:()=>{ switchMainMode('calcs'); openNewbieCalculator('equip'); } },
-    { title:"📜 패시브 / ⚡ 스킬 / 🦸 영웅 / 🧚 정령 소환 기댓값 계산기", cat:"🎲 확률 계산기", badge:"grade-mythic", keywords:"소환 확률 픽업 통상 다이아 정령석 10돌파 70개", action:()=>{ switchMainMode('calcs'); openNewbieCalculator('skill'); } },
-    { title:"📜 심연장비 인챈트 기댓값 계산기 & 실전 미니게임 시뮬레이터", cat:"🎲 확률 계산기", badge:"grade-advanced", keywords:"심연장비 인챈트 강화 회귀 증폭 스크롤 조각 UR SSR SR 70점 인챈트던전", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-enchant'); } },
-    { title:"📲 모바일 앱(홈 화면 바로가기) 설치 방법 안내", cat:"🛠️ 세팅 도우미", badge:"grade-ancient", keywords:"앱 설치 홈화면 바로가기 아이폰 갤럭시 사파리 크롬 PWA", action:()=>{ openPwaInstallModal(true); } }
+    { title:"내 세팅 진단 & 스테이지 돌파 예측기 (1-1~1810-50)", cat:"진단 시뮬레이터", badge:"grade-eternal", keywords:"스테이지 보스 체력 방어력 돌파 몇배 세팅 비교 내세팅 고칠게 룬 소울 특성 예측", action:()=>{ openStageDiagView(); } },
+ { title:"룬 & 마법석 도우미 v.2.0.0 (10칸 + 마법석 64종 통합)", cat:"세팅 도우미", badge:"grade-immortal", keywords:"룬 마법석 통합 도우미 64종 방어구 반지 목걸이 엠블렘 심연장식 무기 천상 명황 과성장 마녀 토테미즘", action:()=>{ switchMainMode('helpers'); openRuneHelperView(); } },
+ { title:"소울커넥트 코어 선택 도우미 v.1.4.0", cat:"세팅 도우미", badge:"grade-ancient", keywords:"소울커넥트 코어 보석 하크확 하크피 도감 승급전 보스전 32P 28P", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-connect'); } },
+ { title:"유니온 세팅 도우미 v.1.1.0 (스킬·영웅)", cat:"세팅 도우미", badge:"grade-unique", keywords:"유니온 스킬유니온 영웅유니온 특수슬롯 일반슬롯 보라칸 500점 2000점 시너지", action:()=>{ switchMainMode('helpers'); openDeepCalculator('tab-union'); } },
+ { title:"1차 전직 특성 자동 추천 도우미 (Lv.1~150)", cat:"세팅 도우미", badge:"grade-ancient", keywords:"1차 전직 특성 도우미 강화강타 각성기봉인 강타타수감소 버프효과", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(1); } },
+ { title:"2차 전직 특성 표식 & 크리티컬 트리 도우미 (Lv.1~180)", cat:"세팅 도우미", badge:"grade-legend", keywords:"2차 전직 특성 도우미 표식 크리티컬 2차저주 포인트 TP", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(2); } },
+ { title:"3차 전직 특화 트리 도우미 (Lv.0~40)", cat:"세팅 도우미", badge:"grade-mythic", keywords:"3차 전직 특화 도우미 속성버프 중첩 전환", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(3); } },
+ { title:"4차 전직 소울 링크 도우미 (슈프림 · 그림리퍼 · 소울이터)", cat:"세팅 도우미", badge:"grade-legend", keywords:"4차 전직 소울링크 슈프림 그림리퍼 소울이터 아크메이지 사신 다크로드 오버로드 백운귀 운명전환 초가속 영원한일격 사신의수확 연쇄강타 주기전환 한계초월 각성증폭", action:()=>{ switchMainMode('helpers'); openTraitHelperFromHub(); changeTraitTabStep(4); } },
+ { title:"5,000렙 뉴비 극초반 스킬 & 영웅 추천 빌드", cat:"세팅 가이드", badge:"grade-legend", keywords:"뉴비 극초반 5000렙 입문 전투태세 집중모드 오로라 나찰 바토리", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('early'); } },
+ { title:"각성 우선순위 & 0~5고패 패시브 도우미 v.1.2.0", cat:"세팅 도우미", badge:"grade-ancient", keywords:"각성 우선순위 고대패시브 고패 슬롯 교체표 3각 순위 5고패 원소창조 고대의기억", action:()=>{ openAwakeningHelperFromHub(); } },
+ { title:"사신 ➔ 아크메이지(미스틱) 전환 가이드", cat:"세팅 가이드", badge:"grade-ancient", keywords:"사신 아크메이지 미스틱 제네시스 직변 전환 타이밍", action:()=>{ switchMainMode('guides'); openSpecialGuideDetail('transition'); } },
+ { title:"내가 사신에서 아크메이지로 갈아탈 수 있을까? (v.1.0.0)", cat:"세팅 도우미", badge:"grade-eternal", keywords:"사신 아크메이지 갈아탈 전환 진단 판정기 유니온 소울커넥트", action:()=>{ openTransitionCheckerFromHub(); } },
+ { title:"직업·속성별 스킬 & 영웅 종합 공략 (1차~4차)", cat:"세팅 가이드", badge:"grade-legend", keywords:"스킬 영웅 종합 공략 세팅 사신 아크메이지 오버로드 다크로드 오버드라이브 플레어필라 볼트스파이럴 블랙베일 블레이즈이럽션 플라즈마이럽션 어비스이럽션 화련 청운 자월 셀렌 나리타 엘리시아 솔라리스 카엔 카엘 백운귀", action:()=>{ switchMainMode('guides'); openCategoryGuideDirect('job_build'); } },
+ { title:"속성별 정령 5단계 세팅 가이드", cat:"세팅 가이드", badge:"grade-eternal", keywords:"정령 세팅 피라 루미아 녹시아 홍련 라이자 릴리스 아인 헤라 베스타 라바나", action:()=>{ switchMainMode('guides'); openCategoryGuideDirect('spirit'); } },
+ { title:"1·2·3·4차 전직 재화(정수·열쇠) 계산기 (종언의 탑 포함)", cat:"확률 계산기", badge:"grade-ancient", keywords:"1차 2차 3차 4차 전직 재화 시련의정수 극한의정수 절망의정수 종언의정수 종언의탑 보물던전 열쇠", action:()=>{ openGrowthResourceCalculator('job4'); } },
+ { title:"드래곤 육성 & 승급 재화(열쇠) 계산기", cat:"확률 계산기", badge:"grade-legend", keywords:"드래곤 영혼 승급 20레벨 40레벨 60레벨 80레벨 드래곤던전 열쇠", action:()=>{ openGrowthResourceCalculator('dragon'); } },
+ { title:"수호신 돌파 · 잠재능력 · 강화서 재화 계산기", cat:"확률 계산기", badge:"grade-eternal", keywords:"수호신 돌파 증표 잠재강화석 등불 강화서 레벨업 수호신의던전 소탕권 보물던전2", action:()=>{ openGrowthResourceCalculator('guardian'); } },
+ { title:"영원 장비 연마 기댓값 & 재화 계산기", cat:"확률 계산기", badge:"grade-ancient", keywords:"영원 장비 연마 대낫 오브 장식 영원의돌 하락방지 마르코프", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-refine'); } },
+ { title:"영원 장비 옵션 변환 (심연정수) 계산기", cat:"확률 계산기", badge:"grade-mythic", keywords:"영원 장비 옵션 변환 심연정수 SSS SS 대낫 오브", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-orb'); } },
+ { title:"고대 패시브 돌파 · 각성 재화 & 배율 계산기 (0돌~3각 · 고대의 돌)", cat:"확률 계산기", badge:"grade-ancient", keywords:"고대 패시브 돌파 각성 고대의돌 8만 15만 30만 고대룡의둥지 보물던전3 945000 5고패", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-break'); } },
+ { title:"고대 패시브 돌파 · 각성 총배율표 (0돌 20렙 ~ 3각 180렙)", cat:"확률 계산기", badge:"grade-legend", keywords:"고대 패시브 배율표 마력광란 전투통솔 강타의대가 불길의지배 근원관통 원소창조 고대의기억", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-mult'); } },
+ { title:"고대 패시브 구간별 상승배율 & 가성비 비교표 (1각·2각·3각 점프)", cat:"확률 계산기", badge:"grade-mythic", keywords:"고패 각성 배율 1각 2각 3각 몇배 가성비 상승배율 비교표", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive-step'); } },
+ { title:"고대 패시브 제작 & 각성석 파밍 계산기", cat:"확률 계산기", badge:"grade-unique", keywords:"고대 패시브 계산기 강타의대가 마력광란 전투통솔 근원관통 불길의지배", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-passive'); } },
+ { title:"각성 시너지 점수 & 공격력(%) 계산기", cat:"확률 계산기", badge:"grade-legend", keywords:"각성 시너지 점수 계산기 1각 600점 공격력", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-synergy'); } },
+ { title:"가호(별·달·해·유성) & 원혼 어빌리티 주사위 계산기", cat:"확률 계산기", badge:"grade-eternal", keywords:"가호 별의가호 달의가호 해의가호 유성의가호 원혼 어빌리티 옵션주사위 옵공증", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-ability'); } },
+ { title:"장비 소환 & 27슬롯 인벤토리 자동 합성 계산기", cat:"확률 계산기", badge:"grade-ancient", keywords:"장비 소환 뽑기 대낫 오브 장식 고대 1등급 합성", action:()=>{ switchMainMode('calcs'); openNewbieCalculator('equip'); } },
+ { title:"패시브 / 스킬 / 영웅 / 정령 소환 기댓값 계산기", cat:"확률 계산기", badge:"grade-mythic", keywords:"소환 확률 픽업 통상 다이아 정령석 10돌파 70개", action:()=>{ switchMainMode('calcs'); openNewbieCalculator('skill'); } },
+ { title:"심연장비 인챈트 기댓값 계산기 & 실전 미니게임 시뮬레이터", cat:"확률 계산기", badge:"grade-advanced", keywords:"심연장비 인챈트 강화 회귀 증폭 스크롤 조각 UR SSR SR 70점 인챈트던전", action:()=>{ switchMainMode('calcs'); openDeepCalculator('tab-enchant'); } },
+ { title:"모바일 앱(홈 화면 바로가기) 설치 방법 안내", cat:"세팅 도우미", badge:"grade-ancient", keywords:"앱 설치 홈화면 바로가기 아이폰 갤럭시 사파리 크롬 PWA", action:()=>{ openPwaInstallModal(true); } }
   ];
 
   let omniActiveIdx = -1, omniFilteredList = [];
@@ -162,7 +163,7 @@
     if (tab === 'ios') {
       const kakaoWarn = (dev.isIOS && dev.isKakao)
         ? `<div style="background:rgba(245,158,11,0.16); border:1.5px solid #fbbf24; border-radius:9px; padding:9px 11px; margin-bottom:10px; font-size:12px; color:#fef08a;">
-            ⚠️ <strong>현재 카카오톡 내부 브라우저입니다!</strong><br>
+            ${shkIco('warn','is-warn')}<strong>현재 카카오톡 내부 브라우저입니다!</strong><br>
             우측 하단 <strong>[⋯]</strong> 또는 공유 버튼을 눌러 <strong>[Safari로 열기]</strong>를 먼저 실행해 주세요.
           </div>`
         : '';
@@ -177,19 +178,19 @@
           </div>
           <div style="display:flex; align-items:flex-start; gap:10px;">
             <span style="background:#2563eb; color:#fff; font-weight:900; font-size:11.5px; padding:2px 8px; border-radius:6px; flex-shrink:0;">2단계</span>
-            <div>메뉴를 살짝 위로 올려 <strong style="color:#fde047;">[홈 화면에 추가 ➕]</strong>를 누르고 우측 상단 <strong>[추가]</strong>를 누르면 완료!</div>
+            <div>메뉴를 살짝 위로 올려 <strong style="color:#fde047;">[홈 화면에 추가 +]</strong>를 누르고 우측 상단 <strong>[추가]</strong>를 누르면 완료!</div>
           </div>
         </div>
       `;
     } else {
       const kakaoBtn = (dev.isAndroid && dev.isKakao)
         ? `<div style="background:rgba(245,158,11,0.15); border:1.5px solid #fbbf24; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:#fef08a;">
-            ⚠️ <strong>카카오톡 내부 브라우저에서는 홈 화면 추가가 제한됩니다.</strong> 아래 버튼을 누르면 크롬으로 즉시 열립니다!
-            <button type="button" onclick="openAndroidChromeFromKakao()" style="width:100%; margin-top:8px; background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border:1px solid #fef08a; color:#fff; font-weight:900; font-size:12.5px; padding:8px 10px; border-radius:8px; cursor:pointer;">🌐 크롬(Chrome)으로 바로 열기 ➔</button>
+            ${shkIco('warn','is-warn')}<strong>카카오톡 내부 브라우저에서는 홈 화면 추가가 제한됩니다.</strong> 아래 버튼을 누르면 크롬으로 즉시 열립니다!
+ <button type="button"onclick="openAndroidChromeFromKakao()"style="width:100%; margin-top:8px; background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border:1px solid #fef08a; color:#fff; font-weight:900; font-size:12.5px; padding:8px 10px; border-radius:8px; cursor:pointer;">크롬(Chrome)으로 바로 열기 ➔</button>
           </div>`
         : '';
       const oneClickBtn = deferredPwaPrompt
-        ? `<button type="button" onclick="triggerNativePwaInstall()" style="width:100%; margin-bottom:12px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:1.5px solid #a7f3d0; color:#ffffff; font-weight:900; font-size:13.5px; padding:11px 14px; border-radius:10px; cursor:pointer; box-shadow:0 4px 15px rgba(16,185,129,0.45);">📲 원클릭으로 홈 화면에 앱 설치하기</button>`
+ ? `<button type="button"onclick="triggerNativePwaInstall()"style="width:100%; margin-bottom:12px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:1.5px solid #a7f3d0; color:#ffffff; font-weight:900; font-size:13.5px; padding:11px 14px; border-radius:10px; cursor:pointer; box-shadow:0 4px 15px rgba(16,185,129,0.45);">원클릭으로 홈 화면에 앱 설치하기</button>`
         : '';
       body.innerHTML = `
         ${kakaoBtn}
@@ -221,13 +222,13 @@
 
     const badge = document.getElementById('pwa_detected_device_badge');
     if (dev.isIOS) {
-      if (badge) badge.innerText = '🍎 아이폰 / iPad 맞춤 안내';
+ if (badge) badge.innerText = '아이폰 / iPad 맞춤 안내';
       switchPwaGuideTab('ios');
     } else if (dev.isAndroid) {
-      if (badge) badge.innerText = '🤖 갤럭시 / Android 맞춤 안내';
+ if (badge) badge.innerText = '갤럭시 / Android 맞춤 안내';
       switchPwaGuideTab('android');
     } else {
-      if (badge) badge.innerText = '📱 모바일 홈 화면 웹앱 안내';
+ if (badge) badge.innerText = '모바일 홈 화면 웹앱 안내';
       switchPwaGuideTab('android');
     }
 
@@ -249,7 +250,7 @@
   }
 
   // ==================== 단일 클린 부팅 초기화 (중복 실행·덧씌우기 0%) ====================
-  // ==================== 📱 모바일 아이폰식 왼쪽➔오른쪽 스와이프 뒤로가기 제스처 ====================
+ // ==================== 모바일 아이폰식 왼쪽➔오른쪽 스와이프 뒤로가기 제스처 ====================
   function initMobileSwipeBackGesture() {
     const ind = document.getElementById('ios_swipe_back_indicator');
     let tracking = false, startX = 0, startY = 0, lastDx = 0;
@@ -338,7 +339,7 @@
   }
 
   // =========================================================================
-  // [SECTION 18] 스테이지 보스 체력/방어력 스케일링(1-1~1510-50) & 내 세팅 비교 진단 엔진
+  // [SECTION 18] 스테이지 보스 체력/방어력 스케일링(1-1~1810-50) & 내 세팅 비교 진단 엔진
   // =========================================================================
   function createDefaultStageDiagState() {
     return {
@@ -427,7 +428,7 @@
 
   let stageDiagState = createDefaultStageDiagState();
 
-  // ---- A. 1-1 ~ 1510-50 보스 체력(log10_abs) · 몬스터 방어력 · 방치 보상 수학 엔진 ----
+  // ---- A. 1-1 ~ 1810-50 보스 체력(log10_abs) · 몬스터 방어력 · 방치 보상 수학 엔진 ----
   const STAGE_HP_UNITS_LOW = [
     "", "만", "억", "조", "경", "해", "자", "양", "구", "간",
     "정", "재", "극", "항", "아", "나", "불", "무", "대",
@@ -511,7 +512,7 @@
   }
 
   function getStageBossLog10HP(c, s) {
-    const chap = Math.max(1, Math.min(1510, parseInt(c, 10) || 1));
+    const chap = Math.max(1, Math.min(1810, parseInt(c, 10) || 1));
     const sub = Math.max(1, Math.min(50, parseInt(s, 10) || 1));
     if (chap < 20) {
       const S = 50 * (chap - 1) + sub;
@@ -536,13 +537,22 @@
     if (chap <= 713) {
       return 409.977497 + (chap - 603) * Math.log10(4.55918) + getIntraChapterLog10(sub, 4.55918);
     }
-    const cEff = chap + (sub - 1) / 50;
-    const linFactor = Math.max(1.0, 3.142 * (cEff - 713.5));
-    return 409.977497 + Math.log10(linFactor) + (chap - 603) * Math.log10(4.55918) + getIntraChapterLog10(sub, 4.55918);
+    if (chap <= 1550) {
+      const cEff = chap + (sub - 1) / 50;
+      const linFactor = Math.max(1.0, 3.142 * (cEff - 713.5));
+      return 409.977497 + Math.log10(linFactor) + (chap - 603) * Math.log10(4.55918) + getIntraChapterLog10(sub, 4.55918);
+    }
+    // 1551~1750 / 1751~1810 실측 변곡점 2구간 반영 (1810-50 실측: 28 KP 7317 KO)
+    const base1550 = 409.977497 + Math.log10(3.142 * (1550 - 713.5)) + (1550 - 603) * Math.log10(4.55918);
+    if (chap <= 1750) {
+      return base1550 + (chap - 1550) * 0.6598035 + getIntraChapterLog10(sub, 4.568814);
+    }
+    const base1750 = base1550 + 200 * 0.6598035;
+    return base1750 + (chap - 1750) * 0.6573271 + getIntraChapterLog10(sub, 4.542837);
   }
 
   function getStageMonsterDef(c, s) {
-    const chap = Math.max(1, Math.min(1510, parseInt(c, 10) || 1));
+    const chap = Math.max(1, Math.min(1810, parseInt(c, 10) || 1));
     const sub = Math.max(1, Math.min(50, parseInt(s, 10) || 1));
     if (chap <= 10) return 144 + 6 * (50 * (chap - 1) + sub);
 
@@ -567,16 +577,17 @@
     return Math.round(base + calcOffset(sub, D));
   }
 
-  function getStageIdleRewards(c) {
-    const chap = Math.max(1, Math.min(1510, parseInt(c, 10) || 1));
+  function getStageIdleRewards(c, s = 1) {
+    const chap = Math.max(1, Math.min(1810, parseInt(c, 10) || 1));
+    const sub  = Math.max(1, Math.min(50, parseInt(s, 10) || 1));
+    const cs   = chap + sub / 50;
     return {
-      r1: Math.round(81 + 9 * chap),
-      r2: Math.round(400 + 5 * chap),
-      r3: Math.round(375 + 2.5 * chap),
-      r4: Math.round(400 + 1.25 * chap)
+      r1: Math.round(81 + 9 * cs),
+      r2: Math.round(400 + 5 * cs),
+      r3: Math.floor(375 + 2.5 * cs),
+      r4: Math.round(400 + 1.25 * cs)
     };
   }
-
   // 현재 막힌 스테이지 + Δlog10 ➔ 예상 도달 스테이지 역산 (10스테이지 경계 보스 컷 반영)
   function predictStageFromDeltaLog10(startC, startS, deltaLog10) {
     const curLog = getStageBossLog10HP(startC, startS);
@@ -584,13 +595,13 @@
       return { c: startC, s: startS, chGain: 0, capped: false, targetLog: curLog };
     }
     const targetLog = curLog + deltaLog10;
-    if (targetLog >= getStageBossLog10HP(1510, 50)) {
-      const chGain = (1510 + 49 / 50) - (startC + (startS - 1) / 50);
-      return { c: 1510, s: 50, chGain, capped: true, targetLog };
+    if (targetLog >= getStageBossLog10HP(1810, 50)) {
+      const chGain = (1810 + 49 / 50) - (startC + (startS - 1) / 50);
+      return { c: 1810, s: 50, chGain, capped: true, targetLog };
     }
 
     // 이진 탐색으로 챕터 보스(-50)를 돌파할 수 있는 마지막 챕터 탐색
-    let lo = startC, hi = 1510, passChap = startC - 1;
+    let lo = startC, hi = 1810, passChap = startC - 1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
       if (getStageBossLog10HP(mid, 50) <= targetLog) { passChap = mid; lo = mid + 1; }
@@ -598,7 +609,7 @@
     }
 
     let bestC = Math.max(startC, passChap + 1);
-    if (bestC > 1510) return { c: 1510, s: 50, chGain: 1510 - startC, capped: true, targetLog };
+    if (bestC > 1810) return { c: 1810, s: 50, chGain: 1810 - startC, capped: true, targetLog };
 
     let bestS = (bestC === startC) ? startS : 1;
     const scanStart = (bestC === startC) ? startS : 1;
@@ -858,6 +869,11 @@
     if (deckDeltaLog > 0.002)  changes.push({ key:'deck',   label:'스킬 · 영웅 덱',  deltaLog: deckDeltaLog,  goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-deck'); }, btnText:'스킬·영웅 도우미로 이동' });
     if (unionDeltaLog > 0.002) changes.push({ key:'union',  label:'유니온 배치',     deltaLog: unionDeltaLog, goto: () => { switchMainMode('helpers'); openDeepCalculator('tab-union'); }, btnText:'유니온 도우미로 이동' });
 
+    const extraRep = (typeof window.calcV17DiagExtraReport === 'function')
+      ? window.calcV17DiagExtraReport()
+      : { passive: { hasInput: false, isDiff: false }, spirit: { hasInput: false, isDiff: false }, btrait: { hasInput: false, isDiff: false }, extraChanges: [] };
+    if (Array.isArray(extraRep.extraChanges)) extraRep.extraChanges.forEach(c => changes.push(c));
+
     return {
       userRune, recRune, runeDeltaLog, useRuneMsCmp, targetRecRuneLog,
       userCore, recCore, coreDeltaLog,
@@ -868,6 +884,7 @@
       userMcard, recMcard, mcardDeltaLog,
       deckRep, deckDeltaLog,
       unionRep, unionDeltaLog,
+      extraRep,
       totalGainLog, changes
     };
   }
@@ -882,34 +899,29 @@
       badge.classList.add('is-alert');
       const pred = predictStageFromDeltaLog10(stageDiagState.curC, stageDiagState.curS, rep.totalGainLog);
       const gainTxt = rep.totalGainLog > 0.002 ? ` · +${pred.chGain.toFixed(1)}챕터` : '';
-      badge.innerText = `변경 ${rep.changes.length}건${gainTxt} ➔`;
+      badge.style.display = 'inline-flex';
+      badge.innerText = `${rep.changes.length}건`;
+      btn.title = `내 캐릭터 · 진단 (변경 추천 ${rep.changes.length}건${gainTxt})`;
     } else {
       btn.classList.remove('has-alert');
       badge.classList.remove('is-alert');
-      badge.innerText = '진단실 열기 ➔';
+      badge.style.display = 'none';
+      badge.innerText = '';
+      btn.title = '내 캐릭터 · 인벤토리 · 세팅 진단실 통합';
     }
   }
 
   // ---- C. 진단실 뷰 제어 & 대시보드 렌더링 ----
   function openStageDiagView() {
+    if (typeof openMyCharUnifiedWorkspace === 'function') {
+      openMyCharUnifiedWorkspace('diag');
+      return;
+    }
     const _ec = document.getElementById("mode_encyclopedia_container"); if (_ec) _ec.style.display = "none";
     document.getElementById('mode_deep_container').style.display = 'none';
     document.getElementById('mode_newbie_container').style.display = 'none';
     document.getElementById('mode_guides_container').style.display = 'none';
     document.getElementById('mode_stage_diag_container').style.display = 'block';
-
-    document.getElementById('floating_back_btn').style.display = 'flex';
-    document.getElementById('floating_guide_btn').style.display = 'flex';
-    document.getElementById('floating_back_text').innerText = '메인 메뉴로 돌아가기';
-    setFloatingGuideContext('stage-diag', '세팅 진단실');
-
-    const cIn = document.getElementById('diag_cur_chap'), sIn = document.getElementById('diag_cur_sub');
-    const tcIn = document.getElementById('diag_tar_chap'), tsIn = document.getElementById('diag_tar_sub');
-    if (cIn) cIn.value = stageDiagState.curC;
-    if (sIn) sIn.value = stageDiagState.curS;
-    if (tcIn) tcIn.value = stageDiagState.tarC;
-    if (tsIn) tsIn.value = stageDiagState.tarS;
-
     renderStageDiagAll();
   }
 
@@ -929,7 +941,7 @@
   }
 
   function syncStageEverywhere(chap, sub, source) {
-    const c = Math.max(1, Math.min(1510, parseInt(chap, 10) || 1));
+    const c = Math.max(1, Math.min(1810, parseInt(chap, 10) || 1));
     const s = Math.max(1, Math.min(50, parseInt(sub, 10) || 1));
     stageDiagState.curC = c;
     stageDiagState.curS = s;
@@ -992,35 +1004,60 @@
     return String(num);
   }
 
+  let _shkStageInputDebounce = null;
+
   function onMasterInvStageInput() {
-    const rawC = clampStageInputEl(document.getElementById('minv_cur_chap'), 1510);
+    const rawC = clampStageInputEl(document.getElementById('minv_cur_chap'), 1810);
     const rawS = clampStageInputEl(document.getElementById('minv_cur_sub'), 50);
     if (rawC === '' || rawS === '') return;
-    syncStageEverywhere(rawC, rawS, 'minv');
+    stageDiagState.curC = parseInt(rawC, 10);
+    stageDiagState.curS = parseInt(rawS, 10);
+    syncMasterInvStageVisual();
+    if (_shkStageInputDebounce) clearTimeout(_shkStageInputDebounce);
+    _shkStageInputDebounce = setTimeout(() => {
+      _shkStageInputDebounce = null;
+      syncStageEverywhere(stageDiagState.curC, stageDiagState.curS, 'minv');
+      if (document.getElementById('tab-passive-helper')?.style.display !== 'none' && typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
+    }, 220);
   }
 
   function stepMinvStage(deltaChap) {
-    const nextC = Math.max(1, Math.min(1510, stageDiagState.curC + deltaChap));
+    const nextC = Math.max(1, Math.min(1810, stageDiagState.curC + deltaChap));
     syncStageEverywhere(nextC, stageDiagState.curS, 'step');
+    if (document.getElementById('tab-passive-helper')?.style.display !== 'none' && typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
   }
 
   function onStageDiagInputChange() {
-    const rawC  = clampStageInputEl(document.getElementById('diag_cur_chap'), 1510);
+    const rawC  = clampStageInputEl(document.getElementById('diag_cur_chap'), 1810);
     const rawS  = clampStageInputEl(document.getElementById('diag_cur_sub'), 50);
-    const rawTC = clampStageInputEl(document.getElementById('diag_tar_chap'), 1510);
+    const rawTC = clampStageInputEl(document.getElementById('diag_tar_chap'), 1810);
     const rawTS = clampStageInputEl(document.getElementById('diag_tar_sub'), 50);
     if (rawTC !== '') stageDiagState.tarC = parseInt(rawTC, 10);
     if (rawTS !== '') stageDiagState.tarS = parseInt(rawTS, 10);
     if (rawC !== '' && rawS !== '') {
-      syncStageEverywhere(rawC, rawS, 'diag');
-    } else {
-      renderStageDiagDashboard();
-      triggerAutoSave();
+      stageDiagState.curC = parseInt(rawC, 10);
+      stageDiagState.curS = parseInt(rawS, 10);
+      const prevEl = document.getElementById('diag_cur_hp_preview');
+      if (prevEl) {
+        const logHp = getStageBossLog10HP(stageDiagState.curC, stageDiagState.curS);
+        const def = getStageMonsterDef(stageDiagState.curC, stageDiagState.curS);
+        prevEl.innerText = `체력 ${formatStageHpFromLog10(logHp)} · 방어 ${def.toLocaleString()}`;
+      }
     }
+    if (_shkStageInputDebounce) clearTimeout(_shkStageInputDebounce);
+    _shkStageInputDebounce = setTimeout(() => {
+      _shkStageInputDebounce = null;
+      if (rawC !== '' && rawS !== '') {
+        syncStageEverywhere(stageDiagState.curC, stageDiagState.curS, 'diag');
+      } else {
+        renderStageDiagDashboard();
+        triggerAutoSave();
+      }
+    }, 200);
   }
 
   function setDiagTargetOffset(addChap) {
-    const nextC = Math.min(1510, stageDiagState.curC + addChap);
+    const nextC = Math.min(1810, stageDiagState.curC + addChap);
     stageDiagState.tarC = nextC;
     stageDiagState.tarS = 1;
     const tc = document.getElementById('diag_tar_chap'), ts = document.getElementById('diag_tar_sub');
@@ -1132,9 +1169,11 @@
     return mergeDefaultStageDiagState(st);
   }
 
+  const DIAG_ALL_TAB_KEYS = ['rune', 'core', 'trait', 'mcard', 'deck', 'union', 'passive', 'spirit', 'btrait'];
+
   function switchStageDiagTab(tab) {
     stageDiagState.activeTab = tab;
-    ['rune', 'core', 'trait', 'mcard', 'deck', 'union'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === tab));
+    DIAG_ALL_TAB_KEYS.forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === tab));
     renderStageDiagBody();
     triggerAutoSave();
   }
@@ -1146,7 +1185,7 @@
   }
 
   function renderStageDiagAll() {
-    ['rune', 'core', 'trait', 'mcard', 'deck', 'union'].forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === stageDiagState.activeTab));
+    DIAG_ALL_TAB_KEYS.forEach(k => document.getElementById('diag_sw_' + k)?.classList.toggle('active', k === stageDiagState.activeTab));
     renderStageDiagDashboard();
     renderStageDiagBody();
     updateStageDiagEntryBadge();
@@ -1158,8 +1197,8 @@
     const tarLog = getStageBossLog10HP(tarC, tarS);
     const curDef = getStageMonsterDef(curC, curS);
     const tarDef = getStageMonsterDef(tarC, tarS);
-    const curRew = getStageIdleRewards(curC);
-    const tarRew = getStageIdleRewards(tarC);
+    const curRew = getStageIdleRewards(curC, curS);
+    const tarRew = getStageIdleRewards(tarC, tarS);
     const diffLog = tarLog - curLog;
 
     const prevEl = document.getElementById('diag_cur_hp_preview');
@@ -1242,9 +1281,12 @@
     const anyTraitIn = rep.userT2.hasInput || rep.t1FilledCnt > 0 || rep.t3FilledCnt > 0 || rep.t4FilledCnt > 0;
     const anyTraitDiff = rep.t2DeltaLog > 0.002 || rep.t1Diff || rep.t3DiffCnt > 0 || rep.t4Diff;
     setTabBadge('diag_tab_badge_trait', anyTraitIn, anyTraitDiff);
-    setTabBadge('diag_tab_badge_mcard', rep.userMcard.hasInput, rep.mcardDeltaLog > 0.002);
-    setTabBadge('diag_tab_badge_deck',  rep.deckRep.hasInput,  rep.deckDeltaLog  > 0.002);
-    setTabBadge('diag_tab_badge_union', rep.unionRep.hasInput, rep.unionDeltaLog > 0.002);
+    setTabBadge('diag_tab_badge_mcard',   rep.userMcard.hasInput, rep.mcardDeltaLog > 0.002);
+    setTabBadge('diag_tab_badge_deck',    rep.deckRep.hasInput,   rep.deckDeltaLog  > 0.002);
+    setTabBadge('diag_tab_badge_union',   rep.unionRep.hasInput,  rep.unionDeltaLog > 0.002);
+    setTabBadge('diag_tab_badge_passive', rep.extraRep?.passive?.hasInput, rep.extraRep?.passive?.isDiff);
+    setTabBadge('diag_tab_badge_spirit',  rep.extraRep?.spirit?.hasInput,  rep.extraRep?.spirit?.isDiff);
+    setTabBadge('diag_tab_badge_btrait',  rep.extraRep?.btrait?.hasInput,  rep.extraRep?.btrait?.isDiff);
 
     // 종합 변경사항 감지 & 도우미 유도 배너
     const alertWrap = document.getElementById('diag_master_alert_wrap');
@@ -1317,10 +1359,11 @@
       syncRecUnionToDiagIfInputted();
       pinHelperBenchmark('union', true);
     }
+    if (typeof window.applyV17DiagExtraRecs === 'function') window.applyV17DiagExtraRecs();
     renderStageDiagAll();
     updateStageDiagEntryBadge();
     triggerAutoSave();
-    showGlobalCopyToast('✅ 진단실 전체 세팅 동기화 완료!', '현재 시뮬레이터 추천 세팅으로 내 진단 기록이 업데이트되어 알림이 종료되었습니다.');
+ showGlobalCopyToast('진단실 전체 세팅 동기화 완료!', '현재 시뮬레이터 추천 세팅으로 내 진단 기록이 업데이트되어 알림이 종료되었습니다.');
   }
 
   function executeDiagGoto(idx) {
@@ -1424,6 +1467,13 @@
     if (!body) return;
     const rep = computeFullDiagnosisReport();
 
+    // 신규 3탭 (7. 패시브 5칸 · 8. 정령 4칸 · 9. 기본 특성 CP)
+    if (['passive', 'spirit', 'btrait'].includes(stageDiagState.activeTab)) {
+      if (typeof window.renderV17DiagExtraTab === 'function') {
+        window.renderV17DiagExtraTab(stageDiagState.activeTab, body, rep);
+      }
+      return;
+    }
     // 1. 내 현재 룬 (10칸)
     if (stageDiagState.activeTab === 'mcard') { renderStageDiagMcardTab(body, rep); return; }
     if (stageDiagState.activeTab === 'deck')  { renderStageDiagDeckTab(body, rep);  return; }
@@ -2404,7 +2454,7 @@
           ${u.img ? `<img src="${u.img}" alt="" style="width:28px; height:28px; border-radius:6px; object-fit:cover; flex-shrink:0;" onerror="this.style.display='none';">` : ''}
           <div style="min-width:0;">
             <div class="item-box-name" style="margin-top:0;">${u.clean}</div>
-            <div class="item-box-sub">${getGradeKrName(u.grade)} ${u.attr || ''}</div>
+            <div class="item-box-sub">${getGradeKrName(u.grade)} ${shkAttrIcon(u.attr)}</div>
           </div>
         </div>
       </div>`;
@@ -2654,7 +2704,7 @@
           <div class="union-divider"></div>
           ${mkUnionCell(row.specialSlot, rIdx, 4, true, row.unlocked)}
         </div>
-        ${!row.unlocked ? `<div class="union-row-lock-overlay"><div style="font-size:18px;">🔒</div><div>스테이지 ${unlockStages[rIdx]} 해금</div></div>` : ''}
+        ${!row.unlocked ? `<div class="union-row-lock-overlay"><div style="font-size:18px;">${shkIco('lock','is-muted is-solo')}</div><div>스테이지 ${unlockStages[rIdx]} 해금</div></div>` : ''}
       </div>`).join('');
 
     const rightPanelHtml = `
@@ -2929,8 +2979,36 @@
     document.getElementById('ency_detail_credit').innerText = art.credit;
     document.getElementById('ency_detail_subtitle').innerText = art.subtitle;
     document.getElementById('ency_detail_card').style.borderLeftColor = art.accent || '#34d399';
-    document.getElementById('ency_detail_body').innerHTML = art.html;
+    const bodyEl = document.getElementById('ency_detail_body');
+    bodyEl.innerHTML = art.html;
     if (articleKey === 'ency_treasure_usage') updateTreasure3EffSim();
+
+    // 상단 자동 목차(TOC) 생성
+    const tocEl = document.getElementById('ency_auto_toc');
+    if (tocEl) {
+      const headings = Array.from(bodyEl.querySelectorAll('.ency-block h3'));
+      if (headings.length >= 2) {
+        headings.forEach((h, idx) => { h.id = `ency_sec_${idx}`; });
+        tocEl.innerHTML = `
+          <div class="ency-toc-title"><span>목차 바로가기</span><span style="font-size:11px; color:var(--ink-3);">${headings.length}개 섹션</span></div>
+          <div class="ency-toc-list">
+            ${headings.map((h, idx) => `<button type="button" class="ency-toc-link" onclick="scrollToEncyHeading('ency_sec_${idx}', this)">${h.textContent.trim()}</button>`).join('')}
+          </div>`;
+        tocEl.style.display = 'block';
+      } else {
+        tocEl.style.display = 'none';
+        tocEl.innerHTML = '';
+      }
+    }
+  }
+
+  function scrollToEncyHeading(id, btn) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    document.querySelectorAll('#ency_auto_toc .ency-toc-link').forEach(b => b.classList.remove('is-active'));
+    if (btn) btn.classList.add('is-active');
+    const y = target.getBoundingClientRect().top + window.scrollY - 78;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
   function updateTreasure3EffSim() {
@@ -3035,23 +3113,23 @@
             <li>초반에는 1순위 고대 패시브(<strong>강타의 대가</strong>) 제작 비용이 가장 저렴하고 강타 효율이 압도적인 <strong>사신</strong>으로 시작합니다.</li>
             <li><strong>1차 전직 Lv.70 달성 (3차 전직 오픈)</strong> 이후부터 아크메이지 / 다크로드 직변을 고려하세요. 직변 전 아래 2가지 조건이 필요합니다.
               <br>• ① <strong>내 주속성에 맞는 3차 메인 딜링기 10돌파</strong>
-              <br>&nbsp;&nbsp;▸ <strong>아크메이지 3차 메인딜:</strong> 🔥불 <strong>플레어 필라</strong> · ⚡번개 <strong>볼트 스파이럴</strong> · 🌑어둠 <strong>블랙 베일</strong>
-              <br>&nbsp;&nbsp;▸ <strong>다크로드 3차 메인딜:</strong> 🔥불 <strong>칼리아</strong> · ⚡번개 <strong>카이렌</strong> · 🌑어둠 <strong>모르반</strong>
+ <br>&nbsp;&nbsp;▸ <strong>아크메이지 3차 메인딜:</strong>${shkIco('flame','is-fire is-tight')}불 <strong>플레어 필라</strong>· ${shkIco('bolt','is-light is-tight')}번개 <strong>볼트 스파이럴</strong>· ${shkIco('moon','is-dark is-tight')}어둠 <strong>블랙 베일</strong>
+ <br>&nbsp;&nbsp;▸ <strong>다크로드 3차 메인딜:</strong>${shkIco('flame','is-fire is-tight')}불 <strong>칼리아</strong>· ${shkIco('bolt','is-light is-tight')}번개 <strong>카이렌</strong>· ${shkIco('moon','is-dark is-tight')}어둠 <strong>모르반</strong>
               <br>• ② <strong>1차 전직 특성 조건 충족</strong> (보유 스킬 돌파 총합 &amp; 장착 스킬 레벨 총합 / 다크로드는 영웅 기준)
             </li>
           </ul>
           <div style="font-size:12px; font-weight:800; color:#7dd3fc; margin:10px 0 4px 0;">[사신 초반 핵심 &amp; 3차 아크메이지 속성별 메인딜]</div>
           <div class="ency-chip-row">
             ${chip('강타의 대가', 'images/strike_master.jpg', '사신 1순위 고패 (16.1만)', '#f43f5e')}
-            ${chip('플레어 필라', 'images/flare_p.png', '🔥 불 아크메이지 3차 메인딜', '#f97316')}
-            ${chip('볼트 스파이럴', 'images/volt_sp.png', '⚡ 번개 아크메이지 3차 메인딜', '#38bdf8')}
-            ${chip('블랙 베일', 'images/black_v.png', '🌑 어둠 아크메이지 3차 메인딜', '#c084fc')}
+            ${chip('플레어 필라', 'images/flare_p.png', '화염 · 아크메이지 3차 메인딜', '#f97316')}
+            ${chip('볼트 스파이럴', 'images/volt_sp.png', '번개 · 아크메이지 3차 메인딜', '#38bdf8')}
+            ${chip('블랙 베일', 'images/black_v.png', '어둠 · 아크메이지 3차 메인딜', '#c084fc')}
           </div>
           <div style="font-size:12px; font-weight:800; color:#e9d5ff; margin:10px 0 4px 0;">[3차 다크로드(오버로드) 속성별 메인딜]</div>
           <div class="ency-chip-row">
-            ${chip('칼리아', 'images/kalia.png', '🔥 불 다크로드 3차 메인딜', '#f97316')}
-            ${chip('카이렌', 'images/kairen.png', '⚡ 번개 다크로드 3차 메인딜', '#38bdf8')}
-            ${chip('모르반', 'images/morban.png', '🌑 어둠 다크로드 3차 메인딜', '#c084fc')}
+            ${chip('칼리아', 'images/kalia.png', '화염 · 다크로드 3차 메인딜', '#f97316')}
+            ${chip('카이렌', 'images/kairen.png', '번개 · 다크로드 3차 메인딜', '#38bdf8')}
+            ${chip('모르반', 'images/morban.png', '어둠 · 다크로드 3차 메인딜', '#c084fc')}
           </div>
           <div class="ency-fig-stack">
             ${fig('images/newbie_guide1.png', '초반~중반 정석 직업: 사신 계열 (그림리퍼 / 강타 위주 육성)')}
@@ -3477,14 +3555,14 @@
         </div>
 
         <div class="ency-block" style="border-left-color:#f43f5e;">
-          <h3>3. 보물던전 3차 사용처 (3차 Lv.45 ➔ 소울 적정선[36단+!] &amp; 열쇠 존버 ➔ 5고패 각성 ➔ 3차 Lv.55)</h3>
+          <h3>3. 보물던전 3차 사용처 (3차 Lv.40 ➔ 소울 적정선[36단+!] &amp; 열쇠 존버 ➔ 5고패 각성 ➔ 3차 Lv.55)</h3>
           <div class="ency-callout warn" style="margin-top:4px;">
             <strong>[보물던전 3 핵심 효율 컷!]</strong> <strong>소울 소탕권</strong>은 <code>1~35단계</code>에서 소탕당 <strong>2개</strong>, <strong style="color:#fde047;">36~89단계에서 3개</strong>씩 줍니다! 반드시 <strong>36단계 이상 달성 후</strong> 소울 소탕권에 투자하세요!<br>
             ※ ${resIcon('res_dragon_glyph.png')}<strong>드래곤 문양 조각</strong>은 보물던전 2에서 수급 가능하므로 <strong>보물던전 3에서는 선택하지 마세요!</strong>
           </div>
           <ul class="ency-list">
             <li><strong>보물던전 3 핵심 구성품:</strong> 절망의 정수 · 소울 소탕권 · ${resIcon('ancient_stone.png')}고대의 돌 · 드래곤의 영혼 · 몬스터 정수 <small style="color:#94a3b8;">(드래곤 문양 조각 제외)</small></li>
-            <li><strong style="color:#fda4af;">[1단계 · 3차 Lv.40까지]</strong> 우선 <strong>절망의 정수</strong>를 선택해 3차 전직 Lv.45까지 빠르게 올립니다.</li>
+            <li><strong style="color:#fda4af;">[1단계 · 3차 Lv.40까지]</strong> 우선 <strong>절망의 정수</strong>를 선택해 3차 전직 Lv.40까지 빠르게 올립니다.</li>
             <li><strong style="color:#7dd3fc;">[2단계 · 유효 소울 확보 후 열쇠 존버]</strong> 3차 Lv.40 이후 36단계 이상에서 <strong>소울 소탕권(3개/회)</strong>에 투자합니다. 단, 6슬롯 완전 종결은 확률(운) 비중이 너무 커서 전부 올인하지 말고 <strong>유효 신화 · 유효 고대 코어가 어느 정도 모였다면 보던3 열쇠를 존버</strong>하는 것이 정석입니다.</li>
             <li><strong style="color:#c084fc;">[3단계 · 스킬·영웅 각성작 완료 + 5고패 제작 후]</strong> 5고대 패시브까지 갖춰졌다면 존버해 둔 열쇠를 ${resIcon('ancient_stone.png')}<strong>고대의 돌</strong>에 투자해 <strong>5고패 올 1각 ➔ 올 2각</strong>을 최우선으로 올린 뒤, 아래 심화 비교표에 따라 <strong>고패 올 3각 / 3차 Lv.55</strong>를 진행합니다.</li>
             <li><strong style="color:#fde047;">[필요 시 선택]</strong> <strong>드래곤의 영혼</strong>(승급 컷·마법석 [용기사] 조건 직전 부족분 보충)과 <strong>몬스터 정수</strong>(카드 필요 시)는 본인 상황에 맞춰 필요할 때만 유동적으로 선택하세요.</li>
@@ -3564,7 +3642,7 @@
                 <tr><td><strong>오멘</strong></td><td>3차 전직 공용</td><td>+90,000%</td><td>+435,000%</td><td style="color:#fde047; font-weight:900;">531,500%</td></tr>
                 <tr><td><strong>카르미나 / 루시엘 / 아자엘</strong></td><td>3차 전용 (사신 / 앜메 / 닼로)</td><td>+150,000%</td><td>+1,200,000%</td><td style="color:#38bdf8; font-weight:800;">1,351,000% <small>(쿨감10%·공속/영공속50%)</small></td></tr>
                 <tr><td><strong style="color:#fde047;">아우렐</strong></td><td>3차 공용 (버프 100% 즉발!)</td><td>3차버프 100%</td><td>+3,290,000%</td><td style="color:#fde047; font-weight:900;">3,295,950% (안정 종결)</td></tr>
-                <tr><td><strong style="color:#f43f5e;">👑 연나래 (최종 종결)</strong></td><td>4차 공용 (공속+30% · 이속+80%)</td><td>4차25: +250만%</td><td>4차40: +300,000,000%</td><td style="color:#fde047; font-weight:900;">302,521,400% (4차전용 ×12.6배!)</td></tr>
+                <tr><td><strong style="color:#f43f5e;">${shkIco('crown','is-gold')}연나래 (최종 종결)</strong></td><td>4차 공용 (공속+30% · 이속+80%)</td><td>4차25: +250만%</td><td>4차40: +300,000,000%</td><td style="color:#fde047; font-weight:900;">302,521,400% (4차전용 ×12.6배!)</td></tr>
               </tbody>
             </table>
           </div>

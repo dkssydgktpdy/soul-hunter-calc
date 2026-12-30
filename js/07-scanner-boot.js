@@ -73,14 +73,26 @@
   }
 
   function openScreenshotScanner(mode = 'skill') {
+    const ov = document.getElementById('ss_scanner_modal_overlay');
+    if (ov && ov.classList.contains('v17-inline-scanner-mode') && !ov.offsetParent) {
+      if (typeof window.restoreInlineScannerToBody === 'function') window.restoreInlineScannerToBody();
+    }
     SS_SCANNER.mode = ['skill', 'hero', 'rune', 'core', 'gem', 'magicstone'].includes(mode) ? mode : 'skill';
     resetScannerToStep1(false);
     renderScannerModeHeader();
-    document.getElementById('ss_scanner_modal_overlay').style.display = 'flex';
+    if (ov) {
+      ov.style.display = ov.classList.contains('v17-inline-scanner-mode') ? 'block' : 'flex';
+    }
   }
 
   function closeScreenshotScanner() {
-    document.getElementById('ss_scanner_modal_overlay').style.display = 'none';
+    const ov = document.getElementById('ss_scanner_modal_overlay');
+    if (!ov) return;
+    if (ov.classList.contains('v17-inline-scanner-mode')) {
+      resetScannerToStep1(false);
+      return;
+    }
+    ov.style.display = 'none';
   }
 
   function switchScannerMode(mode) {
@@ -224,9 +236,9 @@ function getActiveExampleKey(mode) {
     const isUnit = (m === 'skill' || m === 'hero');
     const tpKr = m === 'hero' ? '영웅' : '스킬';
 
-    // 스캐너 모달이 이미 열려 있다면 잠시 숨기고, 닫을 때 스캐너로 자동 복귀!
+    // 스캐너 모달이 팝업으로 열려 있다면 잠시 숨기고, 닫을 때 스캐너로 자동 복귀 (인라인 탭 모드에서는 유지)
     const scannerModal = document.getElementById('ss_scanner_modal_overlay');
-    if (scannerModal && scannerModal.style.display === 'flex') {
+    if (scannerModal && !scannerModal.classList.contains('v17-inline-scanner-mode') && scannerModal.style.display === 'flex') {
       _ssReturnToScannerAfterHelp = true;
       scannerModal.style.display = 'none';
     } else {
@@ -238,14 +250,14 @@ function getActiveExampleKey(mode) {
     if (helpBox) helpBox.classList.add('is-howto-glow');
 
     const titleMap = {
-      skill: '[스킬 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
-      hero:  '[영웅 편성] 스크린샷 스캐너 상세 사용법 (BETA)',
-      rune:  '[룬 사전] 스크린샷 스캐너 상세 사용법 (BETA)',
-      core:  '[코어 도감] 스크린샷 스캐너 상세 사용법 (BETA)',
-      gem: '[보유 보석] 스크린샷 스캐너 상세 사용법 (BETA)',
-      magicstone: '[마법석 도감] 스크린샷 스캐너 상세 사용법 (BETA)'
+      skill: '[스킬 편성] 스크린샷 스캐너 상세 사용법 (v.1.0.0)',
+      hero:  '[영웅 편성] 스크린샷 스캐너 상세 사용법 (v.1.0.0)',
+      rune:  '[룬 사전] 스크린샷 스캐너 상세 사용법 (v.1.0.0)',
+      core:  '[코어 도감] 스크린샷 스캐너 상세 사용법 (v.1.0.0)',
+      gem: '[보유 보석] 스크린샷 스캐너 상세 사용법 (v.1.0.0)',
+      magicstone: '[마법석 도감] 스크린샷 스캐너 상세 사용법 (v.1.0.0)'
     };
-    document.getElementById('help_modal_title').innerText = titleMap[m] || '스크린샷 자동 스캐너 상세 사용법 (BETA)';
+    document.getElementById('help_modal_title').innerText = titleMap[m] || '스크린샷 자동 스캐너 상세 사용법 (v.1.0.0)';
 
     const exampleHtml = buildSsExampleCardHtml(m, true);
     let guideHtml = '';
@@ -531,18 +543,26 @@ function getActiveExampleKey(mode) {
   }
 
   function openScannerReviewDirect() {
+    const ov = document.getElementById('ss_scanner_modal_overlay');
+    if (ov && ov.classList.contains('v17-inline-scanner-mode') && !ov.offsetParent) {
+      if (typeof window.restoreInlineScannerToBody === 'function') window.restoreInlineScannerToBody();
+    }
     renderScannerModeHeader();
     document.getElementById('ss_step1_upload').style.display = 'none';
     document.getElementById('ss_step2_progress').style.display = 'none';
     document.getElementById('ss_step3_review').style.display = 'block';
-    document.getElementById('ss_scanner_modal_overlay').style.display = 'flex';
+    if (ov) {
+      ov.style.display = ov.classList.contains('v17-inline-scanner-mode') ? 'block' : 'flex';
+    }
     renderScannerReviewStep();
   }
 
-  // Ctrl+V 클립보드 이미지 붙여넣기 지원 (모달 열려 있을 때)
+  // Ctrl+V 클립보드 이미지 붙여넣기 지원 (팝업 열림 또는 인라인 스캐너 탭 활성 시)
   document.addEventListener('paste', (e) => {
     const modal = document.getElementById('ss_scanner_modal_overlay');
-    if (!modal || modal.style.display !== 'flex') return;
+    const isPopupOpen = Boolean(modal && !modal.classList.contains('v17-inline-scanner-mode') && modal.style.display === 'flex');
+    const isInlineOpen = Boolean(modal && modal.classList.contains('v17-inline-scanner-mode') && modal.offsetParent !== null);
+    if (!isPopupOpen && !isInlineOpen) return;
     const items = e.clipboardData?.items;
     if (!items) return;
     const imgs = [];
@@ -1276,7 +1296,7 @@ function getActiveExampleKey(mode) {
           const r = RUNE_SCAN_SEQ[seqIdx];
           const prev = foundMap.get(r.id);
           foundMap.set(r.id, { rune: r, owned: prev ? (prev.owned || o.owned) : o.owned, conf: 0.95 });
-          dbgBoxes.push({ ...o.cell, color: o.owned ? '#34d399' : '#ef4444', label: `${r.name.slice(0, 3)}${o.owned ? 'O' : '🔒'}` });
+          dbgBoxes.push({ ...o.cell, color: o.owned ? '#34d399' : '#ef4444', label: `${r.name.slice(0, 3)}${o.owned ? 'O' : 'X'}` });
         });
       }
       debugCanvases.push(ssMakeDebugCanvas(imgObj, dbgBoxes));
@@ -2057,7 +2077,7 @@ function getActiveExampleKey(mode) {
     return hasAmpLine ? 'ancient' : 'skip_low';
   }
 
-  // 카드 좌하단 내부에서 [초록 사슬 🔗]과 [노랑 P 🅿️] 원형 배지 중심을 정밀 탐색 (못 찾으면 고정 비율 폴백)
+ // 카드 좌하단 내부에서 [초록 사슬 ]과 [노랑 P ] 원형 배지 중심을 정밀 탐색 (못 찾으면 고정 비율 폴백)
   function ssFindGemAnchorInCard(imgObj, cell) {
     const { data, w } = imgObj;
     const x1 = Math.max(0, Math.round(cell.x + cell.w * 0.01));
@@ -3011,7 +3031,7 @@ function getActiveExampleKey(mode) {
     const observed = new WeakSet();
     const syncLock = () => {
       const anyOpen = Array.from(document.querySelectorAll('.help-modal-overlay'))
-        .some(el => el.style.display === 'flex' || el.style.display === 'block');
+        .some(el => !el.classList.contains('v17-inline-scanner-mode') && (el.style.display === 'flex' || el.style.display === 'block'));
       document.documentElement.classList.toggle('shk-modal-open', anyOpen);
     };
     const styleObs = new MutationObserver(syncLock);
@@ -3019,7 +3039,7 @@ function getActiveExampleKey(mode) {
       document.querySelectorAll('.help-modal-overlay').forEach(el => {
         if (observed.has(el)) return;
         observed.add(el);
-        styleObs.observe(el, { attributes: true, attributeFilter: ['style'] });
+        styleObs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
       });
       syncLock();
     };

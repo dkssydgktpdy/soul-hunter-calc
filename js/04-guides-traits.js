@@ -125,8 +125,8 @@
     const cls = styleType === 'fix' ? 'core-fix' : (styleType === 'future' ? 'future-4th' : 'flex-pick');
     const tagBg = styleType === 'fix' ? '#e11d48' : (styleType === 'future' ? '#ca8a04' : '#0284c7');
     const imgHtml = fileKey
-      ? `<img src="images/${fileKey}.png" alt="${cleanName}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fileKey}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fileKey}.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${fileKey}.JPG';}else{this.onerror=null;this.parentElement.innerHTML='⭐';}">`
-      : `<span>${isSkill ? '⚡' : '🦸'}</span>`;
+ ? `<img src="images/${fileKey}.png"alt="${cleanName}"onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${fileKey}.jpg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='images/${fileKey}.PNG';}else if(this.dataset.f==2){this.dataset.f=3;this.src='images/${fileKey}.JPG';}else{this.onerror=null;this.parentElement.innerHTML='';}">`
+      : `<span>${isSkill ? shkIco('bolt','is-light is-solo') : shkIco('users','is-dark is-solo')}</span>`;
     const awkOverlay = awkNum > 0 ? `<div class="icon-stars-top is-awk">${getAwkStarHtml(awkNum)}</div>` : '';
 
     let comboPartnerHtml = '', subSuffix = '';
@@ -134,17 +134,17 @@
       const isEndRuby = (currentGuideType === 'job_build' && guideBuildStep >= 4);
       if (isEndRuby) {
         subSuffix = ' <small style="color:#fde047;">(+별·달·해)</small>';
-        comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #facc15 0%, #38bdf8 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#fda4af; font-weight:800;">불멸 3셋</span><span style="font-size:10.5px; color:#fef08a; font-weight:900;">별·달·해</span></div></div>`;
+        comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #facc15 0%, #38bdf8 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#fda4af; font-weight:800;">불멸 3셋</span><span style="font-size:10.5px; color:#fef08a; font-weight:900;">별·달·해</span></div></div>`;
       } else {
         subSuffix = ' <small style="color:#67e8f9;">(+격화)</small>';
-        comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#67e8f9; font-weight:800;">고·영·불</span><span style="font-size:11px; color:#ffffff; font-weight:900;">격화룬</span></div></div>`;
+        comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#67e8f9; font-weight:800;">고·영·불</span><span style="font-size:11px; color:#ffffff; font-weight:900;">격화룬</span></div></div>`;
       }
     } else if (!isSkill && cleanName === '솔라리스') {
       subSuffix = ' <small style="color:#fde047;">(+오버3각)</small>';
-      comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div class="build-slot-thumb icon-clean-wrap" style="border-color:#f59e0b; position:relative;"><div class="icon-stars-top is-awk">★★★</div><img src="images/overdrive.png" alt="오버드라이브" onerror="this.onerror=null; this.src='images/overdrive.PNG'; this.onerror=function(){this.parentElement.innerHTML='⚡';};"></div>`;
+ comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div class="build-slot-thumb icon-clean-wrap"style="border-color:#f59e0b; position:relative;"><div class="icon-stars-top is-awk">★★★</div><img src="images/overdrive.png"alt="오버드라이브"onerror="this.onerror=null; this.src='images/overdrive.PNG'; this.onerror=function(){this.parentElement.innerHTML='';};"></div>`;
     } else if (!isSkill && cleanName === '엘리시아') {
       subSuffix = ' <small style="color:#34d399;">(+과성장)</small>';
-      comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">➕</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#34d399; font-weight:800;">고대·영원</span><span style="font-size:11px; color:#ffffff; font-weight:900;">과성장</span></div></div>`;
+      comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#34d399; font-weight:800;">고대·영원</span><span style="font-size:11px; color:#ffffff; font-weight:900;">과성장</span></div></div>`;
     }
 
     const typeStr = isSkill ? 'skill' : 'hero';
@@ -201,7 +201,7 @@
   function changeAwkGuideJob(jVal) { awkGuideJob = jVal; renderBuildGuideContent(); }
   function changeAwkGuideElem(eVal) { awkGuideElem = eVal; renderBuildGuideContent(); }
 
-  // ✨ 스킬 & 영웅 통합 3각성 가이드 전용 고퀄리티 SVG 생성 함수 (⭐ 이모티콘 대체)
+ // 스킬 & 영웅 통합 3각성 가이드 전용 고퀄리티 SVG 생성 함수 ( 이모티콘 대체)
   function getAwkSkillHeroSvg() {
     return `
       <svg width="36" height="36" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 7px rgba(129,140,248,0.85));">
@@ -287,7 +287,7 @@
     document.getElementById("btn_mode_guides")?.classList.remove("active");
     document.getElementById("btn_mode_calcs")?.classList.remove("active");
 
-    document.getElementById("guide_view_title").innerText = "🔮 각성 우선순위 & 패시브 세팅 가이드";
+ document.getElementById("guide_view_title").innerText = "각성 우선순위 & 패시브 세팅 가이드";
     document.getElementById("guide_view_badge").innerText = "1~3고패 슬롯 교체표";
     document.getElementById("guide_view_subtitle").innerText = "고대 패시브 제작 단계별(0고패 ➔ 1고패 ➔ 2고패 ➔ 3고패) 패시브 5슬롯 장착 가이드입니다.";
 
@@ -317,7 +317,7 @@
     document.getElementById("btn_mode_guides")?.classList.remove("active");
     document.getElementById("btn_mode_calcs")?.classList.remove("active");
 
-    document.getElementById("guide_view_title").innerText = "🔮 각성 우선순위 & 패시브 세팅 가이드";
+ document.getElementById("guide_view_title").innerText = "각성 우선순위 & 패시브 세팅 가이드";
     document.getElementById("guide_view_badge").innerText = "1~3순위 고패 제작식";
     document.getElementById("guide_view_subtitle").innerText = "직업별 1~3순위 고대 패시브 제작 조합식과 필요 각성석 가이드입니다.";
 
@@ -345,10 +345,10 @@
     document.getElementById("floating_back_text").innerText = "가이드 목록으로 돌아가기";
 
     const meta = {
-      early:           { t:"🐣 5,000렙 이후 극초반 스킬 & 영웅 세팅", b:"Lv.5,000+ 입문", s:"캐릭터 5,000레벨 달성 후 해금되는 스킬 5번째 칸과 영웅 4번째 칸의 정석 세팅 빌드입니다." },
-      awakening_order: { t:"🔮 각성 우선순위 & 패시브 세팅 가이드", b:"0순위 고패 & 패시브 편성", s:"원하시는 가이드를 아래 배너에서 선택하세요. (초반 각성석 0순위는 무조건 1~3순위 고대 패시브 제작입니다!)" },
-      transition:      { t:"🔄 사신 ➔ 아크메이지 전환 완벽 가이드", b:"직업 전환 타이밍", s:"초반 사신으로 시작해 3차 전직 이후 아크메이지(제네시스)로 공백 없이 넘어가는 핵심 로드맵입니다." },
-      transition_beta: { t:"⚖️ 내가 사신에서 아크메이지로 갈아탈 수 있을까?", b:"v.1.0.0 · 전환 판정기", s:"내 주속성과 체크리스트, 유니온·소울커넥트 스펙을 비교해 아크메이지 전환 가능 여부를 즉시 판정합니다." }
+ early: { t:"5,000렙 이후 극초반 스킬 & 영웅 세팅", b:"Lv.5,000+ 입문", s:"캐릭터 5,000레벨 달성 후 해금되는 스킬 5번째 칸과 영웅 4번째 칸의 정석 세팅 빌드입니다."},
+ awakening_order: { t:"각성 우선순위 & 패시브 세팅 가이드", b:"0순위 고패 & 패시브 편성", s:"원하시는 가이드를 아래 배너에서 선택하세요. (초반 각성석 0순위는 무조건 1~3순위 고대 패시브 제작입니다!)"},
+ transition: { t:"사신 ➔ 아크메이지 전환 완벽 가이드", b:"직업 전환 타이밍", s:"초반 사신으로 시작해 3차 전직 이후 아크메이지(제네시스)로 공백 없이 넘어가는 핵심 로드맵입니다."},
+ transition_beta: { t:"내가 사신에서 아크메이지로 갈아탈 수 있을까?", b:"v.1.0.0 · 전환 판정기", s:"내 주속성과 체크리스트, 유니온·소울커넥트 스펙을 비교해 아크메이지 전환 가능 여부를 즉시 판정합니다."}
     }[type];
 
     if (type === 'awakening_order') { awkGuideJob = 'reaper'; awkSubView = 'hub'; }
@@ -414,17 +414,17 @@
 
     if (currentGuideType === 'spirit') {
       headerIcon.src = "images/main_spirit.png"; headerIcon.style.display = "inline-block";
-      document.getElementById("guide_view_title").innerText = "🧚 속성별 정령 5단계 세팅 가이드";
+ document.getElementById("guide_view_title").innerText = "속성별 정령 5단계 세팅 가이드";
       document.getElementById("guide_view_badge").innerText = "1~5단계 라디오 선택";
       document.getElementById("guide_view_subtitle").innerText = "주속성과 진행 단계(1~5단계)를 라디오 버튼으로 선택하여 리더와 서포터 정석 배치를 확인하세요.";
     } else if (currentGuideType === 'job_build' || currentGuideType === 'skill' || currentGuideType === 'hero') {
       headerIcon.src = jMeta.icon; headerIcon.style.display = "inline-block";
-      document.getElementById("guide_view_title").innerText = `⚔️ ${jMeta.title} - 스킬 & 영웅 종합 공략`;
+ document.getElementById("guide_view_title").innerText = `${jMeta.title} - 스킬 & 영웅 종합 공략`;
       document.getElementById("guide_view_badge").innerText = "1차 ~ 4차 종합 세팅";
-      document.getElementById("guide_view_subtitle").innerText = "아래 라디오 버튼에서 [1~4차 전직]과 [⚡ 스킬 / 🦸 영웅]을 선택하면 맞춤형 편성이 즉시 전환됩니다.";
+ document.getElementById("guide_view_subtitle").innerText = "아래 라디오 버튼에서 [1~4차 전직]과 [스킬 / 영웅]을 선택하면 맞춤형 편성이 즉시 전환됩니다.";
     } else if (currentGuideType === 'trait') {
       headerIcon.src = jMeta.icon; headerIcon.style.display = "inline-block";
-      document.getElementById("guide_view_title").innerText = `🌟 ${jMeta.title} - 1~4차 전직 특성 도우미`;
+ document.getElementById("guide_view_title").innerText = `${jMeta.title} - 1~4차 전직 특성 도우미`;
       document.getElementById("guide_view_badge").innerText = currentTraitTabStep === 0 ? "1차 ~ 4차 특성 선택" : `${currentTraitTabStep}차 전직 특성`;
       document.getElementById("guide_view_subtitle").innerText = currentTraitTabStep === 0
         ? "내 직업과 주속성을 확인한 뒤, 아래에서 확인하실 전직 차수(1차 ~ 4차)를 선택하세요."
@@ -443,35 +443,35 @@
         { name:"그림자 포효", img:"shadow_roar" }, { name:"환영나비", img:"butter" }
       ].map(sk => `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(15,23,42,0.85); border:1px solid #ef4444; border-radius:8px; padding:4px 9px;">
         <img src="images/${sk.img}.png" alt="${sk.name}" style="width:24px; height:24px; border-radius:5px; object-fit:cover;" onerror="this.style.display='none';">
-        <span style="font-size:12px; font-weight:800; color:#fecdd3;">${sk.name}</span><span style="font-size:10px; color:#f87171;">(9돌 전 ❌)</span>
+ <span style="font-size:12px; font-weight:800; color:#fecdd3;">${sk.name}</span><span style="font-size:10px; color:#f87171;">(9돌 전 )</span>
       </div>`).join('');
 
       body.innerHTML = `
         <div class="stage-build-card" style="border-left-color:#f59e0b;">
-          <div class="stage-build-header"><span class="stage-build-title">⚡ 극초반 스킬 세팅 (기본 4슬롯 ➔ 5슬롯 확장)</span><span class="grade-badge grade-ancient">Lv.5,000+ 입문</span></div>
-          <div style="font-size:12.5px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">📌 기본 4슬롯 필수 장착:</div>
+ <div class="stage-build-header"><span class="stage-build-title">극초반 스킬 세팅 (기본 4슬롯 ➔ 5슬롯 확장)</span><span class="grade-badge grade-ancient">Lv.5,000+ 입문</span></div>
+ <div style="font-size:12.5px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">기본 4슬롯 필수 장착:</div>
           <div class="build-slot-grid">
             ${makeGuideSlotHtml("전투태세", "특급 필수", "공격력/치명 버프", true, 'fix')}
             ${makeGuideSlotHtml("집중모드", "전설 필수", "치명타 피해 증가", true, 'fix')}
             ${makeGuideSlotHtml("불기둥", "특급 딜링", "확률형 공격 발동", true, 'flex')}
             ${makeGuideSlotHtml("신속베기", "특급 딜링", "타수 지원 발동", true, 'flex')}
           </div>
-          <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:16px 0 6px 0;">📌 5번째 슬롯 확장 시 (스킬 소환 레벨 8 달성):</div>
-          <div class="build-slot-grid"><div class="build-slot-item future-4th" style="grid-column: span 2; display:flex; align-items:center; flex-direction:row; padding:12px 16px; gap:16px;"><div style="font-size:32px;">🔮</div><div style="text-align:left;"><span class="build-slot-tag" style="background:#ca8a04; color:#fff;">소환 Lv.8 달성</span><div style="font-size:14px; font-weight:800; color:#fda4af; margin:4px 0;">신화 스킬 택 1 (아래 9돌 미만 금지 스킬 제외!)</div><div style="font-size:11.5px; color:#94a3b8;">소환 레벨 8 달성 시 획득하는 딜링/버프형 신화 스킬 중 1개 장착</div></div></div></div>
+ <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:16px 0 6px 0;">5번째 슬롯 확장 시 (스킬 소환 레벨 8 달성):</div>
+ <div class="build-slot-grid"><div class="build-slot-item future-4th"style="grid-column: span 2; display:flex; align-items:center; flex-direction:row; padding:12px 16px; gap:16px;"><div style="font-size:32px;"></div><div style="text-align:left;"><span class="build-slot-tag"style="background:#ca8a04; color:#fff;">소환 Lv.8 달성</span><div style="font-size:14px; font-weight:800; color:#fda4af; margin:4px 0;">신화 스킬 택 1 (아래 9돌 미만 금지 스킬 제외!)</div><div style="font-size:11.5px; color:#94a3b8;">소환 레벨 8 달성 시 획득하는 딜링/버프형 신화 스킬 중 1개 장착</div></div></div></div>
           <div class="build-tip-box" style="margin-top:14px; border-color:#ef4444; background:rgba(239, 68, 68, 0.12); color:#fca5a5;">
-            <div style="margin-bottom:8px;">⚠️ <strong>극초반 사용 금지 스킬 (9돌파 미만 시 기여도 0%):</strong><br>아래 스킬들은 <strong>최소 9돌파</strong> 전까지 딜 기여도가 없으므로 명함 단계에서는 <strong>절대 장착하지 마세요!</strong></div>
+            <div style="margin-bottom:8px;">${shkIco('warn','is-warn')}<strong>극초반 사용 금지 스킬 (9돌파 미만 시 기여도 0%):</strong><br>아래 스킬들은 <strong>최소 9돌파</strong> 전까지 딜 기여도가 없으므로 명함 단계에서는 <strong>절대 장착하지 마세요!</strong></div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">${forbiddenHtml}</div>
           </div>
         </div>
         <div class="stage-build-card" style="border-left-color:#eab308; margin-top:20px;">
-          <div class="stage-build-header"><span class="stage-build-title">🦸 극초반 영웅 세팅 (기본 3슬롯 ➔ 4슬롯 확장)</span><span class="grade-badge grade-ancient">Lv.5,000+ 입문</span></div>
-          <div style="font-size:12.5px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">📌 기본 3슬롯 필수 장착:</div>
+ <div class="stage-build-header"><span class="stage-build-title">극초반 영웅 세팅 (기본 3슬롯 ➔ 4슬롯 확장)</span><span class="grade-badge grade-ancient">Lv.5,000+ 입문</span></div>
+ <div style="font-size:12.5px; font-weight:800; color:#cbd5e1; margin-bottom:6px;">기본 3슬롯 필수 장착:</div>
           <div class="build-slot-grid">
             ${makeGuideSlotHtml("오로라", "전설 1티어", "초반 화염 디버퍼", false, 'fix')}
             ${makeGuideSlotHtml("바토리", "특급 감전", "번개 감전 부여", false, 'fix')}
             ${makeGuideSlotHtml("나찰", "특급 혼돈", "확률형 강타게이지+혼돈", false, 'fix')}
           </div>
-          <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:16px 0 6px 0;">📌 4번째 슬롯 확장 시 (영웅 소환 레벨 8 달성):</div>
+ <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:16px 0 6px 0;">4번째 슬롯 확장 시 (영웅 소환 레벨 8 달성):</div>
           <div class="build-slot-grid">
             ${makeGuideSlotHtml("셀렌", "★사신 필수/디버퍼", "사신 전용 필수 & 감전 디버퍼", false, 'fix')}
             ${makeGuideSlotHtml("엘리시아", "★과성장 핵심", "고대·영원 과성장 룬 세트", false, 'fix')}
@@ -570,8 +570,8 @@
 
       const topCtrl = `<div style="background:#131d33; border:1.5px solid #475569; border-radius:14px; padding:13px 15px; margin-bottom:14px;">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-size:13px; font-weight:900; color:#fde047;">💎 각성 &amp; 패시브 단계 전환 (클릭 시 즉시 이동)</span>
-          <button type="button" onclick="openAwkSubView('hub')" style="background:linear-gradient(135deg, #334155 0%, #1e293b 100%); border:1.5px solid #94a3b8; color:#f8fafc; padding:5px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">🔙 메뉴 선택 허브로</button>
+ <span style="font-size:13px; font-weight:900; color:#fde047;">각성 &amp; 패시브 단계 전환 (클릭 시 즉시 이동)</span>
+ <button type="button"onclick="openAwkSubView('hub')"style="background:linear-gradient(135deg, #334155 0%, #1e293b 100%); border:1.5px solid #94a3b8; color:#f8fafc; padding:5px 11px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">메뉴 선택 허브로</button>
         </div>
         <div class="radio-pill-group" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #334155;">
           <div class="radio-pill tier-step-1 ${awkSubView==='recipe'?'selected':''}" onclick="openAwkSubView('recipe')" style="padding:9px 8px; font-size:12.5px; font-weight:800;"><span style="opacity:0.85; font-size:11px; margin-right:3px;">1.</span>고패 제작식</div>
@@ -581,7 +581,7 @@
         </div>
         <div class="grid-2" style="gap:10px;">
           <div style="background:#0b1120; padding:8px 10px; border-radius:9px; border:1px solid #334155;">
-            <label style="color:#38bdf8; margin-bottom:5px; font-size:11.5px;">⚔️ 목표 직업</label>
+ <label style="color:#38bdf8; margin-bottom:5px; font-size:11.5px;">목표 직업</label>
             <div class="radio-pill-group">
               <div class="radio-pill job-pill-btn job-switch-reaper ${awkGuideJob==='reaper'?'selected':''}" onclick="changeAwkGuideJob('reaper')" style="padding:5px 6px; font-size:12px;"><img src="images/reaper.png" alt="사신" onerror="this.style.display='none';"><span>사신</span></div>
               <div class="radio-pill job-pill-btn job-switch-mage ${awkGuideJob==='mage'?'selected':''}" onclick="changeAwkGuideJob('mage')" style="padding:5px 6px; font-size:12px;"><img src="images/mystic.png" alt="아크메이지" onerror="this.style.display='none';"><span>아크메이지</span></div>
@@ -589,7 +589,7 @@
             </div>
           </div>
           <div style="background:#0b1120; padding:8px 10px; border-radius:9px; border:1px solid #334155;">
-            <label style="color:#fbbf24; margin-bottom:5px; font-size:11.5px;">🔥 내 주속성</label>
+ <label style="color:#fbbf24; margin-bottom:5px; font-size:11.5px;">내 주속성</label>
             <div class="radio-pill-group">
               <div class="radio-pill job-pill-btn elem-switch-fire ${awkGuideElem==='fire'?'selected':''}" onclick="changeAwkGuideElem('fire')" style="padding:5px 6px; font-size:12px;"><span class="elem-orb orb-fire" style="width:14px; height:14px;"></span><span>화염</span></div>
               <div class="radio-pill job-pill-btn elem-switch-light ${awkGuideElem==='light'?'selected':''}" onclick="changeAwkGuideElem('light')" style="padding:5px 6px; font-size:12px;"><span class="elem-orb orb-light" style="width:14px; height:14px;"></span><span>번개</span></div>
@@ -607,7 +607,7 @@
           <div style="min-width:175px;"><div style="font-size:13.5px; font-weight:900; color:#ffffff;">${rk} : <span style="color:#67e8f9;">${ancN}</span></div><div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${ancD}</div><div style="font-size:12px; font-weight:800; color:#fde047; margin-top:3px;">${stoneMini}총 ${(sumC/10000).toFixed(1)}만 각성석</div></div>
           <div style="display:flex; align-items:center; gap:8px; background:#131d33; padding:7px 12px; border-radius:9px; border:1px solid #334155; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:6px;"><div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:7px; border:1.5px solid #c084fc; flex-shrink:0;"><div class="icon-stars-top is-awk" style="font-size:9.5px;">★★★</div><img src="images/${m1.img}.jpg" onerror="this.onerror=null;this.src='images/${m1.img}.png';"></div><div><span class="grade-badge ${m1.gradeCls}" style="font-size:9.5px; padding:1px 4px;">${m1.gradeKr} 3각</span><div style="font-size:12px; font-weight:800; color:#f8fafc;">${m1.name} <small style="color:#fde047;">(${m1.costTxt})</small></div></div></div>
-            <span style="font-weight:900; color:#94a3b8;">➕</span>
+            <span style="font-weight:900; color:#94a3b8;">+</span>
             <div style="display:flex; align-items:center; gap:6px;"><div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:7px; border:1.5px solid #c084fc; flex-shrink:0;"><div class="icon-stars-top is-awk" style="font-size:9.5px;">★★★</div><img src="images/${m2.img}.jpg" onerror="this.onerror=null;this.src='images/${m2.img}.png';"></div><div><span class="grade-badge ${m2.gradeCls}" style="font-size:9.5px; padding:1px 4px;">${m2.gradeKr} 3각</span><div style="font-size:12px; font-weight:800; color:#f8fafc;">${m2.name} <small style="color:#fde047;">(${m2.costTxt})</small></div></div></div>
             <span style="font-weight:900; color:#38bdf8;">➔</span>
             <div style="display:flex; align-items:center; gap:6px; background:rgba(6,182,212,0.15); padding:4px 9px; border-radius:8px; border:1.5px solid #06b6d4;"><div class="icon-clean-wrap" style="width:40px; height:40px; border-radius:7px; border:1.5px solid #22d3ee; flex-shrink:0;"><img src="images/${ancI}.jpg" onerror="this.onerror=null;this.src='images/${ancI}.png';"></div><div><span class="grade-badge grade-ancient" style="font-size:9.5px; padding:1px 4px;">완성</span><div style="font-size:12.5px; font-weight:900; color:#67e8f9;">${ancN}</div></div></div>
@@ -615,22 +615,22 @@
         </div>`;
 
         body.innerHTML = `${topCtrl}
-          <div class="build-tip-box" style="margin-bottom:12px; padding:9px 12px; font-size:12.5px;">💡 <strong>핵심 요약:</strong> 신화 1개 3각 비용(115만)이면 <strong>1순위 직업 메인 고패(16만~20.8만)</strong>를 만들고도 95만 개가 남습니다! 무조건 1➔2➔3순위 순서로 먼저 완성하세요.</div>
-          ${rowFn("🥇 1순위", "#a855f7", j1.m1, j1.m2, j1.ancName, j1.ancImg, j1.desc, cost1)}
-          ${rowFn("🥈 2순위", "#38bdf8", { name:"철갑관통", gradeKr:"전설", gradeCls:"grade-legend", img:"armor_pierce", costTxt:"12.5만" }, { name:"절대관통", gradeKr:"신화", gradeCls:"grade-mythic", img:"absolute_pierce", costTxt:"115만" }, "근원관통", "pierce", "방어도 무시 곱연산 증폭", cost2)}
-          ${rowFn("🥉 3순위", "#f59e0b", e3.m1, { name:"원소융합", gradeKr:"신화", gradeCls:"grade-mythic", img:"elem_fusion", costTxt:"115만" }, e3.ancName, e3.ancImg, e3.desc, cost3)}
+          <div class="build-tip-box" style="margin-bottom:12px; padding:9px 12px; font-size:12.5px;">${shkIco('info','is-accent')}<strong>핵심 요약:</strong> 신화 1개 3각 비용(115만)이면 <strong>1순위 직업 메인 고패(16만~20.8만)</strong>를 만들고도 95만 개가 남습니다! 무조건 1➔2➔3순위 순서로 먼저 완성하세요.</div>
+ ${rowFn("1순위", "#a855f7", j1.m1, j1.m2, j1.ancName, j1.ancImg, j1.desc, cost1)}
+ ${rowFn("2순위", "#38bdf8", { name:"철갑관통", gradeKr:"전설", gradeCls:"grade-legend", img:"armor_pierce", costTxt:"12.5만"}, { name:"절대관통", gradeKr:"신화", gradeCls:"grade-mythic", img:"absolute_pierce", costTxt:"115만"}, "근원관통", "pierce", "방어도 무시 곱연산 증폭", cost2)}
+ ${rowFn("3순위", "#f59e0b", e3.m1, { name:"원소융합", gradeKr:"신화", gradeCls:"grade-mythic", img:"elem_fusion", costTxt:"115만"}, e3.ancName, e3.ancImg, e3.desc, cost3)}
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-top:14px;">
             <div style="background:linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); border:1.5px solid #6366f1; border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;">
               <div><div style="font-size:11.5px; color:#c7d2fe; font-weight:700;">1~3순위 3고패 총 필요 각성석</div><div style="font-size:20px; font-weight:900; color:#38bdf8;">${(total3AncCost/10000).toFixed(1)}만 개</div></div>
-              <button type="button" onclick="switchMainMode('calcs'); openDeepCalculator('tab-passive');" style="background:#6366f1; border:none; color:#fff; padding:7px 11px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">🧮 계산기 ➔</button>
+ <button type="button"onclick="switchMainMode('calcs'); openDeepCalculator('tab-passive');"style="background:#6366f1; border:none; color:#fff; padding:7px 11px; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer;">계산기 ➔</button>
             </div>
             <div onclick="openAwkSubView('passive_slot')" style="background:linear-gradient(135deg, rgba(6,182,212,0.22) 0%, #0f172a 100%); border:1.5px solid #06b6d4; border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
-              <div><div style="font-size:11.5px; color:#67e8f9; font-weight:800;">📜 고패 제작 시 패시브 5칸은 어떻게 끼나요?</div><div style="font-size:13.5px; font-weight:900; color:#ffffff; margin-top:2px;">0~3고패 단계별 패시브 편성 도우미 보기</div></div>
+ <div><div style="font-size:11.5px; color:#67e8f9; font-weight:800;">고패 제작 시 패시브 5칸은 어떻게 끼나요?</div><div style="font-size:13.5px; font-weight:900; color:#ffffff; margin-top:2px;">0~3고패 단계별 패시브 편성 도우미 보기</div></div>
               <span style="font-size:16px; color:#22d3ee; font-weight:900;">➔</span>
             </div>
           </div>
           <div style="margin-top:12px; background:#0b1120; border:1px solid #334155; border-radius:10px; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:12.5px; color:#cbd5e1;">📖 고대 패시브 &amp; 각성석 운용을 <strong>더 자세하게</strong> 알고 싶으시다면?</span>
+ <span style="font-size:12.5px; color:#cbd5e1;">고대 패시브 &amp; 각성석 운용을 <strong>더 자세하게</strong>알고 싶으시다면?</span>
             <a href="https://naver.me/FNtUSE2n" target="_blank" rel="noopener noreferrer" style="background:#1e293b; border:1px solid #38bdf8; color:#7dd3fc; font-size:12px; font-weight:800; padding:6px 12px; border-radius:7px; text-decoration:none; white-space:nowrap;">네이버 라운지 상세 공략집 보기 ➔</a>
           </div>`;
         return;
@@ -646,20 +646,20 @@
           s5_1 = mkP("폭발준비","blast_ready","★1고패 3각 고정!","#ca8a04","#eab308",3);
           if (awkSlotReaperState === 'pre80_blast') { s5_2 = mkP("폭발준비","blast_ready","폭발준비 3각 우위","#ca8a04","#eab308",3); out2 = "마력폭주 OUT"; out3 = "폭발준비 OUT"; }
           else { s5_2 = mkP("마력폭주","mana_surge","마력폭주 3각 우위","#7e22ce","#a855f7",3,"앜메 직변 시 재활용!"); out2 = "폭발준비 OUT"; out3 = "마력폭주 OUT"; }
-          rpSw = `<div style="background:#131d33; border:1.5px solid #f59e0b; border-radius:10px; padding:12px 14px; margin-bottom:12px;"><div style="font-size:13px; font-weight:900; color:#fde047; margin-bottom:8px;">⚔️ [사신 2고패 조건 선택] 내 각성 상태 클릭</div><div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
+ rpSw = `<div style="background:#131d33; border:1.5px solid #f59e0b; border-radius:10px; padding:12px 14px; margin-bottom:12px;"><div style="font-size:13px; font-weight:900; color:#fde047; margin-bottom:8px;">[사신 2고패 조건 선택] 내 각성 상태 클릭</div><div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px;">
             <button type="button" onclick="setAwkSlotReaperState('pre80_blast')" style="padding:9px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; border:2px solid ${awkSlotReaperState==='pre80_blast'?'#fbbf24':'#475569'}; background:${awkSlotReaperState==='pre80_blast'?'#b45309':'#0f172a'}; color:#ffffff;">마력폭주 각성 &lt; 폭발준비 각성 (폭발준비 3각 유지)</button>
             <button type="button" onclick="setAwkSlotReaperState('pre80_mana')" style="padding:9px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; border:2px solid ${awkSlotReaperState==='pre80_mana'?'#a855f7':'#475569'}; background:${awkSlotReaperState==='pre80_mana'?'#7e22ce':'#0f172a'}; color:#ffffff;">마력폭주 각성 &gt; 폭발준비 각성 (1차 70~75렙 스피증 세트)</button>
           </div></div>`;
           jobExtraNoteHtml = `<div style="margin-top:12px; background:rgba(168,85,247,0.14); border:1.5px solid #c084fc; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
-            💡 <strong style="color:#fde047;">[사신 마력폭주 각성 팁]</strong> 마력폭주는 사신 고패 재료는 아니지만 <strong>3각성을 미리 해두면 사신 구간 변환 효율도 좋아지고, 나중에 아크메이지로 넘어갈 때 1순위 고패 [마력광란] 재료로 그대로 재활용</strong>할 수 있습니다!
+ <strong style="color:#fde047;">[사신 마력폭주 각성 팁]</strong>마력폭주는 사신 고패 재료는 아니지만 <strong>3각성을 미리 해두면 사신 구간 변환 효율도 좋아지고, 나중에 아크메이지로 넘어갈 때 1순위 고패 [마력광란] 재료로 그대로 재활용</strong>할 수 있습니다!
           </div>`;
         } else if (awkGuideJob === 'mage') {
-          s4_1 = mkP("전투지휘","battle_command","⚠️ 각성 금지!","#dc2626","#ef4444",0,"고패 재료 아님(0각)");
+ s4_1 = mkP("전투지휘","battle_command","각성 금지!","#dc2626","#ef4444",0,"고패 재료 아님(0각)");
           s5_1 = mkP("전술가속","tactical_haste","임시 유틸","#475569","#64748b",0,"각성 금지(0각)");
-          s5_2 = mkP("전투지휘","battle_command","⚠️ 각성 금지!","#dc2626","#ef4444",0,"고패 재료 아님(0각)");
+ s5_2 = mkP("전투지휘","battle_command","각성 금지!","#dc2626","#ef4444",0,"고패 재료 아님(0각)");
           out2 = "전술가속 OUT"; out3 = "전투지휘 OUT";
           jobExtraNoteHtml = `<div style="margin-top:12px; background:rgba(239,68,68,0.16); border:2px solid #ef4444; border-radius:10px; padding:11px 14px; font-size:12.5px; color:#fecdd3; line-height:1.6;">
-            ⚠️ <strong style="color:#fde047;">[아크메이지 필수 경고] 전투지휘(영웅 스킬 피해량)는 절대 각성하지 마세요!</strong><br>
+ <strong style="color:#fde047;">[아크메이지 필수 경고] 전투지휘(영웅 스킬 피해량)는 절대 각성하지 마세요!</strong><br>
             <strong>전투지휘</strong>와 <strong>전술가속</strong>은 아크메이지 고대 패시브 재료가 아닙니다(다크로드 전용 재료). 3고패를 만들면 바로 빼는 임시 패시브이므로 <strong>각성석을 절대 쓰지 말고 0각 상태로만 사용</strong>하세요!
           </div>`;
         } else {
@@ -669,13 +669,13 @@
           s5_2 = mkP("마력폭주","mana_surge","스피 변환(임시)","#7e22ce","#a855f7",0,"앜메 갈아탈때만 3각");
           out2 = "전투지휘 OUT"; out3 = "마력폭주 OUT";
           jobExtraNoteHtml = `<div style="margin-top:12px; background:rgba(168,85,247,0.14); border:1.5px solid #c084fc; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
-            💡 <strong style="color:#fde047;">[다크로드 마력폭주 참고]</strong> 1순위 고패 재료인 <strong>전투지휘</strong>는 이미 3각 완성 상태입니다. 임시로 끼우는 <strong>마력폭주</strong>는 아크메이지로 넘어갈 계획이 없다면 각성하지 말고 사용하다가 3고패 완성 시 빼시면 됩니다.
+ <strong style="color:#fde047;">[다크로드 마력폭주 참고]</strong>1순위 고패 재료인 <strong>전투지휘</strong>는 이미 3각 완성 상태입니다. 임시로 끼우는 <strong>마력폭주</strong>는 아크메이지로 넘어갈 계획이 없다면 각성하지 말고 사용하다가 3고패 완성 시 빼시면 됩니다.
           </div>`;
         }
 
         body.innerHTML = `${topCtrl}
           <div class="stage-build-card" style="border-left-color:#06b6d4; padding:14px 16px;">
-            <div class="stage-build-header" style="margin-bottom:10px;"><span class="stage-build-title" style="font-size:15px;">📜 [${j1.jobKr} · ${e3.elemKr}] 0고패 ➔ 3고패 패시브 5슬롯 교체표</span><span class="grade-badge grade-ancient">3고패 명함 종결</span></div>
+ <div class="stage-build-header"style="margin-bottom:10px;"><span class="stage-build-title"style="font-size:15px;">[${j1.jobKr} · ${e3.elemKr}] 0고패 ➔ 3고패 패시브 5슬롯 교체표</span><span class="grade-badge grade-ancient">3고패 명함 종결</span></div>
             ${s0Html}
             <div style="font-size:13px; font-weight:800; color:#38bdf8; margin-bottom:6px;">① [1고패 달성] ${j1.ancName} 제작 직후 (5슬롯)${out1}:</div>
             <div class="build-slot-grid" style="margin-bottom:14px;">${mkP(j1.ancName,j1.ancImg,"1순위 고패","#0891b2","#06b6d4")}${mkP(e3.m1.name,e3.m1.img,"주속성 신화","#e11d48","#f43f5e",3)}${mkP("원소융합","elem_fusion","모속성 신화","#e11d48","#f43f5e",3)}${s4_1}${s5_1}</div>
@@ -889,7 +889,7 @@
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                 <strong style="font-size:13.5px; color:#7dd3fc;">1. 5고패 돌파 순서 시뮬레이션 (0돌 ➔ 50돌)</strong>
                 <div style="display:flex; gap:6px;">
-                  <button type="button" id="end5_brk_pause_btn" onclick="toggleEnd5AnimPause('brk')" style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">⏸ 일시정지</button>
+ <button type="button"id="end5_brk_pause_btn"onclick="toggleEnd5AnimPause('brk')"style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">|| 일시정지</button>
                   <button type="button" onclick="restartEnd5Anim('brk')" style="background:#1e293b; border:1px solid #64748b; color:#e2e8f0; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">처음부터</button>
                 </div>
               </div>
@@ -928,9 +928,9 @@
     if (currentGuideType === 'transition') {
       body.innerHTML = `
         <div class="stage-build-card" style="border-left-color:#38bdf8;">
-          <div class="stage-build-header"><span class="stage-build-title">📌 왜 초반~중반에는 무조건 [사신]으로 먼저 키우나요?</span><span class="grade-badge grade-ancient">최신 전환 로드맵</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">왜 초반~중반에는 무조건 [사신]으로 먼저 키우나요?</span><span class="grade-badge grade-ancient">최신 전환 로드맵</span></div>
           <div class="build-tip-box" style="margin-bottom:14px;">• <strong>초·중반 가성비 최강 사신:</strong> 1순위 고패(강타의 대가) 제작 비용이 가장 저렴하고 초반 강타 효율이 압도적이어서 <strong>3차 전직 및 아크메이지 3차 전용 스킬 준비 전까지 사신으로 쭉 육성</strong>하는 것이 정석입니다!</div>
-          <h4 style="color:#fde047; font-size:15px; margin-bottom:10px;">✅ 사신으로 키우면서 그대로 겹쳐서 쓰는 공용 스킬 &amp; 영웅</h4>
+ <h4 style="color:#fde047; font-size:15px; margin-bottom:10px;">사신으로 키우면서 그대로 겹쳐서 쓰는 공용 스킬 &amp; 영웅</h4>
           <div class="build-slot-grid">
             ${makeGuideSlotHtml(elemDebuffSkill, '공용 필수', '주속성 9돌~2각 디버프', true, 'fix')}
             ${makeGuideSlotHtml('그림자 포효', '과도기 공용', '원소창조 10돌·4차 Lv.75 전까지 고효율 (후반 교체 · 불앜메만 종결)', true, 'flex')}
@@ -942,7 +942,7 @@
             ${makeGuideSlotHtml(elemNewHero, '공용 신영웅', '주속성 디버퍼', false, 'fix')}
             ${makeGuideSlotHtml('솔라리스', '공용 영웅', '과성장 졸업픽', false, 'fix')}
           </div>
-          <h4 style="color:#38bdf8; font-size:15px; margin:18px 0 10px 0;">🔥 언제 아크메이지(제네시스)로 넘어가면 될까? (최신 4대 필수 조건!)</h4>
+ <h4 style="color:#38bdf8; font-size:15px; margin:18px 0 10px 0;">언제 아크메이지(제네시스)로 넘어가면 될까? (최신 4대 필수 조건!)</h4>
           <div class="build-slot-grid">
             ${makeGuideSlotHtml(mage3rdDeal, '★3차 전용 메인딜', '사신 주력기보다 고돌파·고각성 필수!', true, 'fix')}
             ${makeGuideSlotHtml(guideElem==='fire'?'블레이즈 이럽션':(guideElem==='light'?'플라즈마 이럽션':'어비스 이럽션'), '★4차 신규 메인딜', '4차 신스킬 보유 시 최우선 대체!', true, 'future')}
@@ -956,7 +956,7 @@
             4. <strong>착용 스킬·영웅 골고루 1각성 도배 후 주력기 3각 진행</strong>
           </div>
           <div onclick="openTransitionCheckerBeta()" style="margin-top:16px; background:linear-gradient(135deg, rgba(16,185,129,0.2) 0%, #0f172a 100%); border:2px solid #10b981; border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; cursor:pointer;">
-            <div><div style="font-size:12px; color:#6ee7b7; font-weight:800;">⚖️ 내 현재 스펙으로 지금 당장 아크메이지로 넘어가도 될까?</div><div style="font-size:15px; font-weight:900; color:#ffffff; margin-top:2px;">[내가 사신에서 아크메이지로 갈아탈 수 있을까? (v.1.0.0)] 시뮬레이터 실행하기</div></div>
+ <div><div style="font-size:12px; color:#6ee7b7; font-weight:800;">내 현재 스펙으로 지금 당장 아크메이지로 넘어가도 될까?</div><div style="font-size:15px; font-weight:900; color:#ffffff; margin-top:2px;">[내가 사신에서 아크메이지로 갈아탈 수 있을까? (v.1.0.0)] 시뮬레이터 실행하기</div></div>
             <span style="background:#059669; color:#fff; font-weight:900; font-size:12.5px; padding:8px 14px; border-radius:8px;">진단하러 가기 ➔</span>
           </div>
         </div>`;
@@ -1010,9 +1010,9 @@
       let contentHtml = '';
       if (guideBuildTab === 'skill') {
         const scytheTip = guideJob === 'reaper'
-          ? `🗡️ <strong>대사신 대낫 &amp; 강타 단계 필수 팁:</strong> 장비는 가장 높은 것을 장착하되, 강타는 반드시 <strong>[강타 26단계 (고대 대낫 3)]</strong>을 선택하세요!`
-          : (guideJob === 'mage' ? `🗡️ <strong>아크메이지 대낫 &amp; 강타 단계 필수 팁:</strong> 반드시 <strong>[강타 27단계 (고대 대낫 2 - 스킬 피해량 증폭 1,500%)]</strong>를 사용하세요!`
-          : `🗡️ <strong>다크로드 대낫 &amp; 강타 단계 필수 팁:</strong> 강타는 꼭 <strong>[강타 28단계(고대, 영스피 증폭 1,500%)]</strong> 또는 <strong>[강타 24단계(신화, 500%)]</strong>를 착용하세요!`);
+ ? `<strong>대사신 대낫 &amp; 강타 단계 필수 팁:</strong>장비는 가장 높은 것을 장착하되, 강타는 반드시 <strong>[강타 26단계 (고대 대낫 3)]</strong>을 선택하세요!`
+ : (guideJob === 'mage'? `<strong>아크메이지 대낫 &amp; 강타 단계 필수 팁:</strong>반드시 <strong>[강타 27단계 (고대 대낫 2 - 스킬 피해량 증폭 1,500%)]</strong>를 사용하세요!`
+ : `<strong>다크로드 대낫 &amp; 강타 단계 필수 팁:</strong>강타는 꼭 <strong>[강타 28단계(고대, 영스피 증폭 1,500%)]</strong>또는 <strong>[강타 24단계(신화, 500%)]</strong>를 착용하세요!`);
 
         const s1Fixed = [
           mkBuildSlot(jobOnlySkill, '직업 필수고정', guideJob==='reaper'?'강타 피해 증가':(guideJob==='mage'?'스킬 타격수 증가':'영웅스킬 피해 증가'), true, 'fix'),
@@ -1029,10 +1029,10 @@
             mkBuildSlot('원소돌파', '1각↑ 유효', '돌파 높은 순 선택', true, 'flex')
           ].join('');
           contentHtml = `<div class="stage-build-card" style="border-left-color:#38bdf8;">
-            <div class="stage-build-header"><span class="stage-build-title">⚡ 1차 전직 (${jMeta.c1}) 스킬 세팅 (고정 3칸 + 선택 2칸)</span><span class="grade-badge grade-advanced">5슬롯</span></div>
-            <div style="font-size:12.5px; font-weight:800; color:#fda4af; margin-bottom:6px;">📌 고정 3자리:</div>
+ <div class="stage-build-header"><span class="stage-build-title">1차 전직 (${jMeta.c1}) 스킬 세팅 (고정 3칸 + 선택 2칸)</span><span class="grade-badge grade-advanced">5슬롯</span></div>
+ <div style="font-size:12.5px; font-weight:800; color:#fda4af; margin-bottom:6px;">고정 3자리:</div>
             <div class="build-slot-grid">${s1Fixed}</div>
-            <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:14px 0 6px 0;">📌 나머지 2자리 선택 후보 (오버드라이브 최우선 돌파):</div>
+ <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:14px 0 6px 0;">나머지 2자리 선택 후보 (오버드라이브 최우선 돌파):</div>
             <div class="build-slot-grid">${s1Flex}</div>
             <div class="build-tip-box" style="margin-top:12px;">• <strong>9돌파 미만 주의:</strong> 그림자 포효, 환영나비, ${elemDebuffSkill}는 <strong>9돌파 달성 시 투입</strong>하세요!<br>• <strong>그림자 포효 안내:</strong> 초·중반(원소창조 10돌·4차 Lv.75 전)에는 2각 혼돈과 111배 망각으로 매우 강력하지만, <strong>화염 아크메이지를 제외하면 후반에 빠지는 과도기 스킬</strong>입니다.</div>
           </div>`;
@@ -1046,9 +1046,9 @@
             ...(guideJob === 'mage' ? [mkBuildSlot(mage3rdDeal, '3차 메인딜 육성', '3차 스킬 집중 투자', true, 'fix')] : [])
           ].join('');
           contentHtml = `<div class="stage-build-card" style="border-left-color:#818cf8;">
-            <div class="stage-build-header"><span class="stage-build-title">⚡ 2차 전직 (${jMeta.c2}) 스킬 세팅 &amp; 3차 대비 육성</span><span class="grade-badge grade-unique">${s2Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">2차 전직 (${jMeta.c2}) 스킬 세팅 &amp; 3차 대비 육성</span><span class="grade-badge grade-unique">${s2Cnt}</span></div>
             <div class="build-slot-grid">${s2Slots}</div>
-            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 2차 구간부터 미리 키울 스킬:</div>
+            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 2차 구간부터 미리 키울 스킬:</div>
             <div class="build-slot-grid">${s2Prep}</div>
           </div>`;
         } else if (guideBuildStep === 3) {
@@ -1096,7 +1096,7 @@
               s3CompareHtml = mkCompareBar('뇌전검무', '기본 추천 · 111배', '그림자 포효', '비교 선택 · 111배',
                 '<strong style="color:#fde047;">번개 아크메이지 세팅 비교:</strong> 원소창조 10돌 · 4차 Lv.75 전까지는 두 스킬 모두 3각 111배로 동일합니다! <strong>각성 단계가 더 높은 쪽</strong>을 비석에서 비교해 사용하시고, <strong>4차 Lv.75(과부하의 낙인)부터는 뇌전검무로 고정</strong>하세요.');
             } else {
-              s3Tip = '💡 <strong>어둠 아크메이지 3차 팁:</strong> 어둠 속성은 <strong>암흑붕괴</strong> 자체가 2각 혼돈 + 111배를 지녀 그림자 포효가 필요 없으며, 4차 Lv.75(공포의 낙인) & 완전 종결까지 그대로 씁니다.';
+              s3Tip = `${shkIco('info','is-accent')}<strong>어둠 아크메이지 3차 팁:</strong> 어둠 속성은 <strong>암흑붕괴</strong> 자체가 2각 혼돈 + 111배를 지녀 그림자 포효가 필요 없으며, 4차 Lv.75(공포의 낙인) & 완전 종결까지 그대로 씁니다.`;
             }
           } else if (guideJob === 'reaper') {
             s3Cnt = '6슬롯 (원소창조 10돌 전 · 3차 기준)';
@@ -1110,7 +1110,7 @@
             ].join('');
 
             if (guideElem === 'dark') {
-              s3Tip = '💡 <strong>어둠 사신 3차 팁:</strong> 어둠 속성은 <strong>암흑붕괴</strong> 자체가 2각 혼돈 + 111배를 갖추고 있어 그림자 포효 비교 없이 처음부터 <strong>환영나비 + 암흑붕괴</strong>로 쭉 가시면 됩니다!';
+              s3Tip = `${shkIco('info','is-accent')}<strong>어둠 사신 3차 팁:</strong> 어둠 속성은 <strong>암흑붕괴</strong> 자체가 2각 혼돈 + 111배를 갖추고 있어 그림자 포효 비교 없이 처음부터 <strong>환영나비 + 암흑붕괴</strong>로 쭉 가시면 됩니다!`;
             } else {
               s3CompareHtml = mkCompareBar(elemDebuffSkill, '기본 추천 · 111배', '그림자 포효', '비교 선택 · 111배',
                 `<strong style="color:#fde047;">내 세팅에 따라 비교 선택!</strong> 원소창조 10돌 · 4차 Lv.75 전까지는 두 스킬 모두 3각 111배로 동일합니다. <strong>${elemDebuffSkill}</strong>를 기본으로 쓰되, <strong>그림자 포효의 각성이 더 높거나 저주 룬 없이 2각 혼돈(루비·격화 3상태이상)이 필요할 때</strong>는 수련동굴 비석에서 비교해 선택하세요! (※ 4차 Lv.75 상위 낙인부터는 ${elemDebuffSkill} 필수)`);
@@ -1124,13 +1124,13 @@
               mkBuildSlot('환영나비','★3차 핵심 241배','원소창조 10돌 전엔 포효·속성디버프(111배) 압도!',true,'fix'),
               mkBuildSlot('엘리멘탈 차지','고정 버프','3각 251배 버프',true,'fix')
             ].join('');
-            s3Tip = '💡 <strong>오버로드(3차) 5슬롯 안내:</strong> 원소창조 10돌 이전에는 <strong>환영나비(241배)</strong>가 포효·주속성 디버프(111배)보다 2.17배 강합니다! (※ 저주 룬 미착용 등으로 2상태이상 미달 시에만 임시로 그림자 포효 사용 / 원소창조 10돌 교체는 <strong>[V. 완전 종결]</strong> 탭 참고)';
+            s3Tip = `${shkIco('info','is-accent')}<strong>오버로드(3차) 5슬롯 안내:</strong> 원소창조 10돌 이전에는 <strong>환영나비(241배)</strong>가 포효·주속성 디버프(111배)보다 2.17배 강합니다! (※ 저주 룬 미착용 등으로 2상태이상 미달 시에만 임시로 그림자 포효 사용 / 원소창조 10돌 교체는 <strong>[V. 완전 종결]</strong> 탭 참고)`;
           }
           contentHtml = `<div class="stage-build-card" style="border-left-color:#a855f7;">
-            <div class="stage-build-header"><span class="stage-build-title">⚡ 3차 전직 (${jMeta.c3}) 스킬 세팅 (원소창조 10돌 이전)</span><span class="grade-badge grade-mythic">${s3Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">3차 전직 (${jMeta.c3}) 스킬 세팅 (원소창조 10돌 이전)</span><span class="grade-badge grade-mythic">${s3Cnt}</span></div>
             <div class="build-slot-grid">${s3Slots}</div>
             ${s3CompareHtml}
-            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
+            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
             <div class="build-slot-grid">${mkBuildSlot(elemPulseSkill,'보유효과 (1각 필수)','주속성 펄스 미장착 보유효과!',true,'future')}</div>
             ${s3Tip ? `<div class="build-tip-box" style="margin-top:12px;">${s3Tip}</div>` : ''}
           </div>`;
@@ -1151,8 +1151,8 @@
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II',true,'fix')
             ].join('');
             s4Note = guideElem === 'fire'
-              ? `🔥 <strong>4차 슈프림(화염) 핵심:</strong> 1번 슬롯을 <strong>[${mage4thDeal}]</strong>로 교체하세요! <strong>화염 아크메이지는 유일하게 4차 Lv.80 [혼돈의 낙인] 덕분에 [그림자 포효]를 끝까지 고정 사용</strong>합니다. (Lv.75 전까지는 3차처럼 나비+포효 가능)`
-              : `🔥 <strong>4차 슈프림(번개·어둠) 핵심:</strong> 1번 슬롯을 <strong>[${mage4thDeal}]</strong>로 교체하고, 4차 Lv.75 상위 낙인 해금 시 <strong>그림자 포효를 빼고 [${elemDebuffSkill}]</strong>를 투입해 <strong>환영나비 + ${elemDebuffSkill}</strong> 조합으로 졸업합니다!`;
+ ? `<strong>4차 슈프림(화염) 핵심:</strong>1번 슬롯을 <strong>[${mage4thDeal}]</strong>로 교체하세요! <strong>화염 아크메이지는 유일하게 4차 Lv.80 [혼돈의 낙인] 덕분에 [그림자 포효]를 끝까지 고정 사용</strong>합니다. (Lv.75 전까지는 3차처럼 나비+포효 가능)`
+ : `<strong>4차 슈프림(번개·어둠) 핵심:</strong>1번 슬롯을 <strong>[${mage4thDeal}]</strong>로 교체하고, 4차 Lv.75 상위 낙인 해금 시 <strong>그림자 포효를 빼고 [${elemDebuffSkill}]</strong>를 투입해 <strong>환영나비 + ${elemDebuffSkill}</strong>조합으로 졸업합니다!`;
           } else if (guideJob === 'reaper') {
             s4Cnt = '6슬롯 (4차 Lv.75 상위 낙인 기준)';
             s4Slots = [
@@ -1163,14 +1163,14 @@
               mkBuildSlot('환영나비','★핵심 241배','셀렌(감전)+루비(화상) 상시 발동!',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★출혈 고정!','고대·영원 무기 출혈 증폭 & 저주II 고정!',true,'fix')
             ].join('');
-            s4Note = `💡 <strong>그림리퍼(4차) 핵심 교체 시점:</strong> 4차 Lv.74 이전에는 3차처럼 <strong>그림자 포효(과도기)</strong>를 유지해도 되지만, <strong>Lv.75 상위 낙인(열상/과부하/공포의 낙인, 약 16만 배!)이 열리는 순간 포효를 빼고 [${elemDebuffSkill}]로 반드시 교체</strong>하세요!`;
+            s4Note = `${shkIco('info','is-accent')}<strong>그림리퍼(4차) 핵심 교체 시점:</strong> 4차 Lv.74 이전에는 3차처럼 <strong>그림자 포효(과도기)</strong>를 유지해도 되지만, <strong>Lv.75 상위 낙인(열상/과부하/공포의 낙인, 약 16만 배!)이 열리는 순간 포효를 빼고 [${elemDebuffSkill}]로 반드시 교체</strong>하세요!`;
           } else {
             s4Cnt = '5슬롯 (4차 소울이터 · 영웅 교체 구간)';
             s4TopBanner = `<div style="background:linear-gradient(135deg, rgba(250,204,21,0.18) 0%, #1c1917 100%); border:1.5px solid #facc15; border-radius:11px; padding:11px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <div style="font-size:12.5px; color:#fef08a; line-height:1.5;">
-                <strong>👑 4차 소울이터 안내:</strong> 스킬 5슬롯은 3차와 동일하게 <strong>환영나비(241배)</strong>를 유지하며, <strong>4차 핵심 변경점은 [영웅 탭]의 신규 4차 메인딜 [${lord4thDealHero}] 교체</strong>입니다!
+ <strong>4차 소울이터 안내:</strong>스킬 5슬롯은 3차와 동일하게 <strong>환영나비(241배)</strong>를 유지하며, <strong>4차 핵심 변경점은 [영웅 탭]의 신규 4차 메인딜 [${lord4thDealHero}] 교체</strong>입니다!
               </div>
-              <button type="button" onclick="selectGuideBuildTab('hero')" style="background:#db2777; border:1px solid #f9a8d4; color:#fff; font-size:12px; font-weight:900; padding:6px 12px; border-radius:8px; cursor:pointer; white-space:nowrap;">🦸 4차 영웅 [${lord4thDealHero}] 보기 ➔</button>
+ <button type="button"onclick="selectGuideBuildTab('hero')"style="background:#db2777; border:1px solid #f9a8d4; color:#fff; font-size:12px; font-weight:900; padding:6px 12px; border-radius:8px; cursor:pointer; white-space:nowrap;">4차 영웅 [${lord4thDealHero}] 보기 ➔</button>
             </div>`;
             s4Slots = [
               mkBuildSlot('보이드 펄스','닼로 고정','영웅스킬 피해 버프',true,'fix'),
@@ -1179,13 +1179,13 @@
               mkBuildSlot('환영나비','4차 유지 241배','원소창조 10돌 달성 전까지 고정 (V탭 참고)',true,'fix'),
               mkBuildSlot('엘리멘탈 차지','고정 버프','3각 251배 버프',true,'fix')
             ].join('');
-            s4Note = `💡 4차 소울이터 구간은 아직 원소창조 10돌 달성 전이므로 <strong>환영나비(241배)</strong>를 그대로 유지합니다. 추후 5고패 <strong>[원소창조 10돌]</strong>을 달성하는 시점에만 <strong>[V. 완전 종결]</strong> 탭처럼 <strong>${elemDebuffSkill}(881배)</strong>로 교체하세요!`;
+ s4Note = `4차 소울이터 구간은 아직 원소창조 10돌 달성 전이므로 <strong>환영나비(241배)</strong>를 그대로 유지합니다. 추후 5고패 <strong>[원소창조 10돌]</strong>을 달성하는 시점에만 <strong>[V. 완전 종결]</strong>탭처럼 <strong>${elemDebuffSkill}(881배)</strong>로 교체하세요!`;
           }
           contentHtml = `<div class="stage-build-card" style="border-left-color:#facc15;">
-            <div class="stage-build-header"><span class="stage-build-title">⚡ 4차 전직 (${jMeta.c4}) 스킬 세팅 (원소창조 10돌 이전)</span><span class="grade-badge grade-legend">${s4Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">4차 전직 (${jMeta.c4}) 스킬 세팅 (원소창조 10돌 이전)</span><span class="grade-badge grade-legend">${s4Cnt}</span></div>
             ${s4TopBanner}
             <div class="build-slot-grid">${s4Slots}</div>
-            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
+            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
             <div class="build-slot-grid">${mkBuildSlot(elemPulseSkill,'보유효과 (1각 필수)','주속성 펄스 미장착 보유효과!',true,'future')}</div>
             <div class="build-tip-box" style="margin-top:12px;">${s4Note}</div>
           </div>`;
@@ -1203,7 +1203,7 @@
               mkBuildSlot('오버드라이브','고정 버프','최우선 3각',true,'fix'),
               mkBuildSlot('크림슨 웨이브','★필수 고정!','고대·영원 무기 3종 보유 시 출혈 받피증 압도적!',true,'fix')
             ].join('');
-            s5Note = `👑 <strong>그림리퍼(사신) 완전 종결 해설:</strong> 신스킬 <strong>[${debSkEx}]</strong>(3각 619.8배)가 환영나비(241배)를 완전히 대체합니다! (단, ${debSkEx} 2~3각 전까지는 환영나비 사용 · 4차 Lv.85 <strong>[불멸의 일격]</strong> 달성 시 3상태이상 자동 충족으로 영웅에서 다시 <strong>루비</strong> 채택 가능!)`;
+ s5Note = `<strong>그림리퍼(사신) 완전 종결 해설:</strong>신스킬 <strong>[${debSkEx}]</strong>(3각 619.8배)가 환영나비(241배)를 완전히 대체합니다! (단, ${debSkEx} 2~3각 전까지는 환영나비 사용 · 4차 Lv.85 <strong>[불멸의 일격]</strong>달성 시 3상태이상 자동 충족으로 영웅에서 다시 <strong>루비</strong>채택 가능!)`;
           } else if (guideJob === 'mage') {
             s5Cnt = '7슬롯 · 완전 종결 (신스킬 (극) & Lv.85 찰나의 집중 II)';
             s5Slots = [
@@ -1215,7 +1215,7 @@
               mkBuildSlot('크림슨 웨이브','★필수 고정!','고대·영원 무기 풀증폭 출혈 받피증!',true,'fix'),
               mkBuildSlot('엘리멘탈 차지','고정 버프','3각 251배 버프',true,'fix')
             ].join('');
-            s5Note = `👑 <strong>슈프림(아크메이지) 완전 종결 해설:</strong> <strong>[${debSkEx}]</strong>(619.8배) 출시로 ${guideElem==='fire'?'그림자 포효가 완전히 빠지고(※ 85렙 이전 불벼락(극) 3각 미보유 시엔 환영나비 채택!),':'환영나비가 빠지고,'} <strong>지옥불베기(찰나의 집중 II) + ${debSkEx}(기존 찰나의 집중)</strong>으로 최종 완성됩니다!`;
+ s5Note = `<strong>슈프림(아크메이지) 완전 종결 해설:</strong><strong>[${debSkEx}]</strong>(619.8배) 출시로 ${guideElem==='fire'?'그림자 포효가 완전히 빠지고(※ 85렙 이전 불벼락(극) 3각 미보유 시엔 환영나비 채택!),':'환영나비가 빠지고,'} <strong>지옥불베기(찰나의 집중 II) + ${debSkEx}(기존 찰나의 집중)</strong>으로 최종 완성됩니다!`;
           } else {
             s5Cnt = '5슬롯 · 완전 종결 (신스킬 (극) & 원소창조 10돌)';
             const slot4 = hasElemCreate10
@@ -1228,12 +1228,12 @@
               slot4,
               mkBuildSlot(debSkEx,'★신스킬 619.8배!','엘차(251배)·나비(241배) 대체! 이전 스킬 3각 시 619.8배',true,'future')
             ].join('');
-            s5Note = `👑 <strong>소울이터(다크로드) 완전 종결 해설:</strong> <strong>[${debSkEx}]</strong>(3각 619.8배)가 엘리멘탈 차지(251배)·환영나비(241배)를 압도하여 5슬롯 종결에 편입됩니다!`;
+ s5Note = `<strong>소울이터(다크로드) 완전 종결 해설:</strong><strong>[${debSkEx}]</strong>(3각 619.8배)가 엘리멘탈 차지(251배)·환영나비(241배)를 압도하여 5슬롯 종결에 편입됩니다!`;
           }
           contentHtml = `<div class="stage-build-card" style="border-left-color:#e879f9; background:linear-gradient(150deg, rgba(168,85,247,0.14) 0%, #0f172a 100%);">
-            <div class="stage-build-header"><span class="stage-build-title">👑 완전 종결 (${jMeta.c4} · 신스킬 (극) &amp; Lv.85 찰나 II) 스킬 세팅</span><span class="grade-badge grade-immortal">${s5Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">완전 종결 (${jMeta.c4} · 신스킬 (극) &amp; Lv.85 찰나 II) 스킬 세팅</span><span class="grade-badge grade-immortal">${s5Cnt}</span></div>
             <div class="build-slot-grid">${s5Slots}</div>
-            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
+            <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 전 직업 공통 보유효과 스킬 (미장착 · 1각 필수):</div>
             <div class="build-slot-grid">${mkBuildSlot(elemPulseSkill,'보유효과 (1각 필수)','주속성 펄스 미장착 보유효과!',true,'future')}</div>
             <div class="build-tip-box" style="margin-top:12px; border-color:#c084fc;">${s5Note}</div>
           </div>`;
@@ -1250,23 +1250,23 @@
         const h1Prep = [mkBuildSlot('솔라리스','3차 대비 육성','9돌 모피증 / 과성장졸업',false,'future'), mkBuildSlot('현묵','보유효과 육성','보유효과 1각 필수',false,'future'), mkBuildSlot(elemNewHero,'3차 디버퍼 육성','고각성 시 플레어류 대체',false,'future'), ...(guideJob==='lord'?[mkBuildSlot(lord3rdDealHero,'3차 메인딜','3차 주력 딜러 미리 육성!',false,'future')]:[])].join('');
         const h0 = [mkBuildSlot(jobOnlyHero,'직업 고정','셀렌/카엔/카엘',false,'fix'), mkBuildSlot('바토리','특급 감전','신화 전 감전 요원',false,'flex'), mkBuildSlot('나찰','특급 혼돈','강타게이지+혼돈',false,'flex')].join('');
         contentHtml = `<div class="stage-build-card" style="border-left-color:#38bdf8;">
-          <div class="stage-build-header"><span class="stage-build-title">🦸 1차 전직 (${jMeta.c1}) 영웅 세팅 &amp; 육성 준비</span><span class="grade-badge grade-advanced">${h1Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">1차 전직 (${jMeta.c1}) 영웅 세팅 &amp; 육성 준비</span><span class="grade-badge grade-advanced">${h1Cnt}</span></div>
           <div class="build-slot-grid">${h1Arr.join('')}</div>
-          <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 3차 대비 함께 돌파 키워둘 영웅:</div>
+          <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 3차 대비 함께 돌파 키워둘 영웅:</div>
           <div class="build-slot-grid">${h1Prep}</div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #334155;">
-            <div style="font-size:12.5px; font-weight:800; color:#94a3b8; margin-bottom:6px;">🐣 참고: 1차 전직 이전(신화 부족 시) 입문 대체 조합:</div>
+ <div style="font-size:12.5px; font-weight:800; color:#94a3b8; margin-bottom:6px;">참고: 1차 전직 이전(신화 부족 시) 입문 대체 조합:</div>
             <div class="build-slot-grid">${h0}</div>
           </div>
         </div>`;
       } else if (guideBuildStep === 2) {
-        const h2A = [mkBuildSlot('엘리시아','🅰️ 1번슬롯 고정','과성장 룬과 함께 채택',false,'fix'), mkBuildSlot(jobOnlyHero,'직업 필수고정','셀렌/카엔/카엘',false,'fix'), ...(guideJob==='lord'?[mkBuildSlot('백운귀','닼로 고정','3각성 버퍼',false,'fix')]:[]), mkBuildSlot('나리타','3각 필수','상시 501배',false,'fix'), mkBuildSlot('루비','격화룬 세트',`또는 ${elemDebuffHero} 채택`,false,'flex')].join('');
-        const h2B = [mkBuildSlot('솔라리스','🅱️ 노과성장 채택','오버드라이브 각성과 함께!',false,'flex'), mkBuildSlot(jobOnlyHero,'직업 필수고정','셀렌/카엔/카엘',false,'fix'), ...(guideJob==='lord'?[mkBuildSlot('백운귀','닼로 고정','3각성 버퍼',false,'fix')]:[]), mkBuildSlot('나리타','3각 필수','상시 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버프','플레어/프레이야/엘리제',false,'flex')].join('');
+ const h2A = [mkBuildSlot('엘리시아','[A] 1번슬롯 고정','과성장 룬과 함께 채택',false,'fix'), mkBuildSlot(jobOnlyHero,'직업 필수고정','셀렌/카엔/카엘',false,'fix'), ...(guideJob==='lord'?[mkBuildSlot('백운귀','닼로 고정','3각성 버퍼',false,'fix')]:[]), mkBuildSlot('나리타','3각 필수','상시 501배',false,'fix'), mkBuildSlot('루비','격화룬 세트',`또는 ${elemDebuffHero} 채택`,false,'flex')].join('');
+ const h2B = [mkBuildSlot('솔라리스','[B] 노과성장 채택','오버드라이브 각성과 함께!',false,'flex'), mkBuildSlot(jobOnlyHero,'직업 필수고정','셀렌/카엔/카엘',false,'fix'), ...(guideJob==='lord'?[mkBuildSlot('백운귀','닼로 고정','3각성 버퍼',false,'fix')]:[]), mkBuildSlot('나리타','3각 필수','상시 501배',false,'fix'), mkBuildSlot(elemDebuffHero,'주속성 디버프','플레어/프레이야/엘리제',false,'flex')].join('');
         contentHtml = `<div class="stage-build-card" style="border-left-color:#818cf8;">
-          <div class="stage-build-header"><span class="stage-build-title">🦸 2차 전직 (${jMeta.c2}) 영웅 세팅 (과성장 vs 솔라리스 분기)</span><span class="grade-badge grade-unique">${h1Cnt}</span></div>
-          <div style="font-size:12.5px; font-weight:800; color:#f43f5e; margin-bottom:6px;">🅰️ [과성장 룬 + 엘리시아 트리]:</div>
+ <div class="stage-build-header"><span class="stage-build-title">2차 전직 (${jMeta.c2}) 영웅 세팅 (과성장 vs 솔라리스 분기)</span><span class="grade-badge grade-unique">${h1Cnt}</span></div>
+ <div style="font-size:12.5px; font-weight:800; color:#f43f5e; margin-bottom:6px;">[A] [과성장 룬 + 엘리시아 트리]:</div>
           <div class="build-slot-grid">${h2A}</div>
-          <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:14px 0 6px 0;">🅱️ [노과성장 + 솔라리스 트리]:</div>
+ <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin:14px 0 6px 0;">[B] [노과성장 + 솔라리스 트리]:</div>
           <div class="build-slot-grid">${h2B}</div>
         </div>`;
       } else if (guideBuildStep === 3) {
@@ -1283,9 +1283,9 @@
         }
         const h3Sw = [mkBuildSlot(elemNewHero,'고각성 교체픽',`${elemDebuffHero} 풀돌 < ${elemNewHero} 1각`,false,'future'), mkBuildSlot('솔라리스','과성장 졸업픽','오버3각 시 엘리시아 대체',false,'future'), mkBuildSlot('현묵','★공통 보유효과','미장착 보유효과 (1각 필수!)',false,'future')].join('');
         contentHtml = `<div class="stage-build-card" style="border-left-color:#a855f7;">
-          <div class="stage-build-header"><span class="stage-build-title">🦸 3차 전직 (${jMeta.c3}) 종결 영웅 세팅</span><span class="grade-badge grade-mythic">${h3Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">3차 전직 (${jMeta.c3}) 종결 영웅 세팅</span><span class="grade-badge grade-mythic">${h3Cnt}</span></div>
           <div class="build-slot-grid">${h3Slots}</div>
-          <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">🔄 조건 달성 시 교체 투입할 종결 영웅 &amp; 공통 보유효과:</div>
+ <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">조건 달성 시 교체 투입할 종결 영웅 &amp; 공통 보유효과:</div>
           <div class="build-slot-grid">${h3Sw}</div>
         </div>`;
       } else {
@@ -1299,14 +1299,14 @@
           h4Cnt = isFinal ? '5슬롯 · 완전 종결 (Lv.85 불멸의 일격 기준)' : '5슬롯 (그림리퍼 4차 · Lv.85 이전)';
           h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('셀렌','사신 고정','3각 883.5배 + 감전',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix'), fifthHero].join('');
           h4Note = isFinal
-            ? `👑 <strong>그림리퍼(사신) 완전 종결 (Lv.85 불멸의 일격 기준):</strong> 4차 Lv.85 [불멸의 일격]이 강타에 맞은 적에게 화상·감전·혼돈 3상태이상을 자동 부여하므로, 화염·번개 사신도 다시 <strong>[루비 (3각 121배 · 격화 시 161배)]</strong>를 최종 고정할 수 있습니다! (※ Lv.85 미만 화염·번개 사신은 <strong>케인</strong> 유지)`
+ ? `<strong>그림리퍼(사신) 완전 종결 (Lv.85 불멸의 일격 기준):</strong>4차 Lv.85 [불멸의 일격]이 강타에 맞은 적에게 화상·감전·혼돈 3상태이상을 자동 부여하므로, 화염·번개 사신도 다시 <strong>[루비 (3각 121배 · 격화 시 161배)]</strong>를 최종 고정할 수 있습니다! (※ Lv.85 미만 화염·번개 사신은 <strong>케인</strong>유지)`
             : (guideElem === 'dark'
-              ? `👑 <strong>어둠 그림리퍼 종결:</strong> 어둠 속성만 3상태이상(감전·혼돈·화상)이 자연 충족되므로 <strong>루비</strong>를 최종 고정합니다!`
-              : `👑 <strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 (4차 Lv.85 이전):</strong> 그림자 포효가 빠지면 루비(3상태 미달) 대신 <strong>[케인 (3각 101배)]</strong>을 쓰다가, <strong>4차 Lv.85 [불멸의 일격] 달성 시 다시 [루비]로 복귀</strong>하세요!`);
+ ? `<strong>어둠 그림리퍼 종결:</strong>어둠 속성만 3상태이상(감전·혼돈·화상)이 자연 충족되므로 <strong>루비</strong>를 최종 고정합니다!`
+ : `<strong>${guideElem==='fire'?'화염':'번개'} 그림리퍼 (4차 Lv.85 이전):</strong>그림자 포효가 빠지면 루비(3상태 미달) 대신 <strong>[케인 (3각 101배)]</strong>을 쓰다가, <strong>4차 Lv.85 [불멸의 일격] 달성 시 다시 [루비]로 복귀</strong>하세요!`);
         } else if (guideJob === 'mage') {
           h4Cnt = isFinal ? '4슬롯 · 완전 종결' : '4슬롯 (슈프림 종결)';
           h4Slots = [mkBuildSlot('솔라리스','과성장 졸업','오버드라이브 3각 필수',false,'fix'), mkBuildSlot('카엔','앜메 고정','3각 267.4배',false,'fix'), mkBuildSlot(elemNewHero,'주속성 신영웅','시너지 600점+ 3각',false,'fix'), mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')].join('');
-          h4Note = `💡 <strong>슈프림(${isFinal?'완전 종결':'4차'}):</strong> 스킬 탭에서 <strong>[${mage4thDeal}]</strong>를 1번 슬롯에 배치하고, 영웅 4칸은 위 조합 + 보유효과 <strong>현묵</strong>으로 최종 졸업합니다.`;
+          h4Note = `${shkIco('info','is-accent')}<strong>슈프림(${isFinal?'완전 종결':'4차'}):</strong> 스킬 탭에서 <strong>[${mage4thDeal}]</strong>를 1번 슬롯에 배치하고, 영웅 4칸은 위 조합 + 보유효과 <strong>현묵</strong>으로 최종 졸업합니다.`;
         } else {
           h4Cnt = isFinal ? '6슬롯 · 완전 종결 (4차 영웅 동일)' : '6슬롯 (4차 신규 메인딜 교체!)';
           h4Slots = [
@@ -1318,13 +1318,13 @@
             mkBuildSlot('나리타','고정 버퍼','3각 상시 501배',false,'fix')
           ].join('');
           h4Note = isFinal
-            ? `👑 <strong>소울이터(완전 종결):</strong> 영웅 6칸은 4차 세팅과 동일하며, 최종 종결 핵심은 <strong>[스킬 탭]에서 원소창조 10돌 토글을 켜 [${elemDebuffSkill}(881배)]로 교체</strong>하는 것입니다! <button type="button" onclick="selectGuideBuildTab('skill')" style="margin-left:6px; background:#d97706; border:1px solid #fde047; color:#fff; font-size:11.5px; font-weight:900; padding:3px 9px; border-radius:6px; cursor:pointer;">⚡ 스킬 종결 보기 ➔</button>`
-            : `🔥 <strong>소울이터(4차):</strong> 기존 3차 딜러([${lord3rdDealHero}])를 신규 4차 메인딜 영웅 <strong>[${lord4thDealHero}]</strong>으로 교체하고 위 6영웅 + 보유효과 <strong>현묵</strong>으로 완성합니다!`;
+ ? `<strong>소울이터(완전 종결):</strong>영웅 6칸은 4차 세팅과 동일하며, 최종 종결 핵심은 <strong>[스킬 탭]에서 원소창조 10돌 토글을 켜 [${elemDebuffSkill}(881배)]로 교체</strong>하는 것입니다! <button type="button"onclick="selectGuideBuildTab('skill')"style="margin-left:6px; background:#d97706; border:1px solid #fde047; color:#fff; font-size:11.5px; font-weight:900; padding:3px 9px; border-radius:6px; cursor:pointer;">스킬 종결 보기 ➔</button>`
+ : `<strong>소울이터(4차):</strong>기존 3차 딜러([${lord3rdDealHero}])를 신규 4차 메인딜 영웅 <strong>[${lord4thDealHero}]</strong>으로 교체하고 위 6영웅 + 보유효과 <strong>현묵</strong>으로 완성합니다!`;
         }
         contentHtml = `<div class="stage-build-card" style="border-left-color:${isFinal?'#e879f9':'#facc15'};">
-          <div class="stage-build-header"><span class="stage-build-title">${isFinal?'👑 완전 종결':'🦸 4차 전직'} (${jMeta.c4}) 최종 종결 영웅 세팅</span><span class="grade-badge ${isFinal?'grade-immortal':'grade-legend'}">${h4Cnt}</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">${isFinal?'완전 종결':'4차 전직'} (${jMeta.c4}) 최종 종결 영웅 세팅</span><span class="grade-badge ${isFinal?'grade-immortal':'grade-legend'}">${h4Cnt}</span></div>
           <div class="build-slot-grid">${h4Slots}</div>
-          <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;">➕ 전 직업 공통 보유효과 영웅 (미장착 · 1각 필수):</div>
+          <div style="font-size:12.5px; font-weight:800; color:#fde047; margin:14px 0 6px 0;"><span class="shk-plus-sym">+</span> 전 직업 공통 보유효과 영웅 (미장착 · 1각 필수):</div>
           <div class="build-slot-grid">${mkBuildSlot('현묵','★공통 보유효과','미장착 보유효과 (1각 필수!)',false,'future')}${mkBuildSlot('현야','★4차 보유효과','4차 Lv.10/25/40 모속피 (1각 필수!)',false,'future')}</div>
           <div class="build-tip-box" style="margin-top:12px;">${h4Note}</div>
         </div>`;
@@ -1336,38 +1336,38 @@
 
     // 7) 속성별 정령 5단계 세팅 가이드 (아코디언 제거 ➔ 5단계 라디오 버튼 선택)
     if (currentGuideType === 'spirit') {
-      const elemKr = guideElem === 'fire' ? '화염 🔥' : (guideElem === 'light' ? '번개 ⚡' : '어둠 🌑');
+      const elemKr = guideElem === 'fire' ? '화염' : (guideElem === 'light' ? '번개' : '어둠');
       const mkSp = (name, role, bg, isLeader = false) => {
         const key = name === '헤라' ? 'spirit_hella' : SPIRIT_IMG_MAP[name];
-        const img = key ? `<img src="images/${key}.jpg" alt="${name}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='images/${key}.png';this.onerror=function(){this.parentElement.innerHTML='🧚';};">` : '🧚';
+ const img = key ? `<img src="images/${key}.jpg"alt="${name}"style="width:100%;height:100%;object-fit:cover;display:block;"onerror="this.onerror=null;this.src='images/${key}.png';this.onerror=function(){this.parentElement.innerHTML='';};">`: '';
         return `<div class="build-slot-item" style="border-color:${isLeader?'#fbbf24':'#475569'}; padding:8px 6px; ${isLeader?'min-width:140px;max-width:160px;margin:0 auto 12px auto;':'min-width:115px;flex:1;'}"><span class="build-slot-tag" style="background:${bg}; color:#fff;">${role}</span><div class="build-slot-thumb" style="${isLeader?'width:62px;height:62px;':'width:48px;height:48px;'} border-color:${isLeader?'#fbbf24':'#475569'}; margin-bottom:5px;">${img}</div><div class="build-slot-name" style="font-size:${isLeader?'13.5px':'12px'};">${name}</div></div>`;
       };
-      const board = (st, title) => `<div style="background:#0b1120; border:1.5px solid #334155; border-radius:14px; padding:16px;"><div style="font-size:14.5px; font-weight:800; color:#ffffff; margin-bottom:12px; text-align:center;">${title}</div><div style="display:flex; justify-content:center;">${mkSp(st.leader.name, st.leader.role, st.leader.bg || '#e11d48', true)}</div><div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">${st.sups.map(s => mkSp(s.name, s.role, s.bg || '#0284c7')).join('')}</div>${st.sub?.length ? `<div style="margin-top:12px; padding-top:10px; border-top:1px dashed #334155;"><div style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:6px;">🔄 교체 가능한 서포터 후보군:</div><div style="display:flex; gap:8px; flex-wrap:wrap;">${st.sub.map(sp => mkSp(sp.name, sp.role, '#ca8a04')).join('')}</div></div>` : ''}<div style="font-size:12.5px; color:#cbd5e1; margin-top:12px; background:rgba(15,23,42,0.85); padding:10px 14px; border-radius:8px; border:1px solid #334155;">💡 ${st.tip}</div></div>`;
+ const board = (st, title) =>`<div style="background:#0b1120; border:1.5px solid #334155; border-radius:14px; padding:16px;"><div style="font-size:14.5px; font-weight:800; color:#ffffff; margin-bottom:12px; text-align:center;">${title}</div><div style="display:flex; justify-content:center;">${mkSp(st.leader.name, st.leader.role, st.leader.bg || '#e11d48', true)}</div><div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">${st.sups.map(s =>mkSp(s.name, s.role, s.bg || '#0284c7')).join('')}</div>${st.sub?.length ? `<div style="margin-top:12px; padding-top:10px; border-top:1px dashed #334155;"><div style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:6px;">교체 가능한 서포터 후보군:</div><div style="display:flex; gap:8px; flex-wrap:wrap;">${st.sub.map(sp =>mkSp(sp.name, sp.role, '#ca8a04')).join('')}</div></div>`: ''}<div style="font-size:12.5px; color:#cbd5e1; margin-top:12px; background:rgba(15,23,42,0.85); padding:10px 14px; border-radius:8px; border:1px solid #334155;">${st.tip}</div></div>`;
 
       const sMap = {
         fire: {
-          1:{ title:"📌 1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"파이로",role:"👑 초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"드라카",role:"🛡️ 서포터"},{name:"헤스티아",role:"🛡️ 서포터"},{name:"헤라",role:"🛡️ 무속성 명함",bg:"#6366f1"}], sub:[{name:"베인",role:"대체"},{name:"아그니아",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"플레미",role:"초반 리더"}], tip:"3차 이전 플레아 사용 불가! 무속성은 헤라(명함) 또는 미라 6돌 사용." },
-          2:{ title:"📌 2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"피라",role:"👑 신화 리더"}, sups:[{name:"드라카",role:"🛡️ 서포터"},{name:"헤스티아",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 3차이후 명함!",bg:"#6366f1"}], sub:[{name:"베인",role:"대체"},{name:"아그니아",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 베스타·플레아 제외! 아인 명함 투입 가능." },
-          3:{ title:"📌 3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"피라",role:"👑 3차 리더 (9돌+)"}, sups:[{name:"베스타",role:"🛡️ 200점↑ 해금!"},{name:"플레아",role:"🛡️ 3차 핵심"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"드라카",role:"서브"},{name:"아그니아",role:"서브"},{name:"베인",role:"서브"}], tip:"시너지 200점 달성 시 베스타 해금 및 플레아 연계 투입!" },
-          4:{ title:"📌 4단계 : 시너지 300점 이상 (라바나 해금)", leader:{name:"피라",role:"👑 3차 리더 (9돌)"}, sups:[{name:"라바나",role:"🛡️ 300점↑ 서포터",bg:"#a855f7"},{name:"플레아",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"베스타",role:"서브"},{name:"드라카",role:"서브"}], tip:"라바나는 화염 시너지 300점 이상부터 사용 가능합니다!" },
+ 1:{ title:"1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"파이로",role:"초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"드라카",role:"서포터"},{name:"헤스티아",role:"서포터"},{name:"헤라",role:"무속성 명함",bg:"#6366f1"}], sub:[{name:"베인",role:"대체"},{name:"아그니아",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"플레미",role:"초반 리더"}], tip:"3차 이전 플레아 사용 불가! 무속성은 헤라(명함) 또는 미라 6돌 사용."},
+ 2:{ title:"2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"피라",role:"신화 리더"}, sups:[{name:"드라카",role:"서포터"},{name:"헤스티아",role:"서포터"},{name:"아인",role:"3차이후 명함!",bg:"#6366f1"}], sub:[{name:"베인",role:"대체"},{name:"아그니아",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 베스타·플레아 제외! 아인 명함 투입 가능."},
+ 3:{ title:"3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"피라",role:"3차 리더 (9돌+)"}, sups:[{name:"베스타",role:"200점↑ 해금!"},{name:"플레아",role:"3차 핵심"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"드라카",role:"서브"},{name:"아그니아",role:"서브"},{name:"베인",role:"서브"}], tip:"시너지 200점 달성 시 베스타 해금 및 플레아 연계 투입!"},
+ 4:{ title:"4단계 : 시너지 300점 이상 (라바나 해금)", leader:{name:"피라",role:"3차 리더 (9돌)"}, sups:[{name:"라바나",role:"300점↑ 서포터",bg:"#a855f7"},{name:"플레아",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"베스타",role:"서브"},{name:"드라카",role:"서브"}], tip:"라바나는 화염 시너지 300점 이상부터 사용 가능합니다!"},
           // 화염 5단계
-          5:{ title:"📌 5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"홍련 (4차전용)",role:"👑 4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"헬리아 (4차전용)",role:"🛡️ 4차 종결 서포터!",bg:"#f43f5e"},{name:"라바나",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"플레아",role:"대체(구종결)"},{name:"베스타",role:"서브"},{name:"드라카",role:"서브"}], tip:"신규 4차 서포터 [헬리아](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 플레아를 대체합니다! 홍련 9돌은 화염 시너지 400점+ 필수." }
+ 5:{ title:"5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"홍련 (4차전용)",role:"4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"헬리아 (4차전용)",role:"4차 종결 서포터!",bg:"#f43f5e"},{name:"라바나",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"플레아",role:"대체(구종결)"},{name:"베스타",role:"서브"},{name:"드라카",role:"서브"}], tip:"신규 4차 서포터 [헬리아](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 플레아를 대체합니다! 홍련 9돌은 화염 시너지 400점+ 필수."}
         },
         light: {
-          1:{ title:"📌 1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"스파키",role:"👑 초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"유레이",role:"🛡️ 서포터"},{name:"레비나",role:"🛡️ 서포터"},{name:"헤라",role:"🛡️ 무속성 명함",bg:"#6366f1"}], sub:[{name:"레이메이",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"볼트",role:"초반 리더"}], tip:"3차 이전 엘로아 발동 안 됨! 무속성은 헤라(명함) 또는 미라 6돌 사용." },
-          2:{ title:"📌 2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"루미아",role:"👑 신화 리더"}, sups:[{name:"유레이",role:"🛡️ 서포터"},{name:"레비나",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 3차이후 명함!",bg:"#6366f1"}], sub:[{name:"레이메이",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 바즈라·엘로아 제외!" },
-          3:{ title:"📌 3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"루미아",role:"👑 3차 리더 (9돌+)"}, sups:[{name:"바즈라",role:"🛡️ 200점↑ 해금!"},{name:"엘로아",role:"🛡️ 3차 핵심"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"유레이",role:"서브"},{name:"레비나",role:"서브"},{name:"레이메이",role:"서브"}], tip:"시너지 200점 달성 시 바즈라 해금 및 엘로아 투입!" },
-          4:{ title:"📌 4단계 : 시너지 300점 이상 (제피라 해금)", leader:{name:"루미아",role:"👑 3차 리더 (9돌)"}, sups:[{name:"제피라",role:"🛡️ 300점↑ 서포터",bg:"#a855f7"},{name:"엘로아",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"바즈라",role:"서브"},{name:"유레이",role:"서브"}], tip:"제피라는 번개 시너지 300점 이상부터 사용 가능합니다!" },
+ 1:{ title:"1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"스파키",role:"초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"유레이",role:"서포터"},{name:"레비나",role:"서포터"},{name:"헤라",role:"무속성 명함",bg:"#6366f1"}], sub:[{name:"레이메이",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"볼트",role:"초반 리더"}], tip:"3차 이전 엘로아 발동 안 됨! 무속성은 헤라(명함) 또는 미라 6돌 사용."},
+ 2:{ title:"2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"루미아",role:"신화 리더"}, sups:[{name:"유레이",role:"서포터"},{name:"레비나",role:"서포터"},{name:"아인",role:"3차이후 명함!",bg:"#6366f1"}], sub:[{name:"레이메이",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 바즈라·엘로아 제외!"},
+ 3:{ title:"3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"루미아",role:"3차 리더 (9돌+)"}, sups:[{name:"바즈라",role:"200점↑ 해금!"},{name:"엘로아",role:"3차 핵심"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"유레이",role:"서브"},{name:"레비나",role:"서브"},{name:"레이메이",role:"서브"}], tip:"시너지 200점 달성 시 바즈라 해금 및 엘로아 투입!"},
+ 4:{ title:"4단계 : 시너지 300점 이상 (제피라 해금)", leader:{name:"루미아",role:"3차 리더 (9돌)"}, sups:[{name:"제피라",role:"300점↑ 서포터",bg:"#a855f7"},{name:"엘로아",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"바즈라",role:"서브"},{name:"유레이",role:"서브"}], tip:"제피라는 번개 시너지 300점 이상부터 사용 가능합니다!"},
           // 번개 5단계
-          5:{ title:"📌 5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"라이자 (4차전용)",role:"👑 4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"아스트라 (4차전용)",role:"🛡️ 4차 종결 서포터!",bg:"#f43f5e"},{name:"제피라",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"엘로아",role:"대체(구종결)"},{name:"바즈라",role:"서브"},{name:"유레이",role:"서브"}], tip:"신규 4차 서포터 [아스트라](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 엘로아를 대체합니다! 라이자 9돌은 번개 시너지 400점+ 필수." }
+ 5:{ title:"5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"라이자 (4차전용)",role:"4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"아스트라 (4차전용)",role:"4차 종결 서포터!",bg:"#f43f5e"},{name:"제피라",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"엘로아",role:"대체(구종결)"},{name:"바즈라",role:"서브"},{name:"유레이",role:"서브"}], tip:"신규 4차 서포터 [아스트라](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 엘로아를 대체합니다! 라이자 9돌은 번개 시너지 400점+ 필수."}
         },
         dark: {
-          1:{ title:"📌 1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"크로노",role:"👑 초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"아케론",role:"🛡️ 서포터"},{name:"에레보스",role:"🛡️ 서포터"},{name:"헤라",role:"🛡️ 무속성 명함",bg:"#6366f1"}], sub:[{name:"녹스",role:"대체"},{name:"세이라",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"더스크",role:"초반 리더"}], tip:"3차 이전 니벨 발동 안 됨! 무속성은 헤라(명함) 또는 미라 6돌 사용." },
-          2:{ title:"📌 2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"녹시아",role:"👑 신화 리더"}, sups:[{name:"아케론",role:"🛡️ 서포터"},{name:"에레보스",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 3차이후 명함!",bg:"#6366f1"}], sub:[{name:"녹스",role:"대체"},{name:"세이라",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 할로우·니벨 제외!" },
-          3:{ title:"📌 3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"녹시아",role:"👑 3차 리더 (9돌+)"}, sups:[{name:"할로우",role:"🛡️ 200점↑ 해금!"},{name:"니벨",role:"🛡️ 3차 핵심"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"아케론",role:"서브"},{name:"에레보스",role:"서브"},{name:"녹스",role:"서브"}], tip:"시너지 200점 달성 시 할로우 해금 및 니벨 투입!" },
-          4:{ title:"📌 4단계 : 시너지 300점 이상 (모르나 해금)", leader:{name:"녹시아",role:"👑 3차 리더 (9돌)"}, sups:[{name:"모르나",role:"🛡️ 300점↑ 서포터",bg:"#a855f7"},{name:"니벨",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"할로우",role:"서브"},{name:"에레보스",role:"서브"}], tip:"모르나는 어둠 시너지 300점 이상부터 사용 가능합니다!" },
+ 1:{ title:"1단계 : 3차 전직 이전 (초·중반 가성비)", leader:{name:"크로노",role:"초·중반 리더 (10돌)",bg:"#eab308"}, sups:[{name:"아케론",role:"서포터"},{name:"에레보스",role:"서포터"},{name:"헤라",role:"무속성 명함",bg:"#6366f1"}], sub:[{name:"녹스",role:"대체"},{name:"세이라",role:"대체"},{name:"미라",role:"6돌 필수!"},{name:"더스크",role:"초반 리더"}], tip:"3차 이전 니벨 발동 안 됨! 무속성은 헤라(명함) 또는 미라 6돌 사용."},
+ 2:{ title:"2단계 : 3차 이후 & 시너지 200점 미만", leader:{name:"녹시아",role:"신화 리더"}, sups:[{name:"아케론",role:"서포터"},{name:"에레보스",role:"서포터"},{name:"아인",role:"3차이후 명함!",bg:"#6366f1"}], sub:[{name:"녹스",role:"대체"},{name:"세이라",role:"대체"},{name:"헤라",role:"명함"}], tip:"시너지 200점 미만 시 할로우·니벨 제외!"},
+ 3:{ title:"3단계 : 시너지 200점 이상 (3차 리더 9돌)", leader:{name:"녹시아",role:"3차 리더 (9돌+)"}, sups:[{name:"할로우",role:"200점↑ 해금!"},{name:"니벨",role:"3차 핵심"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"아케론",role:"서브"},{name:"에레보스",role:"서브"},{name:"녹스",role:"서브"}], tip:"시너지 200점 달성 시 할로우 해금 및 니벨 투입!"},
+ 4:{ title:"4단계 : 시너지 300점 이상 (모르나 해금)", leader:{name:"녹시아",role:"3차 리더 (9돌)"}, sups:[{name:"모르나",role:"300점↑ 서포터",bg:"#a855f7"},{name:"니벨",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"할로우",role:"서브"},{name:"에레보스",role:"서브"}], tip:"모르나는 어둠 시너지 300점 이상부터 사용 가능합니다!"},
           // 어둠 5단계
-          5:{ title:"📌 5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"릴리스 (4차전용)",role:"👑 4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"베스페라 (4차전용)",role:"🛡️ 4차 종결 서포터!",bg:"#f43f5e"},{name:"모르나",role:"🛡️ 서포터"},{name:"아인",role:"🛡️ 공용 서포터",bg:"#6366f1"}], sub:[{name:"니벨",role:"대체(구종결)"},{name:"할로우",role:"서브"},{name:"에레보스",role:"서브"}], tip:"신규 4차 서포터 [베스페라](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 니벨을 대체합니다! 릴리스 9돌은 어둠 시너지 400점+ 필수." }
+ 5:{ title:"5단계 : 4차 전직 & 시너지 400점+ (최종 종결)", leader:{name:"릴리스 (4차전용)",role:"4차 종결 리더 (9돌)",bg:"#f43f5e"}, sups:[{name:"베스페라 (4차전용)",role:"4차 종결 서포터!",bg:"#f43f5e"},{name:"모르나",role:"서포터"},{name:"아인",role:"공용 서포터",bg:"#6366f1"}], sub:[{name:"니벨",role:"대체(구종결)"},{name:"할로우",role:"서브"},{name:"에레보스",role:"서브"}], tip:"신규 4차 서포터 [베스페라](4차 Lv.40 서포터 장착효과 +3,000% · 풀돌 2,200%)가 니벨을 대체합니다! 릴리스 9돌은 어둠 시너지 400점+ 필수."}
         }
       }[guideElem];
 
@@ -1382,11 +1382,11 @@
       const curSpiritData = sMap[guideSpiritStep] || sMap[1];
       body.innerHTML = `<div class="stage-build-card" style="border-left-color:#6366f1;">
         <div class="stage-build-header">
-          <span class="stage-build-title">🧚 [${elemKr}] 속성 정령 5단계 시너지 로드맵</span>
-          <a href="https://naver.me/59lnaObJ" target="_blank" rel="noopener noreferrer" style="font-size:12px; color:#38bdf8; font-weight:800; text-decoration:none; background:rgba(56,189,248,0.15); padding:4px 10px; border-radius:6px; border:1px solid #38bdf8;">📖 붉양님 정령 원문 공략 ➔</a>
+ <span class="stage-build-title">[${elemKr}] 속성 정령 5단계 시너지 로드맵</span>
+ <a href="https://naver.me/59lnaObJ"target="_blank"rel="noopener noreferrer"style="font-size:12px; color:#38bdf8; font-weight:800; text-decoration:none; background:rgba(56,189,248,0.15); padding:4px 10px; border-radius:6px; border:1px solid #38bdf8;">붉양님 정령 원문 공략 ➔</a>
         </div>
         <div style="background:#131d33; border:1px solid #334155; border-radius:12px; padding:10px 12px; margin-bottom:14px;">
-          <label style="color:#7dd3fc; font-size:12px; font-weight:800; margin-bottom:7px;">📊 내 정령 시너지 진행 단계 선택</label>
+ <label style="color:#7dd3fc; font-size:12px; font-weight:800; margin-bottom:7px;">내 정령 시너지 진행 단계 선택</label>
           <div class="radio-pill-group">${spStepBtns}</div>
         </div>
         ${board(curSpiritData, curSpiritData.title)}
@@ -1426,8 +1426,8 @@
     { vals:[10,9,9,10,9],   hit:0,  txt:'STEP 3 · 1순위 고패 10돌!' },
     { vals:[10,10,9,10,9],  hit:1,  txt:'STEP 3 · 근원관통 10돌!' },
     { vals:[10,10,10,10,9], hit:2,  txt:'STEP 3 · 3순위 주속성 10돌!' },
-    { vals:[10,10,10,10,10],hit:4,  txt:'👑 최종 완성 · [고대의 기억] 10돌 (총 50돌 졸업!)' },
-    { vals:[10,10,10,10,10],hit:-1, txt:'👑 총 50돌파 완성! (처음부터 다시 재생)' }
+ { vals:[10,10,10,10,10],hit:4, txt:'최종 완성 · [고대의 기억] 10돌 (총 50돌 졸업!)'},
+ { vals:[10,10,10,10,10],hit:-1, txt:'총 50돌파 완성! (처음부터 다시 재생)'}
   ];
 
   const END5_AWK_SEQ = [
@@ -1436,18 +1436,18 @@
     { vals:[1,0,0,1,0], hit:0,  txt:'STEP 1 (5각 컷) · 1순위 1각' },
     { vals:[1,1,0,1,0], hit:1,  txt:'STEP 1 (5각 컷) · 근원관통 1각' },
     { vals:[1,1,1,1,0], hit:2,  txt:'STEP 1 (5각 컷) · 3순위 1각' },
-    { vals:[1,1,1,1,1], hit:4,  txt:'✨ 전원 1각 완료 (총 5각 증폭 해금!)' },
+ { vals:[1,1,1,1,1], hit:4, txt:'전원 1각 완료 (총 5각 증폭 해금!)'},
     { vals:[1,1,1,2,1], hit:3,  txt:'STEP 2 (10각 컷) · 원소창조 선행 2각' },
     { vals:[1,1,1,3,1], hit:3,  txt:'STEP 2 (10각 컷) · 원소창조 최우선 3각!' },
     { vals:[2,1,1,3,1], hit:0,  txt:'STEP 2 (10각 컷) · 1순위 2각' },
     { vals:[2,2,1,3,1], hit:1,  txt:'STEP 2 (10각 컷) · 근원관통 2각' },
-    { vals:[2,2,2,3,1], hit:2,  txt:'✨ 3순위 2각 완료 (총 10각 증폭 해금!)' },
+ { vals:[2,2,2,3,1], hit:2, txt:'3순위 2각 완료 (총 10각 증폭 해금!)'},
     { vals:[2,2,2,3,2], hit:4,  txt:'STEP 3 (15각 졸업) · 고대의 기억 2각' },
     { vals:[3,2,2,3,2], hit:0,  txt:'STEP 3 (15각 졸업) · 1순위 3각' },
     { vals:[3,3,2,3,2], hit:1,  txt:'STEP 3 (15각 졸업) · 근원관통 3각' },
     { vals:[3,3,3,3,2], hit:2,  txt:'STEP 3 (15각 졸업) · 3순위 3각' },
-    { vals:[3,3,3,3,3], hit:4,  txt:'👑 최종 졸업 · 고대의 기억 3각 (올 3각 · 총 15각!)' },
-    { vals:[3,3,3,3,3], hit:-1, txt:'👑 올 3각(15각) 졸업! (처음부터 다시 재생)' }
+ { vals:[3,3,3,3,3], hit:4, txt:'최종 졸업 · 고대의 기억 3각 (올 3각 · 총 15각!)'},
+ { vals:[3,3,3,3,3], hit:-1, txt:'올 3각(15각) 졸업! (처음부터 다시 재생)'}
   ];
 
   function renderEnd5BrkFrame() {
@@ -1502,7 +1502,7 @@
       if (end5BrkTimer) { clearInterval(end5BrkTimer); end5BrkTimer = null; }
       end5AnimPaused.brk = false;
       end5BrkStepIdx = 0;
-      if (btn) btn.innerText = '⏸ 일시정지';
+ if (btn) btn.innerText = '|| 일시정지';
       renderEnd5BrkFrame();
       end5BrkTimer = setInterval(() => {
         end5BrkStepIdx = (end5BrkStepIdx + 1) % END5_BRK_SEQ.length;
@@ -1512,7 +1512,7 @@
       if (end5AwkTimer) { clearInterval(end5AwkTimer); end5AwkTimer = null; }
       end5AnimPaused.awk = false;
       end5AwkStepIdx = 1;
-      if (btn) btn.innerText = '⏸ 일시정지';
+ if (btn) btn.innerText = '|| 일시정지';
       renderEnd5AwkFrame();
       end5AwkTimer = setInterval(() => {
         end5AwkStepIdx = (end5AwkStepIdx + 1) % END5_AWK_SEQ.length;
@@ -1525,7 +1525,7 @@
     end5AnimPaused[kind] = !end5AnimPaused[kind];
     const btn = document.getElementById(`end5_${kind}_pause_btn`);
     if (kind === 'brk') {
-      if (btn) btn.innerText = end5AnimPaused.brk ? '▶ 다시 재생' : '⏸ 일시정지';
+ if (btn) btn.innerText = end5AnimPaused.brk ? '▶ 다시 재생': '|| 일시정지';
       if (end5BrkTimer) { clearInterval(end5BrkTimer); end5BrkTimer = null; }
       if (!end5AnimPaused.brk) {
         end5BrkTimer = setInterval(() => {
@@ -1534,7 +1534,7 @@
         }, 550);
       }
     } else {
-      if (btn) btn.innerText = end5AnimPaused.awk ? '▶ 각성 순서 재생' : '⏸ 일시정지';
+ if (btn) btn.innerText = end5AnimPaused.awk ? '▶ 각성 순서 재생': '|| 일시정지';
       if (end5AwkTimer) { clearInterval(end5AwkTimer); end5AwkTimer = null; }
       if (!end5AnimPaused.awk) {
         if (end5AwkStepIdx === 0) { end5AwkStepIdx = 1; renderEnd5AwkFrame(); }
@@ -1609,7 +1609,7 @@
       { id:"rp_skill_to_strike", name:"스킬 피해량(%) 1당 전직 강타 피해량 증가", isOvergrowthCore:true, lvs:[20,30,45,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",12,["advanced","unique","legend"]), vals:[0.1,0.15,0.25,0.4,0.8,1.6,3.2,6.4,12.8,25.6,51.2,102.4], descFn:v => `스킬 피해량(%) 1당 전직 강타 피해량 +${v}% 증가` },
       { id:"rp_hero_to_strike", name:"영웅 스킬 피해량(%) 1당 전직 강타 피해량 증가", lvs:[20,30,45,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",12,["advanced","unique","legend"]), vals:[0.1,0.15,0.25,0.4,0.8,1.6,3.2,6.4,12.8,25.6,51.2,102.4], descFn:v => `영웅 스킬 피해량(%) 1당 전직 강타 피해량 +${v}% 증가` },
       { id:"rp_hit_fix", name:"강타 타수 고정 및 피해량 증가", lvs:[25,40,50,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",12,["advanced","legend","mythic"]), vals:[250,700,1500,10000,20000,40000,80000,160000,320000,640000,1280000,2560000], descFn:(v,lv) => `강타 타수 ${lv===25?10:20} 고정, 피해량 +${formatKoreanNumber(v)}% (※영원 난타 룬 없으면 미사용)` },
-      { id:"rp_decay_atk", name:"전직 공격력(%) 대폭 증가 후 1초마다 감소", isUnstableBurst:true, lvs:[25,40,60,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",12,["advanced","legend","eternal"]), vals:[20000,50000,200000,500000,750000,1000000,1500000,2000000,2500000,3000000,3500000,4000000], decays:[4000,10000,40000,100000,100000,150000,200000,250000,300000,350000,400000,450000], descFn:(v,lv,idx,o) => `전투 시작 시 공증 +${formatKoreanNumber(v)}% (초당 -${formatKoreanNumber(o.decays[idx])}%) ⚠️불발 주의` },
+ { id:"rp_decay_atk", name:"전직 공격력(%) 대폭 증가 후 1초마다 감소", isUnstableBurst:true, lvs:[25,40,60,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",12,["advanced","legend","eternal"]), vals:[20000,50000,200000,500000,750000,1000000,1500000,2000000,2500000,3000000,3500000,4000000], decays:[4000,10000,40000,100000,100000,150000,200000,250000,300000,350000,400000,450000], descFn:(v,lv,idx,o) =>`전투 시작 시 공증 +${formatKoreanNumber(v)}% (초당 -${formatKoreanNumber(o.decays[idx])}%) 불발 주의`},
       { id:"rp_awk_cd", name:"각성기 충전 시간 감소 및 버프 효과 상승", lvs:[25,40,60,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",12,["advanced","legend","eternal"]), vals:[16000,175000,6100000,45625000,68437500,89000000,115000000,149000000,193000000,250000000,324000000,420000000], descFn:v => `각성기 충전 -3초, 사용 후 전직 공격력 증폭 +${formatKoreanNumber(v)}%` },
       { id:"rp_stack_dmg", name:"스택에 따른 피해량 증가", lvs:[30,50,60,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",12,["unique","mythic","eternal"]), vals:[1000,10000,20000,100000,200000,400000,800000,1600000,3200000,6400000,12800000,25600000], descFn:(v,lv) => `강타 시 스택 10 획득, ${lv<=50?50:10}스택 시 모든 강타 피해 +${formatKoreanNumber(v)}% (곱연산)` },
       { id:"rp_step_dmg", name:"착용한 강타 단계에 따른 피해량 증가", lvs:[35,60,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",11,["unique","eternal"]), vals:[1000,40000,100000,200000,400000,800000,1600000,3200000,6400000,12800000,25600000], descFn:(v,lv) => `착용 강타 ${lv===35?21:(lv===60?25:26)}단계 이상 시 모든 강타 피해 +${formatKoreanNumber(v)}% (곱연산)` },
@@ -1630,7 +1630,7 @@
       { id:"mg_skill_buff", name:"스킬 버프 효과 추가", lvs:[80,90,100,110,120,130,140,150], tiers:buildTierSeq("abyss",8), vals:[500000,1000000,2000000,4000000,8000000,16000000,32000000,64000000], descFn:v => `확률형 스킬 발동확률 +70% / 스킬 쿨타임 -70% / 전직 스킬 피해 +${formatKoreanNumber(v)}%` }
     ],
     lord: [
-      { id:"ld_enh_hero", name:"강화 영웅 스킬 사용", isInvalidWithOvergrowth:true, lvs:[5,35,50,55,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",13,["normal","unique","mythic","ancient"]), vals:[300,2000,10000,30000,150000,600000,1200000,2400000,4800000,9600000,19200000,38400000,76800000], descFn:(v,lv) => `영웅 스킬 ${lv===5?5:3}회 후 1번 슬롯 영웅 피해 +${formatKoreanNumber(v)}% (⚠️과성장 시 미적용!)` },
+ { id:"ld_enh_hero", name:"강화 영웅 스킬 사용", isInvalidWithOvergrowth:true, lvs:[5,35,50,55,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",13,["normal","unique","mythic","ancient"]), vals:[300,2000,10000,30000,150000,600000,1200000,2400000,4800000,9600000,19200000,38400000,76800000], descFn:(v,lv) =>`영웅 스킬 ${lv===5?5:3}회 후 1번 슬롯 영웅 피해 +${formatKoreanNumber(v)}% (과성장 시 미적용!)`},
       { id:"ld_eq_brk_sum", name:"장착된 영웅 돌파 총합에 따른 피해량 증가", lvs:[10,30,40,50,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",13,["middle","unique","legend","mythic"]), vals:[250,750,2000,8000,100000,200000,400000,800000,1600000,3200000,6400000,12800000,25600000], reqs:[20,30,35,40,40,40,40,40,40,40,40,40,40], descFn:(v,lv,idx,o) => `장착 영웅 돌파 합 ${o.reqs[idx]} 이상 시 모든 영웅 스킬 피해 +${formatKoreanNumber(v)}% (곱연산)` },
       { id:"ld_lv_dmg", name:"전직 레벨당 전직 영웅 스킬 피해량 증가", lvs:[10,40,55,70,80,90,100,110,120,130,140,150], tiers:buildTierSeq("heaven",12,["middle","legend","ancient"]), vals:[10,25,80,1500,3000,6000,12000,24000,48000,96000,192000,384000], descFn:v => `전직 레벨 1당 전직 영웅 스킬 피해량 +${formatKoreanNumber(v)}%` },
       { id:"ld_skill_to_hero", name:"스킬 피해량(%) 1당 전직 영웅 스킬 피해량 증가", isOvergrowthCore:true, lvs:[20,30,45,65,75,85,95,105,115,125,135,145], tiers:buildTierSeq("immortal",12,["advanced","unique","legend"]), vals:[0.1,0.15,0.25,0.4,0.8,1.6,3.2,6.4,12.8,25.6,51.2,102.4], descFn:v => `스킬 피해량(%) 1당 전직 영웅 스킬 피해량 +${v}% 증가 (★과성장+엘리시아 필수)` },
@@ -1693,10 +1693,10 @@
     }
 
     const notRecommended = [];
-    if (unlockedMap.has("rp_decay_atk")) notRecommended.push({ trait: unlockedMap.get("rp_decay_atk"), reason: "1초마다 급감하여 실전 딜 불발이 심해 비추천 ❌" });
-    if (job === 'reaper' && unlockedMap.has("rp_hit_fix") && lv === 25) notRecommended.push({ trait: unlockedMap.get("rp_hit_fix"), reason: "영원 난타 룬 없이는 효율이 없어 제외 ❌" });
-    if (job === 'lord' && useOvergrowth && unlockedMap.has("ld_enh_hero")) notRecommended.push({ trait: unlockedMap.get("ld_enh_hero"), reason: "과성장+엘리시아 사용 시 메인 딜 영웅에 미적용 ❌" });
-    if (job === 'mage' && reaperHas3Ancient && useOvergrowth && unlockedMap.has("mg_hero_to_skill")) notRecommended.push({ trait: unlockedMap.get("mg_hero_to_skill"), reason: "3고패 이상에서는 [스킬 버프 효과 추가]가 약 77배 더 강력합니다! ⚠️" });
+ if (unlockedMap.has("rp_decay_atk")) notRecommended.push({ trait: unlockedMap.get("rp_decay_atk"), reason: "1초마다 급감하여 실전 딜 불발이 심해 비추천 "});
+ if (job === 'reaper'&& unlockedMap.has("rp_hit_fix") && lv === 25) notRecommended.push({ trait: unlockedMap.get("rp_hit_fix"), reason: "영원 난타 룬 없이는 효율이 없어 제외 "});
+ if (job === 'lord'&& useOvergrowth && unlockedMap.has("ld_enh_hero")) notRecommended.push({ trait: unlockedMap.get("ld_enh_hero"), reason: "과성장+엘리시아 사용 시 메인 딜 영웅에 미적용 "});
+ if (job === 'mage'&& reaperHas3Ancient && useOvergrowth && unlockedMap.has("mg_hero_to_skill")) notRecommended.push({ trait: unlockedMap.get("mg_hero_to_skill"), reason: "3고패 이상에서는 [스킬 버프 효과 추가]가 약 77배 더 강력합니다! "});
 
     return {
       slotCount,
@@ -1706,6 +1706,54 @@
     };
   }
 
+  const TRAIT_LOCK_REQ_JOB1_LV = { 2: 60, 3: 70, 4: 80 };
+  let traitLockPreviewMap = { 2: false, 3: false, 4: false };
+
+  function getEffectiveJob1LvForTraitLock() {
+    const elMinv = document.getElementById('minv_job1_lv');
+    const elJc1 = document.getElementById('jc1_cur_lv');
+    const vMinv = elMinv && elMinv.value !== '' ? parseInt(elMinv.value, 10) : NaN;
+    const vJc1 = elJc1 && elJc1.value !== '' ? parseInt(elJc1.value, 10) : NaN;
+    const vCur = parseInt(currentTrait1stLv, 10) || 1;
+    if (!isNaN(vCur) && vCur !== 1) return vCur;
+    if (!isNaN(vMinv) && vMinv >= 1) return vMinv;
+    if (!isNaN(vJc1) && vJc1 >= 1) return vJc1;
+    return vCur;
+  }
+
+  function getTraitLockInfo(step) {
+    const reqLv = TRAIT_LOCK_REQ_JOB1_LV[step] || 0;
+    const curLv1 = getEffectiveJob1LvForTraitLock();
+    const isLocked = reqLv > 0 && curLv1 < reqLv;
+    const isPreviewOn = Boolean(traitLockPreviewMap[step]);
+    return { step, reqLv, curLv1, isLocked, isPreviewOn, isVeiled: isLocked && !isPreviewOn };
+  }
+
+  function toggleTraitLockPreview(step) {
+    traitLockPreviewMap[step] = !traitLockPreviewMap[step];
+    renderBuildGuideContent();
+  }
+
+  function buildTraitJobLockBannerHtml(step) {
+    const info = getTraitLockInfo(step);
+    if (!info.isLocked) return '';
+    return `<div class="v17-job-lock-banner">
+      <div style="flex:1; min-width:210px; line-height:1.5;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+          <strong style="font-size:13.5px; color:#fde047;">${shkIco('lock','is-warn')}${step}차 전직 특성 잠금 (필요: 1차 Lv.${info.reqLv} 이상)</strong>
+          <span class="mini-tag" style="background:#7f1d1d; border:1px solid #f87171; color:#fecdd3;">현재 1차 Lv.${info.curLv1}</span>
+        </div>
+        <div style="font-size:12px; color:#cbd5e1;">
+          인벤토리의 1차 전직 레벨이 <strong>Lv.${info.reqLv}</strong> 이상이면 자동 해금됩니다.
+          ${info.isPreviewOn ? '<span style="color:#6ee7b7; font-weight:800;">(미리보기 ON — 전체 세팅을 자유롭게 열람할 수 있습니다)</span>' : '미리 확인하시려면 우측 <strong>[미리보기 켜기]</strong> 버튼을 눌러주세요.'}
+        </div>
+      </div>
+      <button type="button" class="v17-preview-toggle-btn ${info.isPreviewOn ? 'is-on' : ''}" onclick="toggleTraitLockPreview(${step})">
+        ${info.isPreviewOn ? '미리보기 끄기' : '미리보기 켜기'}
+      </button>
+    </div>`;
+  }
+
   function changeTraitTabStep(step) {
     currentTraitTabStep = step;
     document.getElementById("floating_back_text").innerText = (step === 0) ? "도우미 모음으로 돌아가기" : "전직 차수 선택으로 돌아가기";
@@ -1713,11 +1761,12 @@
     if (innerCtrl && currentGuideType === 'trait') innerCtrl.style.display = (step === 2 || step === 4) ? "none" : "block";
     updateJobHeaderAndTabs();
     renderBuildGuideContent();
-    if (step === 1 || step === 2 || step === 4) maybeOpenHelperCondModal('trait');
+    if ((step === 1 || step === 2 || step === 4) && !getTraitLockInfo(step).isVeiled) maybeOpenHelperCondModal('trait');
   }
   function changeTrait1stLevel(lv) {
     currentTrait1stLv = Math.max(1, Math.min(150, parseInt(lv, 10) || 1));
     const el = document.getElementById('jc1_cur_lv'); if (el) el.value = String(currentTrait1stLv);
+    const mv = document.getElementById('minv_job1_lv'); if (mv) mv.value = String(currentTrait1stLv);
     renderBuildGuideContent();
     if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
     triggerAutoSave();
@@ -2464,7 +2513,7 @@
         toastParts.push(`2차 특성 [${label2}]`);
       }
       if (toastParts.length > 0) {
-        showTrait2AutoToast(`⚠️ 다크로드 연쇄 변경: ${toastParts.join(' · ')} — 2·3차 탭을 확인하세요!`);
+ showTrait2AutoToast(`다크로드 연쇄 변경: ${toastParts.join('· ')} — 2·3차 탭을 확인하세요!`);
       }
     } else if (guideJob === 'mage' && guideElem !== 'fire') {
       const prev65 = (prevLv >= 65);
@@ -2473,7 +2522,7 @@
         const myElemKr = guideElem === 'light' ? '번개' : '어둠';
         if (next65) {
           mage3rdElemSyncAlertMsg = `4차 Lv.${nextLv} 달성! [주기 전환] 장착으로 3차 속성 버프를 [${myElemKr} ➔ 화염]으로 변경하세요! (※ Lv.30·Lv.60은 ${myElemKr} 유지)`;
-          showTrait2AutoToast(`🔥 아크메이지 4차 Lv.65 도달! 3차 속성 버프를 [${myElemKr} ➔ 화염]으로 변경하세요! (3차 탭 확인)`);
+ showTrait2AutoToast(`아크메이지 4차 Lv.65 도달! 3차 속성 버프를 [${myElemKr} ➔ 화염]으로 변경하세요! (3차 탭 확인)`);
         } else {
           mage3rdElemSyncAlertMsg = `4차 Lv.${nextLv} (65 미만): 3차 속성 버프를 본인 주속성 [${myElemKr}]으로 유지하세요!`;
           showTrait2AutoToast(`ℹ️ 아크메이지 4차 Lv.65 미만: 3차 속성 버프를 본인 주속성 [${myElemKr}]으로 유지하세요.`);
@@ -3066,7 +3115,7 @@
 
     const myElemKr = guideElem === 'light' ? '번개' : (guideElem === 'dark' ? '어둠' : '화염');
     return `<div style="width:100%;">
-      ${mage3rdElemSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; font-size:12.5px; margin-bottom:6px; padding:6px 9px; border-radius:8px; background:rgba(245,158,11,0.18); border:1px solid #facc15;">⚠️ ${mage3rdElemSyncAlertMsg}</div>` : ''}
+ ${mage3rdElemSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; font-size:12.5px; margin-bottom:6px; padding:6px 9px; border-radius:8px; background:rgba(245,158,11,0.18); border:1px solid #facc15;">${mage3rdElemSyncAlertMsg}</div>`: ''}
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
         <strong style="font-size:13px; color:#6ee7b7;">★ Lv.${lv4} 메인딜 [주기 전환 (쿨 1초 · +300,000%)] 고정 · 추천 3차 속성 버프: [화염]</strong>
         <button type="button" onclick="mage3rdElemSyncAlertMsg=''; changeTraitTabStep(3);" style="background:linear-gradient(135deg,#ea580c,#b91c1c); border:1.5px solid #fdba74; color:#fff; font-size:11.5px; font-weight:900; padding:5px 10px; border-radius:8px; cursor:pointer;">3차 속성 UI 확인 ➔</button>
@@ -3262,10 +3311,10 @@
     const is70 = (lv >= 70);
     const p2Txt = is70 ? '1번 칸 [5-0-0] 다이어트! (한계초월 난사 연동)' : '1·2·3번 칸 [5-5-3] 고정 (Lv.70 미만)';
     return `<div style="flex:1; min-width:220px; font-size:12.5px; color:#f3e8ff; line-height:1.55;">
-      ${lord2ndSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">⚠️ ${lord2ndSyncAlertMsg}</div>` : ''}
-      ${lord3rdSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">⚠️ ${lord3rdSyncAlertMsg}</div>` : ''}
-      <div>🔗 <strong>3차 특화 자동 연동:</strong> <strong style="color:#fde047;">[${p3Txt}]</strong></div>
-      <div>🔗 <strong>2차 표식 확률 연동:</strong> <strong style="color:${is70 ? '#6ee7b7' : '#d8b4fe'};">[${p2Txt}]</strong></div>
+ ${lord2ndSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">${lord2ndSyncAlertMsg}</div>`: ''}
+ ${lord3rdSyncAlertMsg ? `<div style="color:#fde047; font-weight:900; margin-bottom:2px;">${lord3rdSyncAlertMsg}</div>`: ''}
+ <div><strong>3차 특화 자동 연동:</strong><strong style="color:#fde047;">[${p3Txt}]</strong></div>
+ <div><strong>2차 표식 확률 연동:</strong><strong style="color:${is70 ? '#6ee7b7': '#d8b4fe'};">[${p2Txt}]</strong></div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button type="button" onclick="lord2ndSyncAlertMsg=''; changeTraitTabStep(2);" style="background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #7dd3fc; color:#fff; font-size:11.5px; font-weight:900; padding:7px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;">2차 특성 확인 ➔</button>
@@ -3447,8 +3496,9 @@
 
     const dbCount = isReaper ? TRAIT_4TH_REAPER_LINKS_DB.length : (isLord ? TRAIT_4TH_LORD_LINKS_DB.length : TRAIT_4TH_LINKS_DB.length);
     const boardStyleExtra = isLord ? 'background:radial-gradient(circle at 20% 20%, #2e1065 0%, #140826 70%, #090612 100%); border-color:#a855f7;' : '';
+    const lock4 = getTraitLockInfo(4);
 
-    return `${stepTabs}<div class="stage-build-card" style="border-left-color:${isReaper ? '#f43f5e' : (isLord ? '#a855f7' : '#facc15')};">
+    return `${stepTabs}${buildTraitJobLockBannerHtml(4)}<div class="${lock4.isVeiled ? 'v17-job-locked-veil' : ''}"><div class="stage-build-card" style="border-left-color:${isReaper ? '#f43f5e' : (isLord ? '#a855f7' : '#facc15')};">
       <div class="stage-build-header">
         <span class="stage-build-title">4차 전직 (${jMeta.c4}) 소울 링크 레벨별 자동 추천</span>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
@@ -3501,11 +3551,15 @@
         </div>
         <div class="accordion-content"><div class="grid-2" id="t4_all_links_grid" style="gap:8px;">${allLinksHtml}</div></div>
       </div>
-    </div>`;
+    </div></div>`;
   }
 
   function renderTraitGuideFull(container) {
     const jMeta = JOB_NAMES_FULL[guideJob];
+    const mkLockMini = (s) => {
+      const li = getTraitLockInfo(s);
+      return li.isLocked ? `<span class="mini-tag" style="background:#7f1d1d; color:#fecdd3; font-size:9.5px; padding:1px 5px; margin-left:3px;">${shkIco('lock','is-muted')}1차 ${li.reqLv}</span>` : '';
+    };
     const stepTabs = `<div style="background:#131d33; border:1.5px solid #475569; border-radius:14px; padding:10px 12px; margin-bottom:16px;">
       <div class="radio-pill-group">
         ${[
@@ -3513,16 +3567,16 @@
           { s:2, label:`2차 특성 (${jMeta.c2})` },
           { s:3, label:`3차 특화 (${jMeta.c3})` },
           { s:4, label:`4차 링크 (${jMeta.c4})` }
-        ].map(it => `<div class="radio-pill tier-step-${it.s} ${currentTraitTabStep===it.s?'selected':''}" onclick="changeTraitTabStep(${it.s})" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 8px; font-size:13px; font-weight:800;">${UI_SVG.roman(it.s, 22)}<span>${it.label}</span></div>`).join('')}
+        ].map(it => `<div class="radio-pill tier-step-${it.s} ${currentTraitTabStep===it.s?'selected':''}" onclick="changeTraitTabStep(${it.s})" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 8px; font-size:13px; font-weight:800;">${UI_SVG.roman(it.s, 22)}<span>${it.label}</span>${mkLockMini(it.s)}</div>`).join('')}
       </div>
     </div>`;
 
     if (currentTraitTabStep === 0) {
       container.innerHTML = `<div class="grid-2" style="gap:12px;">
         <div class="hub-card" onclick="changeTraitTabStep(1)" style="border:2px solid #34d399; background:linear-gradient(145deg, rgba(16,185,129,0.2) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#6ee7b7;">${UI_SVG.roman(1, 30)}</div><div><span class="hub-card-title">1차 전직 특성 자동 추천</span><span class="hub-card-desc">Lv.1 ~ Lv.150 · 18등급 최적 5슬롯</span></div></div><div class="hub-card-arrow">➔</div></div>
-        <div class="hub-card" onclick="changeTraitTabStep(2)" style="border:2px solid #c084fc; background:linear-gradient(145deg, rgba(168,85,247,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#d8b4fe;">${UI_SVG.roman(2, 30)}</div><div><span class="hub-card-title">2차 전직 특성 (표식 · 크리티컬)</span><span class="hub-card-desc">Lv.1 ~ Lv.180 · Global DP</span></div></div><div class="hub-card-arrow">➔</div></div>
-        <div class="hub-card" onclick="changeTraitTabStep(3)" style="border:2px solid #fb7185; background:linear-gradient(145deg, rgba(244,63,94,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fda4af;">${UI_SVG.roman(3, 30)}</div><div><span class="hub-card-title">3차 전직 특화 트리 추천표</span><span class="hub-card-desc">Lv.0 ~ Lv.40 · 직업/속성/콘텐츠별 특화</span></div></div><div class="hub-card-arrow">➔</div></div>
-        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미</span><span class="hub-card-desc">Lv.0 ~ Lv.85 · 슈프림 · 그림리퍼 · 소울이터 전원 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
+        <div class="hub-card" onclick="changeTraitTabStep(2)" style="border:2px solid #c084fc; background:linear-gradient(145deg, rgba(168,85,247,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#d8b4fe;">${UI_SVG.roman(2, 30)}</div><div><span class="hub-card-title">2차 전직 특성 (표식 · 크리티컬) ${mkLockMini(2)}</span><span class="hub-card-desc">Lv.1 ~ Lv.180 · Global DP</span></div></div><div class="hub-card-arrow">➔</div></div>
+        <div class="hub-card" onclick="changeTraitTabStep(3)" style="border:2px solid #fb7185; background:linear-gradient(145deg, rgba(244,63,94,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fda4af;">${UI_SVG.roman(3, 30)}</div><div><span class="hub-card-title">3차 전직 특화 트리 추천표 ${mkLockMini(3)}</span><span class="hub-card-desc">Lv.0 ~ Lv.60 · 직업/속성/콘텐츠별 특화</span></div></div><div class="hub-card-arrow">➔</div></div>
+        <div class="hub-card" onclick="changeTraitTabStep(4)" style="border:2px solid #fbbf24; background:linear-gradient(145deg, rgba(245,158,11,0.22) 0%, #16223b 100%);"><div class="hub-card-left"><div class="hub-card-icon" style="border-color:#fde047;">${UI_SVG.roman(4, 30)}</div><div><span class="hub-card-title">4차 전직 소울 링크 도우미 ${mkLockMini(4)}</span><span class="hub-card-desc">Lv.0 ~ Lv.85 · 슈프림 · 그림리퍼 · 소울이터 전원 오픈!</span></div></div><div class="hub-card-arrow">➔</div></div>
       </div>`;
       return;
     }
@@ -3601,7 +3655,8 @@
               <div class="neon-toggle-right"><span class="neon-toggle-track"><span class="neon-toggle-thumb"></span></span></div>
             </label>`);
 
-      container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:${isReaper?'#f43f5e':'#eab308'};">
+      const lock2 = getTraitLockInfo(2);
+      container.innerHTML = `${stepTabs}${buildTraitJobLockBannerHtml(2)}<div class="${lock2.isVeiled ? 'v17-job-locked-veil' : ''}"><div class="stage-build-card" style="border-left-color:${isReaper?'#f43f5e':'#eab308'};">
         <div class="stage-build-header"><span class="stage-build-title">2차 전직 특성 (${jobPrefix} 표식 · ${jobPrefix} 크리티컬 트리)</span><span class="grade-badge ${isReaper?'grade-mythic':'grade-legend'}">Lv.1 ~ Lv.180 (Global DP)</span></div>
 
         ${t2JobSwitchHtml}
@@ -3656,7 +3711,7 @@
           </div>
           <div class="trait2-tree-scroll" id="t2_tree_rows_container"></div>
         </div>
-      </div>`;
+      </div></div>`;
       updateTrait2ndBoardOnly();
       return;
     }
@@ -3674,7 +3729,7 @@
       const lordModeHtml = guideJob === 'lord'
         ? `<div style="background:linear-gradient(135deg, ${isLord1333 ? 'rgba(245,158,11,0.22)' : 'rgba(168,85,247,0.22)'} 0%, #161026 100%); border:2px solid ${isLord1333 ? '#facc15' : '#c084fc'}; border-radius:14px; padding:12px 15px; margin-bottom:14px; font-size:12.5px; color:#f3e8ff; line-height:1.6;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <strong style="font-size:13.5px; color:#fde047;">🔗 [4차 소울이터 Lv.${currentTrait4thLv} 자동 연동] 현재 추천: ${isLord1333 ? '1 - 3 - 3 - (주속성) - 3 (각성증폭 고점!)' : '3 - 3 - 3 - (주속성) - 3 (스택 안정 국룰!)'}</strong>
+ <strong style="font-size:13.5px; color:#fde047;">[4차 소울이터 Lv.${currentTrait4thLv} 자동 연동] 현재 추천: ${isLord1333 ? '1 - 3 - 3 - (주속성) - 3 (각성증폭 고점!)': '3 - 3 - 3 - (주속성) - 3 (스택 안정 국룰!)'}</strong>
               <button type="button" onclick="changeTraitTabStep(4)" style="background:#4c1d95; border:1px solid #d8b4fe; color:#fff; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:7px; cursor:pointer;">4차 링크에서 레벨 조정 ➔</button>
             </div>
             • <strong>자동 전환 기준:</strong> 4차 Lv.45~80 (Lv.65 주기전환 · Lv.70+ 신영웅 한계초월 난사) 및 Lv.35~39는 <strong style="color:#fde047;">1-3-3-(주속성)-3 (50스택 고점 운영)</strong>, Lv.0~34 · Lv.40~44만 <strong style="color:#d8b4fe;">3-3-3-3</strong>으로 자동 연동됩니다! (실측: lMl얀님)
@@ -3707,7 +3762,7 @@
               ${guideJob === 'mage' ? `<button type="button" class="t3-elem-jump-btn" onclick="mage3rdElemSyncAlertMsg=''; changeTraitTabStep(4);">4차 Lv 변경 ➔</button>` : ''}
             </div>
           </div>
-          ${mage3rdElemSyncAlertMsg && guideJob === 'mage' && guideElem !== 'fire' ? `<div class="t3-elem-buff-alert"><span>⚠️ ${mage3rdElemSyncAlertMsg}</span><button type="button" class="t3-elem-alert-ok" onclick="mage3rdElemSyncAlertMsg=''; renderBuildGuideContent();">확인</button></div>` : ''}
+ ${mage3rdElemSyncAlertMsg && guideJob === 'mage'&& guideElem !== 'fire'? `<div class="t3-elem-buff-alert"><span>${mage3rdElemSyncAlertMsg}</span><button type="button"class="t3-elem-alert-ok"onclick="mage3rdElemSyncAlertMsg=''; renderBuildGuideContent();">확인</button></div>`: ''}
           <div style="display:flex; align-items:center; gap:13px; flex-wrap:wrap;">
             <div class="t3-elem-buff-icon is-${rec3Elem}">
               ${getNeonElemSvg(rec3Elem, 40, true)}
@@ -3744,8 +3799,9 @@
           </div>`
         : '';
 
-      container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:#f43f5e;">
-        <div class="stage-build-header"><span class="stage-build-title">🔥 3차 전직 (${jMeta.c3}) 레벨별 특화 트리 추천표 (Lv.0~60)</span><span class="grade-badge grade-legend">🟡 주력 채택 / 🔵 비교 선택</span></div>
+      const lock3 = getTraitLockInfo(3);
+      container.innerHTML = `${stepTabs}${buildTraitJobLockBannerHtml(3)}<div class="${lock3.isVeiled ? 'v17-job-locked-veil' : ''}"><div class="stage-build-card" style="border-left-color:#f43f5e;">
+ <div class="stage-build-header"><span class="stage-build-title">3차 전직 (${jMeta.c3}) 레벨별 특화 트리 추천표 (Lv.0~60)</span><span class="grade-badge grade-legend">주력 채택 / 비교 선택</span></div>
         ${rec3ElemCardHtml}${lordModeHtml}${mageModeHtml}
         <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap:6px; margin-bottom:14px;">${lv3Btns}</div>
         <div style="overflow-x:auto;"><table class="spec-3rd-table"><tbody>
@@ -3809,7 +3865,7 @@
           • <strong>Lv.10:</strong> <strong>1번(강타 피해 +200%)</strong>과 <strong>2번(스킬 1% ➔ 강타 5% 전환)</strong> 중 내 스펙에서 더 높은 쪽을 선택합니다.<br>
           • <strong>Lv.40:</strong> <strong>3번(최대 중첩 -30 / 증폭 +1,500%)</strong>이 국룰이지만, 반드시 <strong>2번(획득 확률 -20% / 증폭 +1,000%)</strong>과 수련동굴 비석에서 비교해 보세요!
         </div>` : ''}
-      </div>`;
+      </div></div>`;
       return;
     }
 
@@ -3817,38 +3873,38 @@
     const lvBtns = [1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150].map(q => `<button type="button" onclick="changeTrait1stLevel(${q})" style="padding:6px 4px; font-size:12px; font-weight:800; border-radius:8px; cursor:pointer; border:1.5px solid ${currentTrait1stLv===q?'#38bdf8':'#334155'}; background:${currentTrait1stLv===q?'#0284c7':'#0f172a'}; color:${currentTrait1stLv===q?'#fff':'#cbd5e1'};">Lv.${q}</button>`).join('');
     let boardHtml = '';
     if (guideJob !== 'reaper' && currentTrait1stLv < 60) {
-      boardHtml = `<div style="background:rgba(225,29,72,0.16); border:2px solid #f43f5e; border-radius:14px; padding:24px; text-align:center; margin:14px 0;"><div style="font-size:32px; margin-bottom:8px;">⚠️</div><h3 style="color:#fda4af; margin-bottom:8px;">1차 전직 Lv.60 이전은 [사신] 육성을 강력 권장합니다!</h3><div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;"><button type="button" onclick="selectGuideJob('reaper')" style="background:#e11d48; border:none; color:#fff; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">🗡️ 사신 Lv.${currentTrait1stLv} 보기</button><button type="button" onclick="changeTrait1stLevel(60)" style="background:#0284c7; border:none; color:#fff; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">🔓 ${jMeta.c1} Lv.60 바로 보기</button></div></div>`;
+ boardHtml = `<div style="background:rgba(225,29,72,0.16); border:2px solid #f43f5e; border-radius:14px; padding:24px; text-align:center; margin:14px 0;"><div style="font-size:32px; margin-bottom:8px;"></div><h3 style="color:#fda4af; margin-bottom:8px;">1차 전직 Lv.60 이전은 [사신] 육성을 강력 권장합니다!</h3><div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;"><button type="button"onclick="selectGuideJob('reaper')"style="background:#e11d48; border:none; color:#fff; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">사신 Lv.${currentTrait1stLv} 보기</button><button type="button"onclick="changeTrait1stLevel(60)"style="background:#0284c7; border:none; color:#fff; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">${jMeta.c1} Lv.60 바로 보기</button></div></div>`;
     } else {
       const rec = getRecommended1stTraits(guideJob, currentTrait1stLv, traitUseOvergrowth);
       const slotsHtml = [1, 20, 40, 60, 80].map((reqLv, i) => {
-        if (currentTrait1stLv < reqLv) return `<div class="trait-slot-box locked"><div style="font-size:22px;">🔒</div><div style="font-size:13.5px; font-weight:900; color:#f87171;">Lv.${reqLv} 해금 슬롯</div></div>`;
+        if (currentTrait1stLv < reqLv) return `<div class="trait-slot-box locked"><div style="font-size:22px;">${shkIco('lock','is-muted is-solo')}</div><div style="font-size:13.5px; font-weight:900; color:#f87171;">Lv.${reqLv} 해금 슬롯</div></div>`;
         const t = rec.activeTraits[i];
         if (!t) return `<div class="trait-slot-box locked"><div style="font-size:13px; color:#94a3b8;">빈 슬롯</div></div>`;
         const overHint = (!traitUseOvergrowth && (t.id === 'mg_skill_buff' || t.id === 'ld_hero_buff'))
-          ? `<div style="margin-top:6px; font-size:11px; font-weight:800; color:#6ee7b7; background:rgba(16,185,129,0.18); border:1px solid #34d399; border-radius:6px; padding:4px 7px;">💡 엘리시아+과성장 룬 사용 중이라면 위쪽 토글을 ON으로 켜주세요!</div>`
+ ? `<div style="margin-top:6px; font-size:11px; font-weight:800; color:#6ee7b7; background:rgba(16,185,129,0.18); border:1px solid #34d399; border-radius:6px; padding:4px 7px;">엘리시아+과성장 룬 사용 중이라면 위쪽 토글을 ON으로 켜주세요!</div>`
           : '';
         return `<div class="trait-slot-box ${t.tierMeta.cls}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:11px; font-weight:800;">슬롯 ${i + 1} (Lv.${t.unlockLv})</span><span class="trait-tier-badge ${t.tierMeta.cls}">${t.tierMeta.kr} 등급</span></div><div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:6px;">${t.name}</div><div style="font-size:12px; color:#fde047; background:rgba(0,0,0,0.45); padding:7px 9px; border-radius:8px; font-weight:700;">${t.desc}</div>${overHint}</div>`;
       }).join('');
-      boardHtml = `<div class="trait-slots-stage"><div style="text-align:center; font-size:13px; color:#cbd5e1; margin-bottom:12px;">✨ <strong>1차 전직 Lv.${currentTrait1stLv}</strong> 기준 (${rec.slotCount} / 5칸) 최적 세팅</div><div class="trait-5slots-grid">${slotsHtml}</div></div>
-        ${rec.subTraits.length ? `<div style="margin-top:10px; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1;">🔄 <strong>차순위 대체 가능:</strong> ${rec.subTraits.map(st => `<span class="trait-tier-badge ${st.tierMeta.cls}" style="margin:0 4px;">${st.tierMeta.kr}</span><strong>${st.name} (Lv.${st.unlockLv})</strong>`).join(' / ')}</div>` : ''}
-        ${rec.notRecommended.length ? `<div style="margin-top:10px; background:rgba(239,68,68,0.1); border:1px solid #ef4444; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#fca5a5;">🚫 <strong>사용 비추천:</strong><br>${rec.notRecommended.map(nr => `• <strong>[${nr.trait.name}]</strong>: ${nr.reason}`).join('<br>')}</div>` : ''}`;
+ boardHtml = `<div class="trait-slots-stage"><div style="text-align:center; font-size:13px; color:#cbd5e1; margin-bottom:12px;"><strong>1차 전직 Lv.${currentTrait1stLv}</strong>기준 (${rec.slotCount} / 5칸) 최적 세팅</div><div class="trait-5slots-grid">${slotsHtml}</div></div>
+ ${rec.subTraits.length ? `<div style="margin-top:10px; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1;"><strong>차순위 대체 가능:</strong>${rec.subTraits.map(st =>`<span class="trait-tier-badge ${st.tierMeta.cls}"style="margin:0 4px;">${st.tierMeta.kr}</span><strong>${st.name} (Lv.${st.unlockLv})</strong>`).join('/ ')}</div>`: ''}
+ ${rec.notRecommended.length ? `<div style="margin-top:10px; background:rgba(239,68,68,0.1); border:1px solid #ef4444; border-radius:10px; padding:10px 14px; font-size:12.5px; color:#fca5a5;"><strong>사용 비추천:</strong><br>${rec.notRecommended.map(nr =>`• <strong>[${nr.trait.name}]</strong>: ${nr.reason}`).join('<br>')}</div>`: ''}`;
     }
 
-    const extraSw = (guideJob !== 'reaper' ? `<div onclick="toggleTraitOvergrowth(!traitUseOvergrowth)" style="background:${traitUseOvergrowth?'rgba(16,185,129,0.18)':'#0f172a'}; padding:11px 14px; border-radius:12px; border:2px solid ${traitUseOvergrowth?'#10b981':'#334155'}; margin-bottom:10px; cursor:pointer; font-size:13.5px; font-weight:800; color:#fff; display:flex; justify-content:space-between;"><span>💍 [엘리시아 + 과성장 룬] 사용 여부</span><span class="grade-badge" style="background:${traitUseOvergrowth?'#059669':'#334155'}; color:#fff;">${traitUseOvergrowth?'✅ ON':'OFF'}</span></div>` : '')
+ const extraSw = (guideJob !== 'reaper'? `<div onclick="toggleTraitOvergrowth(!traitUseOvergrowth)"style="background:${traitUseOvergrowth?'rgba(16,185,129,0.18)':'#0f172a'}; padding:11px 14px; border-radius:12px; border:2px solid ${traitUseOvergrowth?'#10b981':'#334155'}; margin-bottom:10px; cursor:pointer; font-size:13.5px; font-weight:800; color:#fff; display:flex; justify-content:space-between;"><span>[엘리시아 + 과성장 룬] 사용 여부</span><span class="grade-badge"style="background:${traitUseOvergrowth?'#059669':'#334155'}; color:#fff;">${traitUseOvergrowth?'ON':'OFF'}</span></div>`: '')
       + (guideJob === 'mage' ? `<div style="display:flex; gap:8px; margin-bottom:12px;"><button type="button" onclick="toggleReaperAncientCount(false)" style="flex:1; padding:8px; border-radius:8px; font-weight:800; cursor:pointer; border:1.5px solid ${!reaperHas3Ancient?'#38bdf8':'#475569'}; background:${!reaperHas3Ancient?'#0284c7':'#0f172a'}; color:#fff;">2고패 이하 (전투지휘+변환)</button><button type="button" onclick="toggleReaperAncientCount(true)" style="flex:1; padding:8px; border-radius:8px; font-weight:800; cursor:pointer; border:1.5px solid ${reaperHas3Ancient?'#06b6d4':'#475569'}; background:${reaperHas3Ancient?'#0891b2':'#0f172a'}; color:#fff;">3고패 이상 (스킬버프 추가)</button></div>` : '');
 
     const dbList = TRAIT_1ST_DB[guideJob] || [];
     const allRows = dbList.map(tDef => {
       const cur = getUnlockedTraitAtLevel(tDef, currentTrait1stLv);
-      return `<div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:11px 13px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:5px;"><strong style="color:#fff;">${tDef.name}</strong>${cur ? `<span class="trait-tier-badge ${cur.tierMeta.cls}">Lv.${cur.unlockLv} (${cur.tierMeta.kr})</span>` : `<span class="grade-badge" style="background:#334155;color:#94a3b8;">🔒 Lv.${tDef.lvs[0]}</span>`}</div><div style="font-size:12px; color:#fde047;">${cur ? cur.desc : tDef.descFn(tDef.vals[0], tDef.lvs[0], 0, tDef)}</div></div>`;
+      return `<div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:11px 13px; margin-bottom:8px;"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:5px;"><strong style="color:#fff;">${tDef.name}</strong>${cur ? `<span class="trait-tier-badge ${cur.tierMeta.cls}">Lv.${cur.unlockLv} (${cur.tierMeta.kr})</span>` : `<span class="grade-badge" style="background:#334155;color:#94a3b8;">${shkIco('lock','is-muted')}Lv.${tDef.lvs[0]}</span>`}</div><div style="font-size:12px; color:#fde047;">${cur ? cur.desc : tDef.descFn(tDef.vals[0], tDef.lvs[0], 0, tDef)}</div></div>`;
     }).join('');
 
     container.innerHTML = `${stepTabs}<div class="stage-build-card" style="border-left-color:${jMeta.color};">
-      <div class="stage-build-header"><span class="stage-build-title">🌟 1차 전직 (${jMeta.c1}) 레벨별 최적 특성 자동 추천기</span><span class="grade-badge grade-ancient">Lv.1 ~ Lv.150</span></div>
+ <div class="stage-build-header"><span class="stage-build-title">1차 전직 (${jMeta.c1}) 레벨별 최적 특성 자동 추천기</span><span class="grade-badge grade-ancient">Lv.1 ~ Lv.150</span></div>
       ${extraSw}
-      <div style="background:#131d33; padding:12px 14px; border-radius:10px; border:1px solid #334155; margin-bottom:14px;"><label style="color:#38bdf8; margin-bottom:8px;">📊 내 1차 전직 레벨 선택</label><div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap:6px;">${lvBtns}</div></div>
+ <div style="background:#131d33; padding:12px 14px; border-radius:10px; border:1px solid #334155; margin-bottom:14px;"><label style="color:#38bdf8; margin-bottom:8px;">내 1차 전직 레벨 선택</label><div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap:6px;">${lvBtns}</div></div>
       ${boardHtml}
-      <div class="accordion-item" id="acc_all_1st_traits" style="margin-top:16px;"><div class="accordion-header" onclick="toggleNewbieAccordion('acc_all_1st_traits')"><div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text" style="font-size:14px;">📚 [${jMeta.c1}] 1차 전직 특성 전체 도감 펼치기</span></div><span class="accordion-count-badge">${dbList.length}종</span></div><div class="accordion-content">${allRows}</div></div>
+ <div class="accordion-item"id="acc_all_1st_traits"style="margin-top:16px;"><div class="accordion-header"onclick="toggleNewbieAccordion('acc_all_1st_traits')"><div class="accordion-left"><span class="accordion-toggle-icon">▶</span><span class="accordion-title-text"style="font-size:14px;">[${jMeta.c1}] 1차 전직 특성 전체 도감 펼치기</span></div><span class="accordion-count-badge">${dbList.length}종</span></div><div class="accordion-content">${allRows}</div></div>
     </div>`;
   }
 
@@ -3986,27 +4042,27 @@
     const mHero = getUnionSpecByName('hero', '카엔'), cOver = getUnionSpecByName('skill', '오버드라이브');
 
     const missing = [];
-    if (!transCheckState.is3rdJob) missing.push("❌ <strong>[3차 전직 미달성]</strong> 3차 전직 달성 후 전환하세요.");
-    if (!transCheckState.anc1_frenzy) missing.push("❌ <strong>[1순위 고패 미완성]</strong> [마력광란]이 없습니다.");
-    if (!transCheckState.anc2_pierce) missing.push("❌ <strong>[2순위 고패 미완성]</strong> [근원관통]이 없습니다.");
-    if (!transCheckState.anc3_elem)   missing.push(`❌ <strong>[3순위 고패 미완성]</strong> [${elemAnc.name}]이 없습니다.`);
+ if (!transCheckState.is3rdJob) missing.push("<strong>[3차 전직 미달성]</strong>3차 전직 달성 후 전환하세요.");
+ if (!transCheckState.anc1_frenzy) missing.push("<strong>[1순위 고패 미완성]</strong>[마력광란]이 없습니다.");
+ if (!transCheckState.anc2_pierce) missing.push("<strong>[2순위 고패 미완성]</strong>[근원관통]이 없습니다.");
+ if (!transCheckState.anc3_elem) missing.push(`<strong>[3순위 고패 미완성]</strong>[${elemAnc.name}]이 없습니다.`);
 
     // 4차 신스킬은 계수 우위로 9돌파+동각성부터 바로 인정, 3차 주력기는 기존 10돌파 기준 유지
     const reqBrkMain = use4thMain ? 9 : 10;
     const mMainStrictOk = mMain.owned && mMain.brk >= reqBrkMain && (mMain.awk > rSkill.awk || (use4thMain && mMain.awk >= rSkill.awk) || (mMain.awk === 3 && rSkill.awk === 3));
     const mMainOk = mMainStrictOk || (mMain.owned && mMain.brk >= reqBrkMain && mMain.awk === rSkill.awk && mMain.awk >= 1 && mSub.awk > 0);
-    if (!mMainOk) missing.push(`❌ <strong>[${mage3rdSkillName} / ${mage4thSkillName} 조건 미달]</strong> 둘 중 하나가 사신 썬더 오빗(${rSkill.awk}각) 이상 각성 및 ${reqBrkMain}돌파가 필요합니다.`);
+ if (!mMainOk) missing.push(`<strong>[${mage3rdSkillName} / ${mage4thSkillName} 조건 미달]</strong>둘 중 하나가 사신 썬더 오빗(${rSkill.awk}각) 이상 각성 및 ${reqBrkMain}돌파가 필요합니다.`);
 
     const mSubOk = mSub.owned && mSub.brk >= 9 && mSub.awk >= 1;
-    if (!mSubOk) missing.push(`❌ <strong>[지옥불베기 부족]</strong> 최소 9돌파 & 1각성 이상 필요합니다.`);
+ if (!mSubOk) missing.push(`<strong>[지옥불베기 부족]</strong>최소 9돌파 & 1각성 이상 필요합니다.`);
 
     const rTotAwk = rSkill.awk + rHero.awk, mTotAwk = mMain.awk + mSub.awk + mHero.awk;
     const totAwkOk = (mTotAwk > rTotAwk && mMain.awk >= rSkill.awk) || (use4thMain && mTotAwk >= rTotAwk && mMain.awk >= 1) || (mMain.awk === 3 && mSub.awk === 3 && mHero.awk === 3);
 
     const mHeroStrictOk = mHero.owned && mHero.brk >= 9 && mHero.awk >= 1 && (mHero.awk >= rHero.awk || mHero.awk === 3);
     const mHeroOk = mHeroStrictOk || (mHero.owned && mHero.brk >= 9 && mHero.awk >= 1 && totAwkOk);
-    if (!mHeroOk) missing.push(`❌ <strong>[카엔 부족]</strong> 카엔(${mHero.brk}돌·${mHero.awk}각)을 셀렌(${rHero.awk}각) 이상으로 육성하세요.`);
-    if (!totAwkOk) missing.push(`❌ <strong>[총 각성 합 미달]</strong> 사신(${rTotAwk}각)보다 아크메이지(${mTotAwk}각) 총 각성이 더 높아야 합니다.`);
+ if (!mHeroOk) missing.push(`<strong>[카엔 부족]</strong>카엔(${mHero.brk}돌·${mHero.awk}각)을 셀렌(${rHero.awk}각) 이상으로 육성하세요.`);
+ if (!totAwkOk) missing.push(`<strong>[총 각성 합 미달]</strong>사신(${rTotAwk}각)보다 아크메이지(${mTotAwk}각) 총 각성이 더 높아야 합니다.`);
 
     const scReaper = simulateSoulConnectForJob('reaper', guideElem), scMage = simulateSoulConnectForJob('mage', guideElem);
     const sameAsMage = evaluateComboAsJob(scReaper.bestCombo, 'mage', guideElem);
@@ -4016,21 +4072,21 @@
     let scPassed = false, scCol = '#ef4444', scTitle = '', scLines = [];
 
     if (scMage.totalOwnedCount === 0) {
-      scTitle = "❌ 소울 인벤토리 미입력";
+ scTitle = "소울 인벤토리 미입력";
       scLines.push("• <strong>[소울커넥트 도우미]</strong>에서 보유 소울을 클릭해 주세요!");
-      missing.push("❌ <strong>[소울커넥트 미입력]</strong> 보유 소울을 먼저 등록해 주세요.");
+ missing.push("<strong>[소울커넥트 미입력]</strong>보유 소울을 먼저 등록해 주세요.");
     } else {
       scLines.push(deactCores.length === 0 ? "• ① 현재 소울 그대로 전환 시 딜 손실 0%!" : `• ① 현재 소울 그대로 전환 시 사신 전용 코어 비활성화로 약 <strong>${formatKoreanNumber(Math.round(keepDropRatio))}배 하락</strong>.`);
       const hasRep = scMage.jobValidCores.length > 0 || scMage.ownedJobSpecificAll.length > 0 || scMage.ownedCore4Level.length > 0;
       if (deactCores.length > 0 && !hasRep) {
-        scTitle = `❌ 전환 불가 — 아크메이지 대체 소울 미보유`;
-        missing.push(`❌ <strong>[소울커넥트 대체 소울 부재]</strong> 인벤토리에 아크메이지 유효 소울이 없어 약 ${formatKoreanNumber(Math.round(swapRatio))}배 하락합니다.`);
+ scTitle = `전환 불가 — 아크메이지 대체 소울 미보유`;
+ missing.push(`<strong>[소울커넥트 대체 소울 부재]</strong>인벤토리에 아크메이지 유효 소울이 없어 약 ${formatKoreanNumber(Math.round(swapRatio))}배 하락합니다.`);
       } else if (swapDiff >= -2.40) {
         scPassed = true; scCol = swapDiff >= -0.05 ? '#10b981' : '#f59e0b';
-        scTitle = swapDiff >= -0.05 ? `✅ 소울커넥트 전환 가능 (동급 또는 ${formatKoreanNumber(Math.round(swapRatio))}배 우위!)` : `✅ 전환 가능 (배율 약 ${formatKoreanNumber(Math.round(swapRatio))}배 차이는 앜메 계수로 극복)`;
+ scTitle = swapDiff >= -0.05 ? `소울커넥트 전환 가능 (동급 또는 ${formatKoreanNumber(Math.round(swapRatio))}배 우위!)`: `전환 가능 (배율 약 ${formatKoreanNumber(Math.round(swapRatio))}배 차이는 앜메 계수로 극복)`;
       } else {
-        scTitle = `❌ 전환 보류 — 사신 소울 배율이 약 ${formatKoreanNumber(Math.round(swapRatio))}배 더 높음`;
-        missing.push(`❌ <strong>[소울커넥트 배율 격차 과다]</strong> 아크메이지 유효 소울을 더 확보한 뒤 전환하세요.`);
+ scTitle = `전환 보류 — 사신 소울 배율이 약 ${formatKoreanNumber(Math.round(swapRatio))}배 더 높음`;
+ missing.push(`<strong>[소울커넥트 배율 격차 과다]</strong>아크메이지 유효 소울을 더 확보한 뒤 전환하세요.`);
       }
     }
 
@@ -4048,7 +4104,7 @@
       return `<div onclick="toggleTransCheckItem('${stateKey}')" style="cursor:pointer; background:${checked?'linear-gradient(135deg, rgba(16,185,129,0.16) 0%, #131d33 100%)':'#131d33'}; border:2px solid ${checked?'#10b981':'#ef4444'}; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; transition:all 0.2s;">
         <div style="display:flex; align-items:center; gap:9px; min-width:0;">
           <div style="width:38px; height:38px; border-radius:8px; overflow:hidden; border:1.5px solid ${checked?'#10b981':'#475569'}; background:#0f172a; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-            <img src="images/${imgKey}.jpg" alt="${title}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.onerror=null; this.src='images/${imgKey}.png'; this.onerror=function(){this.parentElement.innerHTML='🔮';};">
+ <img src="images/${imgKey}.jpg"alt="${title}"style="width:100%; height:100%; object-fit:cover; display:block;"onerror="this.onerror=null; this.src='images/${imgKey}.png'; this.onerror=function(){this.parentElement.innerHTML='';};">
           </div>
           <div style="min-width:0;">
             <strong style="color:#fff; font-size:13.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</strong>
@@ -4062,10 +4118,10 @@
     const unitCard = (u, role, status, sub) => {
       const borderColor = status === 'ok' ? '#10b981' : (status === 'warn' ? '#f59e0b' : '#ef4444');
       const badgeBg     = status === 'ok' ? '#059669' : (status === 'warn' ? '#d97706' : '#e11d48');
-      const badgeText   = status === 'ok' ? '✅ 충족' : (status === 'warn' ? '⚠️ 전환 가능' : '❌ 미달');
+ const badgeText = status === 'ok'? '충족': (status === 'warn'? '전환 가능': '미달');
       const imgHtml = u.img
-        ? `<img src="${u.img}" alt="${u.name || role}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.onerror=null; this.src='${u.img.replace('.png','.PNG')}'; this.onerror=function(){this.parentElement.innerHTML='⚡';};">`
-        : `<span>⚡</span>`;
+ ? `<img src="${u.img}"alt="${u.name || role}"style="width:100%; height:100%; object-fit:cover; display:block;"onerror="this.onerror=null; this.src='${u.img.replace('.png','.PNG')}'; this.onerror=function(){this.parentElement.innerHTML='';};">`
+ : `<span></span>`;
       const warnMsgHtml = status === 'warn'
         ? `<div style="margin-top:6px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.45); border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:800; color:#fde047; line-height:1.35;">미달이지만 앜메로 넘어가도 상관없음</div>`
         : '';
@@ -4094,7 +4150,7 @@
 
     return `
       <div style="background:#0b1120; padding:12px 16px; border-radius:14px; border:2px solid #475569; margin-bottom:14px;">
-        <label style="color:#fbbf24; margin-bottom:8px;">🔥 내 주속성 선택</label>
+ <label style="color:#fbbf24; margin-bottom:8px;">내 주속성 선택</label>
         <div class="radio-pill-group">
           <div class="radio-pill job-pill-btn elem-switch-fire ${guideElem==='fire'?'selected':''}" onclick="changeTransCheckElem('fire')"><span class="elem-orb orb-fire"></span><span>화염</span></div>
           <div class="radio-pill job-pill-btn elem-switch-light ${guideElem==='light'?'selected':''}" onclick="changeTransCheckElem('light')"><span class="elem-orb orb-light"></span><span>번개</span></div>
@@ -4108,11 +4164,11 @@
             <span class="mini-tag" style="background:#172554; border:1px solid #38bdf8; color:#7dd3fc; margin-left:4px;">인벤토리·특성 양방향 연동</span>
           </div>
           <div style="font-size:12px; color:${transCheckState.is3rdJob?'#cbd5e1':'#fda4af'}; margin-top:2px;">
-            ${transCheckState.is3rdJob ? '인벤토리·특성의 1/3/4차 레벨과 자동 연동 중입니다. (클릭 시 변경)' : '⚠️ 현재 3차 전직 미달성(OFF) 상태입니다! 3차 전직을 하셨다면 이 박스를 클릭해 ON으로 켜주세요.'}
+ ${transCheckState.is3rdJob ? '인벤토리·특성의 1/3/4차 레벨과 자동 연동 중입니다. (클릭 시 변경)': '현재 3차 전직 미달성(OFF) 상태입니다! 3차 전직을 하셨다면 이 박스를 클릭해 ON으로 켜주세요.'}
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-          <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:900; background:${transCheckState.is3rdJob?'rgba(16,185,129,0.22)':'#dc2626'}; color:${transCheckState.is3rdJob?'#6ee7b7':'#ffffff'}; border:1px solid ${transCheckState.is3rdJob?'#10b981':'#fca5a5'};">${transCheckState.is3rdJob?'✅ ON · 달성 완료':'❌ OFF · 미달 (클릭!)'}</span>
+ <span style="padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:900; background:${transCheckState.is3rdJob?'rgba(16,185,129,0.22)':'#dc2626'}; color:${transCheckState.is3rdJob?'#6ee7b7':'#ffffff'}; border:1px solid ${transCheckState.is3rdJob?'#10b981':'#fca5a5'};">${transCheckState.is3rdJob?'ON · 달성 완료':'OFF · 미달 (클릭!)'}</span>
           <span class="neon-toggle-track ${transCheckState.is3rdJob?'is-on':''}"><span class="neon-toggle-thumb"></span></span>
         </div>
       </div>
@@ -4129,8 +4185,8 @@
       </div>
       <div style="background:#0f172a; border:1.5px solid #334155; border-radius:14px; padding:14px; margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong style="color:#fff;">3️⃣ 유니온 연동 스킬·영웅 비교 (사신 ${rTotAwk}각 VS 앜메 ${mTotAwk}각 · 3차/4차 주스킬 자동 인식)</strong>
-          <button type="button" onclick="jumpToUnionForMageSetup()" style="background:#4338ca; border:1px solid #818cf8; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">🏛️ 유니온 입력하러 가기 ➔</button>
+ <strong style="color:#fff;">3. 유니온 연동 스킬·영웅 비교 (사신 ${rTotAwk}각 VS 앜메 ${mTotAwk}각 · 3차/4차 주스킬 자동 인식)</strong>
+ <button type="button"onclick="jumpToUnionForMageSetup()"style="background:#4338ca; border:1px solid #818cf8; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">유니온 입력하러 가기 ➔</button>
         </div>
         <div class="grid-4">
           ${unitCard(mMain, mainRoleLabel, getUnitStatus(mMainStrictOk, mMainOk), `썬더오빗(${rSkill.awk}각) ${use4thMain?'이상':'초과'} 필요<br><span style="color:#7dd3fc;">${altInfoStr}</span>`)}
@@ -4141,8 +4197,8 @@
       </div>
       <div style="background:#0f172a; border:1.5px solid #a855f7; border-radius:14px; padding:14px; margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong style="color:#fff;">4️⃣ 소울커넥트 다각도 분석 (보유 ${scMage.totalOwnedCount}개)</strong>
-          <button type="button" onclick="jumpToSoulConnectForMageSetup()" style="background:#7e22ce; border:1px solid #c084fc; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">🪐 소울 입력하러 가기 ➔</button>
+ <strong style="color:#fff;">4. 소울커넥트 다각도 분석 (보유 ${scMage.totalOwnedCount}개)</strong>
+ <button type="button"onclick="jumpToSoulConnectForMageSetup()"style="background:#7e22ce; border:1px solid #c084fc; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">소울 입력하러 가기 ➔</button>
         </div>
         <div style="background:#131d33; border:2px solid ${scCol}; border-radius:10px; padding:11px 14px;">
           <strong style="color:${scPassed?'#34d399':'#fca5a5'}; display:block; margin-bottom:4px;">${scTitle}</strong>
@@ -4150,8 +4206,8 @@
         </div>
       </div>
       ${isOverallPass
-        ? `<div style="background:linear-gradient(135deg, #064e3b 0%, #022c22 100%); border:2px solid #10b981; border-radius:14px; padding:20px; text-align:center;"><div style="font-size:26px;">🎉</div><div style="font-size:18px; font-weight:900; color:#34d399; margin:6px 0;">모든 조건 충족! 지금 바로 [아크메이지]로 갈아타셔도 좋습니다!</div><p style="font-size:13px; color:#d1fae5;">주력 스킬 <strong>[${mMain.name}]</strong> 1번 슬롯 배치 + 대낫 강타를 <strong>[강타 27단계 (고대 대낫 2)]</strong>로 변경하고 전환하세요!</p></div>`
-        : `<div style="background:linear-gradient(135deg, #450a0a 0%, #1e1b4b 100%); border:2px solid #ef4444; border-radius:14px; padding:16px;"><div style="font-size:16.5px; font-weight:900; color:#fca5a5; margin-bottom:8px;">😢 아직은 [사신]으로 조금 더 플레이하세요!</div><div style="background:rgba(15,23,42,0.9); border:1px solid #dc2626; border-radius:10px; padding:12px; font-size:12.5px; color:#fff; line-height:1.75;">${missing.join('<br>')}</div></div>`}`;
+ ? `<div style="background:linear-gradient(135deg, #064e3b 0%, #022c22 100%); border:2px solid #10b981; border-radius:14px; padding:20px; text-align:center;"><div style="font-size:26px;"></div><div style="font-size:18px; font-weight:900; color:#34d399; margin:6px 0;">모든 조건 충족! 지금 바로 [아크메이지]로 갈아타셔도 좋습니다!</div><p style="font-size:13px; color:#d1fae5;">주력 스킬 <strong>[${mMain.name}]</strong>1번 슬롯 배치 + 대낫 강타를 <strong>[강타 27단계 (고대 대낫 2)]</strong>로 변경하고 전환하세요!</p></div>`
+ : `<div style="background:linear-gradient(135deg, #450a0a 0%, #1e1b4b 100%); border:2px solid #ef4444; border-radius:14px; padding:16px;"><div style="font-size:16.5px; font-weight:900; color:#fca5a5; margin-bottom:8px;">아직은 [사신]으로 조금 더 플레이하세요!</div><div style="background:rgba(15,23,42,0.9); border:1px solid #dc2626; border-radius:10px; padding:12px; font-size:12.5px; color:#fff; line-height:1.75;">${missing.join('<br>')}</div></div>`}`;
   }
 
   // =========================================================================
@@ -4229,7 +4285,7 @@
 
     if (maxPossibleFinal < targetFinalPts) {
       resBox.innerHTML = `<div class="result-dashboard" style="border-color:#ef4444;">
-        <div class="res-label" style="color:#fca5a5;">⚠️ 선택한 스크롤(${sc.name}, 칸당 +${sc.pts}점)로는 목표 점수(${targetFinalPts}점) 달성이 불가능합니다!</div>
+ <div class="res-label"style="color:#fca5a5;">선택한 스크롤(${sc.name}, 칸당 +${sc.pts}점)로는 목표 점수(${targetFinalPts}점) 달성이 불가능합니다!</div>
         <div style="font-size:14px; color:#e2e8f0; margin-top:6px;">남은 ${remainSlots}칸을 모두 성공해도 기본 최대 <strong>${maxPossibleBase}점</strong> (증폭 +100% 시 최대 <strong>${maxPossibleFinal}점</strong>)입니다. 더 높은 등급의 스크롤(15% 또는 40%)을 선택해 주세요.</div>
       </div>`;
       return;
@@ -4318,17 +4374,17 @@
       </div>
       <div class="grid-3" style="text-align:center;">
         <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:12px; padding:12px;">
-          <div style="font-size:12px; color:#fde68a; font-weight:800;">📜 총 필요 스크롤 조각 (보유 차감)</div>
+ <div style="font-size:12px; color:#fde68a; font-weight:800;">총 필요 스크롤 조각 (보유 차감)</div>
           <div style="font-size:21px; font-weight:900; color:#fde047; margin:4px 0;">${netFrag.toLocaleString()}개</div>
           <div style="font-size:11.5px; color:#94a3b8;">평균 강화 시도: 약 ${expAttempts.toFixed(1)}회 (던전 ${dungeonRunsByFrag.toLocaleString()}소탕)</div>
         </div>
         <div style="background:rgba(15,23,42,0.85); border:1.5px solid #e2e8f0; border-radius:12px; padding:12px;">
-          <div style="font-size:12px; color:#f8fafc; font-weight:800;">🏳️ 필요 회귀 스크롤 (흰색·실패복구)</div>
+ <div style="font-size:12px; color:#f8fafc; font-weight:800;">필요 회귀 스크롤 (흰색·실패복구)</div>
           <div style="font-size:21px; font-weight:900; color:#ffffff; margin:4px 0;">약 ${expRegScrolls.toFixed(1)}개 <small style="font-size:13px; color:#94a3b8;">(부족 ${netReg}개)</small></div>
           <div style="font-size:11.5px; color:#94a3b8;">${stratNote} · 흰색 1% 기준 ${dungeonRunsByReg.toLocaleString()}소탕</div>
         </div>
         <div style="background:rgba(15,23,42,0.85); border:1.5px solid #c084fc; border-radius:12px; padding:12px;">
-          <div style="font-size:12px; color:#e9d5ff; font-weight:800;">🔮 필요 증폭 스크롤 (보라·+${reqAmp}% 목표)</div>
+ <div style="font-size:12px; color:#e9d5ff; font-weight:800;">필요 증폭 스크롤 (보라·+${reqAmp}% 목표)</div>
           <div style="font-size:21px; font-weight:900; color:#d8b4fe; margin:4px 0;">약 ${expAmpScrolls.toFixed(1)}개 <small style="font-size:13px; color:#94a3b8;">(부족 ${netAmp}개)</small></div>
           <div style="font-size:11.5px; color:#94a3b8;">+${reqAmp}% 이상 확률 ${(ampCumProb * 100).toFixed(1)}% · 보라 2.5% 기준 ${dungeonRunsByAmp.toLocaleString()}소탕</div>
         </div>
@@ -4401,19 +4457,19 @@
       if (enchSimSelectedScroll === 'reg') {
         const failIdx = pData.slots.findIndex(s => s && s.status === 'fail');
         if (failIdx === -1) {
-          if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = '⚠️ 복구할 실패(❌) 슬롯이 없습니다!'; }
+ if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = '복구할 실패(실패) 슬롯이 없습니다!'; }
           return;
         }
         pData.slots[failIdx] = null;
         enchSimSpent.reg++;
-        if (msgEl) { msgEl.style.color = '#6ee7b7'; msgEl.innerText = `✨ 회귀 스크롤 사용! ${failIdx + 1}번 슬롯의 실패 기록을 복구했습니다.`; }
+ if (msgEl) { msgEl.style.color = '#6ee7b7'; msgEl.innerText = `회귀 스크롤 사용! ${failIdx + 1}번 슬롯의 실패 기록을 복구했습니다.`; }
         renderEnchantSimulatorAll();
         return;
       }
 
       const emptyIdx = pData.slots.findIndex(s => s === null);
       if (emptyIdx === -1) {
-        if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = '⚠️ 7칸을 모두 시도했습니다! [회귀 스크롤]로 실패를 복구하거나 [초기화]하세요.'; }
+ if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = '7칸을 모두 시도했습니다! [회귀 스크롤]로 실패를 복구하거나 [초기화]하세요.'; }
         return;
       }
 
@@ -4422,10 +4478,10 @@
       const isSucc = Math.random() < sc.prob;
       if (isSucc) {
         pData.slots[emptyIdx] = { status: 'success', type: enchSimSelectedScroll, pts: sc.pts };
-        if (msgEl) { msgEl.style.color = '#4ade80'; msgEl.innerText = `🎉 [${sc.name}] 강화 성공! (${emptyIdx + 1}번 슬롯 +${sc.pts}점 획득!)`; }
+ if (msgEl) { msgEl.style.color = '#4ade80'; msgEl.innerText = `[${sc.name}] 강화 성공! (${emptyIdx + 1}번 슬롯 +${sc.pts}점 획득!)`; }
       } else {
         pData.slots[emptyIdx] = { status: 'fail', type: enchSimSelectedScroll, pts: 0 };
-        if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = `💥 [${sc.name}] 강화 실패... (${emptyIdx + 1}번 슬롯 ❌ 표시 — 클릭 시 회귀 복구)`; }
+ if (msgEl) { msgEl.style.color = '#f87171'; msgEl.innerText = `[${sc.name}] 강화 실패... (${emptyIdx + 1}번 슬롯 실패 표시 — 클릭 시 회귀 복구)`; }
       }
       renderEnchantSimulatorAll();
     } else {
@@ -4440,9 +4496,9 @@
       if (rolledVal > pData.ampPct) {
         const old = pData.ampPct;
         pData.ampPct = rolledVal;
-        if (msgEl) { msgEl.style.color = '#c084fc'; msgEl.innerText = `🔮 증폭 대성공! 점수 증폭률이 +${old}% ➔ +${rolledVal}%로 상승했습니다!`; }
+ if (msgEl) { msgEl.style.color = '#c084fc'; msgEl.innerText = `증폭 대성공! 점수 증폭률이 +${old}% ➔ +${rolledVal}%로 상승했습니다!`; }
       } else {
-        if (msgEl) { msgEl.style.color = '#94a3b8'; msgEl.innerText = `💨 증폭 결과 [${rolledVal > 0 ? '+' + rolledVal : rolledVal}%] — 기존(+${pData.ampPct}%) 이하라 적용되지 않고 기존 수치가 유지됩니다.`; }
+ if (msgEl) { msgEl.style.color = '#94a3b8'; msgEl.innerText = `증폭 결과 [${rolledVal >0 ? '+'+ rolledVal : rolledVal}%] — 기존(+${pData.ampPct}%) 이하라 적용되지 않고 기존 수치가 유지됩니다.`; }
       }
       renderEnchantSimulatorAll();
     }
@@ -4454,7 +4510,7 @@
     pData.slots[slotIdx] = null;
     enchSimSpent.reg++;
     const msgEl = document.getElementById('ench_sim_action_msg');
-    if (msgEl) { msgEl.style.color = '#6ee7b7'; msgEl.innerText = `✨ 회귀 스크롤 1개 사용! 클릭한 ${slotIdx + 1}번 실패(❌) 슬롯을 즉시 복구했습니다.`; }
+ if (msgEl) { msgEl.style.color = '#6ee7b7'; msgEl.innerText = `회귀 스크롤 1개 사용! 클릭한 ${slotIdx + 1}번 실패(실패) 슬롯을 즉시 복구했습니다.`; }
     renderEnchantSimulatorAll();
   }
 
@@ -4480,7 +4536,7 @@
     const msgEl = document.getElementById('ench_sim_action_msg');
     if (msgEl) {
       msgEl.style.color = '#fde047';
-      msgEl.innerText = `⚡ 35점 만점 달성 완료! (이번 자동완성에서 15% 스크롤 ${tries}회 · 회귀 스크롤 ${regressions}개 소모)`;
+ msgEl.innerText = `35점 만점 달성 완료! (이번 자동완성에서 15% 스크롤 ${tries}회 · 회귀 스크롤 ${regressions}개 소모)`;
     }
     renderEnchantSimulatorAll();
   }
@@ -4506,7 +4562,7 @@
     }
     if (msgEl) {
       msgEl.style.color = '#c084fc';
-      msgEl.innerText = `🔮 증폭 스크롤 ${rolls}개 연속 사용 ➔ 최종 증폭률 [+${pData.ampPct}%] 달성!`;
+ msgEl.innerText = `증폭 스크롤 ${rolls}개 연속 사용 ➔ 최종 증폭률 [+${pData.ampPct}%] 달성!`;
     }
     renderEnchantSimulatorAll();
   }
@@ -4514,7 +4570,7 @@
   function resetEnchantSimCurrentPart() {
     enchSimPartData[enchSimCurPartIdx] = { slots: [null, null, null, null, null, null, null], ampPct: 0 };
     const msgEl = document.getElementById('ench_sim_action_msg');
-    if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.innerText = `🔄 [${ENCH_PARTS_LIST[enchSimCurPartIdx]}] 프리셋의 강화와 증폭이 모두 초기화되었습니다.`; }
+ if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.innerText = `[${ENCH_PARTS_LIST[enchSimCurPartIdx]}] 프리셋의 강화와 증폭이 모두 초기화되었습니다.`; }
     renderEnchantSimulatorAll();
   }
 
@@ -4546,11 +4602,11 @@
     const slotsEl = document.getElementById('ench_sim_7slots');
     if (slotsEl) {
       slotsEl.innerHTML = pData.slots.map((s, idx) => {
-        if (!s) return `<div class="ench-slot-cell"><span style="font-size:18px; opacity:0.35;">📜</span><span style="font-size:9.5px; color:#64748b;">${idx + 1}번</span></div>`;
+ if (!s) return `<div class="ench-slot-cell"><span style="font-size:18px; opacity:0.35;"></span><span style="font-size:9.5px; color:#64748b;">${idx + 1}번</span></div>`;
         if (s.status === 'fail') {
-          return `<div class="ench-slot-cell failed" onclick="recoverFailedSlotByClick(${idx})" title="클릭 시 회귀 스크롤 1개를 사용해 즉시 복구합니다!"><span style="font-size:18px;">❌</span><span style="font-size:9px; color:#fecdd3;">클릭복구</span></div>`;
+ return `<div class="ench-slot-cell failed"onclick="recoverFailedSlotByClick(${idx})"title="클릭 시 회귀 스크롤 1개를 사용해 즉시 복구합니다!"><span style="font-size:18px;"></span><span style="font-size:9px; color:#fecdd3;">클릭복구</span></div>`;
         }
-        return `<div class="ench-slot-cell success-${s.type}"><span style="font-size:14px;">📜${s.type}%</span><span style="font-size:10.5px; margin-top:2px;">+${s.pts}점</span></div>`;
+ return `<div class="ench-slot-cell success-${s.type}"><span style="font-size:14px;">${s.type}%</span><span style="font-size:10.5px; margin-top:2px;">+${s.pts}점</span></div>`;
       }).join('');
     }
 
@@ -4578,16 +4634,16 @@
         ctrlArea.innerHTML = `
           <div class="ench-scroll-picker">
             <div class="ench-scroll-card ${enchSimSelectedScroll===70?'selected':''}" onclick="selectEnchantSimScroll(70)">
-              <div style="font-size:18px;">📜</div><div style="font-size:12.5px; font-weight:900; color:#86efac;">70%</div><div style="font-size:10px; color:#cbd5e1;">+2점 · 1,000조각</div>
+ <div style="font-size:18px;"></div><div style="font-size:12.5px; font-weight:900; color:#86efac;">70%</div><div style="font-size:10px; color:#cbd5e1;">+2점 · 1,000조각</div>
             </div>
             <div class="ench-scroll-card ${enchSimSelectedScroll===40?'selected':''}" onclick="selectEnchantSimScroll(40)">
-              <div style="font-size:18px;">📜</div><div style="font-size:12.5px; font-weight:900; color:#7dd3fc;">40%</div><div style="font-size:10px; color:#cbd5e1;">+3점 · 2,500조각</div>
+ <div style="font-size:18px;"></div><div style="font-size:12.5px; font-weight:900; color:#7dd3fc;">40%</div><div style="font-size:10px; color:#cbd5e1;">+3점 · 2,500조각</div>
             </div>
             <div class="ench-scroll-card ${enchSimSelectedScroll===15?'selected':''}" onclick="selectEnchantSimScroll(15)">
-              <div style="font-size:18px;">📜</div><div style="font-size:12.5px; font-weight:900; color:#fde047;">15%</div><div style="font-size:10px; color:#cbd5e1;">+5점 · 1만조각</div>
+ <div style="font-size:18px;"></div><div style="font-size:12.5px; font-weight:900; color:#fde047;">15%</div><div style="font-size:10px; color:#cbd5e1;">+5점 · 1만조각</div>
             </div>
             <div class="ench-scroll-card ${enchSimSelectedScroll==='reg'?'selected':''}" onclick="selectEnchantSimScroll('reg')">
-              <div style="font-size:18px;">🏳️</div><div style="font-size:12px; font-weight:900; color:#ffffff;">회귀</div><div style="font-size:10px; color:#fca5a5;">실패(❌) 복구</div>
+ <div style="font-size:18px;"></div><div style="font-size:12px; font-weight:900; color:#ffffff;">회귀</div><div style="font-size:10px; color:#fca5a5;">실패() 복구</div>
             </div>
           </div>
           <button type="button" onclick="useEnchantScrollInSim()" style="width:100%; background:linear-gradient(135deg, #f59e0b 0%, #b45309 100%); border:1.5px solid #fef08a; color:#ffffff; font-weight:900; font-size:14px; padding:11px; border-radius:10px; cursor:pointer; box-shadow:0 4px 14px rgba(245,158,11,0.4);">
@@ -4596,17 +4652,17 @@
       } else {
         ctrlArea.innerHTML = `
           <div style="background:#162033; border:1px solid #475569; border-radius:10px; padding:10px; margin:10px 0; font-size:12px; color:#e2e8f0; text-align:center;">
-            🔮 <strong>증폭 스크롤:</strong> -50% ~ +100% 중 무작위 등장<br>
+ <strong>증폭 스크롤:</strong>-50% ~ +100% 중 무작위 등장<br>
             <span style="color:#c084fc; font-size:11px;">(현재 +${pData.ampPct}%보다 낮게 나오면 실패 처리되어 기존 최고 증폭률이 유지됩니다!)</span>
           </div>
           <button type="button" onclick="useEnchantScrollInSim()" style="width:100%; background:linear-gradient(135deg, #9333ea 0%, #581c87 100%); border:1.5px solid #e9d5ff; color:#ffffff; font-weight:900; font-size:14px; padding:10px; border-radius:10px; cursor:pointer; margin-bottom:8px; box-shadow:0 4px 14px rgba(147,51,234,0.45);">
-            🔮 증폭 스크롤 1회 사용
+ 증폭 스크롤 1회 사용
           </button>
           <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
-            <button type="button" onclick="autoRollEnchantAmpUntil(60)" style="background:#1e293b; border:1px solid #a855f7; color:#e9d5ff; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">⚡ +60% (SSS)</button>
-            <button type="button" onclick="autoRollEnchantAmpUntil(80)" style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">⚡ +80% (SR)</button>
-            <button type="button" onclick="autoRollEnchantAmpUntil(90)" style="background:#1e293b; border:1px solid #e879f9; color:#f5d0fe; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">⚡ +90% (SSR)</button>
-            <button type="button" onclick="autoRollEnchantAmpUntil(100)" style="background:#3b0764; border:1px solid #fde047; color:#fef08a; font-size:11px; font-weight:900; padding:6px 4px; border-radius:7px; cursor:pointer;">⚡ +100% (UR)</button>
+ <button type="button"onclick="autoRollEnchantAmpUntil(60)"style="background:#1e293b; border:1px solid #a855f7; color:#e9d5ff; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">+60% (SSS)</button>
+ <button type="button"onclick="autoRollEnchantAmpUntil(80)"style="background:#1e293b; border:1px solid #38bdf8; color:#bae6fd; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">+80% (SR)</button>
+ <button type="button"onclick="autoRollEnchantAmpUntil(90)"style="background:#1e293b; border:1px solid #e879f9; color:#f5d0fe; font-size:11px; font-weight:800; padding:6px 4px; border-radius:7px; cursor:pointer;">+90% (SSR)</button>
+ <button type="button"onclick="autoRollEnchantAmpUntil(100)"style="background:#3b0764; border:1px solid #fde047; color:#fef08a; font-size:11px; font-weight:900; padding:6px 4px; border-radius:7px; cursor:pointer;">+100% (UR)</button>
           </div>`;
       }
     }

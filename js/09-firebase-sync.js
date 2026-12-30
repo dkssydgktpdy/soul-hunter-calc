@@ -1434,7 +1434,7 @@ function startAdminListeners() {
     arr.sort((a, b) => (b.clientTs || 0) - (a.clientTs || 0));
     if (alertInited && arr.length > state.adminAlerts.length) {
       const top = arr[0];
-      toast("⚠️ 관리자 보안 알람", `[${top.nickname}] ${top.reason}`);
+      toast("[경고] 관리자 보안 알람", `[${top.nickname}] ${top.reason}`);
     }
     state.adminAlerts = arr;
     alertInited = true;
@@ -2739,6 +2739,8 @@ function renderGuildBannerListView(area) {
     <button type="button" class="comm-mini-act ${adminOpen ? 'is-admin-on' : ''}" onclick="toggleGuildBannerAdminMode()">${adminOpen ? '관리 닫기' : '관리'}</button>` : "";
 
   const list = adminOpen ? state.banners : state.banners.filter(b => !b.hidden);
+  const commRoot = document.getElementById("mode_community_container");
+  if (commRoot) commRoot.classList.toggle("is-no-banner", !list.length);
   if (!list.length) {
     area.innerHTML = `
       <div class="guild-carousel-shell is-slim">
@@ -3049,14 +3051,16 @@ function ensureNotifDock() {
 }
 
 function updateNotifBadgeUI() {
-  const b = document.getElementById("shk_notif_unread_badge");
-  if (!b) return;
-  if (state.notifUnread > 0) {
-    b.style.display = "inline-flex";
-    b.innerText = state.notifUnread > 99 ? "99+" : String(state.notifUnread);
-  } else {
-    b.style.display = "none";
-  }
+  const txt = state.notifUnread > 99 ? "99+" : String(state.notifUnread);
+  const show = state.notifUnread > 0;
+  ["shk_notif_unread_badge", "v17_notif_badge"].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.style.display = show ? "inline-flex" : "none";
+    if (show) b.innerText = txt;
+  });
+  const topBtn = document.getElementById("v17_notif_btn");
+  if (topBtn) topBtn.classList.toggle("is-active", show);
 }
 
 function renderNotifList() {

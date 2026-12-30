@@ -1,3 +1,57 @@
+  // ==================== [v.17.1.0] 공용 미니멀 SVG 아이콘 팩 (OS 이모지 대체) ====================
+  const SHK_SVG_PATHS = {
+    search: '<circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/>',
+    warn: '<path d="M10.3 3.8L1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/>',
+    shield: '<path d="M12 3l8 3.5V12c0 4.8-3.4 8.3-8 9.5-4.6-1.2-8-4.7-8-9.5V6.5L12 3z"/>',
+    sword: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>',
+    bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    flame: '<path d="M12 2.5C12 2.5 6.5 8 6.5 13.5a5.5 5.5 0 0 0 11 0c0-2.5-1.2-4.6-2.8-6.2 0 2.2-1.4 3.4-2.7 3.4.8-2.3.7-5.2 0-8.2z"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+    sun: '<circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.2" y1="4.2" x2="6" y2="6"/><line x1="18" y1="18" x2="19.8" y2="19.8"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.2" y1="19.8" x2="6" y2="18"/><line x1="18" y1="6" x2="19.8" y2="4.2"/>',
+    star: '<polygon points="12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6 12 2.5"/>',
+    sparkle: '<path d="M12 2.5l2.2 6.8L21 11.5l-6.8 2.2L12 20.5l-2.2-6.8L3 11.5l6.8-2.2L12 2.5z"/>',
+    gem: '<polygon points="6 4 18 4 22 10 12 21 2 10 6 4"/><line x1="2" y1="10" x2="22" y2="10"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5"/>',
+    scroll: '<path d="M6 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="15" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/>',
+    bag: '<path d="M6 7h12l1.2 13a2 2 0 0 1-2 2H6.8a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    orbit: '<circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/>',
+    temple: '<polygon points="12 3 3 8 21 8 12 3"/><line x1="5" y1="11" x2="5" y2="18"/><line x1="10" y1="11" x2="10" y2="18"/><line x1="14" y1="11" x2="14" y2="18"/><line x1="19" y1="11" x2="19" y2="18"/><line x1="3" y1="20" x2="21" y2="20"/>',
+    circle: '<circle cx="12" cy="12" r="7.5"/>',
+    dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>',
+    mobile: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2.5 2.5"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    globe: '<circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z"/>',
+    scale: '<line x1="12" y1="3" x2="12" y2="20"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7l-2.5 6h5L5 7z"/><path d="M19 7l-2.5 6h5L19 7z"/><line x1="8" y1="20" x2="16" y2="20"/>',
+    clock: '<circle cx="12" cy="12" r="9.5"/><polyline points="12 6.5 12 12 16 14"/>',
+    layers: '<polygon points="12 3 2 8.5 12 14 22 8.5 12 3"/><polyline points="2 13 12 18.5 22 13"/>'
+  };
+  window.shkIco = function (key, cls = '') {
+    const p = SHK_SVG_PATHS[key] || SHK_SVG_PATHS.info;
+    const c = ('shk-ico ' + (cls || '')).trim();
+    return `<span class="${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  };
+  window.shkAttrIcon = function (sym) {
+    if (!sym) return '';
+    if (sym === '🔥') return window.shkIco('flame', 'is-fire is-solo');
+    if (sym === '⚡') return window.shkIco('bolt', 'is-light is-solo');
+    if (sym === '🌑') return window.shkIco('moon', 'is-dark is-solo');
+    if (sym === '⚪') return window.shkIco('circle', 'is-muted is-solo');
+    if (sym === '👑') return window.shkIco('crown', 'is-gold is-solo');
+    if (sym === '🛡️' || sym === '🛡') return window.shkIco('shield', 'is-accent is-solo');
+    return '';
+  };
+
 // =========================================================================
   // [SECTION 1] 전역 상태 · 숫자 포맷 · 시즌 테마 · 후원 팝오버
   // =========================================================================
@@ -111,7 +165,7 @@
     const donWrap = document.getElementById('header_donation_widget');
     if (!isMobileDonationEnv()) {
       if (e) e.preventDefault();
-      alert('📱 카카오페이 송금은 모바일(스마트폰) 환경에서 지원됩니다.\n스마트폰으로 접속하신 뒤 노란색 카카오페이 버튼을 눌러주세요!');
+ alert('카카오페이 송금은 모바일(스마트폰) 환경에서 지원됩니다.\n스마트폰으로 접속하신 뒤 노란색 카카오페이 버튼을 눌러주세요!');
     } else if (donWrap) {
       donWrap.classList.remove('open-mobile');
     }
@@ -167,7 +221,7 @@
   // =========================================================================
   const HELP_GUIDE_DATA = {
     'tab-growth-calc': {
-      title: '⚔️ 전직 · 드래곤 · 수호신 재화 계산기 사용법',
+ title: '전직 · 드래곤 · 수호신 재화 계산기 사용법',
       html: `<ol>
         <li>상단 탭에서 <strong>[1차 전직 / 2차 전직 / 3차 전직 / 드래곤 육성 / 수호신 재화]</strong> 중 원하는 항목을 선택하세요.</li>
         <li><strong>1차 전직</strong>은 시련의 탑+보물던전 1, <strong>2차 전직</strong>은 극한의 탑+보물던전 2, <strong>3차 전직</strong>은 절망의 탑 기준으로 필요 열쇠를 계산합니다.</li>
@@ -175,14 +229,14 @@
       </ol>`
     },
     'tab-refine': {
-      title: '🔨 영원 장비 연마 계산기 사용법',
+ title: '영원 장비 연마 계산기 사용법',
       html: `<ol>
         <li><strong>영원 대낫 / 오브 / 장식</strong> 부위와 <strong>현재/목표 연마 단계</strong>를 선택하세요.</li>
         <li><strong>하락 방지</strong>를 켜거나 끄면 마르코프 연쇄 공식으로 평균 시도 횟수와 예상 영원의 돌(또는 블루 다이아)을 계산합니다.</li>
       </ol>`
     },
     'tab-orb': {
-      title: '🌌 영원 장비 옵션 변환 계산기 사용법',
+ title: '영원 장비 옵션 변환 계산기 사용법',
       html: `<ol>
         <li>상단에서 <strong>영원 대낫</strong> 또는 <strong>영원 오브</strong>를 선택하세요.</li>
         <li>현재 장비 등급과 1·2옵션 목표 등급(SSS~D)을 설정하면 동시 달성 확률과 <strong>필요 심연정수 기댓값(1회당 2개)</strong> 및 실질 곱연산 배율을 산출합니다.</li>
@@ -210,38 +264,38 @@
       </ol>`
     },
     'tab-passive': {
-      title: '🔮 고대 패시브 계산기 사용법',
+ title: '고대 패시브 계산기 사용법',
       html: `<ol>
         <li>상단의 <strong>직업 추천 버튼(아크메이지/대사신/팬텀)</strong>을 누르면 필수 1~3순위 고패가 자동 선택됩니다.</li>
         <li>아래 재료 목록에서 이미 완성한 패시브는 우측 <strong>[이미 보유 / 제외]</strong>를 체크하시면 총 필요 각성석에서 즉시 차감됩니다.</li>
       </ol>`
     },
     'tab-synergy': {
-      title: '✨ 각성 시너지 점수 계산기 사용법',
+ title: '각성 시너지 점수 계산기 사용법',
       html: `<ol>
         <li>미사용 신화(10만 개당 +15점), 전설, 특급의 <strong>1각 할 개수</strong>를 입력하세요.</li>
         <li>현재 내 시너지 총점수를 입력하면 1각 적용 후 <strong>최종 시너지 총점수</strong>와 <strong>시너지 공격력(%) 상승치</strong>를 비교해 줍니다.</li>
       </ol>`
     },
     'tab-ability': {
-      title: '🌙 가호 & 원혼 어빌리티 계산기 사용법',
+ title: '가호 & 원혼 어빌리티 계산기 사용법',
       html: `<ol>
         <li><strong>별 / 달 / 해 / 유성의 가호</strong> 중 하나를 선택하고 현재 잠근 고대 옵공증 칸 수를 고르세요.</li>
         <li><strong>다음 1칸 달성 기댓값</strong>과 <strong>7칸(원혼 6칸) 올 고대 완성 총 누적 기댓값</strong>을 동시에 확인할 수 있습니다.</li>
       </ol>`
     },
     'tab-connect': {
-      title: '🪐 소울커넥트 코어 선택 도우미 사용법',
+ title: '소울커넥트 코어 선택 도우미 사용법',
       html: `<ol>
         <li>맨 위에서 <strong>현재 스테이지 진행도(2~6슬롯)</strong>와 <strong>내 직업·주속성</strong>을 선택하세요.</li>
         <li>보유 중인 코어를 모두 클릭하고(2개 보유 시 우측 상단 <strong>[+중복]</strong> 클릭), 도우미가 계산하는 최고 배율 조합을 시계방향 1~6번 슬롯에서 확인하세요.</li>
       </ol>`
     },
     'tab-enchant': {
-      title: '📜 심연장비 인챈트 계산기 & 시뮬레이터 사용법',
+ title: '심연장비 인챈트 계산기 & 시뮬레이터 사용법',
       html: `<ol>
         <li>상단 계산기에서 <strong>목표 등급(UR 70점 ~ A 25점)</strong>과 주력 강화 스크롤(15%/40%/70%), 현재 진행 상태를 입력하면 <strong>필요 스크롤 조각 · 회귀 스크롤(흰색) · 증폭 스크롤(보라) 기댓값</strong>을 계산합니다.</li>
-        <li>하단 미니게임에서 실제 확률로 7칸 강화·회귀 복구(실패한 ❌ 칸 직접 클릭 가능)·증폭을 미리 체험해 보세요!</li>
+        <li>하단 미니게임에서 실제 확률로 7칸 강화·회귀 복구(실패한 칸 직접 클릭 가능)·증폭을 미리 체험해 보세요!</li>
       </ol>`
     },
     'tab-btrait': {
@@ -260,6 +314,13 @@
         <li>직업·속성·나리타 3각·하크확 조건에 맞춰 최고 배율 3장 + 최적 시너지 조합이 즉시 추천됩니다.</li>
       </ol>`
     },
+    'tab-passive-helper': {
+      title: '패시브 5슬롯 세팅 도우미 (v.1.0.0) 사용법',
+      html: `<ol>
+        <li>보유 중인 <strong>고대 패시브(1~5순위)</strong>를 체크하고 돌파·각성 단계를 선택하면 최적 5슬롯 배치가 자동 추천됩니다.</li>
+        <li>현재 도달 스테이지에 따라 <strong>고대룡의 둥지(300-1 / 310-1)</strong> 열쇠 효율 알림이 함께 표시됩니다.</li>
+      </ol>`
+    },
     'tab-guardian-book': {
       title: '수호신 도감 계산 도우미 (v.1.0.0) 사용법',
       html: `<ol>
@@ -269,47 +330,47 @@
       </ol>`
     },
     'tab-deck': {
-      title: '⚔️ 스킬 & 영웅 자동 추천 도우미 사용법',
+ title: '스킬 & 영웅 자동 추천 도우미 사용법',
       html: `<ol>
         <li><strong>유니온 · 통합 인벤토리</strong>에 입력된 내 보유 스킬·영웅의 돌파·각성 스펙이 그대로 자동 연동됩니다.</li>
         <li>상단에서 <strong>직업 · 주속성 · 전직 단계</strong>를 고르면 인게임과 동일하게 스킬·영웅 슬롯 수가 자동 증감합니다(3차 Lv.35+ 추가 슬롯 포함).</li>
-        <li><strong>화상 · 감전 · 혼돈</strong> 3종 상태이상 충족 여부와 <strong>[🏆 현재 차수 최고 종결 목표 비교]</strong> 및 육성 우선순위를 한눈에 확인하세요!</li>
+ <li><strong>화상 · 감전 · 혼돈</strong>3종 상태이상 충족 여부와 <strong>[현재 차수 최고 종결 목표 비교]</strong>및 육성 우선순위를 한눈에 확인하세요!</li>
       </ol>`
     },
     'tab-union': {
-      title: '🏛️ 유니온 세팅 도우미 v.1.1.0 사용법',
+ title: '유니온 세팅 도우미 v.1.1.0 사용법',
       html: `<ol>
-        <li>좌측 탭에서 <strong>[⚡ 스킬]</strong> 또는 <strong>[🦸 영웅]</strong>을 선택하고 상단에서 현재 스테이지 진행도를 클릭해 잠금을 해제하세요.</li>
+ <li>좌측 탭에서 <strong>[스킬]</strong>또는 <strong>[영웅]</strong>을 선택하고 상단에서 현재 스테이지 진행도를 클릭해 잠금을 해제하세요.</li>
         <li>아래 아코디언에서 돌파 숫자(0~10)를 연속 입력(Auto-Tab)하거나 <strong>[1각 / 2각 / 3각]</strong> 버튼을 클릭하면 특수칸(5➔1 역순)과 일반칸(구간 컷 스왑)이 자동 최적화됩니다.</li>
       </ol>`
     },
     'equip': {
-      title: '🗡️ 장비 소환 기댓값 계산기 사용법',
+ title: '장비 소환 기댓값 계산기 사용법',
       html: `<ol>
         <li><strong>영원 대낫 / 오브 / 장식</strong>과 <strong>소환 레벨</strong>, <strong>목표 고대 등급</strong>을 선택하세요.</li>
         <li>아래 27슬롯 인벤토리에 보유 개수를 입력하면 4:1 및 2:1 합성 공식으로 자동 합산해 부족한 뽑기 횟수와 다이아를 계산합니다.</li>
       </ol>`
     },
     'passive': {
-      title: '📜 패시브 소환 기댓값 계산기 사용법',
+ title: '패시브 소환 기댓값 계산기 사용법',
       html: `<ol>
         <li>소환 레벨을 고르고 목표 패시브 카드와 보유 장수를 입력하세요. (동일 등급 내 등장 확률은 모두 동일합니다)</li>
       </ol>`
     },
     'skill': {
-      title: '⚡ 스킬 소환 기댓값 계산기 사용법',
+ title: '스킬 소환 기댓값 계산기 사용법',
       html: `<ol>
         <li>목표 스킬 카드와 보유 장수를 입력하면 <strong>픽업(0.1%+15장) vs 상시(통상)</strong> 소모 다이아를 비교해 줍니다.</li>
       </ol>`
     },
     'hero': {
-      title: '🦸 영웅 소환 기댓값 계산기 사용법',
+ title: '영웅 소환 기댓값 계산기 사용법',
       html: `<ol>
         <li>목표 영웅 카드와 보유 장수를 입력하면 픽업 vs 통상 필요 블루 다이아(1회 500다이아)를 비교해 줍니다.</li>
       </ol>`
     },
     'spirit': {
-      title: '🧚 정령 소환 기댓값 계산기 사용법',
+ title: '정령 소환 기댓값 계산기 사용법',
       html: `<ol>
         <li>목표 정령 카드와 보유 장수를 입력하면 10돌파(70장)까지 필요한 정령석 기댓값을 비교해 줍니다.</li>
       </ol>`
@@ -317,7 +378,7 @@
     'stage-diag': {
       title: '내 세팅 진단 & 스테이지 돌파 예측기 사용법',
       html: `<ol>
-        <li><strong>현재 막힌 스테이지</strong>와 <strong>목표 스테이지</strong>를 입력하면 보스 체력(1-1~1510-50) 기준 필요 배율과 방어력·방치보상 차이를 계산합니다.</li>
+        <li><strong>현재 막힌 스테이지</strong>와 <strong>목표 스테이지</strong>를 입력하면 보스 체력(1-1~1810-50) 기준 필요 배율과 방어력·방치보상 차이를 계산합니다.</li>
         <li>하단 스위치에서 <strong>내 현재 룬 / 소울 / 1~4차 특성</strong>을 클릭해 실제 착용 중인 세팅을 입력하세요. (<strong>[추천 세팅 그대로 복사]</strong> 후 다른 칸만 바꾸면 5초 만에 입력됩니다.)</li>
         <li>추천 세팅과 다른 항목이 있으면 <strong>변경사항 감지 알림</strong>과 함께 <strong>몇 배 강해지고 몇 스테이지까지 돌파할지</strong> 자동 계산됩니다.</li>
       </ol>`
@@ -408,8 +469,13 @@
     document.getElementById("newbie_rune_view").style.display = "none";
     document.getElementById("guides_detail_view").style.display = "none";
 
+    if (typeof restoreInlineScannerToBody === 'function') restoreInlineScannerToBody();
+    const mcEl = document.getElementById("mode_mychar_container");
+    if (mcEl) mcEl.style.display = "none";
     const sdEl = document.getElementById("mode_stage_diag_container");
     if (sdEl) sdEl.style.display = "none";
+    document.getElementById("v17_nav_inventory")?.classList.remove("active");
+    document.getElementById("stage_diag_entry_btn")?.classList.remove("active");
 
     if (mode === 'helpers') {
       guidesContainer.style.display = "none";
@@ -457,7 +523,7 @@
     const _ec = document.getElementById("mode_encyclopedia_container"); if (_ec) _ec.style.display = "none";
     const _cm = document.getElementById("mode_community_container"); if (_cm) _cm.style.display = "none";
     const _sd = document.getElementById("mode_stage_diag_container"); if (_sd) _sd.style.display = "none";
-    if (calcTabId !== 'tab-connect' && calcTabId !== 'tab-union' && calcTabId !== 'tab-mcard' && calcTabId !== 'tab-btrait' && calcTabId !== 'tab-deck' && calcTabId !== 'tab-guardian-book') currentMainMode = 'calcs';
+    if (calcTabId !== 'tab-connect' && calcTabId !== 'tab-union' && calcTabId !== 'tab-mcard' && calcTabId !== 'tab-btrait' && calcTabId !== 'tab-deck' && calcTabId !== 'tab-guardian-book' && calcTabId !== 'tab-passive-helper') currentMainMode = 'calcs';
     
     document.getElementById("mode_newbie_container").style.display = "none";
     document.getElementById("mode_guides_container").style.display = "none";
@@ -469,7 +535,7 @@
     floatBtn.style.display = "flex";
     document.getElementById("floating_guide_btn").style.display = "flex";
     document.getElementById("floating_back_text").innerText =
-      (calcTabId === 'tab-connect' || calcTabId === 'tab-union' || calcTabId === 'tab-mcard' || calcTabId === 'tab-btrait' || calcTabId === 'tab-deck' || calcTabId === 'tab-guardian-book') ? "도우미 모음으로 돌아가기" : "계산기 메뉴로 돌아가기";
+      (calcTabId === 'tab-connect' || calcTabId === 'tab-union' || calcTabId === 'tab-mcard' || calcTabId === 'tab-btrait' || calcTabId === 'tab-deck' || calcTabId === 'tab-guardian-book' || calcTabId === 'tab-passive-helper') ? "도우미 모음으로 돌아가기" : "계산기 메뉴로 돌아가기";
 
     const labelMap = {
       'tab-growth-calc': '전직·드래곤·수호신',
@@ -486,6 +552,7 @@
       'tab-mcard': '몬스터 카드 도우미',
       'tab-btrait': '기본 특성 도우미',
       'tab-deck': '스킬·영웅 도우미',
+      'tab-passive-helper': '패시브 5슬롯 도우미',
       'tab-guardian-book': '수호신 도감 도우미',
       'tab-union': '유니온 도우미'
     };
@@ -559,6 +626,7 @@
     else if (calcTabId === 'tab-btrait') { renderBasicTraitAll(); maybeOpenHelperCondModal('btrait'); }
     else if (calcTabId === 'tab-deck') { renderDeckHelperAll(); maybeOpenHelperCondModal('deck'); }
     else if (calcTabId === 'tab-guardian-book') { renderGuardianBookAll(); }
+    else if (calcTabId === 'tab-passive-helper' && typeof renderPassiveHelperAll === 'function') { renderPassiveHelperAll(); }
     else if (calcTabId === 'tab-refine') { initRefSimUI(); }
     else if (calcTabId === 'tab-passive-break') { calculateAncientPassiveBreak(); }
     else if (calcTabId === 'tab-passive-mult' || calcTabId === 'tab-passive-step') { renderAncientPassiveMultTables(); }
@@ -848,7 +916,7 @@
 
       if (statusRow) {
         statusRow.classList.add('active');
-        statusRow.firstElementChild.innerText = isManual ? '✅ 수동 저장 완료!' : '✅ 자동 저장됨';
+ statusRow.firstElementChild.innerText = isManual ? '수동 저장 완료!': '자동 저장됨';
       }
       if (timeLabel) timeLabel.innerText = timeStr;
       if (miniTxt) {
@@ -1032,6 +1100,7 @@
     if (document.getElementById('tab-mcard')?.style.display !== 'none' && typeof renderMcardAll === 'function') renderMcardAll();
     if (document.getElementById('tab-btrait')?.style.display !== 'none' && typeof renderBasicTraitAll === 'function') renderBasicTraitAll();
     if (document.getElementById('tab-deck')?.style.display !== 'none' && typeof renderDeckHelperAll === 'function') renderDeckHelperAll();
+      if (document.getElementById('tab-passive-helper')?.style.display !== 'none' && typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
     if (document.getElementById('tab-guardian-book')?.style.display !== 'none' && typeof renderGuardianBookAll === 'function') renderGuardianBookAll();
     if (document.getElementById('guides_detail_view')?.style.display !== 'none') renderBuildGuideContent();
     if (document.getElementById('master_inv_modal_overlay')?.style.display === 'flex') refreshMasterInventoryModalUI();
@@ -1122,14 +1191,14 @@
     }
     if (ind) {
       const sName = window.shkSlotMeta.names[target] || `슬롯 ${target}`;
-      ind.innerHTML = `<span>✅ [${sName}] 전환됨</span><span style="font-size:10px; font-weight:normal;">슬롯 ${target}</span>`;
+      ind.innerHTML = `<span>${shkIco('check','is-ok')}[${sName}] 전환됨</span><span style="font-size:10px; font-weight:normal;">슬롯 ${target}</span>`;
     }
   }
 
   function renameActiveAccountSlot() {
     const cur = window.shkSlotMeta.activeSlot || 1;
     const curName = window.shkSlotMeta.names[cur] || `슬롯 ${cur}`;
-    const newName = prompt(`✏️ [${cur}번 슬롯]의 새 이름을 입력하세요 (최대 12자, 예: 본계정, 부계정, 사신부계):`, curName);
+ const newName = prompt(`[${cur}번 슬롯]의 새 이름을 입력하세요 (최대 12자, 예: 본계정, 부계정, 사신부계):`, curName);
     if (newName === null) return;
     window.shkSlotMeta.names[cur] = newName.trim().slice(0, 12) || `슬롯 ${cur}`;
     saveSlotMeta();
@@ -1140,11 +1209,11 @@
   function resetAllSavedSettings() {
     const cur = window.shkSlotMeta.activeSlot || 1;
     const sName = window.shkSlotMeta.names[cur] || `슬롯 ${cur}`;
-    if (!confirm(`⚠️ 현재 선택된 [#${cur} ${sName}] 슬롯의 모든 저장 데이터를 초기화하시겠습니까?\n(다른 슬롯의 데이터는 안전하게 유지됩니다)`)) return;
+ if (!confirm(`현재 선택된 [#${cur} ${sName}] 슬롯의 모든 저장 데이터를 초기화하시겠습니까?\n(다른 슬롯의 데이터는 안전하게 유지됩니다)`)) return;
     localStorage.removeItem(SLOT_DATA_PREFIX + cur);
     localStorage.removeItem(getPinnedLayoutKey());
     clearMemoryStateForEmptySlot(false);
-    alert(`✅ [#${cur} ${sName}] 슬롯이 초기화되었습니다.`);
+ alert(`[#${cur} ${sName}] 슬롯이 초기화되었습니다.`);
   }
 
   // ==================== 통합 인벤토리 모달 & 스펙 코드 (SHK-V1 / SHK-ALL) ====================
@@ -1283,6 +1352,17 @@
     else if (fieldType === 'unionStage') {
       const idx = parseInt(val, 10);
       if (!isNaN(idx)) syncAllStagesFromUnionIdx(idx);
+    } else if (fieldType === 'charLv') {
+      const lv = Math.max(1, Math.min(50000, parseInt(val, 10) || 1));
+      window.shkCharLv = lv;
+      if (typeof basicTraitState !== 'undefined') {
+        basicTraitState.lv = Math.max(10000, lv);
+        const btInp = document.getElementById('bt_char_lv_input');
+        if (btInp) btInp.value = String(basicTraitState.lv);
+      }
+      const rcChar = document.getElementById('rc_char_lv');
+      if (rcChar) rcChar.value = lv >= 25000 ? '25000' : (lv >= 24000 ? '24000' : (lv >= 22000 ? '22000' : '0'));
+      if (typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
     } else if (fieldType === 'job1Lv') {
       const lv = Math.max(1, Math.min(150, parseInt(val, 10) || 1));
       const jc1Cur = document.getElementById('jc1_cur_lv');
@@ -1477,7 +1557,13 @@
     const ownedCnt = [masterEquipRefine.scythe, masterEquipRefine.orb, masterEquipRefine.accessory].filter(v => v >= 0).length;
     const refBadge = document.getElementById('minv_refine_synergy_badge');
     if (refBadge) {
-      refBadge.innerHTML = `✨ 현재 영원 무기 <strong>${ownedCnt}종 보유</strong> | 연마 총합: <strong style="color:#fde047;">${sumRef}강</strong> ${sumRef >= 35 ? '(완벽 추구 조건 ✅)' : '(완벽 추구 35강 미달)'}`;
+      refBadge.innerHTML = `현재 영원 무기 <strong>${ownedCnt}종 보유</strong> | 연마 총합: <strong style="color:#fde047;">${sumRef}강</strong> ${sumRef >= 35 ? '(완벽 추구 조건 (달성))' : '(완벽 추구 35강 미달)'}`;
+    }
+
+    const charLvEl = document.getElementById('minv_char_lv');
+    if (charLvEl && activeEl !== charLvEl) {
+      const curCharLv = window.shkCharLv || (typeof basicTraitState !== 'undefined' ? basicTraitState.lv : 25000) || 25000;
+      charLvEl.value = String(curCharLv);
     }
 
     const syncPairs = [
@@ -1513,7 +1599,7 @@
     if (cardsBox) {
       cardsBox.innerHTML = `
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openDeepCalculator('tab-union');" style="background:#131d33; border:1.5px solid #c084fc; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <div><div style="font-size:13px; font-weight:900; color:#f3e8ff;">🏛️ 유니온 스킬·영웅 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 스킬 <strong style="color:#38bdf8;">${uSkillCnt}종</strong> · 영웅 <strong style="color:#fda4af;">${uHeroCnt}종</strong> 등록됨</div></div>
+          <div><div style="font-size:13px; font-weight:900; color:#f3e8ff;">${shkIco('temple','is-accent')}유니온 스킬·영웅 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 스킬 <strong style="color:#38bdf8;">${uSkillCnt}종</strong> · 영웅 <strong style="color:#fda4af;">${uHeroCnt}종</strong> 등록됨</div></div>
           <span style="color:#c084fc; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openRuneHelperView();" style="background:#131d33; border:1.5px solid #f43f5e; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
@@ -1521,15 +1607,15 @@
           <span style="color:#fb7185; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openDeepCalculator('tab-connect');" style="background:#131d33; border:1.5px solid #38bdf8; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <div><div style="font-size:13px; font-weight:900; color:#e0f2fe;">🪐 소울커넥트 보유 코어 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">총 <strong style="color:#34d399;">${coreCnt}개</strong> 코어 보유 체크됨</div></div>
+          <div><div style="font-size:13px; font-weight:900; color:#e0f2fe;">${shkIco('orbit','is-accent')}소울커넥트 보유 코어 도감</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">총 <strong style="color:#34d399;">${coreCnt}개</strong> 코어 보유 체크됨</div></div>
           <span style="color:#38bdf8; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); openGrowthResourceCalculator('job1');" style="background:#131d33; border:1.5px solid #10b981; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <div><div style="font-size:13px; font-weight:900; color:#d1fae5;">⚔️ 전직 · 드래곤 · 수호신 계산기</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">1차 Lv.${j1} · 2차 Lv.${j2} · 3차 Lv.${j3} · 4차 Lv.${j4} · 용 Lv.${dr}</div></div>
+          <div><div style="font-size:13px; font-weight:900; color:#d1fae5;">${shkIco('sword','is-ok')}전직 · 드래곤 · 수호신 계산기</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">1차 Lv.${j1} · 2차 Lv.${j2} · 3차 Lv.${j3} · 4차 Lv.${j4} · 용 Lv.${dr}</div></div>
           <span style="color:#34d399; font-weight:900; font-size:12px;">이동 ➔</span>
         </div>
         <div onclick="closeMasterInventoryModal(); switchMainMode('helpers'); openDeepCalculator('tab-mcard');" style="grid-column:1/-1; background:#131d33; border:1.5px solid #fb923c; border-radius:10px; padding:10px 12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <div><div style="font-size:13px; font-weight:900; color:#ffedd5;">🃏 몬스터 카드 보유 도감 (상급~신화 24종)</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 <strong style="color:#fde047;">${Object.keys(mcardUserSpecs || {}).length}종</strong> · 자동 합산 카드 점수 <strong style="color:#6ee7b7;">${getMcardAutoTotalScore()}점</strong></div></div>
+          <div><div style="font-size:13px; font-weight:900; color:#ffedd5;">${shkIco('layers','is-warn')}몬스터 카드 보유 도감 (상급~신화 24종)</div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">보유 <strong style="color:#fde047;">${Object.keys(mcardUserSpecs || {}).length}종</strong> · 자동 합산 카드 점수 <strong style="color:#6ee7b7;">${getMcardAutoTotalScore()}점</strong></div></div>
           <span style="color:#fb923c; font-weight:900; font-size:12px;">편집 ➔</span>
         </div>
       `;
@@ -1539,16 +1625,109 @@
     updateAllSlotUI();
   }
 
+  let _currentMyCharSubTab = 'inv';
+
+  function restoreInlineScannerToBody() {
+    const sc = document.getElementById('ss_scanner_modal_overlay');
+    const host = document.getElementById('v17_mychar_panel_scanner');
+    if (sc && sc.classList.contains('v17-inline-scanner-mode')) {
+      sc.classList.remove('v17-inline-scanner-mode');
+      sc.style.display = 'none';
+      document.body.appendChild(sc);
+    }
+    if (host) host.style.display = 'none';
+    document.getElementById('v17_nav_scanner')?.classList.remove('active');
+  }
+
+  function openScreenshotScannerTab(mode = 'skill') {
+    openMyCharUnifiedWorkspace('scanner');
+    const sc = document.getElementById('ss_scanner_modal_overlay');
+    const host = document.getElementById('v17_mychar_panel_scanner');
+    if (sc && host) {
+      host.style.display = 'block';
+      host.appendChild(sc);
+      sc.classList.add('v17-inline-scanner-mode');
+      sc.style.display = 'block';
+      if (typeof switchScannerMode === 'function') switchScannerMode(mode || 'skill');
+    }
+    document.getElementById('v17_nav_scanner')?.classList.add('active');
+    document.getElementById('stage_diag_entry_btn')?.classList.remove('active');
+  }
+
+  function openMyCharUnifiedWorkspace(subTab = 'inv') {
+    if (typeof window.toggleV17MobileDrawer === 'function') window.toggleV17MobileDrawer(false);
+    ['mode_deep_container', 'mode_newbie_container', 'mode_guides_container', 'mode_encyclopedia_container', 'mode_community_container'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const mcEl = document.getElementById('mode_mychar_container');
+    if (mcEl) mcEl.style.display = 'block';
+
+    ['btn_mode_community', 'btn_mode_helpers', 'btn_mode_guides', 'btn_mode_calcs', 'btn_mode_encyclopedia'].forEach(id => {
+      document.getElementById(id)?.classList.remove('active');
+    });
+    document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    switchMyCharSubTab(subTab);
+  }
+
+  function switchMyCharSubTab(subTab = 'inv') {
+    const validTab = ['inv', 'diag', 'compare', 'scanner'].includes(subTab) ? subTab : 'inv';
+    _currentMyCharSubTab = validTab;
+    const isScanner = (validTab === 'scanner');
+    const isInv     = (validTab === 'inv');
+    const isDiag    = (validTab === 'diag');
+    const isCompare = (validTab === 'compare');
+
+    if (!isScanner) restoreInlineScannerToBody();
+
+    const pInv     = document.getElementById('v17_mychar_panel_inv');
+    const pDiag    = document.getElementById('v17_mychar_panel_diag');
+    const sdEl     = document.getElementById('mode_stage_diag_container');
+    const predCard = document.getElementById('v17_diag_predict_anchor');
+    const cmpCard  = document.getElementById('v17_diag_compare_anchor');
+
+    if (pInv)     pInv.style.display     = isInv ? 'block' : 'none';
+    if (pDiag)    pDiag.style.display    = (isDiag || isCompare) ? 'block' : 'none';
+    if (sdEl)     sdEl.style.display     = (isDiag || isCompare) ? 'block' : 'none';
+    if (predCard) predCard.style.display = isDiag ? 'block' : 'none';
+    if (cmpCard)  cmpCard.style.display  = isCompare ? 'block' : 'none';
+
+    ['inv', 'diag', 'compare', 'scanner'].forEach(k => {
+      document.getElementById(`v17_mychar_tab_${k}`)?.classList.toggle('active', k === validTab);
+    });
+    document.getElementById('stage_diag_entry_btn')?.classList.toggle('active', !isScanner);
+    document.getElementById('v17_nav_scanner')?.classList.toggle('active', isScanner);
+    document.querySelectorAll('.v17-bnav-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-v17tab') === 'inventory');
+    });
+
+    document.getElementById('floating_back_btn').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (isInv) {
+      const invHost = document.getElementById('master_inv_modal_overlay');
+      if (invHost) invHost.style.display = 'block';
+      refreshMasterInventoryModalUI();
+    } else if (isDiag || isCompare) {
+      if (typeof stageDiagState !== 'undefined') {
+        const cIn = document.getElementById('diag_cur_chap'), sIn = document.getElementById('diag_cur_sub');
+        const tcIn = document.getElementById('diag_tar_chap'), tsIn = document.getElementById('diag_tar_sub');
+        if (cIn) cIn.value = stageDiagState.curC;
+        if (sIn) sIn.value = stageDiagState.curS;
+        if (tcIn) tcIn.value = stageDiagState.tarC;
+        if (tsIn) tsIn.value = stageDiagState.tarS;
+      }
+      if (typeof renderStageDiagAll === 'function') renderStageDiagAll();
+    }
+  }
+
   function openMasterInventoryModal() {
-    refreshMasterInventoryModalUI();
-    const msgEl = document.getElementById('master_code_status_msg');
-    if (msgEl) msgEl.innerText = '';
-    document.getElementById('master_inv_modal_overlay').style.display = 'flex';
-    
+    openMyCharUnifiedWorkspace('inv');
   }
 
   function closeMasterInventoryModal() {
-    document.getElementById('master_inv_modal_overlay').style.display = 'none';
+    // 인라인 통합 워크스페이스 전환(v.17.0.0)으로 모달 닫기 시 홈(게시판)으로 복귀
+    if (typeof switchMainMode === 'function') switchMainMode('community');
   }
 
   let currentMasterInvTab = 'summary';
@@ -1686,6 +1865,12 @@
     }
 
     if (currentMasterInvTab === 'mcard') { renderMasterInvMcardEditor(edBox); return; }
+    if (['spirit', 'passive', 'magicstone', 'guardian'].includes(currentMasterInvTab)) {
+      if (typeof window.renderV17InvExtraTab === 'function') {
+        window.renderV17InvExtraTab(currentMasterInvTab, edBox);
+      }
+      return;
+    }
   }
 
   function clearMasterSpecCodeBox() {
@@ -2014,8 +2199,8 @@
       if (msgEl) {
         msgEl.style.color = ok ? '#34d399' : '#fbbf24';
         msgEl.innerText = ok
-          ? `✅ 현재 슬롯 초압축 저장 코드가 복사되었습니다! (${code.length.toLocaleString()}자)`
-          : '⚠️ 자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
+ ? `현재 슬롯 초압축 저장 코드가 복사되었습니다! (${code.length.toLocaleString()}자)`
+ : '자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
       }
     });
   }
@@ -2122,8 +2307,8 @@
         if (msg) {
           msg.style.color = ok ? '#34d399' : '#fbbf24';
           msg.innerText = ok
-            ? `✅ 3슬롯 전체 초압축 코드(SHK-ALL3) 복사 완료! (${fullCode.length.toLocaleString()}자 · 기존 대비 약 68% 단축)`
-            : '⚠️ 자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
+ ? `3슬롯 전체 초압축 코드(SHK-ALL3) 복사 완료! (${fullCode.length.toLocaleString()}자 · 기존 대비 약 68% 단축)`
+ : '자동 복사가 차단되었습니다. 위 입력창을 길게 눌러 전체 복사해 주세요.';
         }
       });
     } catch (e) {
@@ -2135,14 +2320,14 @@
     const area = document.getElementById('master_spec_code_textarea');
     const msg = document.getElementById('master_code_status_msg');
     if (!area || !area.value.trim()) {
-      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 먼저 위 입력창에 저장 코드(SHK-V2 / SHK-ALL3 / 구버전)를 붙여넣어 주세요.'; }
+ if (msg) { msg.style.color = '#f87171'; msg.innerText = '먼저 위 입력창에 저장 코드(SHK-V2 / SHK-ALL3 / 구버전)를 붙여넣어 주세요.'; }
       return;
     }
 
     const cleaned = area.value.replace(/[\u200B\uFEFF]/g, '');
     const allMatches = Array.from(cleaned.matchAll(/(SHK-(?:ALL3|ALL2|ALL|V2|V1)-)([A-Za-z0-9._\-\u2013\u2014\u2212\s]+)/g));
     if (allMatches.length === 0) {
-      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 인게임 아이디(UID)·닉네임은 불러올 수 없습니다! 이 툴에서 [코드 복사] 버튼으로 발급받은 저장 코드를 붙여넣어 주세요.'; }
+ if (msg) { msg.style.color = '#f87171'; msg.innerText = '인게임 아이디(UID)·닉네임은 불러올 수 없습니다! 이 툴에서 [코드 복사] 버튼으로 발급받은 저장 코드를 붙여넣어 주세요.'; }
       return;
     }
 
@@ -2152,7 +2337,7 @@
     const tokenBody = picked[2];
 
     if (prefix === 'SHK-ALL3-' || prefix === 'SHK-ALL2-' || prefix === 'SHK-ALL-') {
-      if (!confirm('📦 [3슬롯 전체 통합 코드]를 감지했습니다!\n불러오면 현재 기기의 1·2·3번 슬롯 이름과 모든 기록이 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?')) return;
+ if (!confirm('[3슬롯 전체 통합 코드]를 감지했습니다!\n불러오면 현재 기기의 1·2·3번 슬롯 이름과 모든 기록이 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?')) return;
       try {
         const decoded = (prefix === 'SHK-ALL3-') ? decodeLzwPayload(tokenBody) : decodeCompactPayload(tokenBody);
         if ((prefix === 'SHK-ALL3-' || prefix === 'SHK-ALL2-') && decoded && decoded.s) {
@@ -2180,10 +2365,10 @@
           throw new Error('Invalid ALL code');
         }
         area.value = '';
-        if (msg) { msg.style.color = '#34d399'; msg.innerText = '🎉 1·2·3번 전체 슬롯 이름과 스펙을 모두 성공적으로 불러왔습니다!'; }
-        alert('🎉 1·2·3번 슬롯 전체 데이터와 슬롯 이름이 모두 복원되었습니다!');
+ if (msg) { msg.style.color = '#34d399'; msg.innerText = '1·2·3번 전체 슬롯 이름과 스펙을 모두 성공적으로 불러왔습니다!'; }
+ alert('1·2·3번 슬롯 전체 데이터와 슬롯 이름이 모두 복원되었습니다!');
       } catch (err) {
-        if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 코드가 손상되었거나 뒷부분이 잘렸습니다. 끝까지 복사했는지 확인해 주세요!'; }
+ if (msg) { msg.style.color = '#f87171'; msg.innerText = '코드가 손상되었거나 뒷부분이 잘렸습니다. 끝까지 복사했는지 확인해 주세요!'; }
       }
       return;
     }
@@ -2191,7 +2376,7 @@
     // 단일 슬롯 코드 (SHK-V2- / SHK-V1-)
     const curSlot = window.shkSlotMeta.activeSlot || 1;
     const curName = window.shkSlotMeta.names[curSlot] || `슬롯 ${curSlot}`;
-    if (!confirm(`⚠️ 스펙 코드를 불러오면 현재 선택된 [#${curSlot} ${curName}] 슬롯의 기존 기록이 사라지고 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?`)) return;
+ if (!confirm(`스펙 코드를 불러오면 현재 선택된 [#${curSlot} ${curName}] 슬롯의 기존 기록이 사라지고 새 코드의 데이터로 덮어씌워진 뒤 자동 저장됩니다.\n\n계속 진행하시겠습니까?`)) return;
 
     try {
       const payload = (prefix === 'SHK-V2-') ? decodeLzwPayload(tokenBody) : decodeCompactPayload(tokenBody);
@@ -2242,91 +2427,15 @@
       area.value = '';
       if (msg) {
         msg.style.color = '#34d399';
-        msg.innerText = `🎉 [#${curSlot} ${window.shkSlotMeta.names[curSlot]}] 슬롯에 스펙 코드가 완벽히 적용 및 자동 저장되었습니다!`;
+ msg.innerText = `[#${curSlot} ${window.shkSlotMeta.names[curSlot]}] 슬롯에 스펙 코드가 완벽히 적용 및 자동 저장되었습니다!`;
       }
     } catch (e) {
-      if (msg) { msg.style.color = '#f87171'; msg.innerText = '❌ 스펙 코드가 올바르지 않거나 일부 글자가 누락되었습니다. 전체 코드를 다시 복사해 주세요.'; }
+ if (msg) { msg.style.color = '#f87171'; msg.innerText = '스펙 코드가 올바르지 않거나 일부 글자가 누락되었습니다. 전체 코드를 다시 복사해 주세요.'; }
     }
   }
 
-  // ==================== 서랍형 플로팅 위젯 드래그 · 좌우 도킹 ====================
-  function initEdgeDrawerWidget() {
-    const widget = document.getElementById('floating_save_widget');
-    const dragHeader = document.getElementById('float_widget_drag_bar');
-    const edgeTab = document.getElementById('float_drawer_tab_btn');
-    const leftNeon = document.getElementById('neon_snap_left');
-    const rightNeon = document.getElementById('neon_snap_right');
-    if (!widget || !dragHeader || !edgeTab) return;
-
-    const PREF_KEY = 'shk_drawer_widget_pref_v3';
-    let pref = { side: 'right', top: 18, folded: true };
-    try {
-      const raw = localStorage.getItem(PREF_KEY);
-      if (raw) pref = { ...pref, ...JSON.parse(raw) };
-    } catch (e) {}
-
-    const savePref = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (e) {} };
-    const renderDrawerState = () => {
-      widget.classList.toggle('dock-right', pref.side === 'right');
-      widget.classList.toggle('dock-left', pref.side === 'left');
-      widget.classList.toggle('folded', !!pref.folded);
-      widget.style.top = Math.max(10, Math.min(window.innerHeight - 130, pref.top || 18)) + 'px';
-
-      const arrowEl = document.getElementById('drawer_arrow_icon');
-      const sideBadge = document.getElementById('drawer_side_badge');
-      if (sideBadge) sideBadge.innerText = pref.side === 'right' ? '우측 고정' : '좌측 고정';
-      if (arrowEl) {
-        arrowEl.innerText = (pref.side === 'right') ? (pref.folded ? '←' : '→') : (pref.folded ? '→' : '←');
-      }
-    };
-    renderDrawerState();
-
-    let isDragging = false, moved = false, startX = 0, startY = 0, startTop = 0, pendingSide = pref.side;
-    const startDrag = (cx, cy) => {
-      isDragging = true; moved = false; startX = cx; startY = cy;
-      startTop = parseInt(widget.style.top, 10) || pref.top || 18;
-      pendingSide = pref.side;
-    };
-    const moveDrag = (cx, cy) => {
-      if (!isDragging) return;
-      if (Math.abs(cx - startX) > 5 || Math.abs(cy - startY) > 5) moved = true;
-      const nextTop = Math.max(10, Math.min(window.innerHeight - 130, startTop + (cy - startY)));
-      widget.style.top = nextTop + 'px';
-      pref.top = Math.round(nextTop);
-
-      if (cx < window.innerWidth * 0.35) {
-        pendingSide = 'left'; leftNeon.classList.add('visible'); rightNeon.classList.remove('visible');
-      } else if (cx > window.innerWidth * 0.65) {
-        pendingSide = 'right'; rightNeon.classList.add('visible'); leftNeon.classList.remove('visible');
-      } else {
-        leftNeon.classList.remove('visible'); rightNeon.classList.remove('visible');
-      }
-      if (pendingSide !== pref.side) { pref.side = pendingSide; renderDrawerState(); }
-    };
-    const endDrag = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      leftNeon.classList.remove('visible');
-      rightNeon.classList.remove('visible');
-      savePref();
-    };
-
-    edgeTab.addEventListener('click', e => {
-      e.stopPropagation();
-      if (moved) return;
-      pref.folded = !pref.folded;
-      renderDrawerState();
-      savePref();
-    });
-    [dragHeader, edgeTab].forEach(el => {
-      el.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
-      el.addEventListener('touchstart', e => { if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    });
-    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', endDrag);
-    window.addEventListener('touchmove', e => { if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    window.addEventListener('touchend', endDrag);
-  }
+  // [v.17.0.0] 레거시 플로팅 저장 서랍 제거 -> 상단바 계정 슬롯 팝오버로 통합 (하위호환 빈 스텁 유지)
+  function initEdgeDrawerWidget() {}
 
   // ==================== 전 영역 직업 · 주속성 · 스테이지 양방향 동기화 ====================
   let _isSyncingProfile = false;
@@ -2362,6 +2471,7 @@
       if (document.getElementById('tab-mcard')?.style.display !== 'none' && typeof renderMcardAll === 'function') renderMcardAll();
       if (document.getElementById('tab-btrait')?.style.display !== 'none' && typeof renderBasicTraitAll === 'function') renderBasicTraitAll();
       if (document.getElementById('tab-deck')?.style.display !== 'none' && typeof renderDeckHelperAll === 'function') renderDeckHelperAll();
+      if (document.getElementById('tab-passive-helper')?.style.display !== 'none' && typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
       if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
       if (document.getElementById('mode_stage_diag_container')?.style.display === 'block') renderStageDiagAll();
       triggerAutoSave();
@@ -2397,6 +2507,7 @@
       if (document.getElementById('tab-mcard')?.style.display !== 'none' && typeof renderMcardAll === 'function') renderMcardAll();
       if (document.getElementById('tab-btrait')?.style.display !== 'none' && typeof renderBasicTraitAll === 'function') renderBasicTraitAll();
       if (document.getElementById('tab-deck')?.style.display !== 'none' && typeof renderDeckHelperAll === 'function') renderDeckHelperAll();
+      if (document.getElementById('tab-passive-helper')?.style.display !== 'none' && typeof renderPassiveHelperAll === 'function') renderPassiveHelperAll();
       if (typeof updateStageDiagEntryBadge === 'function') updateStageDiagEntryBadge();
       if (document.getElementById('mode_stage_diag_container')?.style.display === 'block') renderStageDiagAll();
       triggerAutoSave();
@@ -2596,6 +2707,7 @@
     stageDiagState.runeMs = def.runeMs;
     stageDiagState.deck = def.deck;
     stageDiagState.union = def.union;
+    if (typeof window.clearV17DiagExtraInputs === 'function') window.clearV17DiagExtraInputs();
     if (typeof renderStageDiagAll === 'function') renderStageDiagAll();
     triggerAutoSave();
     showGlobalCopyToast('진단실 입력 전체 비우기 완료', '현재 장착 세팅 입력칸이 모두 초기화되었습니다.');
@@ -2714,3 +2826,354 @@
     if (document.visibilityState === "visible") shkCheckRemoteVersion(false);
   });
   setInterval(() => shkCheckRemoteVersion(false), 5 * 60 * 1000);
+
+// =========================================================================
+// [SECTION 27] v.17.0.0 App Shell Controller (PC/Mobile · Popovers · Sync)
+// =========================================================================
+(function () {
+  const SIDEBAR_KEY = 'shk_v17_sidebar_collapsed';
+
+  // ---- 1. Topbar Popover Manager (Slot / Theme / Donation) ----
+  function closeAllV17Popovers(exceptId = '') {
+    ['v17_slot_wrap', 'v17_theme_wrap'].forEach(id => {
+      if (id !== exceptId) document.getElementById(id)?.classList.remove('is-open');
+    });
+    if (exceptId !== 'header_donation_widget') {
+      document.getElementById('header_donation_widget')?.classList.remove('open-mobile');
+    }
+  }
+
+  window.toggleV17Popover = function (wrapId, e) {
+    if (e) e.stopPropagation();
+    const el = document.getElementById(wrapId);
+    if (!el) return;
+    const willOpen = !el.classList.contains('is-open');
+    closeAllV17Popovers(willOpen ? wrapId : '');
+    el.classList.toggle('is-open', willOpen);
+    if (willOpen && typeof window.toggleShkNotifDock === 'function') {
+      window.toggleShkNotifDock(false);
+    }
+  };
+
+  // ---- 2. PC Sidebar Collapse ----
+  window.toggleV17SidebarCollapse = function () {
+    const collapsed = document.documentElement.classList.toggle('v17-sidebar-collapsed');
+    try { localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0'); } catch (e) {}
+  };
+
+  // ---- 3. Mobile Drawer & Search Overlay ----
+  window.toggleV17MobileDrawer = function (forceOpen = null) {
+    const drawer = document.getElementById('v17_mobile_drawer');
+    const bg = document.getElementById('v17_drawer_backdrop');
+    if (!drawer || !bg) return;
+    const next = forceOpen === null ? !drawer.classList.contains('is-open') : Boolean(forceOpen);
+    drawer.classList.toggle('is-open', next);
+    bg.classList.toggle('is-open', next);
+    if (next) {
+      closeAllV17Popovers();
+      syncV17MobileDrawerState();
+    }
+  };
+
+  window.toggleV17MobileSearch = function (forceOpen = null) {
+    const box = document.getElementById('v17_topbar_search_center');
+    const btn = document.getElementById('v17_mobile_search_btn');
+    if (!box) return;
+    const next = forceOpen === null ? !box.classList.contains('is-mobile-open') : Boolean(forceOpen);
+    box.classList.toggle('is-mobile-open', next);
+    if (btn) btn.classList.toggle('is-active', next);
+    if (next) {
+      setTimeout(() => document.getElementById('global_omni_input')?.focus(), 40);
+    }
+  };
+
+  // ---- 4. Special Thanks 명예의 전당 Modal ----
+  window.openV17CreditsModal = function () {
+    window.toggleV17MobileDrawer(false);
+    closeAllV17Popovers();
+    const ov = document.getElementById('v17_credits_modal');
+    if (ov) ov.style.display = 'flex';
+  };
+  window.closeV17CreditsModal = function () {
+    const ov = document.getElementById('v17_credits_modal');
+    if (ov) ov.style.display = 'none';
+  };
+
+
+  // ---- 4-2. 통합 커피 응원 모달 (배너 · 모바일 드로어 공용) ----
+  window.openV17DonationModal = function (e) {
+    if (e) e.stopPropagation();
+    window.toggleV17MobileDrawer(false);
+    closeAllV17Popovers();
+    if (typeof window.toggleShkNotifDock === 'function') window.toggleShkNotifDock(false);
+    const ov = document.getElementById('v17_donation_modal');
+    if (ov) ov.style.display = 'flex';
+  };
+  window.closeV17DonationModal = function () {
+    const ov = document.getElementById('v17_donation_modal');
+    if (ov) ov.style.display = 'none';
+  };
+
+  // ---- 5. Active Navigation & Home Banner Visibility Sync ----
+  function syncV17NavState(activeKey) {
+    // Home Banner: ONLY shown on Home/Community view so tools get 100% space
+    const banner = document.getElementById('v17_home_banner');
+    if (banner) {
+      banner.classList.toggle('is-hidden-view', activeKey !== 'community');
+    }
+
+    // Diag sidebar button active toggle
+    document.getElementById('stage_diag_entry_btn')?.classList.toggle('active', activeKey === 'diag');
+
+    // Sync Mobile Bottom 5-Tab Bar
+    document.querySelectorAll('.v17-bnav-btn[data-v17tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-v17tab') === activeKey);
+    });
+
+    // Close mobile search & drawer on navigation
+    window.toggleV17MobileDrawer(false);
+    window.toggleV17MobileSearch(false);
+  }
+
+  // ---- 6. Sync Slot Name & Theme Buttons across Topbar & Mobile Drawer ----
+  function syncV17SlotMirror() {
+    if (!window.shkSlotMeta) return;
+    const cur = window.shkSlotMeta.activeSlot || 1;
+    const curName = window.shkSlotMeta.names?.[cur] || `슬롯 ${cur}`;
+    const topLbl = document.getElementById('v17_slot_trigger_label');
+    if (topLbl) topLbl.textContent = `${cur}. ${curName}`;
+
+    [1, 2, 3].forEach(n => {
+      const mBtn = document.getElementById(`v17_mob_slot_${n}`);
+      if (mBtn) {
+        mBtn.classList.toggle('active', n === cur);
+        mBtn.textContent = `${n}. ${window.shkSlotMeta.names?.[n] || '슬롯 ' + n}`;
+      }
+    });
+  }
+
+  function syncV17ThemeMirror() {
+    const pref = (typeof currentThemePref !== 'undefined' && currentThemePref)
+      ? currentThemePref
+      : (localStorage.getItem('shk_theme_pref_v1') || 'auto');
+    const isLight = document.documentElement.classList.contains('theme-light');
+
+    // Update theme-color meta cleanly for PWA status bar
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f3f5f8' : '#0b0f17');
+
+    ['auto', 'light', 'dark'].forEach(k => {
+      document.getElementById(`v17_mob_theme_${k}`)?.classList.toggle('active', k === pref);
+    });
+
+    const sunIco = document.getElementById('v17_theme_ico_sun');
+    const moonIco = document.getElementById('v17_theme_ico_moon');
+    if (sunIco && moonIco) {
+      sunIco.style.display = isLight ? 'block' : 'none';
+      moonIco.style.display = isLight ? 'none' : 'block';
+    }
+  }
+
+  function syncV17MobileDrawerState() {
+    syncV17SlotMirror();
+    syncV17ThemeMirror();
+  }
+
+  // ---- 7. Mirror Notification Unread Badge into Topbar Bell ----
+  function initNotifBadgeMirror() {
+    const syncBell = () => {
+      const src = document.getElementById('shk_notif_unread_badge');
+      const dst = document.getElementById('v17_notif_badge');
+      if (!src || !dst) return;
+      const visible = src.style.display !== 'none' && Number(src.textContent) !== 0 && src.textContent.trim() !== '';
+      dst.style.display = visible ? 'inline-flex' : 'none';
+      dst.textContent = src.textContent;
+    };
+
+    const obs = new MutationObserver(syncBell);
+    const attach = () => {
+      const src = document.getElementById('shk_notif_unread_badge');
+      if (src) {
+        obs.observe(src, { attributes: true, childList: true, characterData: true, subtree: true });
+        syncBell();
+        return true;
+      }
+      return false;
+    };
+    if (!attach()) {
+      const bodyObs = new MutationObserver(() => {
+        if (attach()) bodyObs.disconnect();
+      });
+      bodyObs.observe(document.body, { childList: true });
+    }
+  }
+
+  // ---- 8. Non-destructive Function Hooks ----
+  function wrapFn(name, afterFn) {
+    if (typeof window[name] !== 'function') return;
+    const orig = window[name];
+    window[name] = function (...args) {
+      const ret = orig.apply(this, args);
+      try { afterFn(args, ret); } catch (e) {}
+      return ret;
+    };
+  }
+
+  function bootV17Shell() {
+    // Restore collapsed sidebar preference on PC
+    try {
+      if (localStorage.getItem(SIDEBAR_KEY) === '1' && window.innerWidth >= 1024) {
+        document.documentElement.classList.add('v17-sidebar-collapsed');
+      }
+    } catch (e) {}
+
+    // Wrap navigation functions cleanly
+    wrapFn('switchMainMode', ([mode]) => {
+      syncV17NavState(mode || 'community');
+    });
+    wrapFn('openStageDiagView', () => {
+      ['community', 'encyclopedia', 'helpers', 'guides', 'calcs'].forEach(m => {
+        document.getElementById(`btn_mode_${m}`)?.classList.remove('active');
+      });
+      syncV17NavState('diag');
+    });
+    wrapFn('openDeepCalculator', () => {
+      document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    });
+    wrapFn('openRuneHelperView', () => {
+      document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    });
+    wrapFn('openNewbieCalculator', () => {
+      document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    });
+    wrapFn('openSpecialGuideDetail', () => {
+      document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    });
+    wrapFn('openCategoryGuideDirect', () => {
+      document.getElementById('v17_home_banner')?.classList.add('is-hidden-view');
+    });
+    wrapFn('openEncyclopediaArticle', () => {
+      syncV17NavState('encyclopedia');
+    });
+    wrapFn('updateAllSlotUI', () => {
+      syncV17SlotMirror();
+    });
+    wrapFn('applySiteThemeMode', () => {
+      syncV17ThemeMirror();
+    });
+    wrapFn('executeOmniItem', () => {
+      window.toggleV17MobileSearch(false);
+    });
+    wrapFn('toggleShkNotifDock', () => {
+      const dock = document.getElementById('shk_notif_dock');
+      if (dock && dock.classList.contains('is-open')) closeAllV17Popovers();
+    });
+
+    // Global click-outside closes Topbar popovers
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#v17_slot_wrap')) document.getElementById('v17_slot_wrap')?.classList.remove('is-open');
+      if (!e.target.closest('#v17_theme_wrap')) document.getElementById('v17_theme_wrap')?.classList.remove('is-open');
+      if (!e.target.closest('#v17_topbar_search_center') && !e.target.closest('#v17_mobile_search_btn')) {
+        window.toggleV17MobileSearch(false);
+      }
+    });
+
+    // Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses search, Escape closes overlays
+    document.addEventListener('keydown', e => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (window.innerWidth < 1024) window.toggleV17MobileSearch(true);
+        else document.getElementById('global_omni_input')?.focus();
+      } else if (e.key === '/' && !isTyping) {
+        e.preventDefault();
+        if (window.innerWidth < 1024) window.toggleV17MobileSearch(true);
+        else document.getElementById('global_omni_input')?.focus();
+      } else if (e.key === 'Escape') {
+        closeAllV17Popovers();
+        window.toggleV17MobileDrawer(false);
+        window.toggleV17MobileSearch(false);
+        window.closeV17CreditsModal();
+        window.closeV17DonationModal();
+      }
+    });
+
+    // Special Thanks 8인 아바타 자동 로테이션 (3.5초 간격 · 호버/숨김 시 일시정지)
+    function initV17ThanksAvatarRotation() {
+      const chip = document.querySelector('#v17_home_banner .v17-thanks-chip');
+      const stack = chip?.querySelector('.v17-avatar-stack');
+      const imgs = stack ? Array.from(stack.querySelectorAll('img')) : [];
+      if (!stack || !imgs.length) return;
+
+      const THANKS_AVATARS = [
+        { name: '북선생', src: 'images/book.png', fb: 'images/book.jpg' },
+        { name: '붉양', src: 'images/yang.png', fb: 'images/yang.jpg' },
+        { name: '쿠모링', src: 'images/cumo.jpg', fb: 'images/cumo.png' },
+        { name: '대홍단감자', src: 'images/gamja.jpg', fb: 'images/gamja.png' },
+        { name: '냐한춘배(둡둡)', src: 'images/chunbae.jpg', fb: 'images/chunbae.png' },
+        { name: 'lMl얀', src: 'images/yan.jpg', fb: 'images/yan.png' },
+        { name: '영웅오키V', src: 'images/oki.png', fb: 'images/oki.jpg' },
+        { name: '탑팀x라온', src: 'images/raon_banner.jpeg', fb: 'images/raon_banner.jpg' }
+      ];
+
+      let offset = 0;
+      let paused = false;
+      stack.style.transition = 'opacity 0.25s ease';
+
+      const applyAvatars = () => {
+        imgs.forEach((img, idx) => {
+          const p = THANKS_AVATARS[(offset + idx) % THANKS_AVATARS.length];
+          img.onerror = function () {
+            if (this.dataset.fbDone) {
+              this.style.display = 'none';
+              return;
+            }
+            this.dataset.fbDone = '1';
+            this.src = p.fb;
+          };
+          img.dataset.fbDone = '';
+          img.style.display = '';
+          img.alt = p.name;
+          img.src = p.src;
+        });
+      };
+
+      chip.addEventListener('mouseenter', () => { paused = true; });
+      chip.addEventListener('mouseleave', () => { paused = false; });
+
+      applyAvatars();
+      setInterval(() => {
+        const banner = document.getElementById('v17_home_banner');
+        if (paused || document.hidden || banner?.classList.contains('is-hidden-view')) return;
+        stack.style.opacity = '0.2';
+        setTimeout(() => {
+          offset = (offset + 1) % THANKS_AVATARS.length;
+          applyAvatars();
+          stack.style.opacity = '1';
+        }, 240);
+      }, 3500);
+    }
+
+    // 모든 도우미의 openScreenshotScanner() 호출도 팝업 대신 풀페이지 스캐너 탭으로 통합
+    if (typeof window.openScreenshotScanner === 'function') {
+      window._origOpenScreenshotScannerPopup = window.openScreenshotScanner;
+      window.openScreenshotScanner = function (mode = 'skill') {
+        openScreenshotScannerTab(mode);
+      };
+    }
+
+    // Initial sync
+    syncV17NavState(typeof currentMainMode !== 'undefined' ? currentMainMode : 'community');
+    syncV17SlotMirror();
+    syncV17ThemeMirror();
+    initNotifBadgeMirror();
+    initV17ThanksAvatarRotation();
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(bootV17Shell, 0));
+  } else {
+    setTimeout(bootV17Shell, 0);
+  }
+})();

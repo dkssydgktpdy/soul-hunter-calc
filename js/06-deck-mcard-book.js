@@ -63,7 +63,7 @@
   function rollRefSimOnce() {
     if (refSimState.lv >= 20) {
       const b = document.getElementById('refsim_result_banner');
-      if (b) { b.className = 'refsim-result-banner res-succ'; b.innerText = '👑 이미 최종 Lv.20 연마를 달성했습니다!'; }
+ if (b) { b.className = 'refsim-result-banner res-succ'; b.innerText = '이미 최종 Lv.20 연마를 달성했습니다!'; }
       return 'max';
     }
     const info = getRefSimStepInfo();
@@ -79,16 +79,16 @@
       refSimState.succ++;
       refSimState.lv++;
       refSimState.bestLv = Math.max(refSimState.bestLv, refSimState.lv);
-      if (b) { b.className = 'refsim-result-banner res-succ'; b.innerText = `✨ 연마 성공!! Lv.${refSimState.lv - 1} ➔ Lv.${refSimState.lv} 달성!`; }
+ if (b) { b.className = 'refsim-result-banner res-succ'; b.innerText = `연마 성공!! Lv.${refSimState.lv - 1} ➔ Lv.${refSimState.lv} 달성!`; }
     } else if (r < info.s + info.k) {
       outcome = 'keep';
       refSimState.keep++;
-      if (b) { b.className = 'refsim-result-banner res-keep'; b.innerText = `💨 연마 실패 (Lv.${refSimState.lv} 단계 유지)`; }
+ if (b) { b.className = 'refsim-result-banner res-keep'; b.innerText = `연마 실패 (Lv.${refSimState.lv} 단계 유지)`; }
     } else {
       outcome = 'drop';
       refSimState.drop++;
       refSimState.lv = Math.max(0, refSimState.lv - 1);
-      if (b) { b.className = 'refsim-result-banner res-drop'; b.innerText = `💥 연마 실패! 단계 하락... (Lv.${refSimState.lv + 1} ➔ Lv.${refSimState.lv})`; }
+ if (b) { b.className = 'refsim-result-banner res-drop'; b.innerText = `연마 실패! 단계 하락... (Lv.${refSimState.lv + 1} ➔ Lv.${refSimState.lv})`; }
     }
     const sel = document.getElementById('refsim_jump_lv');
     if (sel && refSimState.lv <= 19) sel.value = String(refSimState.lv);
@@ -109,10 +109,10 @@
     if (b) {
       if (refSimState.lv >= targetLv) {
         b.className = 'refsim-result-banner res-succ';
-        b.innerText = `⚡ 자동 연마 완료! ${cnt}회 만에 Lv.${startLv} ➔ Lv.${targetLv} 성공! (하락 ${drops}회)`;
+ b.innerText = `자동 연마 완료! ${cnt}회 만에 Lv.${startLv} ➔ Lv.${targetLv} 성공! (하락 ${drops}회)`;
       } else {
         b.className = 'refsim-result-banner res-drop';
-        b.innerText = `⚠️ 3,000회 시도 동안 Lv.${targetLv} 도달 실패 (현재 Lv.${refSimState.lv} · 하락 ${drops}회)`;
+ b.innerText = `3,000회 시도 동안 Lv.${targetLv} 도달 실패 (현재 Lv.${refSimState.lv} · 하락 ${drops}회)`;
       }
     }
   }
@@ -1084,10 +1084,10 @@
         [mk('h_12a','영웅 특성 6-1','영스피 II',20,40,'hero_bust','hero_dmg','영웅 스킬 피해량 증가',150,'%','아크메이지 3차 Lv.10+ 전환 적용!'),
          mk('h_12b','영웅 특성 6-2','모든 피해 II',20,40,'all_emblem','hero_all','모든 피해량 증가',250,'%')],
         [mk('h_g7','영웅 특성 7','모속피 350%',1,70,'hero_elem3','core','영웅 스킬 사용 시 5초간 모든 속성 피해 증가(5중첩)',350,'%')],
-        [mk('h_14a','영웅 특성 7-1','특성 영스피 I',20,60,'hero_bust','hero_trait_dmg','특성 영웅 스킬 피해량 증가',15,'%','⚠️ 다크로드 전용! (전환 미적용 ➔ 아크메이지 미투자)'),
+ [mk('h_14a','영웅 특성 7-1','특성 영스피 I',20,60,'hero_bust','hero_trait_dmg','특성 영웅 스킬 피해량 증가',15,'%','다크로드 전용! (전환 미적용 ➔ 아크메이지 미투자)'),
          mk('h_14b','영웅 특성 7-2','모든 피해 III',20,60,'all_emblem','hero_all','모든 피해량 증가',500,'%')],
         [mk('h_g8','영웅 특성 8','모속피 500%',1,90,'hero_elem3','core','영웅 스킬 사용 시 5초간 모든 속성 피해 증가(5중첩)',500,'%')],
-        [mk('h_16a','영웅 특성 8-1','특성 영스피 II',40,80,'hero_bust','hero_trait_dmg','특성 영웅 스킬 피해량 증가',35,'%','⚠️ 다크로드 전용! (전환 미적용 ➔ 아크메이지 미투자)'),
+ [mk('h_16a','영웅 특성 8-1','특성 영스피 II',40,80,'hero_bust','hero_trait_dmg','특성 영웅 스킬 피해량 증가',35,'%','다크로드 전용! (전환 미적용 ➔ 아크메이지 미투자)'),
          mk('h_16b','영웅 특성 8-2','모든 피해 IV',40,80,'all_emblem','hero_all','모든 피해량 증가',800,'%')]
       ]
     };
@@ -1407,14 +1407,14 @@
         ? '① 3탭 하반부 관문(6·7·8) 해금 (기본 <code>5-1~7-1</code> · 스킬 <code>5-1~7-1</code> · 영웅 <code>5-2~7-2</code> 각 20/20) ➔ ② <strong>기본/스킬 8-1</strong> 마스터 ➔ ③ <span style="color:#7dd3fc; font-weight:800;">모피증(하늘)</span> <strong>8-2 ➔ 7-2 ➔ 6-2 ➔ 5-2</strong> 순 투자'
         : '① 3탭 하반부 관문(6·7·8) 해금 및 주력 <code>8-1</code> 마스터 ➔ ② <span style="color:#7dd3fc; font-weight:800;">모피증(하늘)</span> <strong>8-2 ➔ 7-2 ➔ 6-2 ➔ 5-2</strong> 순 투자';
 
-      tipEl.innerHTML = `💡 <strong style="color:#fde047;">[${jobKr}] CP 자동 최적화 순서 (잔여 <strong style="color:#6ee7b7;">${sim.remCP.toLocaleString()}P</strong>)</strong>${phaseBadge}<br>
+      tipEl.innerHTML = `${shkIco('info','is-warn')}<strong style="color:#fde047;">[${jobKr}] CP 자동 최적화 순서 (잔여 <strong style="color:#6ee7b7;">${sim.remCP.toLocaleString()}P</strong>)</strong>${phaseBadge}<br>
         • <strong>핵심 ~ 모피증 MAX:</strong> ${baseLine}<br>
         • <strong style="color:#6ee7b7;">모피증 완료 후 1순위(민트 · 딜/유틸):</strong> ${postDpsTxt}<br>
         • <strong style="color:#d8b4fe;">2순위(보라 · 생존):</strong> 체력%(영웅 1-2 ➔ 일반 1-2) ➔ %체회(스킬 1-2 ➔ 영웅 2-2) ➔ 고정 체력/체회(스킬 4-3 ➔ 일반 4-3) ➔ <span style="color:#cbd5e1;">3순위(은색): 잉여 CP 비주력 올마스터</span>`;
     }
   }
 
-  // ==================== ☀️/🌙 다크 · 라이트 모드 (기기 자동 인식 + 수동 전환) ====================
+ // ==================== / 다크 · 라이트 모드 (기기 자동 인식 + 수동 전환) ====================
   const THEME_PREF_KEY = 'shk_theme_pref_v1';
   let currentThemePref = 'auto'; // 'auto' | 'light' | 'dark'
 
@@ -1457,99 +1457,14 @@
     }
   }
 
-  // ==================== 📂 스마트 서랍 자동 숨김/펼침 (되돌아가기 · 테마 · 자동저장) ====================
-  let drawerIdleTimer = null;
-  let lastDrawerScrollY = 0;
-  let themeDrawerAutoMuted = false;
-  try { themeDrawerAutoMuted = localStorage.getItem('shk_theme_drawer_muted_v1') === '1'; } catch (e) {}
-
-  function setBackDrawerFolded(folded) {
-    const el = document.getElementById('floating_back_btn');
-    const arr = document.getElementById('back_drawer_arrow');
-    if (!el) return;
-    el.classList.toggle('folded', Boolean(folded));
-    if (arr) arr.innerText = folded ? '‹' : '›';
-  }
-
-  function setThemeDrawerFolded(folded) {
-    const el = document.getElementById('floating_theme_widget');
-    const arr = document.getElementById('theme_drawer_arrow');
-    if (!el) return;
-    el.classList.toggle('folded', Boolean(folded));
-    if (arr) arr.innerText = folded ? '›' : '‹';
-  }
-
-  function setSaveDrawerFolded(folded) {
-    const w = document.getElementById('floating_save_widget');
-    const arr = document.getElementById('drawer_arrow_icon');
-    if (!w) return;
-    w.classList.toggle('folded', Boolean(folded));
-    const isRight = w.classList.contains('dock-right');
-    if (arr) arr.innerText = isRight ? (folded ? '←' : '→') : (folded ? '→' : '←');
-  }
-
-  function toggleBackDrawerManual(e) {
-    if (e) e.stopPropagation();
-    const el = document.getElementById('floating_back_btn');
-    if (!el) return;
-    const nextFold = !el.classList.contains('folded');
-    setBackDrawerFolded(nextFold);
-    if (!nextFold) scheduleDrawerAutoFold();
-  }
-
-  function toggleThemeDrawerManual(e) {
-    if (e) e.stopPropagation();
-    const el = document.getElementById('floating_theme_widget');
-    if (!el) return;
-    const nextFold = !el.classList.contains('folded');
-    setThemeDrawerFolded(nextFold);
-    if (nextFold) {
-      themeDrawerAutoMuted = true;
-      try { localStorage.setItem('shk_theme_drawer_muted_v1', '1'); } catch (err) {}
-    } else {
-      scheduleDrawerAutoFold();
-    }
-  }
-
-  function scheduleDrawerAutoFold() {
-    if (drawerIdleTimer) clearTimeout(drawerIdleTimer);
-    drawerIdleTimer = setTimeout(() => {
-      setBackDrawerFolded(true);
-      setThemeDrawerFolded(true);
-      setSaveDrawerFolded(true);
-    }, 2200); // 스크롤 멈추거나 가만히 2.2초 지나면 자동으로 쏙 들어감
-  }
-
-  function initSmartFloatingDrawers() {
-    lastDrawerScrollY = window.scrollY || 0;
-
-    // 1) 스크롤 감지: 위쪽 스크롤 ➔ 되돌아가기 & (미음소거 시) 테마만 쏙 튀어나옴 / 아래쪽 스크롤 & 멈춤 ➔ 쏙 들어감
-    window.addEventListener('scroll', () => {
-      const curY = window.scrollY || 0;
-      const dy = curY - lastDrawerScrollY;
-      if (dy < -16) {
-        const backBtn = document.getElementById('floating_back_btn');
-        if (backBtn && backBtn.style.display !== 'none') setBackDrawerFolded(false);
-        if (!themeDrawerAutoMuted) setThemeDrawerFolded(false);
-      } else if (dy > 16) {
-        // 아래로 스크롤: 3개 서랍 모두 쏙 접힘
-        setBackDrawerFolded(true);
-        setThemeDrawerFolded(true);
-        setSaveDrawerFolded(true);
-      }
-      lastDrawerScrollY = curY;
-      scheduleDrawerAutoFold();
-    }, { passive: true });
-
-    // 2) 메인창 아무 곳이나 한 번 터치/클릭하면 열려있는 서랍 즉시 쏙 접힘
-    document.addEventListener('click', (e) => {
-      const t = e.target;
-      if (!t.closest('#floating_back_btn')) setBackDrawerFolded(true);
-      if (!t.closest('#floating_theme_widget')) setThemeDrawerFolded(true);
-      if (!t.closest('#floating_save_widget')) setSaveDrawerFolded(true);
-    });
-  }
-
+  // ==================== [v.17.0.0] 레거시 플로팅 서랍 스크롤 리스너 제거 (상단 고정 컨텍스트 바 사용) ====================
+  function setBackDrawerFolded() {}
+  function setThemeDrawerFolded() {}
+  function setSaveDrawerFolded() {}
+  function toggleBackDrawerManual() {}
+  function toggleThemeDrawerManual() {}
+  function scheduleDrawerAutoFold() {}
+  function initSmartFloatingDrawers() {}
   // =========================================================================
   // [SECTION 23] 스킬 & 영웅 자동 추천 도우미 (v.2.0.0 · 90종 원문 툴팁 · 좌/우 3-3-1)
   // =========================================================================
@@ -3239,20 +3154,19 @@
     { id:'yeonnarae',  name:'연나래', role:'4차 공용 종결', img:'images/grd_yeonnarae.png',  accent:'#fde047' }
   ];
 
-  let guardianBookSpecs = {}; // { [id]: { curBrk, ownedCnt, curLv, curPot, tarBrk, tarLv, tarPot } }
+  let guardianBookSpecs = {}; // { [id]: { curBrk, curLv, curPot, tarBrk, tarLv, tarPot } }
   let guardianBookMeta  = { hideDone: false, holdToken: 0, holdStone: 0, holdScroll: 0, dungeonRew: 3000, treas2Rew: 5000 };
 
   function getGuardianSpec(id) {
     const s = guardianBookSpecs[id];
-    if (!s) return { curBrk: 0, ownedCnt: 0, curLv: 1, curPot: 0, tarBrk: 0, tarLv: 1, tarPot: 0 };
+    if (!s) return { curBrk: 0, curLv: 1, curPot: 0, tarBrk: 0, tarLv: 1, tarPot: 0 };
     return {
-      curBrk:   Math.max(0, Math.min(10, parseInt(s.curBrk, 10) || 0)),
-      ownedCnt: Math.max(0, Math.min(99, parseInt(s.ownedCnt, 10) || 0)),
-      curLv:    Math.max(1, Math.min(120, parseInt(s.curLv, 10) || 1)),
-      curPot:   Math.max(0, Math.min(100, parseInt(s.curPot, 10) || 0)),
-      tarBrk:   Math.max(0, Math.min(10, parseInt(s.tarBrk, 10) || 0)),
-      tarLv:    Math.max(1, Math.min(120, parseInt(s.tarLv, 10) || 1)),
-      tarPot:   Math.max(0, Math.min(100, parseInt(s.tarPot, 10) || 0))
+      curBrk: Math.max(0, Math.min(10, parseInt(s.curBrk, 10) || 0)),
+      curLv:  Math.max(1, Math.min(120, parseInt(s.curLv, 10) || 1)),
+      curPot: Math.max(0, Math.min(100, parseInt(s.curPot, 10) || 0)),
+      tarBrk: Math.max(0, Math.min(10, parseInt(s.tarBrk, 10) || 0)),
+      tarLv:  Math.max(1, Math.min(120, parseInt(s.tarLv, 10) || 1)),
+      tarPot: Math.max(0, Math.min(100, parseInt(s.tarPot, 10) || 0))
     };
   }
 
@@ -3265,30 +3179,29 @@
     return { done, total: 30, pct: done >= 30 ? 100 : +((done / 30) * 100).toFixed(2) };
   }
 
-  function calcGuardianUpgradeCosts(curBrk, ownedCnt, curLv, curPot, tarBrk, tarLv, tarPot) {
+  function calcGuardianUpgradeCosts(curBrk, curLv, curPot, tarBrk, tarLv, tarPot) {
     const cB = Math.max(0, Math.min(10, curBrk));
     const tB = Math.max(cB, Math.min(10, tarBrk));
-    let remOwned = Math.max(0, ownedCnt);
-    let totalUnits = 0, buyUnits = 0, brkTokens = 0;
+    let needUnits = 0, brkTokens = 0;
 
     GUARDIAN_BREAK_TABLE.forEach(r => {
       if (r.from >= cB && r.to <= tB) {
-        totalUnits += r.needUnits;
-        const used = Math.min(remOwned, r.needUnits);
-        remOwned -= used;
-        const toBuy = r.needUnits - used;
-        buyUnits += toBuy;
-        brkTokens += toBuy * r.unitTokenCost;
+        needUnits += r.needUnits;
+        brkTokens += r.needUnits * r.unitTokenCost;
       }
     });
 
-    const cP = Math.max(0, Math.min(100, Math.floor(curPot / 5) * 5));
-    const tP = Math.max(cP, Math.min(100, Math.floor(tarPot / 5) * 5));
+    // 잠재 레벨은 1레벨 단위 직접 입력 지원 (5레벨 구간 비용을 1레벨당 stepStones / 5로 비례 계산)
+    const cP = Math.max(0, Math.min(100, parseInt(curPot, 10) || 0));
+    const tP = Math.max(cP, Math.min(100, parseInt(tarPot, 10) || 0));
     let potStones = 0, potTokens = 0;
     GUARDIAN_POTENTIAL_TABLE.forEach(r => {
-      if (r.startLv >= cP && r.endLv <= tP) {
-        potStones += r.stepStones;
-        potTokens += r.stepTokens;
+      const ovStart = Math.max(cP, r.startLv);
+      const ovEnd   = Math.min(tP, r.endLv);
+      if (ovEnd > ovStart) {
+        const diffLv = ovEnd - ovStart;
+        potStones += Math.round(diffLv * (r.stepStones / 5));
+        potTokens += Math.round(diffLv * (r.stepTokens / 5));
       }
     });
 
@@ -3297,7 +3210,7 @@
     let scrolls = 0;
     for (let lv = cL; lv < tL; lv++) scrolls += (GUARDIAN_SCROLL_COST_TABLE[lv] || 1000);
 
-    return { totalUnits, buyUnits, brkTokens, potStones, potTokens, totalTokens: brkTokens + potTokens, scrolls };
+    return { needUnits, brkTokens, potStones, potTokens, totalTokens: brkTokens + potTokens, scrolls };
   }
 
   function getGuardianFallbackSvg(name, accent) {
@@ -3336,8 +3249,6 @@
       if (sp.curLv > maxCurLv) sp.curLv = maxCurLv;
       if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
       if (sp.tarLv < sp.curLv) sp.tarLv = sp.curLv;
-    } else if (field === 'ownedCnt') {
-      sp.ownedCnt = Math.min(99, num);
     } else if (field === 'curLv') {
       sp.curLv = Math.max(1, Math.min(120, num));
       const reqBrk = Math.max(0, Math.ceil((sp.curLv - 20) / 10));
@@ -3345,7 +3256,7 @@
       if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
       if (sp.tarLv < sp.curLv) sp.tarLv = sp.curLv;
     } else if (field === 'curPot') {
-      sp.curPot = Math.min(100, Math.round(num / 5) * 5);
+      sp.curPot = Math.max(0, Math.min(100, num));
       if (sp.curPot > 0 && sp.curBrk < 6) sp.curBrk = 6;
       if (sp.tarBrk < sp.curBrk) sp.tarBrk = sp.curBrk;
       if (sp.tarPot < sp.curPot) sp.tarPot = sp.curPot;
@@ -3358,7 +3269,7 @@
       const reqBrk = Math.max(0, Math.ceil((sp.tarLv - 20) / 10));
       if (sp.tarBrk < reqBrk) sp.tarBrk = reqBrk;
     } else if (field === 'tarPot') {
-      sp.tarPot = Math.max(sp.curPot, Math.min(100, Math.round(num / 5) * 5));
+      sp.tarPot = Math.max(sp.curPot, Math.min(100, num));
       if (sp.tarPot > 0 && sp.tarBrk < 6) sp.tarBrk = 6;
     }
 
@@ -3370,7 +3281,7 @@
   function quickActionGuardianBookUnit(id, mode) {
     const sp = getGuardianSpec(id);
     if (mode === 'done100') {
-      sp.curBrk = 10; sp.ownedCnt = 0; sp.curLv = Math.max(120, sp.curLv); sp.curPot = 100;
+      sp.curBrk = 10; sp.curLv = Math.max(120, sp.curLv); sp.curPot = 100;
       sp.tarBrk = 10; sp.tarLv = Math.max(120, sp.curLv); sp.tarPot = 100;
     } else if (mode === 'tar100') {
       sp.tarBrk = 10; sp.tarLv = Math.max(120, sp.curLv); sp.tarPot = 100;
@@ -3430,7 +3341,7 @@
 
   function renderGuardianBookDashboard() {
     let doneCnt = 0, totalPctSum = 0;
-    let sumTotalUnits = 0, sumBuyUnits = 0, sumBrkTokens = 0, sumPotStones = 0, sumPotTokens = 0, sumScrolls = 0;
+    let sumNeedUnits = 0, sumBrkTokens = 0, sumPotStones = 0, sumPotTokens = 0, sumScrolls = 0;
     let activeTargetCount = 0;
 
     GUARDIAN_BOOK_DB.forEach(g => {
@@ -3439,14 +3350,13 @@
       totalPctSum += prog.pct;
       if (prog.pct >= 100) doneCnt++;
 
-      const cost = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
-      if (cost.totalUnits > 0 || cost.potStones > 0 || cost.scrolls > 0) activeTargetCount++;
-      sumTotalUnits += cost.totalUnits;
-      sumBuyUnits   += cost.buyUnits;
-      sumBrkTokens  += cost.brkTokens;
-      sumPotStones  += cost.potStones;
-      sumPotTokens  += cost.potTokens;
-      sumScrolls    += cost.scrolls;
+      const cost = calcGuardianUpgradeCosts(sp.curBrk, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
+      if (cost.needUnits > 0 || cost.potStones > 0 || cost.scrolls > 0) activeTargetCount++;
+      sumNeedUnits += cost.needUnits;
+      sumBrkTokens += cost.brkTokens;
+      sumPotStones += cost.potStones;
+      sumPotTokens += cost.potTokens;
+      sumScrolls   += cost.scrolls;
     });
 
     const badge = document.getElementById('gbook_done_cnt_badge');
@@ -3473,8 +3383,8 @@
       <div class="grid-3" style="gap:9px; margin:12px 0; text-align:center;">
         <div style="background:rgba(15,23,42,0.85); border:1.5px solid #38bdf8; border-radius:10px; padding:10px;">
           <div style="font-size:11.5px; color:#7dd3fc; font-weight:800;">필요 수호신 구매 수</div>
-          <div style="font-size:20px; font-weight:900; color:#ffffff; margin:3px 0;">${sumBuyUnits.toLocaleString()}마리</div>
-          <div style="font-size:11px; color:#94a3b8;">총 ${sumTotalUnits}마리 중 보유 ${sumTotalUnits - sumBuyUnits}마리 차감 · ${formatKoreanNumber(sumBrkTokens)} 증표</div>
+          <div style="font-size:20px; font-weight:900; color:#ffffff; margin:3px 0;">${sumNeedUnits.toLocaleString()}마리</div>
+          <div style="font-size:11px; color:#94a3b8;">돌파 필요 · ${formatKoreanNumber(sumBrkTokens)} 증표</div>
         </div>
         <div style="background:rgba(15,23,42,0.85); border:1.5px solid #fbbf24; border-radius:10px; padding:10px;">
           <div style="font-size:11.5px; color:#fde68a; font-weight:800;">부족 잠재 강화석</div>
@@ -3523,10 +3433,10 @@
           const prog = calcGuardianBookProgress(sp);
           const isDone = prog.pct >= 100;
           const hasTar = (sp.tarBrk > sp.curBrk || sp.tarLv > sp.curLv || sp.tarPot > sp.curPot);
-          const c100 = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, 10, Math.max(120, sp.curLv), 100);
+          const c100 = calcGuardianUpgradeCosts(sp.curBrk, sp.curLv, sp.curPot, 10, Math.max(120, sp.curLv), 100);
           const remTxt = isDone
             ? `<strong style="color:#4ade80;">도감 100% 완료!</strong>`
-            : `100%까지: <strong style="color:#fde047;">${c100.buyUnits}마리</strong> · 증표 <strong style="color:#67e8f9;">${formatKoreanNumber(c100.totalTokens)}</strong>${c100.scrolls > 0 ? `<br>강화서 ${formatKoreanNumber(c100.scrolls)}` : ''}`;
+            : `100%까지: <strong style="color:#fde047;">${c100.needUnits}마리</strong> · 증표 <strong style="color:#67e8f9;">${formatKoreanNumber(c100.totalTokens)}</strong>${c100.scrolls > 0 ? `<br>강화서 ${formatKoreanNumber(c100.scrolls)}` : ''}`;
 
           return `<div class="gbook-card ${isDone ? 'is-done' : (hasTar ? 'has-target' : '')}" onclick="focusGuardianEditorCard('${g.id}')">
             <div class="gbook-name-ribbon">${g.name}</div>
@@ -3551,19 +3461,25 @@
     // 2) 하단 14종 상세 입력 카드
     const eGrid = document.getElementById('gbook_editor_grid');
     if (eGrid) {
-      let potOpts = '';
-      for (let p = 0; p <= 100; p += 5) potOpts += `<option value="${p}">${p}</option>`;
-
       eGrid.innerHTML = GUARDIAN_BOOK_DB.map(g => {
         const sp = getGuardianSpec(g.id);
         const prog = calcGuardianBookProgress(sp);
         const isDone = prog.pct >= 100;
-        const tCost = calcGuardianUpgradeCosts(sp.curBrk, sp.ownedCnt, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
-        const hasTar = (tCost.totalUnits > 0 || tCost.potStones > 0 || tCost.scrolls > 0);
+        const tCost = calcGuardianUpgradeCosts(sp.curBrk, sp.curLv, sp.curPot, sp.tarBrk, sp.tarLv, sp.tarPot);
+        const hasTar = (tCost.needUnits > 0 || tCost.potStones > 0 || tCost.scrolls > 0);
 
         const mkPotSel = (val, field) => {
+          const curVal = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
           let h = '';
-          for (let p = 0; p <= 100; p += 5) h += `<option value="${p}" ${val === p ? 'selected' : ''}>Lv.${p}</option>`;
+          let insertedCur = (curVal % 5 === 0);
+          for (let p = 0; p <= 100; p += 5) {
+            if (!insertedCur && p > curVal) {
+              h += `<option value="${curVal}" selected>Lv.${curVal} (현재)</option>`;
+              insertedCur = true;
+            }
+            h += `<option value="${p}" ${curVal === p ? 'selected' : ''}>Lv.${p}</option>`;
+          }
+          if (!insertedCur) h += `<option value="${curVal}" selected>Lv.${curVal} (현재)</option>`;
           return `<select onchange="updateGuardianBookField('${g.id}','${field}',this.value)">${h}</select>`;
         };
         const mkBrkSel = (val, field) => {
@@ -3573,7 +3489,7 @@
         };
 
         const costBarHtml = hasTar
-          ? `목표 필요: <strong style="color:#ffffff;">${tCost.buyUnits}마리</strong>${tCost.totalUnits > tCost.buyUnits ? `<small style="color:#6ee7b7;">(보유 -${tCost.totalUnits - tCost.buyUnits})</small>` : ''} · 증표 <strong style="color:#34d399;">${formatKoreanNumber(tCost.totalTokens)}</strong> · 강화석 <strong style="color:#fde047;">${formatKoreanNumber(tCost.potStones)}</strong> · 강화서 <strong style="color:#d8b4fe;">${formatKoreanNumber(tCost.scrolls)}</strong>`
+          ? `목표 필요: <strong style="color:#ffffff;">${tCost.needUnits}마리</strong> · 증표 <strong style="color:#34d399;">${formatKoreanNumber(tCost.totalTokens)}</strong> · 강화석 <strong style="color:#fde047;">${formatKoreanNumber(tCost.potStones)}</strong> · 강화서 <strong style="color:#d8b4fe;">${formatKoreanNumber(tCost.scrolls)}</strong>`
           : `<span style="color:#6ee7b7;">현재 상태가 목표와 일치합니다 (추가 재화 0)</span>`;
 
         return `<div class="gbook-editor-card ${isDone ? 'is-done' : (hasTar ? 'has-target' : '')}" id="gbook_ed_${g.id}">
@@ -3598,13 +3514,12 @@
             </div>
           </div>
 
-          <div style="background:rgba(9,14,26,0.65); border:1px solid #26334a; border-radius:8px; padding:7px 8px;">
-            <div style="font-size:10.5px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">현재 보유 스펙 (보유 수호신 개수 차감 반영)</div>
-            <div class="gbook-field-grid-4">
-              <div class="gbook-mini-inp-box"><label>현재 돌파</label>${mkBrkSel(sp.curBrk, 'curBrk')}</div>
-              <div class="gbook-mini-inp-box"><label>보유 개수</label><input type="number" min="0" max="99" value="${sp.ownedCnt}" onchange="updateGuardianBookField('${g.id}','ownedCnt',this.value)"></div>
-              <div class="gbook-mini-inp-box"><label>현재 레벨</label><input type="number" min="1" max="120" value="${sp.curLv}" onchange="updateGuardianBookField('${g.id}','curLv',this.value)"></div>
-              <div class="gbook-mini-inp-box"><label>현재 잠재</label>${mkPotSel(sp.curPot, 'curPot')}</div>
+          <div class="gbook-cur-panel" style="background:rgba(9,14,26,0.65); border:1px solid #26334a; border-radius:8px; padding:7px 8px;">
+            <div style="font-size:10.5px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">현재 보유 스펙 (직접 입력)</div>
+            <div class="gbook-field-grid-3">
+              <div class="gbook-mini-inp-box"><label>현재 돌파 (0~10)</label><input type="number" min="0" max="10" value="${sp.curBrk}" onchange="updateGuardianBookField('${g.id}','curBrk',this.value)"></div>
+              <div class="gbook-mini-inp-box"><label>현재 레벨 (1~120)</label><input type="number" min="1" max="120" value="${sp.curLv}" onchange="updateGuardianBookField('${g.id}','curLv',this.value)"></div>
+              <div class="gbook-mini-inp-box"><label>현재 잠재 (0~100)</label><input type="number" min="0" max="100" value="${sp.curPot}" onchange="updateGuardianBookField('${g.id}','curPot',this.value)"></div>
             </div>
           </div>
 
