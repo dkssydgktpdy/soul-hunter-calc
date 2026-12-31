@@ -627,7 +627,7 @@
       let doneCnt = 0;
       ids.forEach(id => {
         const g = specs[id] || {};
-        if ((g.curBrk || 0) >= 10 && (g.curLv || 1) >= 100 && (g.curPot || 0) >= 100) doneCnt++;
+        if ((g.curBrk || 0) >= 10 && (g.curLv || 1) >= 120 && (g.curPot || 0) >= 100) doneCnt++;
       });
       containerEl.innerHTML = `
         <div class="v17-field-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">

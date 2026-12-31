@@ -25,9 +25,11 @@
     html, body {
       width: 100%;
       max-width: 100%;
-      overflow-x: clip;
       overscroll-behavior-x: none;
       -webkit-text-size-adjust: 100%;
+    }
+    .v17-app-frame {
+      overflow-x: clip;
     }
 
     body {
@@ -11297,6 +11299,8 @@ html.theme-light .v17-avatar-item::after {
   border-top: 1px solid var(--line-1);
   z-index: 9800;
   grid-template-columns: repeat(6, 1fr);
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
 }
 .v17-bnav-btn {
   background: transparent;
@@ -11359,15 +11363,29 @@ html.theme-light .v17-avatar-item::after {
   }
   .v17-search-kbd { display: none; }
 
-  /* Compact Auth in Mobile Topbar */
+  /* Compact Auth in Mobile Topbar (로그아웃 버튼 이탈 방지) */
+  .v17-topbar {
+    padding: var(--v17-safe-top) 8px 0;
+    gap: 4px;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+  .v17-topbar-left { gap: 4px; }
+  .v17-topbar-right { gap: 4px; min-width: 0; }
+  .v17-icon-btn { width: 30px; height: 30px; }
+  .v17-brand-name { font-size: 13px; }
+  .v17-topbar .fb-auth-corner-bar { gap: 4px; }
+  .v17-topbar .fb-corner-pill-group { gap: 4px; flex-wrap: nowrap; }
   .v17-topbar .fb-corner-profile-btn {
-    max-width: 128px;
-    padding: 0 8px;
+    max-width: 92px;
+    padding: 0 7px;
     font-size: 11.5px;
   }
+  .v17-topbar .shk-role-badge,
   .v17-topbar .shk-guild-tag { display: none; }
   .v17-topbar .fb-corner-admin-btn span:not(.fb-mini-unread) { display: none; }
-  .v17-topbar .fb-corner-admin-btn { padding: 0 8px; }
+  .v17-topbar .fb-corner-admin-btn { padding: 0 7px; }
+  .v17-topbar .fb-corner-logout-btn { padding: 0 7px; flex-shrink: 0; }
 
   .v17-main {
     margin-left: 0 !important;
@@ -11396,10 +11414,12 @@ html.theme-light .v17-avatar-item::after {
     font-size: 11.5px !important;
   }
 
-  /* Live Chat sits neatly above the 5-tab bottom bar */
+  /* Live Chat sits neatly above the bottom bar (iOS 줌/키보드 튐 방지) */
   .shk-chat-dock {
     bottom: calc(var(--v17-bottomnav-h) + 12px + env(safe-area-inset-bottom, 0px)) !important;
     right: 12px !important;
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
   }
   .shk-chat-dock.is-open {
     left: 10px !important;
@@ -11408,7 +11428,11 @@ html.theme-light .v17-avatar-item::after {
   }
   .shk-chat-panel {
     width: 100% !important;
-    height: 64vh !important;
+    height: min(460px, 60dvh) !important;
+    max-height: calc(100dvh - var(--v17-topbar-h) - var(--v17-safe-top) - var(--v17-bottomnav-h) - 24px) !important;
+  }
+  .shk-chat-inp {
+    font-size: 16px !important;
   }
 
   .v17-credits-grid {
@@ -11630,18 +11654,42 @@ html.theme-light .v17-ext-link.v17-ext-don {
   .v17-banner-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     gap: 7px;
+    align-items: stretch;
   }
   .v17-thanks-chip {
     width: 100%;
+    min-width: 0;
     border-radius: 11px;
-    padding: 7px 9px;
-    gap: 7px;
+    padding: 6px 8px;
+    gap: 6px;
     justify-content: flex-start;
   }
-  .v17-thanks-chip-txt strong { font-size: 11.5px; }
-  .v17-thanks-chip-txt small { font-size: 10px; }
+  .v17-avatar-item, .v17-avatar-item img { width: 24px; height: 24px; }
+  .v17-avatar-stack { gap: 3px; }
+  .v17-thanks-chip-txt strong { font-size: 11px; }
+  .v17-thanks-chip-txt small { font-size: 9.5px; }
+  .v17-banner-don-chip {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 11px;
+    padding: 6px 8px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.20) 0%, rgba(236, 72, 153, 0.14) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.65);
+    color: #fde68a;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  html.theme-light .v17-banner-don-chip {
+    background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+    border-color: #f59e0b;
+    color: #9a3412;
+  }
 
   .v17-banner-dim {
     top: -4px;
@@ -12884,4 +12932,34 @@ html.theme-light #v17_home_banner .snowflake {
   0%   { transform: translateY(-14px) translateX(0) rotate(0deg); }
   50%  { transform: translateY(42px) translateX(10px) rotate(180deg); }
   100% { transform: translateY(105px) translateX(-8px) rotate(360deg); }
+}
+
+/* 통합 인벤토리 3분할 미니 탭 (기본·장비 / 성장·도감 / 계정·백업) */
+.v17-inv-sec-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line-1);
+}
+.v17-inv-sec-btn {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+.v17-inv-sec-btn:hover { color: var(--ink-1); background: var(--bg-hover); }
+.v17-inv-sec-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
 }

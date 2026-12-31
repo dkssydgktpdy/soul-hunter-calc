@@ -213,7 +213,7 @@
     { id:"imm_em_jeoljeong", tier:"immortal", part:"emblem", name:"절정", mult:450001, desc:"레벨 25,000 달성 시 불멸룬 공증 총 +45,000,000% (45만 배)", cond:"레벨 25,000 달성" },
     { id:"imm_em_golem", tier:"immortal", part:"emblem", name:"골렘화", mult:450001, desc:"룬골렘 변신, 불멸룬 공증 +45,000,000% (45만 배)", cond:"룬던전 결계석 체력 1 고정" },
     { id:"imm_em_day", tier:"immortal", part:"emblem", name:"영원의 순환:낮", mult:1, soloMult:2500001, pairWithAbyss:"imm_ab_night", pairMult:37500001, desc:"'영원의 순환:밤' 장착 시 영구 지속 모든 피해량 총 +3,750,000,000% (단독 사용 시 5초 제한)", cond:"심연장식 '영원의 순환:밤'과 세트 필수" },
-    { id:"imm_em_boseok", tier:"immortal", part:"emblem", name:"보석학", mult:13500001, desc:"고대 보석 5/10/15개 보유 시 단독 엠블렘 1티어 (단, 최종 종결은 [영원의 순환:낮+밤] 세트!)", cond:"소울커넥트 고대 보석 5/10/15개 장착 (코어 아님)" },
+    { id:"imm_em_boseok", tier:"immortal", part:"emblem", name:"보석학", mult:22000001, desc:"기본 불멸룬 공증 +1억% · 고대 보석 5/10/15개 시 +3억/+6억/+12억% 추가 (총 22억% · 단독 1티어)", cond:"기본 1억% (고대 보석 5/10/15개 누적 +21억%)" },
     { id:"imm_em_samsingi", tier:"immortal", part:"emblem", name:"삼신기", mult:1500001, desc:"영원 대낫/오브/장식 보유 1개당 불멸룬 공증 5천만% (3개 시 150만 배)", cond:"영원 무기 3종 보유" },
     { id:"imm_em_wonron", tier:"immortal", part:"emblem", name:"원론", mult:1200001, desc:"장착 고대 패시브 돌파 40 이상 시 불멸룬 공증 총 +120,000,000% (120만 배)", cond:"고대 패시브 돌파 합 40 이상" },
     { id:"imm_em_myeongseong", tier:"immortal", part:"emblem", name:"명성", mult:750001, desc:"불멸 등급 이상 칭호 장착 시 불멸룬 공증 +75,000,000% (75만 배)", cond:"불멸 칭호 장착" },
@@ -521,10 +521,10 @@
       return ctx.charLv >= 25000 ? m : (ctx.charLv >= 24000 ? Math.round(m * 0.66) : (ctx.charLv >= 22000 ? Math.round(m * 0.33) : Math.round(m * 0.15)));
     }
     if (r.id === 'imm_em_boseok') {
-      if (ctx.ancGem >= 15) return 13500001; // 단독 엠블렘 1티어 (낮+밤 140조 배 종결 미만)
-      if (ctx.ancGem >= 10) return 6000001;
-      if (ctx.ancGem >= 5)  return 3000001;
-      return 1;                              // 5개 미만 미발동
+      if (ctx.ancGem >= 15) return 22000001; // 기본 1억% + 3억 + 6억 + 12억 = 22억%
+      if (ctx.ancGem >= 10) return 10000001; // 기본 1억% + 3억 + 6억 = 10억%
+      if (ctx.ancGem >= 5)  return 4000001;  // 기본 1억% + 3억 = 4억%
+      return 1000001;                        // 5개 미만 깡스펙 1억% (명성 7.5천만% 우위)
     }
     if (['anc_wp_jangjeon','ete_wp_jangjeon','imm_wp_jangjeon'].includes(r.id) && ctx.ancCore < 3) return 0;
     if (r.id === 'imm_em_wonron' && ctx.ancPassive !== 'both' && ctx.ancPassive !== 'brk40') return 1;

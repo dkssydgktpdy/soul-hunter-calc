@@ -1144,7 +1144,7 @@ function syncRuneSelectsFromMsCond(changedKey) {
   }
   if (!changedKey || changedKey === 'ancGemMs') {
     const v = msCondState.ancGemMs ?? 21;
-    setSel('rc_anc_gem', v >= 15 ? 15 : 10);
+    if (v >= 15) setSel('rc_anc_gem', 15);
   }
   if (!changedKey || changedKey === 'ancCoreMs') {
     const v = msCondState.ancCoreMs ?? 6;

@@ -3170,13 +3170,13 @@
     };
   }
 
-  // 도감 달성도 계산 (30칸 기준: 돌파 1~10돌[10칸] + 레벨 10~100[10칸] + 잠재 10~100[10칸])
+  // 도감 달성도 계산 (32칸 기준: 돌파 1~10돌[10칸] + 레벨 10~120[12칸] + 잠재 10~100[10칸])
   function calcGuardianBookProgress(sp) {
     const bPts = Math.min(10, Math.max(0, sp.curBrk));
-    const lPts = Math.min(10, Math.max(0, Math.floor(sp.curLv / 10)));
+    const lPts = Math.min(12, Math.max(0, Math.floor(sp.curLv / 10)));
     const pPts = Math.min(10, Math.max(0, Math.floor(sp.curPot / 10)));
     const done = bPts + lPts + pPts;
-    return { done, total: 30, pct: done >= 30 ? 100 : +((done / 30) * 100).toFixed(2) };
+    return { done, total: 32, pct: done >= 32 ? 100 : +((done / 32) * 100).toFixed(2) };
   }
 
   function calcGuardianUpgradeCosts(curBrk, curLv, curPot, tarBrk, tarLv, tarPot) {

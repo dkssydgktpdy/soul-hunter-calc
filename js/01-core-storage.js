@@ -1670,6 +1670,15 @@
     switchMyCharSubTab(subTab);
   }
 
+  window.switchInvSubSection = function(secKey = 'basic') {
+    const valid = ['basic', 'growth', 'account'].includes(secKey) ? secKey : 'basic';
+    ['basic', 'growth', 'account'].forEach(k => {
+      const pane = document.getElementById(`v17_inv_pane_${k}`);
+      if (pane) pane.style.display = (k === valid) ? 'block' : 'none';
+      document.getElementById(`v17_inv_sec_btn_${k}`)?.classList.toggle('active', k === valid);
+    });
+  };
+
   function switchMyCharSubTab(subTab = 'inv') {
     const validTab = ['inv', 'diag', 'compare', 'scanner'].includes(subTab) ? subTab : 'inv';
     _currentMyCharSubTab = validTab;

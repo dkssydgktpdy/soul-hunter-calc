@@ -139,9 +139,6 @@
         subSuffix = ' <small style="color:#67e8f9;">(+격화)</small>';
         comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 50%, #f43f5e 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#67e8f9; font-weight:800;">고·영·불</span><span style="font-size:11px; color:#ffffff; font-weight:900;">격화룬</span></div></div>`;
       }
-    } else if (!isSkill && cleanName === '솔라리스') {
-      subSuffix = ' <small style="color:#fde047;">(+오버3각)</small>';
- comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div class="build-slot-thumb icon-clean-wrap"style="border-color:#f59e0b; position:relative;"><div class="icon-stars-top is-awk">★★★</div><img src="images/overdrive.png"alt="오버드라이브"onerror="this.onerror=null; this.src='images/overdrive.PNG'; this.onerror=function(){this.parentElement.innerHTML='';};"></div>`;
     } else if (!isSkill && cleanName === '엘리시아') {
       subSuffix = ' <small style="color:#34d399;">(+과성장)</small>';
       comboPartnerHtml = `<span style="font-size:12px; font-weight:900; color:#fde047; margin:0 2px;">+</span><div style="width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg, #06b6d4 0%, #10b981 100%); padding:1.5px; display:flex; align-items:center; justify-content:center; margin-bottom:6px;"><div style="width:100%; height:100%; background:#0f172a; border-radius:8.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;"><span style="font-size:8.5px; color:#34d399; font-weight:800;">고대·영원</span><span style="font-size:11px; color:#ffffff; font-weight:900;">과성장</span></div></div>`;
@@ -157,32 +154,6 @@
       ? `<div style="margin-top:3px; padding:1.5px 6px; border-radius:5px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:10px; font-weight:800; line-height:1.25;">${multBadgeTxt}</div>`
       : '';
 
-    if (!isSkill && cleanName === '솔라리스') {
-      // 솔라리스 단독(9돌 16배 · 3각 391배) vs 오버드라이브 동시 사용 시(패시브 1칸 환산 + 내 보유 스펙 계산)
-      const mySol = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName('hero', '솔라리스') : null;
-      const myOv  = (typeof getUnionSpecByName === 'function') ? getUnionSpecByName('skill', '오버드라이브') : null;
-      const calcSolM = (b, a) => b < 9 ? 1.5 : (1 + 15 * (1 + (a >= 1 ? 2 : 0) + (a >= 2 ? 6 : 0) + (a >= 3 ? 17 : 0)));
-      const calcOvM  = (b, a) => {
-        const lv = calcAutoUnionLevel(b, a);
-        const base = 50 + 2.5 * lv;
-        const inc = 1 + (b >= 3 ? 0.5 : 0) + (b >= 9 ? 2.0 : 0) + (b >= 10 ? 3.0 : 0);
-        const amp = 1 + (a >= 1 ? 1.0 : 0) + (a >= 2 ? 2.3 : 0) + (a >= 3 ? 5.0 : 0);
-        return 1 + (base * inc * amp) / 100;
-      };
-      const maxSol = 391, maxOv1 = calcOvM(10, 3); // 303.25배 (패시브 1칸 기준)
-      const maxComb1 = maxSol * maxOv1;            // 약 11.86만배 (패시브 1칸 환산)
-      let mySpecLine = '';
-      if (mySol?.owned && myOv?.owned) {
-        const ms = calcSolM(mySol.brk, mySol.awk);
-        const mo = calcOvM(myOv.brk, myOv.awk);
-        mySpecLine = `<div style="margin-top:2px; padding-top:2px; border-top:1px dashed rgba(250,204,21,0.35); color:#fde047;">내 스펙: 단독 ${ms.toFixed(0)}배 × 옵드(1칸) ${mo.toFixed(1)}배 = <strong>${formatKoreanNumber(Math.round(ms * mo))}배</strong></div>`;
-      }
-      multBadgeHtml = `<div style="margin-top:4px; padding:4px 6px; border-radius:6px; background:rgba(15,23,42,0.72); border:1px solid rgba(52,211,153,0.45); font-size:9.5px; line-height:1.38; text-align:left; width:100%;">
-        <div style="color:#6ee7b7; font-weight:800;">• 솔라리스 단독 배율: 9돌 16배 · 3각 391배</div>
-        <div style="color:#7dd3fc; font-weight:800;">• 오버3각 동시 사용: 1패시브 환산 <strong>약 ${formatKoreanNumber(Math.round(maxComb1))}배</strong> <span style="opacity:0.85;">(391×303배 · 5고패 동시증폭)</span></div>
-        ${mySpecLine}
-      </div>`;
-    }
 
     return `<div class="build-slot-item deck-qcard-tip ${cls}" style="cursor:pointer;"
       onclick="showDeckTooltip(event,'${typeStr}','${safeClean}',${tipBrk},${tipAwk})"

@@ -435,7 +435,9 @@ function bootLiveChat() {
       updateUnreadUI();
       renderChatFooter();
       renderChatMessages();
-      setTimeout(() => document.getElementById("shk_live_chat_inp")?.focus(), 80);
+      if (window.innerWidth >= 1024) {
+        setTimeout(() => document.getElementById("shk_live_chat_inp")?.focus(), 80);
+      }
     }
   };
 
