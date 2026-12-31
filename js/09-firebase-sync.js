@@ -1811,6 +1811,14 @@ window.openCommunityHub = async function(subTab = null) {
   if (!state.commLoaded[targetTab]) {
     loadBoardPosts(targetTab, false);
   }
+  state.bannerHoverPaused = false;
+  const existingTrack = document.getElementById("guild_carousel_track");
+  if (existingTrack && state.bannerViewMode === "carousel") {
+    if (state.bannerAutoPlay && !state.bannerTimer) {
+      startGuildBannerAutoSlide(Number(existingTrack.dataset.total || 0));
+    }
+    requestAnimationFrame(fitGuildBannerTexts);
+  }
 };
 
 window.switchCommunitySubTab = function(subTab) {
@@ -2584,18 +2592,89 @@ function stopGuildBannerAutoSlide() {
   }
 }
 
+function getGuildPlayBtnHtml() {
+  const paused = !state.bannerAutoPlay;
+  const icon = paused
+    ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`
+    : `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>`;
+  return `${icon}<span>${paused ? "자동재생" : "일시정지"}</span>`;
+}
+
+function syncGuildBannerPlayBtnUI() {
+  const btn = document.getElementById("guild_car_play_btn");
+  if (!btn) return;
+  btn.innerHTML = getGuildPlayBtnHtml();
+  btn.classList.toggle("is-paused", !state.bannerAutoPlay);
+  btn.title = state.bannerAutoPlay ? "자동 슬라이드 일시정지" : "자동 슬라이드 다시 재생";
+}
+
 function startGuildBannerAutoSlide(totalCount) {
   stopGuildBannerAutoSlide();
-  if (totalCount < 2 || state.bannerViewMode !== "carousel" || !state.bannerAutoPlay) return;
+  const cnt = Number(totalCount || document.getElementById("guild_carousel_track")?.dataset.total || 0);
+  if (cnt < 2 || state.bannerViewMode !== "carousel" || !state.bannerAutoPlay) return;
   state.bannerTimer = setInterval(() => {
     const track = document.getElementById("guild_carousel_track");
-    if (!track || track.offsetParent === null) {
+    if (!track || !track.isConnected) {
       stopGuildBannerAutoSlide();
       return;
     }
+    // 타 탭 이동으로 숨겨진 동안에는 타이머를 끄지 않고 대기
+    if (track.offsetParent === null) return;
     if (state.bannerHoverPaused || document.visibilityState !== "visible") return;
-    window.moveGuildBannerSlide(1);
+    window.moveGuildBannerSlide(1, false);
   }, 8000);
+}
+
+// 본문 텍스트가 박스 높이를 넘길 경우 폰트·줄간격을 자동 조절해 깔끔하게 맞춤
+function fitGuildBannerTexts() {
+  const isHorizontalCarousel = window.innerWidth > 860 && state.bannerViewMode === "carousel";
+  const wraps = document.querySelectorAll("#comm_guild_banner_slot .guild-banner-desc-wrap");
+  if (!wraps.length) return;
+
+  const steps = [
+    { fs: 13, lh: 1.52 },
+    { fs: 12.5, lh: 1.46 },
+    { fs: 12, lh: 1.40 },
+    { fs: 11.5, lh: 1.35 },
+    { fs: 11, lh: 1.30 },
+    { fs: 10.5, lh: 1.26 }
+  ];
+
+  wraps.forEach(wrap => {
+    const desc = wrap.querySelector(".guild-banner-desc");
+    if (!desc) return;
+    wrap.classList.remove("is-scrollable");
+    desc.style.fontSize = "";
+    desc.style.lineHeight = "";
+
+    if (!isHorizontalCarousel) return;
+    const availH = wrap.clientHeight;
+    if (!availH) return;
+
+    let fitted = false;
+    for (const st of steps) {
+      desc.style.fontSize = `${st.fs}px`;
+      desc.style.lineHeight = String(st.lh);
+      if (desc.scrollHeight <= availH + 2) {
+        fitted = true;
+        break;
+      }
+    }
+    if (!fitted) wrap.classList.add("is-scrollable");
+  });
+}
+
+if (!window._shkGuildBannerEventsBound) {
+  window._shkGuildBannerEventsBound = true;
+  let _gbResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(_gbResizeTimer);
+    _gbResizeTimer = setTimeout(fitGuildBannerTexts, 120);
+  });
+  window.addEventListener("blur", () => { state.bannerHoverPaused = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") state.bannerHoverPaused = false;
+  });
 }
 
 function updateGuildBannerSlideDOM() {
@@ -2613,25 +2692,26 @@ function updateGuildBannerSlideDOM() {
   });
 }
 
-window.moveGuildBannerSlide = function(delta) {
+window.moveGuildBannerSlide = function(delta, resetTimer = true) {
   const track = document.getElementById("guild_carousel_track");
   const total = Number(track?.dataset.total || 0);
   if (total < 2) return;
   state.bannerSlideIdx = ((state.bannerSlideIdx + delta) % total + total) % total;
   updateGuildBannerSlideDOM();
+  if (resetTimer && state.bannerAutoPlay) startGuildBannerAutoSlide(total);
 };
 
 window.goGuildBannerSlide = function(idx) {
   state.bannerSlideIdx = idx;
   updateGuildBannerSlideDOM();
   const track = document.getElementById("guild_carousel_track");
-  startGuildBannerAutoSlide(Number(track?.dataset.total || 0));
+  if (state.bannerAutoPlay) startGuildBannerAutoSlide(Number(track?.dataset.total || 0));
 };
 
 window.toggleGuildBannerAutoPlay = function() {
   state.bannerAutoPlay = !state.bannerAutoPlay;
-  const btn = document.getElementById("guild_car_play_btn");
-  if (btn) btn.innerText = state.bannerAutoPlay ? "일시정지" : "자동재생";
+  state.bannerHoverPaused = false;
+  syncGuildBannerPlayBtnUI();
   const track = document.getElementById("guild_carousel_track");
   if (state.bannerAutoPlay) startGuildBannerAutoSlide(Number(track?.dataset.total || 0));
   else stopGuildBannerAutoSlide();
@@ -2639,6 +2719,7 @@ window.toggleGuildBannerAutoPlay = function() {
 
 window.toggleGuildBannerViewMode = function() {
   state.bannerViewMode = state.bannerViewMode === "carousel" ? "grid" : "carousel";
+  state.bannerHoverPaused = false;
   renderGuildBannerArea();
 };
 
@@ -2660,7 +2741,6 @@ function buildGuildBannerCardHtml(b, isSuper) {
   const isFull = recTar > 0 && recCur >= recTar;
   const pct = recTar > 0 ? Math.min(100, Math.round((recCur / recTar) * 100)) : 0;
 
-  // 관리자 전용 바 ([관리] 버튼을 눌렀을 때만 노출 — 인원 조절·가리기·수정·삭제를 1줄로 통합)
   const superRecCtrls = isSuper ? (
     recTar > 0
       ? `<div class="guild-rec-ctrls">
@@ -2689,40 +2769,39 @@ function buildGuildBannerCardHtml(b, isSuper) {
     ? `<span class="guild-promo-status ${isFull ? 'is-full' : ''}">${isFull ? '모집 완료' : `${recTar - recCur}자리 남음`}</span>`
     : "";
 
-  const progressHtml = recTar > 0 ? `
-    <div class="guild-promo-prog">
-      <div class="guild-promo-prog-txt">
-        <span class="guild-promo-prog-lbl">모집 현황</span>
-        <strong class="guild-promo-prog-val ${isFull ? 'is-full' : ''}">${recCur} / ${recTar}명 <span class="guild-promo-prog-pct">(${pct}%)</span></strong>
-      </div>
-      <div class="guild-promo-track ${pct === 0 ? 'is-zero' : ''}"><div class="guild-promo-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
-    </div>` : "";
-
+  // 카톡 가입 문의 버튼: 길드명 우측 상단에 컴팩트 필 버튼으로 배치
   const applyBtnHtml = linkOk
-    ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link"><svg width="15" height="15" viewBox="0 0 24 24" fill="#3c1e1e" style="flex-shrink:0;"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.73l-.95 3.49c-.08.28.24.51.49.35l4.16-2.76c.55.08 1.11.12 1.68.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg><span>카톡 가입 문의 ➔</span></a>`
+    ? `<a href="${esc(b.contactUrl)}" target="_blank" rel="noopener noreferrer" class="guild-apply-link guild-apply-top-btn" onclick="setGuildBannerHover(false)"><svg width="14" height="14" viewBox="0 0 24 24" fill="#3c1e1e" style="flex-shrink:0;"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.62 6.73l-.95 3.49c-.08.28.24.51.49.35l4.16-2.76c.55.08 1.11.12 1.68.12 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg><span>카톡 가입 문의 →</span></a>`
     : "";
 
-  const hasFooter = Boolean(progressHtml || applyBtnHtml);
+  // 모집 인원 설정이 있는 경우에만 하단 슬림 진행 바 표시
+  const progressHtml = recTar > 0 ? `
+    <div class="guild-promo-foot is-prog-only">
+      <div class="guild-promo-prog">
+        <div class="guild-promo-prog-txt">
+          <span class="guild-promo-prog-lbl">모집 현황</span>
+          <strong class="guild-promo-prog-val ${isFull ? 'is-full' : ''}">${recCur} / ${recTar}명 <span class="guild-promo-prog-pct">(${pct}%)</span></strong>
+        </div>
+        <div class="guild-promo-track ${pct === 0 ? 'is-zero' : ''}"><div class="guild-promo-fill ${isFull ? 'is-full' : ''}" style="width:${pct}%;"></div></div>
+      </div>
+    </div>` : "";
 
   return `
     <div class="guild-banner-card ${b.hidden ? 'is-hidden' : ''}">
       ${adminBtns}
       <div class="guild-promo-row ${b.imageUrl ? 'has-img' : 'no-img'}">
         ${b.imageUrl ? `<div class="guild-promo-media"><img src="${esc(b.imageUrl)}" alt="${esc(b.guildName)} 모집 배너" loading="lazy"></div>` : ""}
-        <div class="guild-promo-info ${hasFooter ? '' : 'is-centered'}">
+        <div class="guild-promo-info">
           <div class="guild-promo-head">
             <div class="guild-promo-title-group">
               <strong class="guild-banner-name">${esc(b.guildName)}</strong>
               ${b.server ? `<span class="comm-cat-pill">${esc(b.server)}</span>` : ""}
+              ${statusPillHtml}
             </div>
-            ${statusPillHtml}
+            ${applyBtnHtml}
           </div>
-          ${b.desc ? `<div class="guild-banner-desc">${esc(b.desc)}</div>` : ""}
-          ${hasFooter ? `
-            <div class="guild-promo-foot">
-              ${progressHtml || '<div></div>'}
-              ${applyBtnHtml}
-            </div>` : ""}
+          ${b.desc ? `<div class="guild-banner-desc-wrap"><div class="guild-banner-desc">${esc(b.desc)}</div></div>` : ""}
+          ${progressHtml}
         </div>
       </div>
     </div>`;
@@ -2730,7 +2809,11 @@ function buildGuildBannerCardHtml(b, isSuper) {
 
 function renderGuildBannerListView(area) {
   stopGuildBannerAutoSlide();
-  if (!state.commLoaded.guild) { area.innerHTML = `<div class="comm-loading" style="padding:14px;">길드 모집 배너를 불러오는 중...</div>`; return; }
+  state.bannerHoverPaused = false;
+  if (!state.commLoaded.guild) {
+    area.innerHTML = `<div class="comm-loading" style="padding:14px;">길드 모집 배너를 불러오는 중...</div>`;
+    return;
+  }
 
   const askBtnHtml = buildGuildAskMiniBtnHtml();
   const adminOpen = isAdminNow() && state.bannerAdminOpen;
@@ -2765,6 +2848,7 @@ function renderGuildBannerListView(area) {
         </div>
         ${buildGuildBannerCardHtml(list[0], isSuper)}
       </div>`;
+    requestAnimationFrame(fitGuildBannerTexts);
     return;
   }
 
@@ -2787,14 +2871,20 @@ function renderGuildBannerListView(area) {
     return;
   }
 
-  // 기본값: 상단 슬림 2단 프로모션 캐러셀 (마우스 호버 시 자동 일시정지)
+  // 기본값: 상단 와이드 2단 캐러셀 + 툴바 슬라이드/일시정지 컨트롤
   area.innerHTML = `
     <div class="guild-carousel-shell is-slim" onmouseenter="setGuildBannerHover(true)" onmouseleave="setGuildBannerHover(false)">
       <div class="guild-car-toolbar">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           ${askBtnHtml}
         </div>
-        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <div class="guild-car-toolbar-right">
+          <div class="guild-car-stepper" aria-label="배너 슬라이드 이동">
+            <button type="button" class="guild-car-step-btn" onclick="moveGuildBannerSlide(-1)" aria-label="이전 배너">‹</button>
+            <span id="guild_carousel_counter" class="guild-car-counter">${state.bannerSlideIdx + 1} / ${list.length}</span>
+            <button type="button" class="guild-car-step-btn" onclick="moveGuildBannerSlide(1)" aria-label="다음 배너">›</button>
+          </div>
+          <button type="button" id="guild_car_play_btn" class="comm-mini-act guild-car-play-btn ${!state.bannerAutoPlay ? 'is-paused' : ''}" onclick="toggleGuildBannerAutoPlay()">${getGuildPlayBtnHtml()}</button>
           ${adminCtrlBtns}
           <button type="button" class="comm-mini-act" onclick="toggleGuildBannerViewMode()">전체 보기 (${list.length})</button>
         </div>
@@ -2834,6 +2924,7 @@ function renderGuildBannerListView(area) {
     }, { passive: true });
   }
 
+  requestAnimationFrame(fitGuildBannerTexts);
   startGuildBannerAutoSlide(list.length);
 }
 
