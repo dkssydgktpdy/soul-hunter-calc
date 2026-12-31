@@ -3121,16 +3121,16 @@ function ensureNotifDock() {
     dock.id = "shk_notif_dock";
     dock.className = "shk-notif-dock";
     dock.innerHTML = `
-      <button type="button" id="shk_notif_edge_tab" class="shk-notif-edge-tab" onclick="toggleShkNotifDock()" title="내 게시글 댓글 알람">
+      <button type="button" id="shk_notif_edge_tab" class="shk-notif-edge-tab" onclick="toggleShkNotifDock()" title="알람 센터 (세팅 변경 · 댓글)">
         <span id="shk_notif_unread_badge" class="shk-chat-unread-badge" style="display:none;">0</span>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="shk-notif-tab-txt">알람</span>
       </button>
-      <div id="shk_notif_panel" class="shk-notif-panel" role="dialog" aria-label="내 게시글 알람">
+      <div id="shk_notif_panel" class="shk-notif-panel" role="dialog" aria-label="알람 센터">
         <div class="shk-chat-head">
-          <span class="shk-chat-title">댓글 알람</span>
+          <span class="shk-chat-title">알람 센터</span>
           <div style="display:flex; align-items:center; gap:5px;">
-            <button type="button" class="comm-mini-act" onclick="markAllShkNotifsRead()">모두 읽음</button>
+            <button type="button" class="comm-mini-act" onclick="markAllShkNotifsRead()">댓글 읽음</button>
             <button type="button" class="shk-chat-close-btn" onclick="toggleShkNotifDock(false)">✕</button>
           </div>
         </div>
@@ -3141,9 +3141,15 @@ function ensureNotifDock() {
   return dock;
 }
 
+function getDiagAlertsSafe() {
+  return (typeof window.shkGetDiagChanges === "function") ? window.shkGetDiagChanges() : [];
+}
+
 function updateNotifBadgeUI() {
-  const txt = state.notifUnread > 99 ? "99+" : String(state.notifUnread);
-  const show = state.notifUnread > 0;
+  const diagCnt = getDiagAlertsSafe().length;
+  const totalCnt = state.notifUnread + diagCnt;
+  const txt = totalCnt > 99 ? "99+" : String(totalCnt);
+  const show = totalCnt > 0;
   ["shk_notif_unread_badge", "v17_notif_badge"].forEach(id => {
     const b = document.getElementById(id);
     if (!b) return;
@@ -3151,29 +3157,70 @@ function updateNotifBadgeUI() {
     if (show) b.innerText = txt;
   });
   const topBtn = document.getElementById("v17_notif_btn");
-  if (topBtn) topBtn.classList.toggle("is-active", show);
+  if (topBtn) {
+    topBtn.classList.toggle("is-active", show);
+    topBtn.title = diagCnt > 0
+      ? `알람 (세팅 변경 ${diagCnt}건 · 댓글 ${state.notifUnread}건)`
+      : "알람 센터 (댓글 · 세팅 변경)";
+  }
 }
+
+window.shkRefreshNotifPanel = function() {
+  updateNotifBadgeUI();
+  if (state.notifOpen) renderNotifList();
+};
 
 function renderNotifList() {
   const wrap = document.getElementById("shk_notif_list");
   if (!wrap) return;
-  if (!state.user) {
-    wrap.innerHTML = `<div class="shk-chat-empty">로그인하면 내 게시글에 달린<br>새 댓글 알람을 실시간으로 받습니다.</div>`;
-    return;
-  }
-  if (!state.notifications.length) {
-    wrap.innerHTML = `<div class="shk-chat-empty">아직 도착한 댓글 알람이 없습니다.</div>`;
-    return;
-  }
-  wrap.innerHTML = state.notifications.map(n => `
-    <div class="shk-notif-item ${n.read ? 'is-read' : 'is-unread'}" onclick="openShkNotifTarget('${esc(n.id)}','${esc(n.board)}','${esc(n.postId)}')">
-      <div class="shk-notif-meta">
-        <strong>${esc(n.fromNick || "유저")}</strong>${window.getShkGuildTagHtml(n.fromGuild)}
-        <span class="shk-cmsg-time">${esc(fmtDateShort(n.clientTs))}</span>
+
+  const diagList = getDiagAlertsSafe();
+  let html = "";
+
+  // 1) 상단: 내 세팅 변경 추천 알림 (비로그인 상태에서도 표시)
+  if (diagList.length > 0) {
+    html += `
+      <div class="shk-notif-sec-head is-diag">
+        <span style="display:inline-flex; align-items:center; gap:6px;"><i class="shk-red-dot-pulse"></i><strong>세팅 변경 추천 (${diagList.length}건)</strong></span>
+        ${diagList.length > 1 ? `<button type="button" class="comm-mini-act" onclick="applyAllRecommendationsToDiag()">전체 확인</button>` : ""}
       </div>
-      <div class="shk-notif-post">[${esc(n.postTitle || "게시글")}] ${n.kind === "reply" ? "참여 댓글에 새 답글" : "에 새 댓글"}</div>
-      <div class="shk-notif-preview">${esc(n.commentText || "")}</div>
-    </div>`).join("");
+      ${diagList.map(ch => {
+        const gainTxt = (ch.deltaLog && typeof window.formatDeltaMultiplierText === "function")
+          ? `예상 상승: ${window.formatDeltaMultiplierText(ch.deltaLog)}`
+          : "추천 세팅과 불일치 감지";
+        return `
+          <div class="shk-notif-diag-item">
+            <div class="shk-notif-diag-top">
+              <strong>${esc(ch.label)}</strong>
+              <span class="shk-notif-diag-gain">${esc(gainTxt)}</span>
+            </div>
+            <div class="shk-notif-diag-actions">
+              <button type="button" class="shk-notif-go-btn" onclick="shkGotoDiagChange('${escJs(ch.key)}')">${esc(ch.btnText || "도우미 이동")} →</button>
+              <button type="button" class="shk-notif-ok-btn" onclick="confirmSingleDiagChange('${escJs(ch.key)}')">적용 완료 ✓</button>
+            </div>
+          </div>`;
+      }).join("")}`;
+  }
+
+  // 2) 하단: 기존 게시글 댓글·답글 알람
+  html += `<div class="shk-notif-sec-head"><strong>게시판 댓글 알람${state.notifUnread > 0 ? ` (${state.notifUnread})` : ""}</strong></div>`;
+  if (!state.user) {
+    html += `<div class="shk-chat-empty" style="padding:18px 12px;">로그인하면 내 게시글에 달린<br>새 댓글 알람을 실시간으로 받습니다.</div>`;
+  } else if (!state.notifications.length) {
+    html += `<div class="shk-chat-empty" style="padding:18px 12px;">아직 도착한 댓글 알람이 없습니다.</div>`;
+  } else {
+    html += state.notifications.map(n => `
+      <div class="shk-notif-item ${n.read ? 'is-read' : 'is-unread'}" onclick="openShkNotifTarget('${esc(n.id)}','${esc(n.board)}','${esc(n.postId)}')">
+        <div class="shk-notif-meta">
+          <strong>${esc(n.fromNick || "유저")}</strong>${window.getShkGuildTagHtml(n.fromGuild)}
+          <span class="shk-cmsg-time">${esc(fmtDateShort(n.clientTs))}</span>
+        </div>
+        <div class="shk-notif-post">[${esc(n.postTitle || "게시글")}] ${n.kind === "reply" ? "참여 댓글에 새 답글" : "에 새 댓글"}</div>
+        <div class="shk-notif-preview">${esc(n.commentText || "")}</div>
+      </div>`).join("");
+  }
+
+  wrap.innerHTML = html;
 }
 
 window.toggleShkNotifDock = function(forceOpen = null) {
@@ -3364,6 +3411,7 @@ onAuthStateChanged(auth, async (user) => {
 // 초기 로드 시 커스텀 금지어 확인 및 첫 화면이 게시판이면 즉시 로드
 loadCustomForbiddenWords();
 ensureNotifDock();
+updateNotifBadgeUI();
 renderAuthCornerBar();
 if (document.getElementById("mode_community_container")?.style.display === "block") {
   window.openCommunityHub();

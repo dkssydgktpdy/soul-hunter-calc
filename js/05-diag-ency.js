@@ -889,19 +889,367 @@
     };
   }
 
-  function updateStageDiagEntryBadge() {
-    const btn = document.getElementById('stage_diag_entry_btn');
-    const badge = document.getElementById('diag_entry_badge');
-    if (!btn || !badge) return;
-    const rep = computeFullDiagnosisReport();
-    if (rep.changes.length > 0) {
+  const DIAG_RED_DOT_MAP = {
+  rune:    { main: 'helpers', cardSel: '[onclick*="openRuneHelperView"]', short: '룬·마법석' },
+  core:    { main: 'helpers', cardSel: '[onclick*="tab-connect"]',        short: '소울커넥트' },
+  trait1:  { main: 'helpers', cardSel: '[onclick*="openTraitHelperFromHub"]', short: '1차 특성' },
+  trait2:  { main: 'helpers', cardSel: '[onclick*="openTraitHelperFromHub"]', short: '2차 특성' },
+  trait3:  { main: 'helpers', cardSel: '[onclick*="openTraitHelperFromHub"]', short: '3차 특화' },
+  trait4:  { main: 'helpers', cardSel: '[onclick*="openTraitHelperFromHub"]', short: '4차 링크' },
+  mcard:   { main: 'helpers', cardSel: '[onclick*="tab-mcard"]',          short: '몬스터카드' },
+  deck:    { main: 'helpers', cardSel: '[onclick*="tab-deck"]',           short: '스킬·영웅' },
+  union:   { main: 'helpers', cardSel: '[onclick*="tab-union"]',          short: '유니온' },
+  passive: { main: 'helpers', cardSel: '[onclick*="tab-passive-helper"]', short: '패시브' },
+  btrait:  { main: 'helpers', cardSel: '[onclick*="tab-btrait"]',         short: '기본특성' },
+  spirit:  { main: 'guides',  cardSel: '[onclick*="\'spirit\'"]',         short: '정령' }
+};
+
+function getDiagRedDotCheckSvg() {
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
+}
+
+window.shkGetDiagChanges = function() {
+  try {
+    return computeFullDiagnosisReport().changes || [];
+  } catch (e) {
+    return [];
+  }
+};
+
+window.shkGetDiagAlertCount = function() {
+  return window.shkGetDiagChanges().length;
+};
+
+// 알람 · 인벤토리 · 진단실 어디서든 해당 도우미로 바로 이동
+window.shkGotoDiagChange = function(key) {
+  const rep = computeFullDiagnosisReport();
+  const ch = rep.changes.find(c => c.key === key);
+  if (!ch || typeof ch.goto !== 'function') return;
+
+  if (typeof window.toggleShkNotifDock === 'function') window.toggleShkNotifDock(false);
+  if (typeof restoreInlineScannerToBody === 'function') restoreInlineScannerToBody();
+  const mcEl = document.getElementById('mode_mychar_container');
+  if (mcEl) mcEl.style.display = 'none';
+  const sdEl = document.getElementById('mode_stage_diag_container');
+  if (sdEl) sdEl.style.display = 'none';
+
+  ch.goto();
+  setTimeout(() => {
+    refreshActiveHelperDiagSyncBar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 50);
+};
+
+// 항목별 원클릭 [인게임 적용 완료 (알림 끄기)] — 해당 도우미 · 알람 · 인벤토리 어디서나 동작
+window.confirmSingleDiagChange = function(key) {
+  const meta = DIAG_RED_DOT_MAP[key];
+  let synced = false;
+
+  if (key === 'rune') {
+    if (window._latestBestRuneEval?.slots) {
+      stageDiagState.runes = { ...stageDiagState.runes, ...window._latestBestRuneEval.slots };
+      if (window._latestBestRuneEval.msSlots) {
+        const nextMs = {};
+        Object.keys(stageDiagState.runes).forEach(k => {
+          const m = window._latestBestRuneEval.msSlots[k];
+          nextMs[k] = m ? { id: m.id, tier: m.tier } : null;
+        });
+        stageDiagState.runeMs = nextMs;
+      }
+      if (typeof pinHelperBenchmark === 'function') pinHelperBenchmark('rune', true);
+      synced = true;
+    }
+  } else if (key === 'core') {
+    if (window._latestBestConnectEval?.slots) {
+      stageDiagState.cores = window._latestBestConnectEval.slots.map(x => x ? { ...x } : null);
+      if (typeof pinHelperBenchmark === 'function') pinHelperBenchmark('connect', true);
+      synced = true;
+    }
+  } else if (key === 'trait1') {
+    copyRecTrait1ToDiag(); synced = true;
+  } else if (key === 'trait2') {
+    copyRecTrait2ToDiag(); synced = true;
+  } else if (key === 'trait3') {
+    copyRecTrait3ToDiag(); synced = true;
+  } else if (key === 'trait4') {
+    copyRecTrait4ToDiag(); synced = true;
+  } else if (key === 'mcard') {
+    if (window._latestBestMcardEval?.cards) {
+      stageDiagState.mcards = [0, 1, 2].map(i =>
+        window._latestBestMcardEval.cards[i]
+          ? { cardId: window._latestBestMcardEval.cards[i].cardId, syns: [...window._latestBestMcardEval.cards[i].syns] }
+          : null
+      );
+      if (typeof pinHelperBenchmark === 'function') pinHelperBenchmark('mcard', true);
+      synced = true;
+    }
+  } else if (key === 'deck') {
+    copyRecDeckToDiag(true);
+    if (typeof pinHelperBenchmark === 'function') pinHelperBenchmark('deck', true);
+    synced = true;
+  } else if (key === 'union') {
+    copyRecUnionToDiag('both', true);
+    if (typeof pinHelperBenchmark === 'function') pinHelperBenchmark('union', true);
+    synced = true;
+  } else if (key === 'passive') {
+    if (typeof window.copyRecPassiveToDiag === 'function') { window.copyRecPassiveToDiag(); synced = true; }
+  } else if (key === 'spirit') {
+    if (typeof window.copyRecSpiritToDiag === 'function') { window.copyRecSpiritToDiag(); synced = true; }
+  } else if (key === 'btrait') {
+    if (window.v17DiagExtraState) {
+      window.v17DiagExtraState.btraitCheck = { coreDone: true, elemDone: true, surplusOrder: true };
+      try { localStorage.setItem('shk_diag_extra_v17', JSON.stringify(window.v17DiagExtraState)); } catch (e) {}
+      synced = true;
+    }
+  }
+
+  if (synced) {
+    renderStageDiagAll();
+    updateStageDiagEntryBadge();
+    triggerAutoSave();
+    if (typeof showGlobalCopyToast === 'function') {
+      showGlobalCopyToast(`[${meta?.short || '세팅'}] 적용 확인 완료`, '진단 기록이 최신 추천으로 동기화되어 레드닷이 해제되었습니다.');
+    }
+  }
+};
+
+function upsertNavRedBadge(btnEl, count, tooltip) {
+  if (!btnEl) return;
+  let badge = btnEl.querySelector('.shk-nav-red-badge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'v17-nav-badge shk-nav-red-badge';
+    btnEl.appendChild(badge);
+  }
+  if (count > 0) {
+    badge.style.display = 'inline-flex';
+    badge.classList.add('is-alert');
+    badge.innerText = `${count}`;
+    btnEl.classList.add('has-alert');
+    if (tooltip) btnEl.title = tooltip;
+  } else {
+    badge.style.display = 'none';
+    badge.classList.remove('is-alert');
+    badge.innerText = '';
+    btnEl.classList.remove('has-alert');
+  }
+}
+
+function upsertDotOnEl(el, show, countText = '') {
+  if (!el) return;
+  let dot = el.querySelector('.shk-mini-red-dot');
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.className = 'shk-mini-red-dot';
+    el.appendChild(dot);
+  }
+  dot.style.display = show ? 'inline-flex' : 'none';
+  if (countText) {
+    dot.classList.add('is-count');
+    dot.innerText = countText;
+  } else {
+    dot.classList.remove('is-count');
+    dot.innerText = '';
+  }
+}
+
+// 현재 열린 도우미/가이드 최상단에 [인게임 적용 완료 · 알림 끄기] 공용 바 자동 표시
+function refreshActiveHelperDiagSyncBar(repArg = null) {
+  const rep = repArg || computeFullDiagnosisReport();
+  const changes = rep.changes || [];
+  const byKey = new Map(changes.map(c => [c.key, c]));
+
+  const buildBarHtml = (matchedChanges, isMultiTraitHub = false) => {
+    if (!matchedChanges.length) return '';
+    const rows = matchedChanges.map(ch => {
+      const gainStr = ch.deltaLog ? ` · <strong>${formatDeltaMultiplierText(ch.deltaLog)} 상승</strong>` : '';
+      const goStepBtn = (isMultiTraitHub && /^trait([1-4])$/.test(ch.key))
+        ? `<button type="button" class="shk-hdiag-jump-btn" onclick="changeTraitTabStep(${ch.key.slice(-1)})">${ch.key.slice(-1)}차 보기 →</button>`
+        : '';
+      return `
+        <div class="shk-hdiag-row">
+          <div class="shk-hdiag-info">
+            <span class="shk-red-dot-pulse"></span>
+            <span class="shk-hdiag-title">${ch.label} 변경 추천${gainStr}</span>
+            <span class="shk-hdiag-sub">인게임에 반영하셨다면 우측 확인 버튼으로 알림을 끄세요.</span>
+          </div>
+          <div class="shk-hdiag-btns">
+            ${goStepBtn}
+            <button type="button" class="shk-hdiag-diag-btn" onclick="openMyCharUnifiedWorkspace('diag')">진단실 비교</button>
+            <button type="button" class="shk-hdiag-ok-btn" onclick="confirmSingleDiagChange('${ch.key}')">${getDiagRedDotCheckSvg()}<span>적용 완료 (알림 끄기)</span></button>
+          </div>
+        </div>`;
+    }).join('');
+    return `<div class="shk-helper-diag-bar">${rows}</div>`;
+  };
+
+  const renderHost = (hostId, parentEl, insertBeforeEl, html) => {
+    let host = document.getElementById(hostId);
+    if (!html) {
+      if (host) { host.innerHTML = ''; host.style.display = 'none'; }
+      return;
+    }
+    if (!parentEl) return;
+    if (!host) {
+      host = document.createElement('div');
+      host.id = hostId;
+      if (insertBeforeEl && insertBeforeEl.parentNode === parentEl) {
+        parentEl.insertBefore(host, insertBeforeEl);
+      } else {
+        parentEl.prepend(host);
+      }
+    }
+    host.style.display = 'block';
+    host.innerHTML = html;
+  };
+
+  // 1) 일반 도우미 (#deep_calc_view): 소울·덱·유니온·몬카·패시브·기본특성
+  const deepView = document.getElementById('deep_calc_view');
+  const deepVisible = deepView && deepView.style.display !== 'none' && document.getElementById('mode_deep_container')?.style.display !== 'none';
+  let deepMatched = [];
+  if (deepVisible) {
+    const tabKeyMap = {
+      'tab-connect': 'core',
+      'tab-deck': 'deck',
+      'tab-union': 'union',
+      'tab-mcard': 'mcard',
+      'tab-passive-helper': 'passive',
+      'tab-btrait': 'btrait'
+    };
+    Object.entries(tabKeyMap).forEach(([tabId, cKey]) => {
+      const el = document.getElementById(tabId);
+      if (el && el.style.display !== 'none' && byKey.has(cKey)) deepMatched.push(byKey.get(cKey));
+    });
+  }
+  renderHost('shk_hdiag_host_deep', deepView, deepView?.firstChild, buildBarHtml(deepMatched));
+
+  // 2) 룬 & 마법석 도우미 (#newbie_rune_view)
+  const runeView = document.getElementById('newbie_rune_view');
+  const runeVisible = runeView && runeView.style.display !== 'none' && document.getElementById('mode_newbie_container')?.style.display !== 'none';
+  renderHost('shk_hdiag_host_rune', runeView, runeView?.firstChild, buildBarHtml(runeVisible && byKey.has('rune') ? [byKey.get('rune')] : []));
+
+  // 3) 1~4차 전직 특성 도우미 & 정령 가이드 (#guides_detail_view)
+  const guidesView = document.getElementById('guides_detail_view');
+  const guidesVisible = guidesView && guidesView.style.display !== 'none' && document.getElementById('mode_guides_container')?.style.display !== 'none';
+  const dynBody = document.getElementById('guide_dynamic_body');
+  let guideMatched = [];
+  let isTraitHub = false;
+  if (guidesVisible && typeof currentGuideType !== 'undefined') {
+    if (currentGuideType === 'trait') {
+      const step = typeof currentTraitTabStep === 'number' ? currentTraitTabStep : 0;
+      if (step >= 1 && step <= 4) {
+        const k = `trait${step}`;
+        if (byKey.has(k)) guideMatched.push(byKey.get(k));
+      } else {
+        isTraitHub = true;
+        ['trait1', 'trait2', 'trait3', 'trait4'].forEach(k => { if (byKey.has(k)) guideMatched.push(byKey.get(k)); });
+      }
+    } else if (currentGuideType === 'spirit') {
+      if (byKey.has('spirit')) guideMatched.push(byKey.get('spirit'));
+    }
+  }
+  renderHost('shk_hdiag_host_guide', dynBody?.parentElement, dynBody, buildBarHtml(guideMatched, isTraitHub));
+
+  // 4) 01. 통합 인벤토리 최상단 슬림 변경 요약 바
+  const invPanel = document.getElementById('v17_mychar_panel_inv');
+  const invSummaryHtml = changes.length ? `
+    <div class="shk-inv-diag-strip">
+      <div class="shk-inv-diag-left">
+        <span class="shk-red-dot-pulse"></span>
+        <strong>세팅 변경 추천 ${changes.length}건</strong>
+        <div class="shk-inv-diag-chips">
+          ${changes.map(ch => `
+            <span class="shk-inv-diag-chip">
+              <button type="button" class="shk-inv-chip-go" onclick="shkGotoDiagChange('${ch.key}')">${ch.label} 이동 →</button>
+              <button type="button" class="shk-inv-chip-ok" onclick="confirmSingleDiagChange('${ch.key}')" title="적용 완료(알림 끄기)">✓</button>
+            </span>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="shk-hdiag-diag-btn" onclick="switchMyCharSubTab('diag')">상세 비교</button>
+        <button type="button" class="shk-hdiag-ok-btn" onclick="applyAllRecommendationsToDiag()">${getDiagRedDotCheckSvg()}<span>전체 확인</span></button>
+      </div>
+    </div>` : '';
+  renderHost('shk_hdiag_host_inv', invPanel, invPanel?.firstChild, invSummaryHtml);
+
+  // 5) 1~4차 특성 서브 버튼(허브 카드·상단 탭) & 9탭 수동 장착 비교 서브 탭 개별 레드닷 동기화
+  syncSubButtonRedDots(byKey);
+}
+
+function syncSubButtonRedDots(byKey) {
+  // (1) 1~4차 전직 특성 도우미: 상단 4개 라디오 탭 & 차수 선택 허브 4개 카드
+  const guideBody = document.getElementById('guide_dynamic_body');
+  if (guideBody && typeof currentGuideType !== 'undefined' && currentGuideType === 'trait') {
+    [1, 2, 3, 4].forEach(step => {
+      const ch = byKey.get(`trait${step}`);
+      const hasDiff = Boolean(ch);
+
+      // 상단 1~4차 서브 탭 버튼 (.radio-pill.tier-step-1~4)
+      const pill = guideBody.querySelector(`.radio-pill.tier-step-${step}`);
+      if (pill) {
+        pill.classList.toggle('has-sub-reddot', hasDiff);
+        upsertDotOnEl(pill, hasDiff);
+      }
+
+      // 차수 선택 허브 4개 카드 (.hub-card)
+      const card = guideBody.querySelector(`.hub-card[onclick*="changeTraitTabStep(${step})"]`);
+      if (card) {
+        card.classList.toggle('has-sub-reddot', hasDiff);
+        card.querySelector('.shk-sub-red-badge')?.remove();
+        if (hasDiff) {
+          const titleEl = card.querySelector('.hub-card-title');
+          if (titleEl) {
+            const b = document.createElement('span');
+            b.className = 'shk-sub-red-badge';
+            const txt = (ch.deltaLog && typeof formatDeltaMultiplierText === 'function')
+              ? `변경 · ${formatDeltaMultiplierText(ch.deltaLog)}`
+              : '변경 추천';
+            b.innerHTML = `<i class="shk-red-dot-pulse"></i><span>${txt}</span>`;
+            titleEl.appendChild(b);
+          }
+        }
+      }
+    });
+  }
+
+  // (2) 내 캐릭터 · 진단 > 03. 9탭 수동 장착 비교: 9개 서브 탭 버튼 (#diag_sw_*)
+  const diagTabMap = [
+    { id: 'diag_sw_rune',    keys: ['rune'] },
+    { id: 'diag_sw_core',    keys: ['core'] },
+    { id: 'diag_sw_trait',   keys: ['trait1', 'trait2', 'trait3', 'trait4'] },
+    { id: 'diag_sw_mcard',   keys: ['mcard'] },
+    { id: 'diag_sw_deck',    keys: ['deck'] },
+    { id: 'diag_sw_union',   keys: ['union'] },
+    { id: 'diag_sw_passive', keys: ['passive'] },
+    { id: 'diag_sw_spirit',  keys: ['spirit'] },
+    { id: 'diag_sw_btrait',  keys: ['btrait'] }
+  ];
+  diagTabMap.forEach(({ id, keys }) => {
+    const btnEl = document.getElementById(id);
+    if (!btnEl) return;
+    const hitCnt = keys.filter(k => byKey.has(k)).length;
+    btnEl.classList.toggle('has-sub-reddot', hitCnt > 0);
+    upsertDotOnEl(btnEl, hitCnt > 0, hitCnt > 1 ? String(hitCnt) : '');
+  });
+}
+
+function updateStageDiagEntryBadge() {
+  const rep = computeFullDiagnosisReport();
+  const changes = rep.changes || [];
+  const totalCnt = changes.length;
+
+  // 1) 사이드바 [내 캐릭터 · 진단]
+  const btn = document.getElementById('stage_diag_entry_btn');
+  const badge = document.getElementById('diag_entry_badge');
+  if (btn && badge) {
+    if (totalCnt > 0) {
       btn.classList.add('has-alert');
       badge.classList.add('is-alert');
       const pred = predictStageFromDeltaLog10(stageDiagState.curC, stageDiagState.curS, rep.totalGainLog);
       const gainTxt = rep.totalGainLog > 0.002 ? ` · +${pred.chGain.toFixed(1)}챕터` : '';
       badge.style.display = 'inline-flex';
-      badge.innerText = `${rep.changes.length}건`;
-      btn.title = `내 캐릭터 · 진단 (변경 추천 ${rep.changes.length}건${gainTxt})`;
+      badge.innerText = `${totalCnt}`;
+      btn.title = `내 캐릭터 · 진단 (변경 추천 ${totalCnt}건${gainTxt})`;
     } else {
       btn.classList.remove('has-alert');
       badge.classList.remove('is-alert');
@@ -910,6 +1258,75 @@
       btn.title = '내 캐릭터 · 인벤토리 · 세팅 진단실 통합';
     }
   }
+
+  // 2) 사이드바 [세팅 도우미] · [직업별 가이드] 레드닷 카운트
+  const helperChanges = changes.filter(c => (DIAG_RED_DOT_MAP[c.key]?.main || 'helpers') === 'helpers');
+  const guideChanges = changes.filter(c => DIAG_RED_DOT_MAP[c.key]?.main === 'guides');
+  upsertNavRedBadge(document.getElementById('btn_mode_helpers'), helperChanges.length, helperChanges.length ? `세팅 도우미 (변경 추천 ${helperChanges.length}건)` : '세팅 도우미 모음');
+  upsertNavRedBadge(document.getElementById('btn_mode_guides'), guideChanges.length, guideChanges.length ? `직업별 가이드 (변경 추천 ${guideChanges.length}건)` : '직업별 세팅 가이드');
+
+  // 3) 모바일 하단 탭 + 내 캐릭터 서브탭(02·03) 레드닷
+  upsertDotOnEl(document.querySelector('.v17-bnav-btn[data-v17tab="inventory"]'), totalCnt > 0, totalCnt > 0 ? String(totalCnt) : '');
+  upsertDotOnEl(document.querySelector('.v17-bnav-btn[data-v17tab="helpers"]'), helperChanges.length > 0, helperChanges.length > 0 ? String(helperChanges.length) : '');
+  upsertDotOnEl(document.querySelector('.v17-bnav-btn[data-v17tab="guides"]'), guideChanges.length > 0, guideChanges.length > 0 ? String(guideChanges.length) : '');
+  upsertDotOnEl(document.getElementById('v17_mychar_tab_diag'), totalCnt > 0, totalCnt > 0 ? String(totalCnt) : '');
+  upsertDotOnEl(document.getElementById('v17_mychar_tab_compare'), totalCnt > 0);
+
+  // 4) [세팅 도우미] & [직업별 가이드] 허브 개별 카드에 게임 스타일 레드닷 배지 부착
+  document.querySelectorAll('#helper_icons_accordion_section .min-hub-row, #guides_hub_view .min-hub-row').forEach(row => {
+    row.classList.remove('has-diag-reddot');
+    row.querySelector('.shk-hub-red-badge')?.remove();
+  });
+
+  const cardGroupMap = new Map();
+  changes.forEach(ch => {
+    const info = DIAG_RED_DOT_MAP[ch.key];
+    if (!info || !info.cardSel) return;
+    const scope = info.main === 'guides' ? '#guides_hub_view' : '#helper_icons_accordion_section';
+    const row = document.querySelector(`${scope} .min-hub-row${info.cardSel}`);
+    if (!row) return;
+    if (!cardGroupMap.has(row)) cardGroupMap.set(row, []);
+    cardGroupMap.get(row).push(ch);
+  });
+
+  cardGroupMap.forEach((list, row) => {
+    row.classList.add('has-diag-reddot');
+    const titleLine = row.querySelector('.min-hub-title-line');
+    if (!titleLine) return;
+    const badgeEl = document.createElement('span');
+    badgeEl.className = 'shk-hub-red-badge';
+    const labelTxt = list.length === 1
+      ? (list[0].deltaLog ? `변경 · ${formatDeltaMultiplierText(list[0].deltaLog)}` : `${DIAG_RED_DOT_MAP[list[0].key]?.short || '변경'} 추천`)
+      : `${list.length}건 변경 추천`;
+    badgeEl.innerHTML = `<i class="shk-red-dot-pulse"></i><span>${labelTxt}</span>`;
+    titleLine.appendChild(badgeEl);
+  });
+
+  // 5) 현재 열린 도우미 상단 확인 바 & 상단 종 알람 동기화
+  refreshActiveHelperDiagSyncBar(rep);
+  if (typeof window.shkRefreshNotifPanel === 'function') window.shkRefreshNotifPanel();
+}
+
+// 도우미/가이드/특성 탭 이동 시 상단 확인 바 자동 갱신 훅
+(function initDiagRedDotNavHooks() {
+  const hook = (fnName) => {
+    if (typeof window[fnName] !== 'function' || window[fnName]._shkDiagHooked) return;
+    const orig = window[fnName];
+    const wrapped = function(...args) {
+      const ret = orig.apply(this, args);
+      try { refreshActiveHelperDiagSyncBar(); } catch (e) {}
+      return ret;
+    };
+    wrapped._shkDiagHooked = true;
+    window[fnName] = wrapped;
+  };
+  const run = () => {
+    ['openDeepCalculator', 'openRuneHelperView', 'openTraitHelperFromHub', 'changeTraitTabStep', 'openCategoryGuideDirect', 'renderBuildGuideContent', 'switchMainMode', 'switchMyCharSubTab', 'switchStageDiagTab'].forEach(hook);
+    try { updateStageDiagEntryBadge(); } catch (e) {}
+  };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => setTimeout(run, 250));
+  else setTimeout(run, 250);
+})();
 
   // ---- C. 진단실 뷰 제어 & 대시보드 렌더링 ----
   function openStageDiagView() {
